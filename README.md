@@ -102,9 +102,25 @@ The tuned 2B by situation: the other person spoke first 50.4%; the user starts w
 letters only 38.9%; one or two whole words typed 61.2%; 2 to 4 words 51.1%; 5 to 6 words 51.8%; 7 to 9
 words 30.9%.
 
-Answer buttons, test set of 346 reviewed rows: teacher 92.5% exact (two runs), Gemini 3.8 Flash 90.2%. No
-tuned student yet; on the laptop the app asks the untouched qwen3.5:4b and falls back to built-in rules
-(both measured on the same 346 rows; see `models/README.md`).
+Answer buttons were scored on a test set of 346 reviewed rows. The score is an exact match of the whole JSON
+answer: the kind of answer and every option. The students were trained on 4,000 rows.
+
+| Model | Untouched | Tuned |
+|---|---|---|
+| Qwen3.5-0.8B, 3 epochs (the one the app is set up for) | 21.4% | **94.8%** |
+| Qwen3.5-0.8B, 5 epochs | 22.0% | 94.5% |
+| Qwen3.5-2B, 3 epochs | 35.0% | 94.2% |
+| Teacher, zai.glm-5.3-low-thinking | | 92.5% (two runs) |
+| Gemini 3.8 Flash | | 90.2% |
+
+Tuning lifts the 0.8B by 73 points, and all three tuned students score above the teacher and Gemini 3.8 Flash.
+
+On the laptop, the tuned 0.8B (3 epochs) ran in llama.cpp's Vulkan build on port 8082 with the built-in rules
+covering its 2 unusable answers. On the same 346 rows it got 94.8% exact, at 0.144 s per request (median)
+(`eval/results/buttons_qr-0.8b-tuned-vulkan.md`). The app uses it only when it is served and `[buttons]`
+points at it with `enabled = true` (setup step 3), as `config.example.toml` does. The untouched qwen3.5:4b
+in Ollama scored 83.2% exact with the rules. Whenever no model answers, the built-in rules alone are the
+fallback (82.9%). See `models/README.md`.
 
 Even the large cloud model gets the exact sentence on the first guess only about half the time on this
 test set (52.0%). That is why the app shows three suggestions and lets the user correct one word with a tap.
@@ -127,8 +143,10 @@ the top suggestion and picks the right word from the alternatives or types it in
 needed 10.9 presses and taps per sentence where typing the sentence in full takes 26.2 characters: 58.5%
 fewer. 55.1% of sentences were right at first look, 43.9% were fixed by taps, 1.0% were typed in full.
 
-Platform ids: tuned 4B `6c3bc265-bcce-4a2b-8a2d-05ba49f9de49`, tuned 2B
-`de517c36-06ba-41d7-bb58-e3912cd9edb9`, tuned 0.8B `c43b0bc2-e1ae-4c6b-99e2-1f222dffed58`.
+Platform ids, sentence model: tuned 4B `6c3bc265-bcce-4a2b-8a2d-05ba49f9de49`, tuned 2B
+`de517c36-06ba-41d7-bb58-e3912cd9edb9`, tuned 0.8B `c43b0bc2-e1ae-4c6b-99e2-1f222dffed58`. Answer buttons:
+tuned 0.8B, 3 epochs `fae7eb3c-3846-40b2-8643-3ab4e49533c5` (the one the app is set up for), tuned 0.8B,
+5 epochs `c1a7cc4d-3257-4651-8373-ad8e30515181`, tuned 2B, 3 epochs `749187d2-3b99-4c63-a579-3fa8dabd374f`.
 
 ## How the models were trained
 
@@ -151,7 +169,8 @@ The models were trained on the [distil labs](https://www.distillabs.ai/) platfor
   The tuned 4B is the most accurate (51.5%, level with Gemini 3.8 Flash). The app is set up for the tuned
   2B; the 4B has not been run on the laptop yet.
 - **Answer buttons** are a second task (`Heard:` in, a small JSON object with the kind of answer and the
-  options out). The test set is ready and trainings were submitted; there is no tuned student yet.
+  options out). Qwen3.5 students of 0.8 and 2 billion parameters were tuned on 4,000 rows for 3 or 5
+  epochs. All of them reach 94.2% to 94.8% exact, above the teacher (92.5%).
 
 ## Setup
 
@@ -173,9 +192,12 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
    `llama-server` on 127.0.0.1:8081 with `--jinja` and thinking turned off. See `models/README.md` for the
    commands. Model files and llama.cpp are not in this repo. Without this step the hub still runs and
    suggests only the user's own sentences.
-3. Answer buttons. `config.example.toml` asks the untouched `qwen3.5:4b` in [Ollama](https://ollama.com) on
-   127.0.0.1:11434 (`ollama pull qwen3.5:4b` once), with the built-in rules as fallback. Set
-   `[buttons] enabled = false` to use the rules alone. Both were measured; see `models/README.md`.
+3. Answer buttons. The tuned model (Qwen3.5-0.8B, `fae7eb3c-...`) is served by
+   `models/runtime/serve_gpu.sh <runtime dir> buttons` on 127.0.0.1:8082 under the name `quick-replies`,
+   and `config.example.toml` uses it. The tuned 4B sentence model is served the same way with the role `4b`
+   on 127.0.0.1:8083, which `config.example.toml` also uses; the 2B on the CPU (step 2, port 8081) is the
+   fallback. In every setup the built-in rules are the fallback for the buttons, and
+   `[buttons] enabled = false` uses the rules alone. All three were measured; see `models/README.md`.
 4. The voice (checked): `tools/setup_phonon.sh` installs Gradium's on-device Phonon model next to the repo
    (about 65 MB, resumable) and `config.example.toml` selects it. Test it with
    `uv run python tools/say.py --backend phonon "I would like a cup of tea, please."`. Where Phonon is
@@ -199,9 +221,14 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
    large-v3-turbo through Voxtype's `voxtype-vulkan transcribe`; any command that takes a 16 kHz mono WAV and
    prints the text can be put in `[stt] transcribe`. `uv run python tools/listen_check.py --help` explains
    how to pick the microphone and tests it.
-8. The glasses (not yet tried on a real pair). Set `[glasses] driver = "g1"`, wear the glasses with the
-   phone's Bluetooth off, and run `uv run python tools/glasses_check.py`. Without glasses, the `sim` driver
-   mirrors the display on the stage page. See `docs/hardware.md`.
+8. The glasses (not yet tried in the running app on a real pair). For a pair on Glassly's custom firmware
+   (G1CFW, which is what the build pair runs), take the glasses out of the case and close the Glassly
+   phone app. Run `uv run python tools/glasses_cfw_check.py`, then set `[glasses] driver = "g1cfw"`. See
+   [docs/glasses-glassly.md](docs/glasses-glassly.md). The stock screens do not draw on that firmware, so
+   the `g1` driver and `tools/glasses_check.py` show nothing there. For a pair on the stock Even Realities
+   firmware (untested), set `[glasses] driver = "g1"` and run `uv run python tools/glasses_check.py` with
+   the phone's Bluetooth off. Without glasses, the `sim` driver mirrors the display on the stage page. See
+   `docs/hardware.md`.
 9. The remote (not yet tried on a real Flipper Zero). Start Apps > Bluetooth > Remote on the Flipper Zero
    and pair it with the phone or the laptop. It acts as a keyboard, and both pages turn arrow keys,
    Enter/Space and Backspace/Escape into navigation, so no extra software is needed. To read it on the
@@ -222,12 +249,13 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
 | espeak-ng | The fallback voice, always available | Yes |
 | Piper | Optional, more natural local voice, if installed | Yes |
 | Gradium Phonon (`phonon-31m-en` through the `ptts` runtime) | The voice, on the laptop CPU, offline; installed by `tools/setup_phonon.sh` | Yes |
-| Ollama with the untouched `qwen3.5:4b` | Answer buttons until a tuned answer-buttons model exists; the built-in rules are the fallback | Yes |
+| Ollama with the untouched `qwen3.5:4b` | Only the comparison row in the answer-buttons table; the app does not call it | Yes |
 | aiohttp | The hub: web server for the pages, the WebSocket, and the client for the local model server | Yes |
 | bleak | Bluetooth LE connection to the glasses | Yes |
 | segno | The QR code with the phone URL on the stage page | Yes |
 | evdev (optional) | Reading the Bluetooth remote on the laptop directly | Yes |
-| Even Realities G1 protocol | The published Bluetooth LE protocol of the glasses ([even-realities/EvenDemoApp](https://github.com/even-realities/EvenDemoApp)), used to send text to their displays | Yes |
+| Even Realities G1 protocol | The published Bluetooth LE protocol of the stock glasses firmware ([even-realities/EvenDemoApp](https://github.com/even-realities/EvenDemoApp)), used by the `g1` driver to send text to their displays | Yes |
+| Glassly G1 custom firmware (G1CFW) protocol | The private command set of Glassly's firmware for the G1 ([tetramo-labs/glassly-g1-cfw](https://github.com/tetramo-labs/glassly-g1-cfw)), used by the `g1cfw` driver to draw text and boxes on the 640 x 200 canvas and to read temple taps and head attitude. Our driver is our own implementation from their protocol notes; no code was copied | Yes |
 | Flipper Zero | Its stock Bluetooth remote app, used as a hand-held keyboard with arrows, OK and back | Yes |
 | SQLite (Python standard library) | The store of sentences the user has said | Yes |
 | Aikido | Security scan of this repository (not run yet) | No |
@@ -243,15 +271,17 @@ The pages load no fonts, scripts or styles from the internet.
 - Android phone: the keyboard, through its browser.
 
 Model speed on this laptop (tuned 2B, CPU only): one request 0.37 s; one round of suggestions (seven
-requests at once) 0.66 to 1.46 s; Ollama's qwen3.5:4b answer buttons about 0.6 s. See `models/README.md`.
+requests at once) 0.66 to 1.46 s. The tuned 4B and the tuned 0.8B answer-buttons model run on the GPU
+(llama.cpp Vulkan build). See `models/README.md`.
 
 ## Not done yet
 
-- The glasses and the Flipper Zero have not been tried on the real devices; the glasses driver follows the
-  published protocol.
+- The glasses have not been tried in the running app on a real pair. The `g1cfw` driver (Glassly firmware)
+  follows Glassly's protocol notes; the `g1` driver (stock firmware) follows the published Even Realities
+  protocol and is untested.
+- The Flipper Zero has not been tried on the real device.
 - Listening has been checked on recorded speech only, not yet on a live voice in a room.
 - The phone page has been checked in a desktop browser only, not yet on the phone.
-- No tuned answer-buttons model yet; the app asks the untouched qwen3.5:4b and falls back to built-in rules.
 - The tuned 4B and 0.8B sentence models are not yet served on the laptop; the app uses the tuned 2B.
 - The model runs on the laptop, not on the phone itself.
 - English only.

@@ -111,7 +111,9 @@ async def test_correction_by_typing_the_word_when_no_alternative_fits() -> None:
     engine = ScriptedEngine([["i would love a cup of tea please"], [TEA]], alts={2: ["love", "leave"]})
     r = await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
     assert r.outcome == "corrected"
-    assert r.presses == 8 + 1 + len("like") + 1
+    # 8 letters, tap the wrong word, word key + "like" + submit, tap the sentence.
+    assert r.presses == 8 + 1 + (1 + len("like") + 1) + 1
+    assert r.steps[2].presses == len("like") + 2
     assert [s.action for s in r.steps] == ["type", "correct", "type_word", "say"]
 
 

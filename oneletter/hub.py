@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import inspect
+import ipaddress
 import json
 import logging
 import time
@@ -32,6 +33,8 @@ MAX_FRAME = 2048  # bytes in one page-to-hub frame
 MAX_PAGES = 16  # open WebSockets at once
 GLASSES_INTERVAL = 1 / 3  # at most three refreshes a second
 SEND_TIMEOUT = 2.0
+SUGGEST_WAIT = 0.3  # while letters keep coming, wait this long before asking the model
+MAX_QUEUED_SPEECH = 3  # sentences playing or waiting to play; more are dropped
 STATIC_TYPES = {".html", ".js", ".css", ".svg", ".png", ".ico", ".json", ".woff2", ".webmanifest"}
 
 CSP = (
@@ -63,6 +66,9 @@ class Speaker(Protocol):
 
 
 class Glasses(Protocol):
+    """A driver may also have `async show_scene(scene: list[dict])` (the 640 x 200 draw list); the hub
+    calls it when present. The Glassly driver draws only scenes."""
+
     connected: bool
 
     async def start(self) -> None: ...
@@ -72,6 +78,7 @@ class Glasses(Protocol):
 
 
 Render = Callable[[State, int, int], list[str]]
+SceneRender = Callable[[State], list[dict]]
 
 
 # ---------------------------------------------------------------- stand-ins when a service is missing
@@ -164,6 +171,27 @@ def default_render() -> Render:
     return render
 
 
+def no_scene(st: State) -> list[dict]:
+    return []
+
+
+def default_scene() -> SceneRender:
+    try:
+        from .glasses.scene import render_scene
+    except Exception as exc:  # noqa: BLE001 - any failure means: no scene, the text lines still work
+        log.warning("glasses scene not available (%s); drawing text lines only", exc)
+        return no_scene
+    return render_scene
+
+
+def fallback_glasses() -> Glasses:
+    try:
+        from .glasses.sim import SimGlasses
+    except Exception:  # noqa: BLE001
+        return NoGlasses()
+    return SimGlasses()
+
+
 async def _maybe_await(value: Any) -> Any:
     if inspect.isawaitable(value):
         return await value
@@ -195,6 +223,7 @@ class Hub:
         token: str,
         services: dict | None = None,
         render: Render | None = None,
+        scene: SceneRender | None = None,
         phone_url: str | None = None,
         listen_on_start: bool = False,
         clock: Callable[[], float] = time.time,
@@ -208,12 +237,16 @@ class Hub:
         self.store = store
         self.token = token
         self.render = render or default_render()
+        self.scene_render = scene or default_scene()
+        self.suggest_wait = SUGGEST_WAIT
         self.phone_url = phone_url or net.phone_url("127.0.0.1", cfg.hub.port, None)
         self.listen_on_start = listen_on_start
         self.clock = clock
 
         self.state = state.new_state()
-        self.state.glasses["driver"] = cfg.glasses.driver
+        # The page labels the driver actually running: make_glasses falls back to the simulator.
+        sim = type(glasses).__name__ == "SimGlasses"
+        self.state.glasses["driver"] = "sim" if sim else cfg.glasses.driver
         if services:
             self.state.services.update(services)
 
@@ -225,6 +258,7 @@ class Hub:
         self._dirty = asyncio.Event()
         self._glasses_dirty = asyncio.Event()
         self._shown: list[str] | None = None
+        self._shown_scene: list[dict] | None = None
         self._loops: list[asyncio.Task] = []
         self._loop: asyncio.AbstractEventLoop | None = None
         self._qr: bytes | None = None
@@ -265,13 +299,16 @@ class Hub:
     def _run(self, effect: tuple) -> None:
         kind = effect[0]
         if kind == "suggest":
-            self._replace("suggest", self._suggest())
+            # Still busy with the letters before this one: the user is typing, so wait for a pause.
+            old = self.tasks.get("suggest")
+            busy = old is not None and not old.done()
+            self._replace("suggest", self._suggest(self.suggest_wait if busy else 0.0))
         elif kind == "buttons":
             self._replace("buttons", self._buttons(effect[1]))
         elif kind == "alternatives":
             self._replace("alternatives", self._alternatives(effect[1], effect[2]))
         elif kind == "speak":
-            self._speak(effect[1], effect[2])
+            self._speak(effect[1], effect[2], keep=len(effect) > 3 and bool(effect[3]))
         elif kind == "listen":
             self._spawn(self._listen(bool(effect[1])))
         else:
@@ -314,9 +351,14 @@ class Hub:
     def _timeout(self, seconds: float) -> float:
         return max(1.0, seconds * 2 + 1.0)  # the engine has its own timeouts; this one only stops a hang
 
-    async def _suggest(self) -> None:
+    async def _suggest(self, wait: float = 0.0) -> None:
         version = self.state.version
         tokens = list(self.state.typed)
+        if wait > 0:
+            # A following key cancels this task here, before any request reaches the model server.
+            await asyncio.sleep(wait)
+            if version != self.state.version:
+                return
         try:
             async with asyncio.timeout(self._timeout(self.cfg.sentence.timeout)):
                 found = await self.engine.suggest(self._heard_text(), tokens, 3)
@@ -356,11 +398,17 @@ class Hub:
         if state.set_alternatives(self.state, version, list(options)):
             self.changed()
 
-    def _speak(self, said: str, words: list[str] | None) -> None:
+    def _speak(self, said: str, words: list[str] | None, keep: bool = False) -> None:
         # The user has chosen: the screen clears now, the voice follows (in order, if several are queued).
-        for slot in ("suggest", "alternatives", "buttons"):
-            self._cancel(slot)
-        state.spoken(self.state, said, words, self.clock())
+        if self._speaking_count >= MAX_QUEUED_SPEECH:
+            # Nothing is recorded and the screen keeps the sentence, so the user can tap again later.
+            log.warning("speech queue is full; dropped a sentence of %d characters", len(said))
+            return
+        if not keep:
+            # A reply that holds the turn ("One moment") leaves the work being composed running.
+            for slot in ("suggest", "alternatives", "buttons"):
+                self._cancel(slot)
+        state.spoken(self.state, said, words, self.clock(), keep=keep)
         if self.store is not None:
             try:
                 self.store.record(words or text.normalise(said), self.clock())
@@ -426,9 +474,15 @@ class Hub:
         except Exception:
             log.exception("glasses layout failed")
             lines = []
+        try:
+            scene = [dict(item) for item in self.scene_render(self.state)]
+        except Exception:
+            log.exception("glasses scene failed")
+            scene = []
         self.state.glasses["lines"] = lines
+        self.state.glasses["scene"] = scene
         self.state.glasses["connected"] = bool(getattr(self.glasses, "connected", False))
-        if lines != self._shown:
+        if lines != self._shown or scene != self._shown_scene:
             self._glasses_dirty.set()
 
     def state_message(self) -> str:
@@ -446,30 +500,51 @@ class Hub:
         except Exception:  # a slow or gone page must not hold up the others
             log.info("dropping a page that stopped answering")
             self.pages.discard(ws)
-            with contextlib.suppress(Exception):
-                await ws.close()
+            try:
+                async with asyncio.timeout(SEND_TIMEOUT):
+                    await ws.close()
+            except asyncio.CancelledError:
+                # aiohttp's write buffer shares one drain future, which the timeout above has cancelled;
+                # close() awaits it again. Only a cancel of this task itself (hub.stop) may go on.
+                task = asyncio.current_task()
+                if task is not None and task.cancelling():
+                    raise
+            except Exception:  # noqa: BLE001, S110 - the page is gone either way
+                pass
 
     async def _broadcast_loop(self) -> None:
         while True:
             await self._dirty.wait()
             self._dirty.clear()
-            message = self.state_message()
-            if self.pages:
-                await asyncio.gather(*(self._send(ws, message) for ws in list(self.pages)))
+            try:
+                message = self.state_message()
+                if self.pages:
+                    sends = (self._send(ws, message) for ws in list(self.pages))
+                    await asyncio.gather(*sends, return_exceptions=True)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("broadcast failed")
 
     async def _glasses_loop(self) -> None:
         while True:
             await self._glasses_dirty.wait()
             self._glasses_dirty.clear()
             lines = list(self.state.glasses.get("lines") or [])
-            if lines != self._shown:
-                try:
+            scene = list(self.state.glasses.get("scene") or [])
+            try:
+                if lines != self._shown:
                     await self.glasses.show(lines)
                     self._shown = lines
-                except asyncio.CancelledError:
-                    raise
-                except Exception:
-                    log.exception("could not update the glasses")
+                if scene != self._shown_scene:
+                    show_scene = getattr(self.glasses, "show_scene", None)
+                    if show_scene is not None:
+                        await show_scene(scene)
+                    self._shown_scene = scene  # also for a text-only driver, so the loop is not woken again
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                log.exception("could not update the glasses")
             await asyncio.sleep(GLASSES_INTERVAL)
 
     # ------------------------------------------------------------ life cycle
@@ -481,7 +556,7 @@ class Hub:
             asyncio.ensure_future(self._glasses_loop()),
         ]
         self.glasses.on_tap(self.nav)
-        self._spawn(self._start_device("glasses", self.glasses))
+        self._spawn(self._start_glasses())
         if self.remote is not None:
             self._spawn(self._start_device("remote", self.remote))
         if self.listen_on_start:
@@ -497,6 +572,25 @@ class Hub:
             await _maybe_await(device.start())
         except Exception:
             log.exception("%s did not start; going on without it", what)
+        self.changed()
+
+    async def _start_glasses(self) -> None:
+        """Start the glasses driver; if it fails, the simulator takes its place (taps still reach nav)."""
+        try:
+            await _maybe_await(self.glasses.start())
+        except Exception as exc:  # noqa: BLE001
+            driver = self.cfg.glasses.driver
+            log.warning("glasses driver %r did not start (%s); using the simulator", driver, exc)
+            failed = self.glasses
+            with contextlib.suppress(Exception):
+                async with asyncio.timeout(3.0):
+                    await _maybe_await(failed.stop())
+            self.glasses = fallback_glasses()
+            self.state.glasses["driver"] = "sim"
+            self._shown = self._shown_scene = None
+            self.glasses.on_tap(self.nav)
+            with contextlib.suppress(Exception):
+                await _maybe_await(self.glasses.start())
         self.changed()
 
     async def _prepare(self, prepare: Callable[..., Any]) -> None:
@@ -548,10 +642,31 @@ def _local(request: web.Request) -> bool:
     return net.is_loopback(request.remote)
 
 
+def _host_ok(request: web.Request, hub: Hub) -> bool:
+    """The Host header must name this machine by address (or localhost, or the printed phone URL's host).
+
+    A DNS name is refused: a web site whose name is re-pointed at 127.0.0.1 (DNS rebinding) would otherwise
+    count as loopback and same-origin and could drive the hub from the laptop's browser."""
+    try:
+        host = urlsplit("//" + request.host).hostname or ""
+    except ValueError:
+        return False
+    host = host.split("%", 1)[0]
+    if host == "localhost" or host == (urlsplit(hub.phone_url).hostname or "").lower():
+        return bool(host)
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return True
+
+
 @web.middleware
 async def pairing(request: web.Request, handler: Callable) -> web.StreamResponse:
     """Loopback clients pass; anyone else needs the token once (?t=...), which sets a cookie."""
     hub = request.app[HUB]
+    if not _host_ok(request, hub):
+        return web.Response(status=403, text="Wrong host: open the hub by its address.\n")
     if _local(request) or net.token_ok(request.cookies.get(net.COOKIE), hub.token):
         return await handler(request)
     if net.token_ok(request.query.get(net.PAIR_PARAM), hub.token):
@@ -690,6 +805,7 @@ def create_app(
     token: str | None = None,
     services: dict | None = None,
     render: Render | None = None,
+    scene: SceneRender | None = None,
     phone_url: str | None = None,
     listen_on_start: bool = False,
     web_dir: Path | None = None,
@@ -706,6 +822,7 @@ def create_app(
         token=token or net.new_token(),
         services=services,
         render=render,
+        scene=scene,
         phone_url=phone_url,
         listen_on_start=listen_on_start,
     )

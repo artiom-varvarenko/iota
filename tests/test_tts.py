@@ -74,6 +74,34 @@ def test_fill_replaces_inside_arguments_only():
     ]
 
 
+def test_fill_does_not_rescan_inserted_text():
+    template = ["prog", "--voice", "{voice}", "--out", "{wav}", "--text={text}", "{other}"]
+    text = "path is {wav} voice {voice}"
+    assert tts.fill(template, text=text, wav="/c/tmpX.wav", voice="en") == [
+        "prog",
+        "--voice",
+        "en",
+        "--out",
+        "/c/tmpX.wav",
+        "--text=path is {wav} voice {voice}",
+        "{other}",
+    ]
+
+
+async def test_command_backend_guards_leading_dash_in_bare_text_argument(tmp_path):
+    backend = synth_backend(tmp_path)
+    await backend.synthesize("-x marks the spot", "en", tmp_path / "a.wav")
+    assert synth_calls(tmp_path) == [" -x marks the spot"]
+
+
+async def test_command_backend_keeps_dash_in_embedded_or_stdin_text(tmp_path):
+    log = str(tmp_path / "synth.log")
+    embedded = CommandBackend(py(SYNTH, log, "{wav}", "--text={text}"))
+    await embedded.synthesize("-x", "en", tmp_path / "a.wav")
+    await synth_backend(tmp_path, stdin=True).synthesize("-y", "en", tmp_path / "b.wav")
+    assert synth_calls(tmp_path) == ["--text=-x", "-y"]
+
+
 def test_clean_text():
     assert tts.clean_text("  hello\n\tthere\x07 ") == "hello there"
     assert len(tts.clean_text("a" * 5000)) == tts.MAX_TEXT

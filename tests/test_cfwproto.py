@@ -279,7 +279,10 @@ def test_gesture_table() -> None:
     glasses.on_tap(got.append)
     for side, code in (("R", 1), ("L", 1), ("L", 2), ("R", 3), ("R", 4)):
         glasses._on_unsolicited(side, bytes([0xF0, 0x32, 0, 0, code, 1, 0]))
-    assert got == ["ok", "right", "back", "down"]
+    assert got == ["right", "left", "back", "down"]  # a single tap never speaks
+    got.clear()
+    glasses._on_unsolicited("R", bytes([0xF0, 0x32, 0, 0, 2, 1, 0]))
+    assert got == ["ok"]  # speaking needs a double tap on the right arm
 
 
 def test_choose_pair() -> None:
@@ -297,3 +300,24 @@ def test_choose_pair() -> None:
     assert choose_pair(seen, None) == {"L": "dL7", "R": "dR7", "channel": "7"}
     assert choose_pair(seen, "9")["R"] == "dR9"
     assert choose_pair(seen, "3") is None
+
+
+def test_several_channels_refuses_a_crowded_room() -> None:
+    from oneletter.glasses.g1cfw import several_channels
+
+    one = {"a": (None, "Even G1_47_L_1133BC", -50), "b": (None, "Even G1_47_R_5B27D2", -52)}
+    assert several_channels(one) == []
+    crowded = {**one, "c": (None, "Even G1_12_L_A0B1C2", -80)}
+    assert several_channels(crowded) == ["12", "47"]
+    assert several_channels({}) == []
+
+
+def test_make_glasses_builds_the_glassly_driver() -> None:
+    from oneletter.config import from_dict
+    from oneletter.glasses import make_glasses
+    from oneletter.glasses.g1cfw import G1Cfw
+
+    cfg = from_dict({"glasses": {"driver": "g1cfw", "channel": "47", "force_panel": True}}).glasses
+    g = make_glasses(cfg)
+    assert isinstance(g, G1Cfw)
+    assert g.channel == "47"

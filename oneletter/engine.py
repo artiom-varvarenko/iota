@@ -27,6 +27,9 @@ TWO_LETTER_WORDS = frozenset(
 )
 ALT_SAMPLES = 8  # one wave on the 8-slot llama-server; 12 needed two waves
 ALT_TEMPERATURE = 1.0
+ALT_TIMEOUT = 2.0  # seconds; the user is waiting with the chips open, and a normal sample takes 1.3-1.6 s
+ALT_ENOUGH = 5  # return once this many samples are in; the rest are cancelled
+ALT_MIN_COUNT = 2  # a model word not in a word list must come back this often ("oalted" came once)
 MAX_OPTION_CHARS = 60
 MAX_OPTION_WORDS = 7
 MAX_OPTIONS = 5
@@ -134,11 +137,14 @@ class SuggestionEngine:
                         grammar=grammar,
                         temperature=ALT_TEMPERATURE,
                         seed=100 + i,
-                        max_tokens=12 + 6 * text.MAX_TOKENS,
+                        # About 4 tokens a word: a sample pushed off its favourite word can run on without
+                        # a space ("amultigrainowl..."); this ends it early instead of at the timeout.
+                        max_tokens=4 + 4 * len(asked),
                     )  # fmt: skip
                     for i in range(ALT_SAMPLES)
                 ]
-                for answer in await _gather_within(calls, self._cfg.sentence.timeout):
+                timeout = min(self._cfg.sentence.timeout, ALT_TIMEOUT)
+                for answer in await _gather_within(calls, timeout, enough=ALT_ENOUGH):
                     got = text.normalise(answer)
                     if len(got) == len(asked) and got[:index] == words[:index] and text.matches(asked, got):
                         w = got[index]
@@ -146,13 +152,28 @@ class SuggestionEngine:
                         # often a fragment ("ou"), so keep only real two-letter words.
                         if len(w) > 2 or w in TWO_LETTER_WORDS:
                             counts[w] += 1
-        ranked = [w for w, _ in counts.most_common() if w != current]
+        # A word the model gave only once is often a non-word ("oalted", "amlaki"); keep it only when it is
+        # a known word: in the common-word list or in a sentence this user has said before.
+        known = self._known_words() if counts else set()
+        ranked = [w for w, n in counts.most_common() if w != current and (n >= ALT_MIN_COUNT or w in known)]
         if len(ranked) < k:
             # Fill from the user's own sentences and then common words, so the row is never empty.
             for extra in self._phrase_words(asked, index) + WORDS.get(current[0], []):
-                if extra != current and extra not in ranked and extra.startswith(current[0]):
+                # One-letter words ("a", "i", "x") are left out: in `typed` a one-character token is a
+                # letter again, so choosing one would change nothing.
+                fits = len(extra) > 1 and extra.startswith(current[0])
+                if fits and extra != current and extra not in ranked:
                     ranked.append(extra)
         return ranked[:k]
+
+    def _known_words(self) -> set[str]:
+        known = {w for ws in WORDS.values() for w in ws}
+        try:
+            for words, _ in self._phrases.top(limit=500):
+                known.update(words)
+        except Exception:
+            log.exception("phrase store failed")
+        return known
 
     def _phrase_words(self, tokens: list[str], index: int) -> list[str]:
         try:
@@ -190,16 +211,29 @@ class SuggestionEngine:
         return rule_buttons(heard)
 
 
-async def _gather_within(calls: list[Awaitable[str]], timeout: float) -> list[str]:
+async def _gather_within(calls: list[Awaitable[str]], timeout: float, enough: int | None = None) -> list[str]:
     """Run all calls at once under one total timeout. Returns the answers in call order, with "" for a call
-    that failed or did not finish; never raises except on cancellation."""
+    that failed or did not finish; never raises except on cancellation. With `enough`, returns as soon as that
+    many calls have finished and cancels the rest."""
     tasks = [asyncio.ensure_future(c) for c in calls]
     try:
-        await asyncio.wait(tasks, timeout=timeout)
+        if enough is None or enough >= len(tasks):
+            await asyncio.wait(tasks, timeout=timeout)
+        else:
+            loop = asyncio.get_running_loop()
+            deadline = loop.time() + timeout
+            pending = set(tasks)
+            while pending and len(tasks) - len(pending) < enough:
+                left = deadline - loop.time()
+                if left <= 0:
+                    break
+                _, pending = await asyncio.wait(pending, timeout=left, return_when=asyncio.FIRST_COMPLETED)
     finally:
         for t in tasks:
             if not t.done():
                 t.cancel()
+        # Collect the cancelled calls, so none is left with an exception nobody retrieved.
+        await asyncio.gather(*tasks, return_exceptions=True)
     answers: list[str] = []
     late = 0
     for t in tasks:
@@ -213,7 +247,8 @@ async def _gather_within(calls: list[Awaitable[str]], timeout: float) -> list[st
             result = t.result()
             answers.append(result if isinstance(result, str) else "")
     if late:
-        log.info("%d of %d model calls did not finish within %.1f s", late, len(tasks), timeout)
+        why = f"within {timeout:.1f} s" + ("" if enough is None else f" or before {enough} did")
+        log.info("%d of %d model calls did not finish %s", late, len(tasks), why)
     return answers
 
 
@@ -339,6 +374,8 @@ _RIGHT_LEAD = [
     ("would", "you", "prefer", "to"), ("would", "you", "rather", "i"), ("prefer", "to"), ("to",),
 ]  # fmt: skip
 _TOKEN = re.compile(r"[a-z0-9']+|[,.?!;:]")
+_OR_NUMBER = {("or", "two"), ("or", "three")}
+_NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"}
 
 
 def _tokenise(heard: str) -> list[str]:
@@ -421,6 +458,9 @@ def _or_positions(toks: list[str]) -> list[int]:
         n = len(phrase)
         for i in range(len(toks) - n + 1):
             if tuple(toks[i : i + n]) == phrase:
+                # "an hour or two" is not a choice, "one or two" is.
+                if phrase in _OR_NUMBER and i > 0 and (toks[i - 1] in _NUMBER_WORDS or toks[i - 1].isdigit()):
+                    continue
                 masked.update(range(i, i + n))
     return [i for i, t in enumerate(toks) if t == "or" and i not in masked]
 
@@ -460,7 +500,16 @@ def _left_option(toks: list[str], right: list[str], verb_mode: bool) -> list[str
             if words[i] in _STEM_END:
                 return _strip_trailing(words[i + 1 :]) or words[-1:]
         return _strip_trailing(words)
+    full = words
     words = _strip_trailing(words)
+    left = _noun_phrase(words, right)
+    # "go now or later": stripping "now" left only the stem, so the stripped words are the alternative.
+    if (not left or set(left) <= _STEM_END) and len(words) < len(full):
+        return full[len(words) :]
+    return left
+
+
+def _noun_phrase(words: list[str], right: list[str]) -> list[str]:
     # A noun phrase: back to the nearest determiner or stem word, if it is close; else as long as the right.
     limit = max(1, len(right)) + 1
     for back in range(1, min(len(words), limit) + 1):
@@ -470,7 +519,9 @@ def _left_option(toks: list[str], right: list[str], verb_mode: bool) -> list[str
     return words[-max(1, len(right)) :]
 
 
+# Discourse words that are also real one-word options ("left or right", "now or later").
 _NOT_AN_OPTION = _STEM_END | _DISCOURSE | _AUX | _PRONOUNS | _WH | {"are", "please"}
+_NOT_AN_OPTION -= {"right", "now", "then"}
 
 
 def _choice(toks: list[str], at: int) -> list[str] | None:

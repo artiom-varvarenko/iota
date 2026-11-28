@@ -18,6 +18,8 @@ dist/
 *.sqlite-journal
 *.db
 config.toml
+*.log
+nohup.out
 
 # Model files and audio
 *.gguf

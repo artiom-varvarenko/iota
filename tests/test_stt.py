@@ -266,6 +266,34 @@ async def test_listener_end_to_end_with_fake_commands(tmp_path: Path) -> None:
     assert results[0].transcribe_seconds > 0
 
 
+async def test_listener_keeps_heard_words_out_of_the_default_log(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    import logging
+    import time
+
+    from oneletter.stt import Utterance
+
+    transcribe = _script(tmp_path, "tr.py", "print('The biopsy came back positive.')")
+
+    async def on_utterance(text: str) -> None:
+        pass
+
+    listener = Listener(_cfg(["true"], [transcribe, "{wav}"]), on_utterance)
+    utt = Utterance(
+        pcm=tone(1.0), seconds=1.0, speech_seconds=1.0, peak=8000.0, floor=30.0, cut=False, quiet=False
+    )
+    with caplog.at_level(logging.INFO, logger="oneletter.stt"):
+        result = await listener.handle(utt, time.monotonic())
+    assert result.text is not None and "biopsy" in result.text
+    assert "biopsy" not in caplog.text
+    assert "heard 30 characters" in caplog.text
+    caplog.clear()
+    with caplog.at_level(logging.DEBUG, logger="oneletter.stt"):
+        await listener.handle(utt, time.monotonic())
+    assert "biopsy" in caplog.text  # visible with --verbose only
+
+
 async def test_listener_accepts_stt_section_and_stops_on_missing_command(tmp_path: Path) -> None:
     cfg = _cfg([str(tmp_path / "no-such-recorder")], ["true", "{wav}"])
 

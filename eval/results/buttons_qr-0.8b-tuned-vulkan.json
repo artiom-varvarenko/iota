@@ -1,0 +1,3959 @@
+{
+ "rows": 346,
+ "tables": [
+  {
+   "name": "built-in rules",
+   "rows": 346,
+   "kind_right": 336,
+   "exact": 287,
+   "unusable": 0,
+   "per_kind": {
+    "yes_no": [
+     138,
+     137,
+     137
+    ],
+    "choice": [
+     112,
+     104,
+     55
+    ],
+    "open": [
+     96,
+     95,
+     95
+    ]
+   }
+  },
+  {
+   "name": "tuned Qwen3.5-0.8B, fae7eb3c (llama.cpp Vulkan, JSON mode)",
+   "rows": 346,
+   "kind_right": 341,
+   "exact": 327,
+   "unusable": 2,
+   "per_kind": {
+    "yes_no": [
+     138,
+     136,
+     136
+    ],
+    "choice": [
+     112,
+     110,
+     96
+    ],
+    "open": [
+     96,
+     95,
+     95
+    ]
+   }
+  },
+  {
+   "name": "tuned 0.8B, rules where unusable (what the app does)",
+   "rows": 346,
+   "kind_right": 343,
+   "exact": 328,
+   "unusable": 0,
+   "per_kind": {
+    "yes_no": [
+     138,
+     136,
+     136
+    ],
+    "choice": [
+     112,
+     112,
+     97
+    ],
+    "open": [
+     96,
+     95,
+     95
+    ]
+   }
+  }
+ ],
+ "median_seconds": 0.14407505599956494,
+ "rows_detail": [
+  {
+   "heard": "Look who finally decided to join us for breakfast this morning.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.401
+  },
+  {
+   "heard": "Good morning, sleepyhead, the coffee's getting cold waiting for you.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.138
+  },
+  {
+   "heard": "I see someone ate all the biscuits again and left me the empty tin.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.126
+  },
+  {
+   "heard": "You didn't want whipped cream on your hot chocolate, did you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.152
+  },
+  {
+   "heard": "The table by the window is free, isn't it?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.15
+  },
+  {
+   "heard": "You're not ready to order dessert yet, are you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "You don't need a receipt for the bill, do you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.15
+  },
+  {
+   "heard": "can I get you anything from the kitchen",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.148
+  },
+  {
+   "heard": "quick press the button I need a nurse in here immediately",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "would it be okay if I moved your wheelchair closer to the window",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "where does it hurt the most right now",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "how is the pain today compared to yesterday",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "when did you last need the toilet",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "why do you want to change position in bed",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Grandma, can you help me build this Lego castle?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Would you like to come to my school play on Friday?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Is it okay if I read you my new story before bed?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Grandpa, do you want to see the drawing I made for you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "What, um, what would you like for dinner tonight?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.112
+  },
+  {
+   "heard": "So, where, where did you put the remote control?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "How, uh, how are you feeling this morning, love?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.112
+  },
+  {
+   "heard": "When do you, when do you want me to run you that bath?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "I was thinking, um, we could do the the appointment on Tuesday morning or maybe Wednesday afternoon instead.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tuesday morning",
+     "wednesday afternoon"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tuesday morning\", \"wednesday afternoon\"]}",
+   "seconds": 0.165
+  },
+  {
+   "heard": "So for the the dentist visit, we could go next week or, uh, push it to the week after, whatever suits you.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "next week",
+     "week after"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"next week\", \"week after\"]}",
+   "seconds": 0.211
+  },
+  {
+   "heard": "Your physio can be at nine in the morning or, um, two in the afternoon, so just, you know, whichever you prefer.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "nine in the morning",
+     "two in the afternoon"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"nine in the morning\", \"two in the afternoon\"]}",
+   "seconds": 0.183
+  },
+  {
+   "heard": "We could we could take the early train on Saturday or, uh, wait for the later one on Sunday, it's up to you really.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "early train on saturday",
+     "later one on sunday"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"take the early train on saturday\", \"wait for the later one on sunday\"]}",
+   "seconds": 0.219
+  },
+  {
+   "heard": "it looks like rain later so take your coat",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "good morning the sun is finally out today",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "the taxi will be here in ten minutes",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "its quite icy on the pavement outside so mind your step",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "what did you think of the match last night",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "which team do you follow",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "how did you find that new album I sent you",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.108
+  },
+  {
+   "heard": "why did you stop going to the pottery class",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Morning, love, I made you a cup of tea.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "I'm just popping out to the shop for a few minutes.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Your brother called while you were resting this afternoon.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.112
+  },
+  {
+   "heard": "Goodnight, sleep well, see you in the morning.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "Would you, um, would you like a small coffee or a large one?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "small coffee",
+     "large one"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"small coffee\", \"large one\"]}",
+   "seconds": 0.149
+  },
+  {
+   "heard": "So, do you want to, uh, sit inside or out on the terrace today?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit inside",
+     "out on the terrace"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit inside\", \"out on the terrace\"]}",
+   "seconds": 0.166
+  },
+  {
+   "heard": "For the, for the starter, shall I bring you soup or a salad?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "soup",
+     "salad"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"soup\", \"salad\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "you're not in any pain are you",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "it's time for your medication isn't it",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "doctor will be doing her rounds this morning won't she",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "you haven't already had breakfast have you",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Do you want to get off at the the next stop or the one after?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "next stop",
+     "one after"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"next stop\", \"one after\"]}",
+   "seconds": 0.15
+  },
+  {
+   "heard": "Shall I take the motorway or, um, the ring road to your place?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "motorway",
+     "ring road"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"motorway\", \"ring road\"]}",
+   "seconds": 0.15
+  },
+  {
+   "heard": "Are you going towards the the museum or the station, sorry, which way?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "museum",
+     "station"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"museum\", \"station\"]}",
+   "seconds": 0.137
+  },
+  {
+   "heard": "Would you rather sit upstairs on the bus or, er, stay down here?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit upstairs",
+     "stay down here"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"upstairs on the bus\", \"stay down here\"]}",
+   "seconds": 0.178
+  },
+  {
+   "heard": "So, um, do you wanna grab a pizza or, uh, maybe cook something at my place?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "grab a pizza",
+     "cook something at my place"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"grab a pizza\", \"cook something at my place\"]}",
+   "seconds": 0.18
+  },
+  {
+   "heard": "We could, we could watch the movie tonight or just, you know, binge the series instead.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "watch the movie",
+     "binge the series"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"watch the movie\", \"binge the series\"]}",
+   "seconds": 0.171
+  },
+  {
+   "heard": "Should we, um, take the bus or, like, walk to the beach?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "take the bus",
+     "walk to the beach"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"take the bus\", \"walk to the beach\"]}",
+   "seconds": 0.17
+  },
+  {
+   "heard": "I was thinking, uh, we could go hiking on Saturday or, or maybe just chill at the lake.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "go hiking",
+     "chill at the lake"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"go hiking\", \"chill at the lake\"]}",
+   "seconds": 0.173
+  },
+  {
+   "heard": "You're not feeling too tired today, are you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "You seem a bit worried about the appointment, don't you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "You're grateful for all the help this week, aren't you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "You don't miss your sister very much, do you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "the match finished two nil last night",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "good morning its lovely to see you today",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "that new song on the radio is really catchy",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "your knitting is coming along beautifully",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Did your grandson stay for an hour or so this afternoon?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "Can your granddaughter visit tomorrow, more or less around lunchtime?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Would you like me to read your grandchild a story for half an hour or so?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "Is your little one feeling better, more or less, since yesterday?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Hi, it's Mum, you're, you're feeling a bit better today, aren't you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "I was, um, I was thinking you don't need me to stay on the line while you eat, do you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "Sorry, the video keeps, keeps freezing, you can still hear me okay, can't you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "It's your uncle here, you haven't, um, you haven't already eaten all the biscuits, have you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "Are you feeling any pain in your legs right now?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Would you like me to turn you onto your side?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Are you warm enough with that blanket on?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Do you need to use the toilet before I leave?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "hi there im your new neighbour from next door, did you just move in",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.147
+  },
+  {
+   "heard": "sorry to bother you but is this your dog that got into my garden",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "excuse me do you know if the number twelve bus stops here",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.147
+  },
+  {
+   "heard": "should i fry the eggs or scramble them",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "fry the eggs",
+     "scramble them"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"fry the eggs\", \"scramble them\"]}",
+   "seconds": 0.178
+  },
+  {
+   "heard": "would you rather have toast or porridge for breakfast",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "toast",
+     "porridge"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"toast\", \"porridge\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "shall i bring you orange juice or would you prefer water",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "orange juice",
+     "water"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"orange juice\", \"water\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "morning lovely weather we're having today",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "hi there i don't think we've met before i'm from next door",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "alright then take care of yourself and have a good evening",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "they're saying it might rain later this afternoon",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "Hi Gran, I was thinking we could watch a film tonight or just catch up on the news.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "watch a film",
+     "catch up on the news"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"watch a film\", \"catch up on the news\"]}",
+   "seconds": 0.178
+  },
+  {
+   "heard": "It's your uncle on the phone, love, and he says we can visit on Saturday or wait until Sunday.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "visit on saturday",
+     "wait until sunday"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"visit on saturday\", \"wait until sunday\"]}",
+   "seconds": 0.173
+  },
+  {
+   "heard": "Your cousin can video call you this evening or tomorrow morning, whatever suits you best.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "this evening",
+     "tomorrow morning"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"this evening\", \"tomorrow morning\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "Mum says she can either send the photos by message or bring the album when she comes.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "send the photos by message",
+     "bring the album"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"send the photos by message\", \"bring the album when she comes\"]}",
+   "seconds": 0.199
+  },
+  {
+   "heard": "Would you rather I water your plants or bring in your post while you're away?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "water your plants",
+     "bring in your post"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"water your plants\", \"bring in your post\"]}",
+   "seconds": 0.172
+  },
+  {
+   "heard": "Do you want me to hold the door or press the lift button for you?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "hold the door",
+     "press the lift button"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"hold the door\", \"press the lift button\"]}",
+   "seconds": 0.171
+  },
+  {
+   "heard": "Shall I give you a hand carrying those bags, or would you rather wait for the next bus?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "give you a hand carrying those bags",
+     "wait for the next bus"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"give you a hand carrying those bags\", \"wait for the next bus\"]}",
+   "seconds": 0.205
+  },
+  {
+   "heard": "Should we take the shortcut through the park or stick to the main road?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "take the shortcut through the park",
+     "stick to the main road"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"take the shortcut through the park\", \"stick to the main road\"]}",
+   "seconds": 0.199
+  },
+  {
+   "heard": "I could make you a sandwich or heat up some leftover pasta.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sandwich",
+     "leftover pasta"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"make you a sandwich\", \"heat up some leftover pasta\"]}",
+   "seconds": 0.186
+  },
+  {
+   "heard": "We can do your shower before breakfast or after your exercises.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "before breakfast",
+     "after your exercises"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"before breakfast\", \"after your exercises\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "You can sit in the armchair or stay in bed while I change the dressing.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit in the armchair",
+     "stay in bed"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit in the armchair\", \"stay in bed\"]}",
+   "seconds": 0.18
+  },
+  {
+   "heard": "I can brush your hair now or wait until the physiotherapist leaves.",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "brush your hair now",
+     "wait until the physiotherapist leaves"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"brush your hair now\", \"wait until the physiotherapist leaves\"]}",
+   "seconds": 0.204
+  },
+  {
+   "heard": "How would you like your hair cut today?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "Who should I make this transfer out to?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Where do you want the fringe to sit?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "When did you last update your address with us?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "Can I, um, get you a cup of coffee?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "Would you like some, some more rice with that?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Should I, uh, warm up the soup for you again?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Do you want me to, er, cut the sandwich into smaller pieces?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "are you the new neighbour from across the hall",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "do you know if this bus goes to the station",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "excuse me did you drop this scarf on the pavement",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "which stop do you need to get off at",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "where are you headed today",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.108
+  },
+  {
+   "heard": "how do i get to the station from here",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "what time does this bus reach the airport",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.108
+  },
+  {
+   "heard": "Do you want to watch the football match or the tennis final tonight?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "football match",
+     "tennis final"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"football match\", \"tennis final\"]}",
+   "seconds": 0.158
+  },
+  {
+   "heard": "Would you rather listen to jazz or classical music this evening?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "jazz",
+     "classical music"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"jazz\", \"classical music\"]}",
+   "seconds": 0.158
+  },
+  {
+   "heard": "Should we put on the news channel or a film before bed?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "news channel",
+     "film"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"news channel\", \"film\"]}",
+   "seconds": 0.149
+  },
+  {
+   "heard": "Would you like to do some painting or work on your model trains this afternoon?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "painting",
+     "model trains"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"painting\", \"model trains\"]}",
+   "seconds": 0.151
+  },
+  {
+   "heard": "Do you need to, um, do you need the toilet before I go?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Can I turn you onto your side, would that be more comfortable?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Would you like an extra blanket, are you feeling cold?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "do you want tea or coffee with your breakfast",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tea",
+     "coffee"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tea\", \"coffee\"]}",
+   "seconds": 0.137
+  },
+  {
+   "heard": "should i make you toast or porridge this morning",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "toast",
+     "porridge"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"toast\", \"porridge\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "would you prefer the tomato soup or the chicken sandwich for lunch",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tomato soup",
+     "chicken sandwich"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tomato soup\", \"chicken sandwich\"]}",
+   "seconds": 0.164
+  },
+  {
+   "heard": "do you want your water still or sparkling today",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "still",
+     "sparkling"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"still\", \"sparkling\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Would you like me to bring you a blanket from the cupboard?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Can I check your blood pressure now, Mrs. Allen?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Would you like some water with your medication this morning?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.152
+  },
+  {
+   "heard": "Do you mind if I pull the curtain around your bed for a moment?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Would you like to sit inside or out on the terrace?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit inside",
+     "out on the terrace"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit inside\", \"out on the terrace\"]}",
+   "seconds": 0.165
+  },
+  {
+   "heard": "Shall I bring you still water or sparkling water with your meal?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "still water",
+     "sparkling water"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"still water\", \"sparkling water\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "Do you want to pay by card or with cash today?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "pay by card",
+     "with cash"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"pay by card\", \"with cash\"]}",
+   "seconds": 0.156
+  },
+  {
+   "heard": "Would you prefer the chocolate cake or the lemon tart for dessert?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "chocolate cake",
+     "lemon tart"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"chocolate cake\", \"lemon tart\"]}",
+   "seconds": 0.164
+  },
+  {
+   "heard": "So, um, should I forward that email to the whole team?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Could you, could you stay a few minutes after the meeting for a quick chat?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "Do you want me to, uh, print out the slides before the presentation?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Right, so, shall we reschedule the client call to Friday?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "You don't want any layers cut in today, do you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "You're here to withdraw some cash, aren't you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "This parcel isn't going abroad, is it?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "You haven't already filled in this form, have you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "The soup is almost ready, just a few more minutes.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "Good morning, your coffee is nice and hot today.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "I baked some fresh bread this afternoon and it smells wonderful.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Dinner will be a little late because the oven is acting up.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "You don't want to watch the football match tonight, do you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "That new song on the radio is catchy, isn't it?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "You haven't already seen the news this morning, have you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "You're still enjoying your knitting hobby, aren't you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "would you like a bag for that or shall i put it in your basket",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "bag for that",
+     "put it in your basket"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"bag for that\", \"put it in your basket\"]}",
+   "seconds": 0.18
+  },
+  {
+   "heard": "do you want to pay by card or with cash today",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "pay by card",
+     "with cash"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"pay by card\", \"with cash\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "we have paracetamol or ibuprofen for the pain which do you need",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "paracetamol",
+     "ibuprofen"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"paracetamol\", \"ibuprofen\"]}",
+   "seconds": 0.165
+  },
+  {
+   "heard": "can i get you a blanket from the cupboard",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "would you like me to raise the head of the bed a bit",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.149
+  },
+  {
+   "heard": "is it okay if the doctor listens to your chest now",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "do you want another pillow behind your back love",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "what would you like for breakfast tomorrow",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "how do you usually take your coffee",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "where did you put the recipe book",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "why didnt you finish your dinner tonight",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.112
+  },
+  {
+   "heard": "Are you going to eat all of those biscuits yourself again?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Did you really beat my high score on the game last night?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Are you pretending you can't hear me so you don't have to help with the washing up?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Did you hide the last slice of pizza from your brother?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Hi Mum, it's Sarah. Can you stay on the line for a few more minutes?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "It's your cousin Tom on the video call. Would you like me to hold the phone closer so you can see the kids?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "Grandma, it's Daniel. Shall I call you back tomorrow morning instead?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Hi Dad, it's Emma on the phone. Do you want me to put your sister on now?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "would you like tea coffee or hot chocolate this morning",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tea",
+     "coffee",
+     "hot chocolate"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tea\", \"coffee\", \"hot chocolate\"]}",
+   "seconds": 0.165
+  },
+  {
+   "heard": "do you want to wash in the shower have a bath or just a sponge down today",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "wash in the shower",
+     "have a bath",
+     "just a sponge down"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"shower\", \"bath\", \"sponge down\"]}",
+   "seconds": 0.187
+  },
+  {
+   "heard": "shall we put on your cardigan the fleece or that thick jumper its a bit cold",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "cardigan",
+     "fleece",
+     "thick jumper"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"cardigan\", \"fleece\", \"thick jumper\"]}",
+   "seconds": 0.191
+  },
+  {
+   "heard": "would you rather have toast porridge or some fruit for breakfast love",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "toast",
+     "porridge",
+     "fruit"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"toast\", \"porridge\", \"fruit\"]}",
+   "seconds": 0.166
+  },
+  {
+   "heard": "So, um, how would you like your eggs this morning?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "What, uh, what table number are you sitting at, please?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Sorry, I\u2014 I mean, where would you like me to bring your food?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Um, right, when do you think you'll be ready to order your main?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Um, can Tommy stay with us for an hour or so while I run to the shops?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "So, do you want to, uh, want to watch the cartoons with your granddaughter this afternoon, more or less around three?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Would it be okay if, um, if my little boy sits here with you for a minute or two?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.147
+  },
+  {
+   "heard": "Can I, er, can I bring your grandson up to see you tomorrow, give or take around midday?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.147
+  },
+  {
+   "heard": "hi mum its me can you hear me okay",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "hey grandma its tom do you want me to call back later",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "its your sister here shall i put you on speaker so the kids can say hello",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.112
+  },
+  {
+   "heard": "hi dad can you see me on the video now is it working",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "so are you going to get up today or should I bring breakfast to your bed again",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "get up today",
+     "bring breakfast to your bed"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"get up today\", \"bring breakfast to your bed\"]}",
+   "seconds": 0.18
+  },
+  {
+   "heard": "are you watching the football later or are you still sulking about last week",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "watching the football later",
+     "sulking about last week"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"watching the football later\", \"still sulking about last week\"]}",
+   "seconds": 0.198
+  },
+  {
+   "heard": "should I tell everyone your terrible joke at dinner or keep it our little secret",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tell everyone your terrible joke at dinner",
+     "keep it our little secret"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tell everyone your terrible joke at dinner\", \"keep it our little secret\"]}",
+   "seconds": 0.206
+  },
+  {
+   "heard": "do you want the last slice of pizza or shall I let your brother have it and watch you cry",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "last slice of pizza",
+     "let your brother have it"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"last slice of pizza\", \"let your brother have it and watch you cry\"]}",
+   "seconds": 0.214
+  },
+  {
+   "heard": "would you like a bath now or after breakfast",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "bath now",
+     "after breakfast"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"bath now\", \"after breakfast\"]}",
+   "seconds": 0.159
+  },
+  {
+   "heard": "do you want to sit in the chair or stay in bed for a while",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit in the chair",
+     "stay in bed for a while"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit in the chair\", \"stay in bed\"]}",
+   "seconds": 0.176
+  },
+  {
+   "heard": "shall i make you tea or would you rather have coffee this morning",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tea",
+     "coffee"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tea\", \"coffee\"]}",
+   "seconds": 0.137
+  },
+  {
+   "heard": "Hey, good to see you again, it's been ages!",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "The weather has been absolutely lovely this week, hasn't it?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "I finally finished that series everyone kept talking about last night.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "Alright, take care of yourself and give me a call sometime soon.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.108
+  },
+  {
+   "heard": "we could have pasta or a stir fry tonight",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "pasta",
+     "stir fry"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"pasta\", \"stir fry\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "for breakfast i can make you porridge or scrambled eggs",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "porridge",
+     "scrambled eggs"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"porridge\", \"scrambled eggs\"]}",
+   "seconds": 0.166
+  },
+  {
+   "heard": "you can wash it down with orange juice or a glass of water",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "orange juice",
+     "glass of water"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"orange juice\", \"glass of water\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "the soup comes with white bread or a bread roll if you want",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "white bread",
+     "bread roll"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"white bread\", \"bread roll\"]}",
+   "seconds": 0.151
+  },
+  {
+   "heard": "do you want me to pass you the phone",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "should i turn the telly on for you",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "can i borrow your charger to top up my phone",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "would you like me to fetch the remote so you can change channels yourself",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "you're not still sulking about yesterday are you",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "oh so you think you're funnier than me do you",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "you didn't eat my chocolate again did you",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "you haven't forgotten whose turn it is to make the tea have you",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "are you feeling sad angry or just tired today",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sad",
+     "angry",
+     "just tired"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sad\", \"angry\", \"just tired\"]}",
+   "seconds": 0.171
+  },
+  {
+   "heard": "do you miss your mum your sister or your old friends most",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "mum",
+     "sister",
+     "old friends"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"mum\", \"sister\", \"old friends\"]}",
+   "seconds": 0.177
+  },
+  {
+   "heard": "would a hug a hand hold or a little chat make you feel better love",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "hug",
+     "hand hold",
+     "little chat"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"hug\", \"hand hold\", \"little chat\"]}",
+   "seconds": 0.178
+  },
+  {
+   "heard": "are you worried about the pain the test results or going home",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "pain",
+     "test results",
+     "going home"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"pain\", \"test results\", \"going home\"]}",
+   "seconds": 0.17
+  },
+  {
+   "heard": "Would you like to watch the football match this evening?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Can I turn the radio on for you while you eat?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Do you want me to record the news at ten for you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Would you like to listen to some jazz music this afternoon?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "shall we do your wash in the bath the shower or a bed bath today",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "bath",
+     "shower",
+     "bed bath"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"bath\", \"shower\", \"bed bath\"]}",
+   "seconds": 0.181
+  },
+  {
+   "heard": "do you want to sit in the chair stay in bed or go out to the garden for a bit",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit in the chair",
+     "stay in bed",
+     "go out to the garden"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit in the chair\", \"stay in bed\", \"go out to the garden\"]}",
+   "seconds": 0.219
+  },
+  {
+   "heard": "we have porridge toast or fruit for breakfast which one would you like",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "porridge",
+     "toast",
+     "fruit"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"porridge\", \"toast\", \"fruit\"]}",
+   "seconds": 0.167
+  },
+  {
+   "heard": "Would you like a trim today?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Can you confirm your address for the account update?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Do you need a receipt for this postage?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Is it okay if I take a bit off the back?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Good morning, we're ready for your haircut whenever you are.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.113
+  },
+  {
+   "heard": "Your account balance came through fine on the statement this month.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "The post office closes early today because of the holiday.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Take care now, and thanks for coming in to renew your passport.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "Hi Grandma, it's me \u2014 how are you feeling today?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.108
+  },
+  {
+   "heard": "I'm on the video call now \u2014 what have you been doing all morning?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "It's your cousin calling \u2014 where did you put the photo album I sent you?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Hello, it's Auntie Rose on the phone \u2014 why didn't you answer my call yesterday?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "we could go to the park on saturday or stay in and watch a film",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "go to the park",
+     "stay in and watch a film"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"go to the park\", \"stay in and watch a film\"]}",
+   "seconds": 0.191
+  },
+  {
+   "heard": "i can book the dentist for tuesday morning or thursday afternoon whichever suits you",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tuesday morning",
+     "thursday afternoon"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tuesday morning\", \"thursday afternoon\"]}",
+   "seconds": 0.165
+  },
+  {
+   "heard": "we can drive over on sunday or wait till next weekend if you prefer",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "drive over on sunday",
+     "wait till next weekend"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"drive over on sunday\", \"wait till next weekend\"]}",
+   "seconds": 0.182
+  },
+  {
+   "heard": "Do you want to, um, want to get washed now or after breakfast?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "get washed now",
+     "after breakfast"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"get washed now\", \"after breakfast\"]}",
+   "seconds": 0.158
+  },
+  {
+   "heard": "Shall I put your cardigan on or, er, your fleece this morning?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "cardigan",
+     "fleece"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"cardigan\", \"fleece\"]}",
+   "seconds": 0.158
+  },
+  {
+   "heard": "Would you like tea or, sorry, coffee with your toast?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tea",
+     "coffee"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tea\", \"coffee\"]}",
+   "seconds": 0.136
+  },
+  {
+   "heard": "Are you happy to have the bath or would you rather, you know, rather have a shower today?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "bath",
+     "shower"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"bath\", \"shower\"]}",
+   "seconds": 0.152
+  },
+  {
+   "heard": "how are you feeling this morning",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "whats worrying you today",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.108
+  },
+  {
+   "heard": "who did you want to thank for the flowers",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "why are you looking so sad right now",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Shall I help you into the shower or would you prefer a bed bath this morning?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "shower",
+     "bed bath"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"shower\", \"bed bath\"]}",
+   "seconds": 0.151
+  },
+  {
+   "heard": "Would you like your pills with water or should I mix them into some yoghurt?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "water",
+     "yoghurt"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"water\", \"yoghurt\"]}",
+   "seconds": 0.151
+  },
+  {
+   "heard": "Do you want to sit in the armchair or stay in bed while you eat breakfast?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit in the armchair",
+     "stay in bed"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit in the armchair\", \"stay in bed\"]}",
+   "seconds": 0.18
+  },
+  {
+   "heard": "Should I put on the warm jumper or the cardigan before we go outside?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "warm jumper",
+     "cardigan"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"warm jumper\", \"cardigan\"]}",
+   "seconds": 0.154
+  },
+  {
+   "heard": "should i call the doctor or take you to the hospital right now",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "call the doctor",
+     "take you to the hospital"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"call the doctor\", \"take you to the hospital\"]}",
+   "seconds": 0.177
+  },
+  {
+   "heard": "quick should i get the nurse or press the emergency button",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "get the nurse",
+     "press the emergency button"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"get the nurse\", \"press the emergency button\"]}",
+   "seconds": 0.171
+  },
+  {
+   "heard": "youre bleeding badly shall i grab a towel or call an ambulance",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "grab a towel",
+     "call an ambulance"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"grab a towel\", \"call an ambulance\"]}",
+   "seconds": 0.164
+  },
+  {
+   "heard": "hi there its lovely to see you today",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "dont worry ill be right here with you the whole time",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "thank you so much for being so patient with me this morning",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "you look a bit sad today is something weighing on your mind",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.108
+  },
+  {
+   "heard": "I'm making pasta for dinner tonight.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Good morning, sleepyhead, the coffee is ready.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Your sister called while you were resting earlier.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "I'll be heading to bed now, goodnight love.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "So, um, are you coming to the party on Saturday?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "I was, uh, I was thinking, do you want to grab a coffee later?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Did you, did you actually finish that series I told you about?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Hey, so, like, are you free to hang out tomorrow evening?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "You didn't take your tablets this morning, did you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "It's getting a bit chilly in here, isn't it?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Don't you want to watch the film with us tonight?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "You haven't seen where I left my glasses, have you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "so how was your weekend then",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.112
+  },
+  {
+   "heard": "where are you going on holiday this year",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "who was that you were talking to earlier",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "can i get you a cup of tea love",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "do you want to watch the news tonight",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "is it okay if i pop out to the shops for a bit",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Do you want to, uh, wait for the rain to stop or take the umbrella now?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "wait for the rain to stop",
+     "take the umbrella now"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"wait for the rain to stop\", \"take the umbrella\"]}",
+   "seconds": 0.188
+  },
+  {
+   "heard": "Should we, should we take the bus into town or just walk there?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "take the bus into town",
+     "just walk there"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"take the bus\", \"walk there\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "Would you rather sit in the garden or, um, go for a little stroll by the river?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit in the garden",
+     "go for a little stroll by the river"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit in the garden\", \"go for a little stroll by the river\"]}",
+   "seconds": 0.206
+  },
+  {
+   "heard": "It looks a bit cloudy, so do you want your warm coat or just the light jacket?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "warm coat",
+     "light jacket"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"warm coat\", \"light jacket\"]}",
+   "seconds": 0.153
+  },
+  {
+   "heard": "So, do you, do you live around here?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "I'm, well, I'm your new neighbour from upstairs \u2014 did you get my note?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "Um, sorry, is this seat taken?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Would you like a bath this morning or a shower instead?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "bath",
+     "shower"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"bath\", \"shower\"]}",
+   "seconds": 0.155
+  },
+  {
+   "heard": "Do you want to get dressed now or after breakfast?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "get dressed now",
+     "after breakfast"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"get dressed now\", \"after breakfast\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "Should we sit in the armchair or would you rather go back to bed?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit in the armchair",
+     "go back to bed"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit in the armchair\", \"go back to bed\"]}",
+   "seconds": 0.191
+  },
+  {
+   "heard": "Would you like your tablets with water or with some juice?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "water",
+     "juice"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"water\", \"juice\"]}",
+   "seconds": 0.147
+  },
+  {
+   "heard": "so are you going to actually get up today or shall i bring breakfast to your bed again your majesty",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "actually get up today",
+     "bring breakfast to your bed"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"get up today\", \"bring breakfast to your bed\"]}",
+   "seconds": 0.185
+  },
+  {
+   "heard": "right you lazy thing shall we do the dishes now or are we leaving them for the dish fairy again",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "do the dishes now",
+     "leaving them for the dish fairy"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"dishes now\", \"leaving them for the dish fairy\"]}",
+   "seconds": 0.194
+  },
+  {
+   "heard": "Would you like some scrambled eggs for breakfast?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Can I get you a glass of water?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Do you want me to add more salt to the soup?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Should I warm up the leftover pasta from last night?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "I was, I was just saying that the news today was really quite shocking.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.111
+  },
+  {
+   "heard": "Oh, hi! Um, I've been, er, listening to that new album all morning.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "Right, well, they said, they said the documentary on telly tonight is about old trains.",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "good morning welcome to rose garden cafe",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "your latte will be ready in just a few minutes",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "here is your bill whenever you are ready to pay",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "thanks for coming in today hope to see you again soon",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Would you like me to cut it short or just trim the ends today?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "cut it short",
+     "trim the ends"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"cut it short\", \"just trim the ends\"]}",
+   "seconds": 0.172
+  },
+  {
+   "heard": "Should I pay this into your current account or your savings account?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "current account",
+     "savings account"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"current account\", \"savings account\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "Do you want to send it first class or second class?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "first class",
+     "second class"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"first class\", \"second class\"]}",
+   "seconds": 0.15
+  },
+  {
+   "heard": "I can book you a morning appointment or an afternoon one, which suits you better?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "morning appointment",
+     "afternoon one"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"morning appointment\", \"afternoon one\"]}",
+   "seconds": 0.166
+  },
+  {
+   "heard": "good morning mrs patel the doctor will be round to see you shortly",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "its lovely to see you sitting up today you look much better",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "im just going to check your blood pressure now it will only take a moment",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "alright then take care of yourself and i hope you feel better soon goodbye",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "Are you getting off at the next stop, the one after, or the terminal?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "next stop",
+     "one after",
+     "terminal"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"next stop\", \"one after\", \"terminal\"]}",
+   "seconds": 0.172
+  },
+  {
+   "heard": "Would you like to pay by card, cash, or the app?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "card",
+     "cash",
+     "app"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"card\", \"cash\", \"app\"]}",
+   "seconds": 0.157
+  },
+  {
+   "heard": "To get there, do you want to take the bus, the tram, or walk?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "bus",
+     "tram",
+     "walk"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"bus\", \"tram\", \"walk\"]}",
+   "seconds": 0.159
+  },
+  {
+   "heard": "Should I drop you at the main entrance, the side gate, or the car park?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "main entrance",
+     "side gate",
+     "car park"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"main entrance\", \"side gate\", \"car park\"]}",
+   "seconds": 0.179
+  },
+  {
+   "heard": "How is the weather looking out there today?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Where would you like to go for your walk this afternoon?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "What time do you want to head outside before the rain starts?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "Who is picking you up for your appointment tomorrow morning?",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.11
+  },
+  {
+   "heard": "shall i make you a ham sandwich or a cheese toastie for lunch",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "ham sandwich",
+     "cheese toastie"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"ham sandwich\", \"cheese toastie\"]}",
+   "seconds": 0.164
+  },
+  {
+   "heard": "would you rather have orange juice or water with that",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "orange juice",
+     "water"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"orange juice\", \"water\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "You didn't get a chance to, um, review the slides before the meeting, did you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "It's, it's not your turn to present the quarterly numbers, is it?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "So, uh, you haven't already booked the conference room for Thursday, have you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "We're, we're not expecting the client to join the call until three, are we?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "Can you manage a few sips of water, just a mouthful or two?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Would you like me to stay with you for the procedure, more or less the whole time?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Do you want me to um turn you onto your side or help you sit up a bit?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "turn you onto your side",
+     "help you sit up a bit"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"turn you onto your side\", \"help you sit up a bit\"]}",
+   "seconds": 0.205
+  },
+  {
+   "heard": "Is the pain worse in your um in your shoulder or mainly in your back today?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "shoulder",
+     "back"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"shoulder\", \"back\"]}",
+   "seconds": 0.146
+  },
+  {
+   "heard": "Do you need to use the bedpan or shall I, er, take you to the bathroom instead?",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "use the bedpan",
+     "take you to the bathroom"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"bedpan\", \"take you to the bathroom\"]}",
+   "seconds": 0.173
+  },
+  {
+   "heard": "are you in any pain or discomfort right now",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.142
+  },
+  {
+   "heard": "do you need to use the toilet more or less straight away",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "would you like me to turn you in the bed in an hour or so",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "are you feeling too cold in here more or less all the time",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Can you join the meeting in an hour or so?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Would you like me to forward the client email, more or less right away?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Do you have time for a quick standup chat, an hour or so before lunch?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Should I book the conference room for the team sync, more or less at three?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "do you want your appointment on tuesday or thursday this week",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "tuesday",
+     "thursday"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"tuesday\", \"thursday\"]}",
+   "seconds": 0.152
+  },
+  {
+   "heard": "should we book the morning slot or the afternoon one",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "morning slot",
+     "afternoon one"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"morning slot\", \"afternoon one\"]}",
+   "seconds": 0.167
+  },
+  {
+   "heard": "would you rather see the doctor before lunch or after work",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "before lunch",
+     "after work"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"before lunch\", \"after work\"]}",
+   "seconds": 0.152
+  },
+  {
+   "heard": "do you want me to drop you off at the clinic or wait until saturday",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "drop you off at the clinic",
+     "wait until saturday"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"drop you off at the clinic\", \"wait until saturday\"]}",
+   "seconds": 0.193
+  },
+  {
+   "heard": "are you in any pain right now",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "do you need to use the toilet",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "are you feeling too cold in here",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.148
+  },
+  {
+   "heard": "would you like me to roll you onto your side",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.15
+  },
+  {
+   "heard": "You're the new family in number twelve, aren't you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "Excuse me, you didn't happen to drop this scarf, did you?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.15
+  },
+  {
+   "heard": "We haven't met before, have we?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.143
+  },
+  {
+   "heard": "Do you want to come over for pizza tonight?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Can I borrow your charger for a bit?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Should I save you a seat at the game?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "Would you like the last slice of cake?",
+   "want": {
+    "kind": "yes_no",
+    "options": [
+     "yes",
+     "no"
+    ]
+   },
+   "raw": "{\"kind\": \"yes_no\", \"options\": [\"yes\", \"no\"]}",
+   "seconds": 0.145
+  },
+  {
+   "heard": "do you want to sit up a bit or lie back down",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "sit up a bit",
+     "lie back down"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"sit up a bit\", \"lie back down\"]}",
+   "seconds": 0.173
+  },
+  {
+   "heard": "should i fetch a hot water bottle or get you another blanket",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "hot water bottle",
+     "another blanket"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"fetch a hot water bottle\", \"get you another blanket\"]}",
+   "seconds": 0.186
+  },
+  {
+   "heard": "is it your back hurting or your shoulder this morning",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "back",
+     "shoulder"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"back\", \"shoulder\"]}",
+   "seconds": 0.144
+  },
+  {
+   "heard": "would you rather use the commode or shall i help you to the bathroom",
+   "want": {
+    "kind": "choice",
+    "options": [
+     "use the commode",
+     "help you to the bathroom"
+    ]
+   },
+   "raw": "{\"kind\": \"choice\", \"options\": [\"use the commode\", \"help you to the bathroom\"]}",
+   "seconds": 0.186
+  },
+  {
+   "heard": "how was your weekend",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  },
+  {
+   "heard": "who was that guy you were talking to at the party",
+   "want": {
+    "kind": "open",
+    "options": []
+   },
+   "raw": "{\"kind\": \"open\", \"options\": []}",
+   "seconds": 0.109
+  }
+ ]
+}

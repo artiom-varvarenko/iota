@@ -10,7 +10,9 @@ lan = false                 # true = let the phone connect over the local networ
 path = "~/.local/share/oneletter/phrases.sqlite"   # the user's own sentences
 
 [sentence]
-base_url = "http://127.0.0.1:8081/v1"   # local OpenAI-compatible model server (llama.cpp)
+# Tuned Qwen3.5-4B on the GPU (models/runtime/serve_gpu.sh <runtime dir> 4b). The tuned 2B on the CPU
+# (models/runtime/serve.sh, port 8081) is the fallback: change the port to 8081 to use it.
+base_url = "http://127.0.0.1:8083/v1"   # local OpenAI-compatible model server (llama.cpp)
 model = "initials-expand"
 contract = "models/initials-expand/job_description.json"
 samples = 6                 # sampled completions on top of the greedy one
@@ -19,16 +21,16 @@ timeout = 4.0               # seconds
 enabled = true
 
 [buttons]
-# Answer buttons. Measured on the 346-row test set (eval/results/buttons_*.md): the untouched qwen3.5:4b
-# from Ollama, with the rules for its few unusable answers, got 83.2% exact; the built-in rules alone 82.9%
-# (rules tuned on this same set). The model is much better on choices (60.7% vs 49.1% exact), so it is on
-# here. With enabled = false, or when Ollama does not answer within the timeout, the rules are used.
-base_url = "http://127.0.0.1:11434/v1"   # Ollama on this machine
-model = "qwen3.5:4b"
+# Answer buttons from the tuned Qwen3.5-0.8B (distil labs adapter fae7eb3c), started with
+# models/runtime/serve_gpu.sh <runtime> buttons. Measured on the 346-row test set
+# (eval/results/buttons_qr-0.8b-tuned-vulkan.md): 94.8% exact with the rules for its unusable answers,
+# against 82.9% for the built-in rules alone. With enabled = false, or when the server does not answer
+# within the timeout, the rules are used.
+base_url = "http://127.0.0.1:8082/v1"   # llama.cpp server, alias quick-replies
+model = "quick-replies"
 contract = "models/quick-replies/job_description.json"
 timeout = 3.0
 enabled = true
-reasoning_effort = "none"   # Ollama: no thinking, answer at once
 
 [stt]
 enabled = false
@@ -45,10 +47,13 @@ play = ["pw-play", "{wav}"]
 cache = "~/.cache/oneletter/tts"
 
 [glasses]
-driver = "sim"              # "sim" or "g1"
+driver = "sim"              # "sim", "g1" (stock firmware) or "g1cfw" (Glassly firmware)
 width = 38
 lines = 5
-channel = ""                # G1 only: the number in the arm names "Even G1_<channel>_L_..."; empty = first pair
+channel = ""                # g1 and g1cfw: the number in the arm names "Even G1_<channel>_L_..."
+                            # empty = the only pair in range; refused if several are seen
+force_panel = false         # g1cfw: draw even when the glasses are not worn
+head = false                # g1cfw: head gestures
 
 [remote]
 evdev_name = ""             # substring of the input device name; empty = off

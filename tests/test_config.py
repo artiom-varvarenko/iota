@@ -10,7 +10,10 @@ def test_example_config_loads() -> None:
     cfg = config.load(str(config.REPO_ROOT / "config.example.toml"))
     assert cfg.tts.backend == "phonon"
     assert cfg.buttons.enabled is True
-    assert cfg.buttons.reasoning_effort == "none"
+    # The tuned 0.8B answer-buttons model on llama.cpp (spec section 10), not Ollama's untouched 4B.
+    assert cfg.buttons.base_url == "http://127.0.0.1:8082/v1"
+    assert cfg.buttons.model == "quick-replies"
+    assert cfg.buttons.reasoning_effort == ""
 
 
 def test_defaults_keep_rules_and_espeak() -> None:
@@ -43,3 +46,16 @@ def test_glasses_channel_reaches_the_g1_driver() -> None:
     cfg = config.from_dict({"glasses": {"driver": "g1", "channel": "47"}})
     assert make_glasses(cfg.glasses).channel == "47"
     assert make_glasses(config.load(None).glasses).__class__.__name__ == "SimGlasses"
+
+
+def test_glassly_driver_and_its_keys_load() -> None:
+    cfg = config.from_dict({"glasses": {"driver": "g1cfw", "force_panel": True, "head": True}})
+    assert cfg.glasses.driver == "g1cfw"
+    assert cfg.glasses.force_panel is True
+    assert cfg.glasses.head is True
+    defaults = config.load(None).glasses
+    assert defaults.force_panel is False and defaults.head is False
+    with pytest.raises(ValueError):
+        config.from_dict({"glasses": {"driver": "g2"}})
+    with pytest.raises(ValueError):
+        config.from_dict({"glasses": {"head": "yes"}})

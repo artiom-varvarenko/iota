@@ -79,13 +79,13 @@ function drawHeader(state) {
   const off = $("badge-offline");
   const offline = state.services ? state.services.offline : undefined;
   if (offline === true) {
-    off.textContent = "Offline: no internet";
+    off.textContent = "Local only: nothing leaves this laptop";
     off.className = "badge badge-offline";
   } else if (offline === false) {
-    off.textContent = "Internet is on";
+    off.textContent = "A model server is not on this laptop";
     off.className = "badge badge-warn";
   } else {
-    off.textContent = "Internet: not checked";
+    off.textContent = "Local only: not checked";
     off.className = "badge";
   }
 }
@@ -225,13 +225,91 @@ function drawQuick(state) {
   replace($("quick"), ...items);
 }
 
+const DRIVER_NAMES = {
+  g1: "Even Realities G1 (stock firmware)",
+  g1cfw: "Even Realities G1 (Glassly firmware)",
+  sim: "simulator",
+};
+const GLASS_GREEN = "#39ff6a";
+
+function sceneNum(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+// Draws the 640 x 200 draw list from oneletter/glasses/scene.py: text, rounded outlines, grey fills.
+function drawScene(canvas, scene) {
+  const ctx = canvas.getContext && canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, 640, 200);
+  for (const item of scene) {
+    if (!item || typeof item !== "object") continue;
+    const x = sceneNum(item.x), y = sceneNum(item.y), w = sceneNum(item.w), hh = sceneNum(item.h);
+    if (item.t === "fill") {
+      const level = Math.max(0, Math.min(15, sceneNum(item.level)));
+      ctx.fillStyle = `rgba(57, 255, 106, ${level / 15})`;
+      ctx.fillRect(x, y, w, hh);
+    } else if (item.t === "rect") {
+      const r = Math.max(0, Math.min(sceneNum(item.r), w / 2, hh / 2));
+      const stroke = Math.max(1, sceneNum(item.stroke, 1));
+      ctx.strokeStyle = GLASS_GREEN;
+      ctx.lineWidth = stroke;
+      ctx.beginPath();
+      const i = stroke / 2;
+      if (ctx.roundRect) ctx.roundRect(x + i, y + i, w - stroke, hh - stroke, r);
+      else ctx.rect(x + i, y + i, w - stroke, hh - stroke);
+      ctx.stroke();
+    } else if (item.t === "text") {
+      drawSceneText(ctx, x, y, w, hh, String(item.text || ""), Math.max(1, sceneNum(item.lines, 1)));
+    }
+  }
+}
+
+function drawSceneText(ctx, x, y, w, hh, str, maxLines) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, hh);
+  ctx.clip();
+  ctx.fillStyle = GLASS_GREEN;
+  ctx.font = "20px system-ui, sans-serif";
+  ctx.textBaseline = "top";
+  // Wrap at the box, like the firmware: 27 px line pitch.
+  const out = [];
+  let line = "";
+  for (const word of str.split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > w) {
+      out.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) out.push(line);
+  out.slice(0, maxLines).forEach((l, i) => ctx.fillText(l, x, y + 3 + i * 27));
+  ctx.restore();
+}
+
 function drawGlasses(state) {
   const g = state.glasses || {};
-  const name = g.driver === "g1" ? "Even Realities G1" : "simulator";
+  const name = DRIVER_NAMES[g.driver] || "simulator";
   $("glasses-status").textContent = `${name}, ${g.connected ? "connected" : "not connected"}`;
+  const scene = arr(g.scene);
+  const canvas = $("glasses-canvas");
+  const box = $("glasses-lines");
+  if (canvas && scene.length) {
+    canvas.hidden = false;
+    box.hidden = true;
+    drawScene(canvas, scene);
+    return;
+  }
+  if (canvas) canvas.hidden = true;
+  box.hidden = false;
   const lines = arr(g.lines).map((l) => h("div", "g-line", String(l)));
   if (!lines.length) lines.push(h("div", "g-line g-empty", "(the display is empty)"));
-  replace($("glasses-lines"), ...lines);
+  replace(box, ...lines);
 }
 
 function setStat(id, value) {
@@ -265,9 +343,9 @@ function drawServices(state) {
     out.push(h("dt", "", label));
     out.push(typeof value === "string" && value ? h("dd", "", value) : h("dd", "off", none));
   }
-  out.push(h("dt", "", "Internet"));
-  if (sv.offline === true) out.push(h("dd", "yes", "none: everything runs on this laptop"));
-  else if (sv.offline === false) out.push(h("dd", "no", "connected"));
+  out.push(h("dt", "", "Models"));
+  if (sv.offline === true) out.push(h("dd", "yes", "all on this laptop"));
+  else if (sv.offline === false) out.push(h("dd", "no", "a model server is on another machine"));
   else out.push(h("dd", "off", "not checked"));
   replace($("services"), ...out);
 }
@@ -410,6 +488,13 @@ function setupQr() {
   if (DEMO) {
     img.hidden = true;
     note.textContent = "The QR code for the phone appears when the hub runs.";
+    return;
+  }
+  // The QR code carries the pairing token, and this page is projected and recorded:
+  // show it only on /stage?pair=1, and present from plain /stage.
+  if (new URLSearchParams(location.search).get("pair") !== "1") {
+    img.hidden = true;
+    note.textContent = "Open /stage?pair=1 to pair the phone";
     return;
   }
   img.addEventListener("error", () => {

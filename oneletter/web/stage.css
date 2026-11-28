@@ -349,6 +349,8 @@ h2 {
   text-shadow: 0 0 6px rgba(57, 255, 106, 0.45);
   min-height: calc(5 * 1.35em);
 }
+.glasses-canvas { display: block; width: 100%; aspect-ratio: 640 / 200; background: #000; border-radius: 6px; }
+.glasses-canvas[hidden], .glasses-lines[hidden] { display: none; }
 .g-line { white-space: pre; overflow: hidden; min-height: 1.35em; }
 .g-empty { color: #2f7a43; text-shadow: none; white-space: normal; }
 

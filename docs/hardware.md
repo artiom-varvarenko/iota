@@ -28,7 +28,7 @@ uv run python tools/glasses_check.py --scan-only  # only list what Bluetooth see
 It goes step by step:
 
 1. **Scan** for 10 seconds and print every G1 arm it sees, with its address and signal strength (RSSI). Each
-   arm is its own Bluetooth device named like `Even G1_47_L_1133BC` (left) and `Even G1_47_R_5B27D2`
+   arm is its own Bluetooth device named like `Even G1_12_L_ABCDEF` (left) and `Even G1_12_R_123456`
    (right); the number after `G1_` pairs the two arms. If no arm is found it says so and lists what to check
    (asleep, in the case, still connected to the phone, Bluetooth off). If only one arm is found it says
    that the other one is probably still connected to the phone or asleep.

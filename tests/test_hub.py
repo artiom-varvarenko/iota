@@ -13,7 +13,10 @@ from aiohttp import WSMsgType, web
 from aiohttp.test_utils import TestClient, TestServer
 
 from oneletter import config, net, text
-from oneletter.hub import HUB, MAX_FRAME, Hub, create_app, plain_render
+from oneletter import hub as hub_module
+from oneletter.glasses.scene import render_scene
+from oneletter.glasses.sim import SimGlasses
+from oneletter.hub import HUB, MAX_FRAME, MAX_QUEUED_SPEECH, Hub, create_app, plain_render
 from oneletter.phrases import PhraseStore
 from oneletter.state import Buttons, Suggestion
 
@@ -122,16 +125,22 @@ def web_dir(tmp_path: Path) -> Path:
 async def make_kit(web_dir: Path):
     kits: list[Kit] = []
 
-    async def make(remote_ip: str | None = None, delay: float = 0.0) -> Kit:
+    async def make(
+        remote_ip: str | None = None,
+        delay: float = 0.0,
+        glasses: Any = None,
+        speaker: Any = None,
+        render: Any = plain_render,
+    ) -> Kit:
         app = create_app(
             config.load(None),
             engine=FakeEngine(delay),
             listener=FakeListener(),
-            speaker=FakeSpeaker(),
-            glasses=FakeGlasses(),
+            speaker=speaker or FakeSpeaker(),
+            glasses=glasses or FakeGlasses(),
             store=PhraseStore(":memory:"),
             token=TOKEN,
-            render=plain_render,
+            render=render,
             web_dir=web_dir,
         )
         if remote_ip is not None:
@@ -255,6 +264,35 @@ async def test_other_web_sites_cannot_open_the_socket(make_kit) -> None:
     await ws.close()
 
 
+async def test_a_dns_name_in_host_is_refused_even_from_loopback(make_kit) -> None:
+    """DNS rebinding: a site whose name points at 127.0.0.1 must not count as local or same-origin."""
+    kit = await make_kit()
+    port = kit.client.port
+    evil = f"attacker.example:{port}"
+    for path in ("/", "/qr.svg", "/stage", "/api/health"):
+        r = await kit.client.get(path, headers={"Host": evil})
+        assert r.status == 403, path
+    with pytest.raises(Exception):  # noqa: B017 - the handshake is refused with 403
+        await kit.client.ws_connect("/ws", headers={"Host": evil, "Origin": f"http://{evil}"})
+    assert kit.hub.state.history == [] and not kit.hub.state.listening
+    for good in (f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"):
+        assert (await kit.client.get("/", headers={"Host": good})).status == 200, good
+        assert (await kit.client.get("/qr.svg", headers={"Host": good})).status == 200, good
+    ws = await kit.client.ws_connect(
+        "/ws", headers={"Host": f"localhost:{port}", "Origin": f"http://localhost:{port}"}
+    )
+    assert (await recv(ws))["type"] == "hello"
+    await ws.close()
+
+
+async def test_a_dns_name_in_host_is_refused_for_lan_clients_too(make_kit) -> None:
+    kit = await make_kit(remote_ip="192.168.1.50")
+    r = await kit.client.get(f"/?t={TOKEN}", headers={"Host": "attacker.example"}, allow_redirects=False)
+    assert r.status == 403
+    r = await kit.client.get(f"/?t={TOKEN}", headers={"Host": "192.168.1.2:8765"}, allow_redirects=False)
+    assert r.status == 303
+
+
 def test_net_helpers() -> None:
     t = net.new_token()
     assert len(t) >= 20 and net.token_ok(t, t)
@@ -362,6 +400,21 @@ async def test_quick_reply(make_kit) -> None:
     await until(ws, lambda s: s["stats"]["sentences"] == 1 and s["speaking"] is None)
     assert kit.hub.speaker.said == ["One moment, please."]
     assert kit.hub.store.match(["o", "m", "p"]) == [["one", "moment", "please"]]
+    await ws.close()
+
+
+async def test_hold_keeps_what_is_being_typed(make_kit) -> None:
+    kit = await make_kit()
+    ws, _, _ = await connect(kit)
+    for letter in "iwlt":
+        await send(ws, {"type": "key", "letter": letter})
+    await until(ws, lambda s: len(s["suggestions"]) == 3 and not s["pending"])
+    await send(ws, {"type": "quick", "id": "hold"})
+    s = await until(ws, lambda s: s["stats"]["sentences"] == 1 and s["speaking"] is None)
+    assert s["typed"] == ["i", "w", "l", "t"] and len(s["suggestions"]) == 3
+    await send(ws, {"type": "quick", "id": "yes"})
+    s = await until(ws, lambda s: s["stats"]["sentences"] == 2 and s["speaking"] is None)
+    assert s["typed"] == [] and s["suggestions"] == []
     await ws.close()
 
 
@@ -552,4 +605,181 @@ async def test_speaker_on_start_mutes_for_the_audio_length(make_kit) -> None:
     await until(ws, lambda s: s["stats"]["sentences"] == 1 and s["speaking"] is None, timeout=3.0)
     assert kit.hub.speaker.said == ["Yes."]
     assert ("mute", 1.25) in kit.hub.listener.events
+    await ws.close()
+
+
+# ---------------------------------------------------------------- typing pauses, the speech queue
+
+
+async def test_quick_typing_asks_the_model_only_after_a_pause(make_kit) -> None:
+    kit = await make_kit(delay=0.2)
+    ws, _, _ = await connect(kit)
+    for letter in "iwlct":
+        await send(ws, {"type": "key", "letter": letter})
+        await asyncio.sleep(0.05)  # quicker than the pause, slower than a task needs to start
+    s = await until(ws, lambda s: s["typed"] == list("iwlct") and not s["pending"] and s["suggestions"], 3.0)
+    assert s["suggestions"][0]["words"] == ["i", "would", "like", "coffee", "tea"]
+    calls = [c[1] for c in kit.hub.engine.calls if c[0] == "suggest"]
+    # The first key may start a round at once; the letters after it wait for the pause, so only the last runs.
+    assert 1 <= len(calls) <= 2, calls
+    assert calls[-1] == list("iwlct")
+    await ws.close()
+
+
+class HeldSpeaker:
+    """say() blocks until released, as a long sentence would."""
+
+    def __init__(self) -> None:
+        self.said: list[str] = []
+        self.release = asyncio.Event()
+
+    async def say(self, said: str) -> float:
+        self.said.append(said)
+        await self.release.wait()
+        return 0.0
+
+
+async def test_speech_queue_is_bounded(make_kit) -> None:
+    speaker = HeldSpeaker()
+    kit = await make_kit(speaker=speaker)
+    ws, _, _ = await connect(kit)
+    for n in range(10):
+        await send(ws, {"type": "speak", "text": f"flood sentence number {n}"})
+    await send(ws, {"type": "key", "letter": "a"})  # frames are handled in order: all ten speaks are done
+    await until(ws, lambda s: s["typed"] == ["a"])
+    hub = kit.hub
+    assert hub._speaking_count == MAX_QUEUED_SPEECH
+    first = [f"flood sentence number {n}" for n in range(MAX_QUEUED_SPEECH)]
+    assert [t.text for t in hub.state.history] == first
+    speaker.release.set()
+    await until(ws, lambda s: s["speaking"] is None and s["stats"]["sentences"] == MAX_QUEUED_SPEECH)
+    assert speaker.said == [f"flood sentence number {n}" for n in range(MAX_QUEUED_SPEECH)]
+    # Once the voice has caught up, speaking works again.
+    await send(ws, {"type": "speak", "text": "again"})
+    await until(ws, lambda s: s["stats"]["sentences"] == MAX_QUEUED_SPEECH + 1 and s["speaking"] is None)
+    assert speaker.said[-1] == "again"
+    await ws.close()
+
+
+# ---------------------------------------------------------------- a page that stops reading
+
+
+async def _raw_socket_that_never_reads(host: str, port: int) -> asyncio.StreamWriter:
+    import socket
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+    sock.setblocking(False)
+    await asyncio.get_running_loop().sock_connect(sock, (host, port))
+    reader, writer = await asyncio.open_connection(sock=sock)
+    writer.write(
+        (
+            f"GET /ws HTTP/1.1\r\nHost: {host}:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+            "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+        ).encode()
+    )
+    head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 2.0)
+    assert head.startswith(b"HTTP/1.1 101"), head
+    return writer  # and from here on nothing is read
+
+
+async def test_a_page_that_stops_reading_does_not_stop_the_broadcast(make_kit, monkeypatch, caplog) -> None:
+    monkeypatch.setattr(hub_module, "SEND_TIMEOUT", 0.3)
+    big = "x" * 200_000
+
+    def render(st, width, lines):  # a large state frame fills the dead page's buffers quickly
+        return [big, str(st.version)]
+
+    kit = await make_kit(render=render)
+    hub = kit.hub
+    healthy, _, _ = await connect(kit)
+    dead = await _raw_socket_that_never_reads(kit.client.host, kit.client.port)
+
+    async def drain() -> None:
+        while True:
+            await healthy.receive()
+
+    reading = asyncio.ensure_future(drain())
+    caplog.set_level("INFO", logger="oneletter.hub")
+    loop = asyncio.get_running_loop()
+    end = loop.time() + 15.0
+    while "dropping a page" not in caplog.text:
+        assert loop.time() < end, "the dead page was never dropped"
+        hub.changed()
+        await asyncio.sleep(0.02)
+    reading.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await reading
+
+    assert not hub._loops[0].done(), hub._loops[0]
+    await send(healthy, {"type": "key", "letter": "q"})
+    s = await until(healthy, lambda s: s["typed"] == ["q"], timeout=5.0)
+    assert s["glasses"]["lines"][1] == str(s["version"])
+    dead.close()
+    await healthy.close()
+
+
+# ---------------------------------------------------------------- the scene for the Glassly driver
+
+
+class SceneGlasses(FakeGlasses):
+    def __init__(self) -> None:
+        super().__init__()
+        self.scenes: list[list[dict]] = []
+
+    async def show_scene(self, scene: list[dict]) -> None:
+        self.scenes.append(list(scene))
+
+
+async def test_scene_is_computed_and_sent_to_a_driver_that_draws_scenes(make_kit) -> None:
+    glasses = SceneGlasses()
+    kit = await make_kit(glasses=glasses)
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "Tea or coffee?"})
+    await until(ws, lambda s: s["buttons"] is not None)
+    await asyncio.sleep(0.8)  # the glasses refresh at most three times a second
+    expected = render_scene(kit.hub.state)
+    assert kit.hub.state.glasses["scene"] == expected
+    assert glasses.scenes and glasses.scenes[-1] == expected
+    assert any(item.get("text") == "Tea or coffee?" for item in expected if item["t"] == "text")
+    assert glasses.shown[-1][1] == kit.hub.state.glasses["lines"]  # show(lines) is still called
+    count = len(glasses.scenes)
+    kit.hub.changed()  # nothing changed: the scene is not sent again
+    await asyncio.sleep(0.5)
+    assert len(glasses.scenes) == count
+    await ws.close()
+
+
+async def test_text_only_driver_still_gets_lines_and_the_state_holds_the_scene(make_kit) -> None:
+    kit = await make_kit()
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "key", "letter": "i"})
+    await until(ws, lambda s: s["typed"] == ["i"] and not s["pending"])
+    await asyncio.sleep(0.5)
+    assert kit.hub.state.glasses["scene"] == render_scene(kit.hub.state)
+    assert kit.hub.glasses.shown[-1][1] == kit.hub.state.glasses["lines"]
+    await ws.close()
+
+
+class BrokenGlasses(FakeGlasses):
+    async def start(self) -> None:
+        raise OSError("no Bluetooth adapter")
+
+
+async def test_glasses_that_fail_to_start_are_replaced_by_the_simulator(make_kit, caplog) -> None:
+    caplog.set_level("WARNING", logger="oneletter.hub")
+    broken = BrokenGlasses()
+    kit = await make_kit(glasses=broken)
+    ws, _, _ = await connect(kit)
+    for _ in range(200):  # the driver is started in the background at start-up
+        if isinstance(kit.hub.glasses, SimGlasses):
+            break
+        await asyncio.sleep(0.01)
+    assert isinstance(kit.hub.glasses, SimGlasses)
+    s = json.loads(kit.hub.state_message())["state"]
+    assert s["glasses"]["driver"] == "sim" and s["glasses"]["connected"] is True
+    assert broken.stopped
+    assert len([r for r in caplog.records if "did not start" in r.getMessage()]) == 1
+    kit.hub.glasses.tap("ok")  # taps on the stand-in reach nav: the first press focuses quick[0]
+    await until(ws, lambda s: s["focus"] == {"row": "quick", "index": 0})
     await ws.close()

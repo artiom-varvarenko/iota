@@ -15,7 +15,7 @@
     <div class="badges">
       <span id="badge-demo" class="badge badge-demo" hidden>Demo</span>
       <span id="badge-listen" class="badge">Microphone off</span>
-      <span id="badge-offline" class="badge">Internet: not checked</span>
+      <span id="badge-offline" class="badge">Local only: not checked</span>
       <span id="badge-conn" class="badge badge-bad">Connecting</span>
     </div>
   </header>
@@ -55,6 +55,8 @@
           <h2>Glasses</h2>
           <span id="glasses-status" class="glasses-status"></span>
         </div>
+        <canvas id="glasses-canvas" class="glasses-canvas" width="640" height="200" hidden
+                aria-label="What the glasses show"></canvas>
         <div id="glasses-lines" class="glasses-lines"></div>
       </div>
       <div class="stats">

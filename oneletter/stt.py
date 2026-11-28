@@ -537,7 +537,15 @@ class Listener:
             transcribe_seconds=t1 - t0,
             latency_seconds=t1 - ended,
         )
-        log.info("heard %r (%s, %.1f s audio, %.2f s to text)", raw, reason, utt.seconds, t1 - t0)
+        # The other person's words stay out of the default log; --verbose shows them.
+        log.info(
+            "heard %d characters (%s, %.1f s audio, %.2f s to text)",
+            len(raw or ""),
+            reason,
+            utt.seconds,
+            t1 - t0,
+        )
+        log.debug("heard %r", raw)
         if self.on_result is not None:
             self.on_result(result)
         if text is not None:

@@ -73,7 +73,9 @@ class GlassesConfig:
     driver: str = "sim"
     width: int = 38
     lines: int = 5
-    channel: str = ""  # G1 pair to use: the number in G1_<channel>_L_...; empty = the first pair seen
+    channel: str = ""  # G1 pair to use: the number in G1_<channel>_L_...; empty = the only pair in range
+    force_panel: bool = False  # g1cfw: draw even when the glasses are not worn
+    head: bool = False  # g1cfw: head gestures as nav directions
 
 
 @dataclass
@@ -95,7 +97,7 @@ class Config:
 
 _CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
     ("tts", "backend"): ("phonon", "piper", "espeak"),
-    ("glasses", "driver"): ("sim", "g1"),
+    ("glasses", "driver"): ("sim", "g1", "g1cfw"),
     ("buttons", "reasoning_effort"): ("", "none", "low", "medium", "high"),
 }
 

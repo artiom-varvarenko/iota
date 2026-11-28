@@ -137,7 +137,7 @@ All subprocesses get argument lists, never a shell.
 | `stats` | `keys`, `taps`, `chars_spoken`, `sentences`, and `saved` = 1 - (keys + taps) / chars_spoken (`null` until something was spoken; it can be negative) |
 | `version` | goes up by one whenever `typed` or `heard` changes |
 | `glasses` | `{driver, connected, lines}`: the lines currently on the glasses |
-| `services` | `{sentence_model, buttons_model, stt, tts, offline}`: what is running; `offline` must come from a real check |
+| `services` | `{sentence_model, buttons_model, stt, tts, offline}`: what is running; `offline` is true when every model endpoint in the config is on this machine (the hub does not probe the internet) |
 
 The state also has `heard_version` (not sent to the pages): the version at which `heard` last changed.
 

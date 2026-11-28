@@ -2,6 +2,10 @@
 
 const RETRY_FIRST_MS = 300;
 const RETRY_MAX_MS = 5000;
+// The hub answers every action with a state or an error frame. A link that drops without a close (the venue
+// Wi-Fi does this) keeps the socket OPEN; no answer within ACK_MS means the link is dead, so the socket is
+// dropped, which also discards the frames the browser still holds, so they never arrive late in a burst.
+const ACK_MS = 2500;
 
 // Opens the hub's WebSocket on the same origin and keeps it open. The venue network drops for minutes at a
 // time, so it retries with back-off and jitter, and retries at once when the page or the network comes back.
@@ -12,6 +16,7 @@ export function connect({ onHello, onState, onStatus, onError } = {}) {
   let ws = null;
   let delay = RETRY_FIRST_MS;
   let timer = null;
+  let ackTimer = null;
 
   const status = (s) => {
     if (typeof onStatus === 'function') onStatus(s);
@@ -41,6 +46,20 @@ export function connect({ onHello, onState, onStatus, onError } = {}) {
     timer = setTimeout(open, wait);
   }
 
+  function drop(sock) {
+    if (ws !== sock) return;
+    clearTimeout(ackTimer);
+    ackTimer = null;
+    ws = null;
+    status('closed');
+    try {
+      sock.close();
+    } catch {
+      // already closing
+    }
+    retry();
+  }
+
   function open() {
     clearTimeout(timer);
     status('connecting');
@@ -56,9 +75,17 @@ export function connect({ onHello, onState, onStatus, onError } = {}) {
       delay = RETRY_FIRST_MS;
       status('open');
     });
-    sock.addEventListener('message', (ev) => handle(ev.data));
+    sock.addEventListener('message', (ev) => {
+      if (ws === sock) {
+        clearTimeout(ackTimer);
+        ackTimer = null;
+      }
+      handle(ev.data);
+    });
     sock.addEventListener('close', () => {
       if (ws !== sock) return;
+      clearTimeout(ackTimer);
+      ackTimer = null;
       ws = null;
       status('closed');
       retry();
@@ -79,6 +106,9 @@ export function connect({ onHello, onState, onStatus, onError } = {}) {
   }
 
   window.addEventListener('online', now);
+  window.addEventListener('offline', () => {
+    if (ws) drop(ws);
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') now();
   });
@@ -88,6 +118,14 @@ export function connect({ onHello, onState, onStatus, onError } = {}) {
     send(action) {
       if (!ws || ws.readyState !== WebSocket.OPEN) return false;
       ws.send(JSON.stringify(action));
+      // Armed once per silence, so repeated taps do not keep pushing the deadline back.
+      if (!ackTimer) {
+        const sock = ws;
+        ackTimer = setTimeout(() => {
+          ackTimer = null;
+          drop(sock);
+        }, ACK_MS);
+      }
       return true;
     },
   };
@@ -133,7 +171,8 @@ const NAV_KEYS = {
 };
 
 // Hardware keys (a Bluetooth remote such as the Flipper Zero shows up as a keyboard) become nav actions.
-// Keys typed into a text field are left alone. Returns a function that removes the listener.
+// Keys typed into a text field are left alone. send also gets the key event, so a page can tell Space from
+// Enter. Returns a function that removes the listener.
 export function bindKeys(send) {
   // A Flipper Zero Back press sends Backspace (already a nav back) and then the consumer key AC Back, which
   // the browser treats as history back and would leave the page. Swallow it, and keep one history entry
@@ -152,7 +191,7 @@ export function bindKeys(send) {
     e.preventDefault();
     // Holding OK or back must not repeat: one press is one choice.
     if (e.repeat && (dir === 'ok' || dir === 'back')) return;
-    send({ type: 'nav', dir });
+    send({ type: 'nav', dir }, e);
   };
   window.addEventListener('keydown', onKey);
   return () => window.removeEventListener('keydown', onKey);

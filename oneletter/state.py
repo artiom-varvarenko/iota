@@ -19,6 +19,8 @@ QUICK: list[tuple[str, str, str]] = [
     ("again", "Say again", "Could you say that again, please?"),
 ]
 QUICK_SPOKEN = {qid: spoken for qid, _label, spoken in QUICK}
+# Quick replies that hold the turn rather than answer it: speaking them keeps what is being composed.
+QUICK_KEEP = frozenset({"hold", "again"})
 
 MAX_HISTORY = 40
 MAX_TEXT = 300
@@ -89,7 +91,7 @@ class Stats:
 
 
 def _glasses_default() -> dict:
-    return {"driver": "sim", "connected": False, "lines": []}
+    return {"driver": "sim", "connected": False, "lines": [], "scene": []}
 
 
 def _services_default() -> dict:
@@ -156,6 +158,7 @@ def to_json(state: State) -> dict:
             "driver": s.glasses.get("driver"),
             "connected": bool(s.glasses.get("connected")),
             "lines": list(s.glasses.get("lines") or []),
+            "scene": list(s.glasses.get("scene") or []),
         },
         "services": dict(s.services),
     }
@@ -327,7 +330,7 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
 
     if kind == "key":
         letter = action.get("letter")
-        if not isinstance(letter, str) or len(letter) != 1 or not "a" <= letter.lower() <= "z":
+        if not isinstance(letter, str) or len(letter) != 1 or not letter.isascii() or not letter.isalpha():
             raise ValueError("letter must be one of a-z")
         return _append(state, letter.lower())
 
@@ -336,6 +339,17 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         token = text.clean_token(raw)
         if token is None:
             raise ValueError(f"word must be one word of 1 to {text.MAX_WORD} letters")
+        alt = state.alternatives
+        if alt is not None and alt.suggestion < len(state.suggestions):
+            # A word typed while correcting replaces the word being corrected, as `alt` does.
+            words = state.suggestions[alt.suggestion].words
+            state.typed = (list(words[: alt.word]) + [token] + state.typed[alt.word + 1 :])[: text.MAX_TOKENS]
+            state.stats.keys += len(token)
+            state.pending = True
+            state.alternatives = None
+            state.focus = None  # set_suggestions focuses the re-formed list when it arrives
+            state.version += 1
+            return [("suggest",)]
         return _append(state, token)
 
     if kind == "backspace":
@@ -350,10 +364,15 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         return []
 
     if kind == "choose":
+        # The suggestions on show belong to older typing until the new ones arrive; never speak one of those.
+        if state.pending:
+            raise ValueError("suggestions are still being written")
         index = _int(action, "index")
         _in_range(index, len(state.suggestions), "suggestion")
-        state.stats.taps += 1
         chosen = state.suggestions[index]
+        if not text.matches(state.typed, chosen.words):
+            raise ValueError("suggestions are being updated")
+        state.stats.taps += 1
         return [("speak", chosen.text, list(chosen.words))]
 
     if kind == "button":
@@ -369,7 +388,8 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         if not isinstance(qid, str) or qid not in QUICK_SPOKEN:
             raise ValueError("unknown quick reply")
         state.stats.taps += 1
-        return [("speak", QUICK_SPOKEN[qid], None)]
+        # The fourth element is `keep`: the hub passes it on to `spoken`.
+        return [("speak", QUICK_SPOKEN[qid], None, qid in QUICK_KEEP)]
 
     if kind == "correct":
         s = _int(action, "suggestion")
@@ -394,9 +414,8 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         state.stats.taps += 1
         state.pending = True
         state.alternatives = None
-        state.focus = Focus("suggestions", alt.suggestion)
+        state.focus = None  # not on the uncorrected sentence; set_suggestions focuses the re-formed list
         state.version += 1
-        fix_focus(state)
         return [("suggest",)]
 
     if kind == "nav":
@@ -472,16 +491,24 @@ def set_alternatives(state: State, version: int, options: list[str]) -> bool:
     return True
 
 
-def spoken(state: State, text: str, words: list[str] | None, now: float) -> None:  # noqa: ARG001
+def spoken(  # noqa: ARG001
+    state: State, text: str, words: list[str] | None, now: float, *, keep: bool = False
+) -> None:
     """Called when the voice starts: add a Turn for "me", stats.chars_spoken += len(text),
     stats.sentences += 1, then empty typed, suggestions, alternatives and buttons, and reset focus.
 
     Also sets `speaking`; the hub calls `done_speaking` when the audio ends. Answer buttons still being
-    computed for the question just answered become stale."""
+    computed for the question just answered become stale.
+
+    With `keep` (a quick reply that holds the turn, see QUICK_KEEP) nothing being composed is touched:
+    typed, suggestions, alternatives, buttons, pending, focus and the versions stay, so work still being
+    computed can land."""
     _add_turn(state, "me", text, now)
     state.speaking = text
     state.stats.chars_spoken += len(text)
     state.stats.sentences += 1
+    if keep:
+        return
     state.typed = []
     state.suggestions = []
     state.alternatives = None

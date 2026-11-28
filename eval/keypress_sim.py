@@ -4,7 +4,8 @@ The simulated user, for each test row:
 1. types the tokens of the Typed line (one press per character);
 2. looks at the three suggestions; if the exact sentence is there, taps it (one press) and is done;
 3. otherwise finds the first wrong word in the top suggestion and taps it (one press); if the right word is
-   among the alternatives, taps it (one press), else types that word in full (one press per character);
+   among the alternatives, taps it (one press), else types that word in full in its place (one press per
+   character, plus a tap on the word key and one to submit it);
 4. lets the engine suggest again and goes back to step 2, until the sentence is exact or every word is fixed.
 
 The typed line after a fix is the app's `alt` rule: the top suggestion's words up to the fixed one, as whole
@@ -113,7 +114,8 @@ async def simulate_row(engine: Any, row: Row) -> SimResult:
             if target[i] in options:
                 steps.append(Step("alt", 1, target[i]))
             else:
-                steps.append(Step("type_word", len(target[i]), target[i]))
+                # The letters, plus the word key and the submit that the phone needs to take a whole word.
+                steps.append(Step("type_word", len(target[i]) + 2, target[i]))
             result.corrections += 1
             typed = target[: i + 1] + typed[i + 1 :]
             fixed = i + 1

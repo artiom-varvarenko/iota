@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from oneletter import config, text
+from oneletter import config, engine, text
 from oneletter.engine import SuggestionEngine, load_rows, parse_buttons, rule_buttons, score_rules
 from oneletter.llm import WORDS, FakeLLM
 from oneletter.phrases import PhraseStore
@@ -37,7 +37,7 @@ class Scripted:
     async def complete(self, system, user, *, grammar=None, temperature=0.0, seed=None, max_tokens=40,
                        json_mode=False) -> str:  # fmt: skip
         self.calls.append(dict(system=system, user=user, grammar=grammar, temperature=temperature, seed=seed,
-                               json_mode=json_mode))  # fmt: skip
+                               json_mode=json_mode, max_tokens=max_tokens))  # fmt: skip
         if seed in self.slow:
             await asyncio.sleep(10)
         if self.delay:
@@ -242,6 +242,82 @@ async def test_alternatives_without_model_use_phrases_then_common_words() -> Non
     assert got[1:] == [w for w in WORDS["w"] if w not in ("would", "wish")][:3]
 
 
+async def test_alternatives_short_token_budget() -> None:
+    m = Scripted(default="i would love tea")
+    await make(m).alternatives(None, TOKENS, ["i", "would", "like", "tea"], 2)
+    # About four tokens a word, so a sample that never emits a space ends early.
+    assert all(c["max_tokens"] == 4 + 4 * len(TOKENS) for c in m.calls)
+
+
+async def test_alternatives_do_not_wait_for_the_last_samples() -> None:
+    m = Scripted(default="i would love tea", slow={106, 107})
+    loop = asyncio.get_running_loop()
+    start = loop.time()
+    got = await make(m, timeout=5.0).alternatives(None, TOKENS, ["i", "would", "like", "tea"], 2)
+    assert loop.time() - start < 1.0
+    assert got[0] == "love"
+
+
+async def test_alternatives_have_their_own_shorter_timeout(monkeypatch) -> None:
+    monkeypatch.setattr(engine, "ALT_TIMEOUT", 0.2)
+    m = Scripted(default="i would love tea", slow={102, 103, 104, 105, 106, 107})
+    loop = asyncio.get_running_loop()
+    start = loop.time()
+    got = await make(m, timeout=5.0).alternatives(None, TOKENS, ["i", "would", "like", "tea"], 2)
+    assert loop.time() - start < 1.0
+    assert got[0] == "love"  # the two finished samples
+
+
+async def test_alternatives_drop_non_words_seen_once() -> None:
+    words = ["add", "milk", "or", "lemon", "please"]
+    tokens = ["a", "m", "o", "l", "p"]
+    answers = {100: "add milk oalted lemon please", 101: "add milk on lemon please",
+               102: "add milk orz lemon please", 103: "add milk orz lemon please",
+               104: "add milk of lemon please"}  # fmt: skip
+    got = await make(Scripted(by_seed=answers)).alternatives(None, tokens, words, 2)
+    assert "oalted" not in got
+    assert got[:3] == ["orz", "on", "of"]  # twice, or once but a known word
+
+
+async def test_alternatives_keep_a_word_seen_once_from_the_users_phrases() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["we", "love", "amla", "juice"], 1.0)
+    answers = {100: "add amla", 101: "add amlaki"}
+    eng = make(Scripted(by_seed=answers), store=store)
+    got = await eng.alternatives(None, ["a", "a"], ["add", "apple"], 1)
+    assert "amla" in got
+    assert "amlaki" not in got
+
+
+async def test_alternatives_never_offer_one_letter_words() -> None:
+    for letter in ("a", "i", "x"):
+        current = next(w for w in WORDS[letter] if len(w) > 1)
+        got = await make(None).alternatives(None, [letter], [current], 0, k=10)
+        assert got and all(len(w) > 1 for w in got)
+
+
+async def test_gather_within_collects_cancelled_calls() -> None:
+    finished: list[str] = []
+
+    async def slow() -> str:
+        try:
+            await asyncio.sleep(10)
+        except asyncio.CancelledError:
+            finished.append("cancelled")
+            raise
+        return "late"
+
+    async def fast() -> str:
+        return "ok"
+
+    got = await engine._gather_within([fast(), slow(), slow()], 5.0, enough=1)
+    assert got == ["ok", "", ""]
+    assert finished == ["cancelled", "cancelled"]  # already collected when _gather_within returns
+    got = await engine._gather_within([fast(), slow()], 0.05)
+    assert got == ["ok", ""]
+    assert len(finished) == 3
+
+
 @pytest.mark.parametrize("index", [-1, 4])
 async def test_alternatives_bad_index(index: int) -> None:
     assert await make(FakeLLM()).alternatives(None, TOKENS, ["i", "would", "like", "tea"], index) == []
@@ -326,6 +402,12 @@ def test_parse_buttons(answer: str, want: Buttons | None) -> None:
         ("Is it ready, more or less?", Buttons("yes_no", ["yes", "no"])),
         ("The table by the window is free, isn't it?", Buttons("yes_no", ["yes", "no"])),
         ("You liked it, right?", Buttons("yes_no", ["yes", "no"])),
+        ("Do you want one or two?", Buttons(CH, ["one", "two"])),
+        ("Is it one or two?", Buttons(CH, ["one", "two"])),
+        ("Left or right?", Buttons(CH, ["left", "right"])),
+        ("Now or in ten minutes?", Buttons(CH, ["now", "in ten minutes"])),
+        ("Do you want to go now or later?", Buttons(CH, ["now", "later"])),
+        ("Can you wait an hour or two?", Buttons("yes_no", ["yes", "no"])),
         ("How did you sleep last night?", Buttons("open", [])),
         ("Good morning!", Buttons("open", [])),
     ],

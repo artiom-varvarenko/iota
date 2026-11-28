@@ -17,6 +17,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -69,12 +70,14 @@ def wav_seconds(path: str | Path) -> float:
 
 
 def fill(template: Sequence[str], **values: str) -> list[str]:
-    """Replace {name} placeholders inside each argument; never splits or joins arguments."""
+    """Replace {name} placeholders inside each argument; never splits or joins arguments.
+
+    One pass per argument, so a value that itself contains "{wav}" or "{voice}" is never re-scanned.
+    Unknown placeholders are left as they are.
+    """
     out = []
     for arg in template:
-        for key, value in values.items():
-            arg = arg.replace("{" + key + "}", value)
-        out.append(arg)
+        out.append(re.sub(r"\{(\w+)\}", lambda m: values.get(m.group(1), m.group(0)), arg))
     return out
 
 
@@ -133,7 +136,9 @@ class CommandBackend:
         return Path(prog).is_file() if os.sep in prog else shutil.which(prog) is not None
 
     async def synthesize(self, text: str, voice: str, wav: Path) -> None:
-        argv = fill(self.template, text=text, wav=str(wav), voice=voice)
+        # Where {text} is a whole argument, a leading space keeps text such as "-x" from being an option.
+        arg_text = " " + text if text.startswith("-") and "{text}" in self.template else text
+        argv = fill(self.template, text=arg_text, wav=str(wav), voice=voice)
         stdin = None if any("{text}" in a for a in self.template) else text.encode()
         await run(argv, stdin=stdin, timeout=self.timeout)
 
@@ -339,7 +344,7 @@ class Speaker:
                 await self.synthesize(t)
                 ready += 1
             except (TTSError, TimeoutError, ValueError) as e:
-                log.warning("could not prepare %r: %s", t, e)
+                log.warning("could not prepare a sentence of %d characters: %s", len(t), e)
         return ready
 
 

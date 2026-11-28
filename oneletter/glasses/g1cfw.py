@@ -27,11 +27,14 @@ from .head import HeadGestures
 log = logging.getLogger(__name__)
 
 # (arm, gesture code) -> nav direction; arm None matches either arm. Codes: 1 single, 2 double, 3 triple tap.
+# A single tap only moves the focus: a brush of the arm or pushing the glasses up reads as one tap, so the one
+# action that speaks ("ok") needs a deliberate double tap.
 GESTURES: dict[tuple[str | None, int], str] = {
-    ("R", 1): "ok",
-    ("L", 1): "right",  # next option
-    (None, 2): "back",
-    (None, 3): "down",
+    ("R", 1): "right",  # next option
+    ("L", 1): "left",  # previous option
+    ("R", 2): "ok",  # say / pick the focused item
+    ("L", 2): "back",
+    (None, 3): "down",  # next row
 }
 
 UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
@@ -79,6 +82,12 @@ def choose_pair(seen: dict[str, tuple[Any, str, int]], channel: str | None) -> d
         return None
     ch = max(pairs, key=lambda c: min(pairs[c]["L"][1], pairs[c]["R"][1]))
     return {"L": pairs[ch]["L"][0], "R": pairs[ch]["R"][0], "channel": ch}
+
+
+def several_channels(seen: dict[str, tuple[Any, str, int]]) -> list[str]:
+    """The channels of every arm seen (a lone arm counts), sorted, when there is more than one; else []."""
+    channels = sorted({p[0] for _d, n, _r in seen.values() if (p := parse_name(n))})
+    return channels if len(channels) > 1 else []
 
 
 async def scan(seconds: float = SCAN_SECONDS) -> dict[str, tuple[Any, str, int]]:
@@ -295,6 +304,14 @@ class G1Cfw:
         async with self._scan_lock:
             if self._pair is None:
                 seen = await scan(self.scan_seconds)
+                if not self.channel:
+                    channels = several_channels(seen)
+                    if channels:
+                        # Never pick someone else's glasses at a crowded venue: ask for the channel.
+                        raise ConnectionError(
+                            f"several G1 pairs in range (channels {channels}): "
+                            "set [glasses] channel in config.toml"
+                        )
                 pair = choose_pair(seen, self.channel)
                 if pair is None:
                     sides = {parse_name(n)[1] for _d, n, _r in seen.values() if parse_name(n)}

@@ -8,6 +8,7 @@ from conftest import make_suggestion
 from oneletter import text
 from oneletter.state import (
     QUICK,
+    QUICK_KEEP,
     Alternatives,
     Buttons,
     Focus,
@@ -47,7 +48,7 @@ def test_new_state_defaults() -> None:
     assert not s.pending and not s.listening and s.speaking is None
     assert s.version == 0
     assert s.stats == Stats(0, 0, 0, 0)
-    assert s.glasses == {"driver": "sim", "connected": False, "lines": []}
+    assert s.glasses == {"driver": "sim", "connected": False, "lines": [], "scene": []}
     assert set(s.services) == {"sentence_model", "buttons_model", "stt", "tts", "offline"}
 
 
@@ -238,6 +239,43 @@ def test_word_of_one_char_is_a_letter(state: State) -> None:
     assert state.stats.keys == 1
 
 
+def test_word_while_correcting_replaces_the_corrected_word(typed_state) -> None:
+    s = typed_state("amolp", ("add milk or lunch please", "a man on long pay", "ask me or leave please"))
+    open_alternatives(s, 0, 3, ("less", "lime", "later"))
+    keys, taps, version = s.stats.keys, s.stats.taps, s.version
+    assert act(s, type="word", text="lemon") == [("suggest",)]
+    assert s.typed == ["add", "milk", "or", "lemon", "p"]
+    assert len(s.typed) == 5
+    assert s.alternatives is None and s.pending and s.focus is None
+    assert s.stats.keys == keys + 5 and s.stats.taps == taps
+    assert s.version == version + 1
+
+
+def test_word_while_alternatives_pending_replaces_too(typed_state) -> None:
+    s = typed_state("amolp", ("add milk or lunch please", "a man on long pay", "ask me or leave please"))
+    act(s, type="correct", suggestion=0, word=3)
+    act(s, type="word", text="lemon")
+    assert s.typed == ["add", "milk", "or", "lemon", "p"] and s.alternatives is None
+
+
+def test_key_while_correcting_still_appends(typed_state) -> None:
+    s = open_alternatives(typed_state("iwl", ("i would like", "i want lemonade", "i will leave")))
+    act(s, type="key", letter="t")
+    assert s.typed == ["i", "w", "l", "t"] and s.alternatives is None
+
+
+@pytest.mark.parametrize("letter", ["\u0130", "\u212a", "\u00e9", "1"])
+def test_key_rejects_letters_outside_a_to_z(state: State, letter: str) -> None:
+    with pytest.raises(ValueError):
+        act(state, type="key", letter=letter)
+    assert state.typed == [] and state.stats.keys == 0
+
+
+def test_key_accepts_upper_case(state: State) -> None:
+    act(state, type="key", letter="Q")
+    assert state.typed == ["q"]
+
+
 def test_word_restores_contraction(state: State) -> None:
     act(state, type="word", text="dont")
     assert state.typed == ["don't"]
@@ -303,8 +341,46 @@ def test_button_yes_no(with_buttons) -> None:
 
 @pytest.mark.parametrize(("qid", "label", "said"), QUICK)
 def test_quick(state: State, qid: str, label: str, said: str) -> None:
-    assert act(state, type="quick", id=qid) == [("speak", said, None)]
+    assert act(state, type="quick", id=qid) == [("speak", said, None, qid in QUICK_KEEP)]
     assert state.stats.taps == 1
+
+
+def test_quick_keep_set() -> None:
+    assert QUICK_KEEP == {"hold", "again"}
+
+
+@pytest.mark.parametrize("qid", ["hold", "again"])
+def test_holding_the_turn_keeps_what_is_composed(typed_state, with_buttons, qid: str) -> None:
+    s = with_buttons()
+    typed_state("iwl", ("i would like", "i want lemonade", "i will leave"))
+    s.focus = Focus("buttons", 1)
+    s.pending = True  # a re-rank still running must still be able to land
+    before = to_json(s)
+    heard_version = s.heard_version
+    (effect,) = act(s, type="quick", id=qid)
+    assert effect[3] is True
+    spoken(s, effect[1], effect[2], 5.0, keep=effect[3])
+    after = to_json(s)
+    for key in ("typed", "suggestions", "buttons", "alternatives", "focus", "pending", "version"):
+        assert after[key] == before[key], key
+    assert s.heard_version == heard_version
+    assert s.history[-1] == Turn("me", effect[1], 5.0)
+    assert s.speaking == effect[1]
+    assert s.stats.sentences == 1 and s.stats.chars_spoken == len(effect[1])
+    assert set_suggestions(s, s.version, [make_suggestion("i would love")])
+    assert set_buttons(s, s.version, Buttons("choice", ["tea", "coffee"]))
+
+
+@pytest.mark.parametrize("qid", ["yes", "no", "thanks", "sorry"])
+def test_answering_quick_replies_still_clear(typed_state, with_buttons, qid: str) -> None:
+    s = with_buttons()
+    typed_state("iwl", ("i would like", "i want lemonade", "i will leave"))
+    version = s.version
+    (effect,) = act(s, type="quick", id=qid)
+    assert effect[3] is False
+    spoken(s, effect[1], effect[2], 5.0, keep=effect[3])
+    assert s.typed == [] and s.suggestions == [] and s.buttons is None and s.focus is None
+    assert s.version == version + 1
 
 
 def test_speak_free_text(state: State) -> None:
@@ -697,7 +773,7 @@ def test_ok_on_button(with_buttons) -> None:
 
 def test_ok_on_quick(state: State) -> None:
     state.focus = Focus("quick", 3)
-    assert act(state, type="nav", dir="ok") == [("speak", "One moment, please.", None)]
+    assert act(state, type="nav", dir="ok") == [("speak", "One moment, please.", None, True)]
     assert state.stats.taps == 1
 
 
@@ -707,7 +783,59 @@ def test_ok_on_alternative(typed_state) -> None:
     assert act(s, type="nav", dir="ok") == [("suggest",)]
     assert s.typed[:2] == ["i", "will"]
     assert s.alternatives is None
+    assert s.focus is None  # not on the uncorrected sentence; the re-formed list takes it when it arrives
+    assert set_suggestions(s, s.version, [make_suggestion("i will like a cup of tea please")])
     assert s.focus == Focus("suggestions", 0)
+
+
+def test_ok_after_a_key_does_not_speak_the_old_suggestion(typed_state) -> None:
+    s = typed_state("iaf", ("i am fine", "i am free", "i ask for"))
+    assert s.focus == Focus("suggestions", 0)
+    act(s, type="key", letter="t")
+    with pytest.raises(ValueError):
+        act(s, type="nav", dir="ok")
+    assert s.typed == ["i", "a", "f", "t"] and s.stats.taps == 0
+
+
+def test_ok_after_alt_before_new_suggestions_does_not_speak(typed_state) -> None:
+    s = typed_state("iwc", ("i want coffee", "i would come", "i was cold"))
+    open_alternatives(s, 0, 2, ("cup", "cake"))
+    act(s, type="nav", dir="ok")  # takes "cup"
+    assert s.typed == ["i", "want", "cup"] and s.pending
+    taps = s.stats.taps
+    assert act(s, type="nav", dir="ok") == []  # the focus was dropped: this press only shows it
+    with pytest.raises(ValueError):  # the next one lands on the old "I want coffee." and must not speak it
+        act(s, type="nav", dir="ok")
+    with pytest.raises(ValueError):
+        act(s, type="choose", index=0)
+    assert s.typed == ["i", "want", "cup"] and s.stats.taps == taps
+
+
+def test_ok_while_pending_does_not_speak(typed_state) -> None:
+    s = typed_state("iwl", ("i would like", "i want lemonade", "i will leave"))
+    act(s, type="key", letter="a")
+    assert s.pending and s.focus == Focus("suggestions", 0)
+    with pytest.raises(ValueError):
+        act(s, type="nav", dir="ok")
+    assert s.typed == ["i", "w", "l", "a"]
+
+
+def test_choose_while_rerank_after_heard_is_refused_until_it_lands(typed_state) -> None:
+    s = typed_state("iwl", ("i would like", "i want lemonade", "i will leave"))
+    act(s, type="heard", text="Anything else?")
+    assert s.pending
+    with pytest.raises(ValueError):
+        act(s, type="choose", index=0)
+    assert set_suggestions(s, s.version, [make_suggestion("i would like")])
+    assert act(s, type="choose", index=0) == [("speak", "I would like.", ["i", "would", "like"])]
+
+
+def test_choose_refuses_a_suggestion_that_does_not_fit(typed_state) -> None:
+    s = typed_state("iwl", ("i would like", "i want lemonade", "i will leave"))
+    s.typed.append("a")  # typing moved on without `pending` (defensive)
+    with pytest.raises(ValueError):
+        act(s, type="choose", index=0)
+    assert s.stats.taps == 0
 
 
 def test_back_closes_alternatives_and_returns_to_suggestion(typed_state) -> None:

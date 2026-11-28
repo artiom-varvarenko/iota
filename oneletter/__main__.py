@@ -232,7 +232,8 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
         "buttons_model": None if cfg.buttons.enabled else "rules",
         "stt": stt_name,
         "tts": tts_name,
-        # Measured from the config: every model endpoint is on this machine, voice and speech are local.
+        # From the config: every model endpoint is on this machine
+        # (the speech and voice commands are not checked).
         "offline": net.all_local(urls),
     }
     if args.fake_llm:

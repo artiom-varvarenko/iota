@@ -161,9 +161,9 @@ function renderStatus() {
     badge.title = 'The sentence model is not running; your saved sentences still work';
     badge.hidden = false;
   } else if (sv.offline === true) {
-    badge.textContent = 'Offline';
+    badge.textContent = 'Local';
     badge.className = 'pill pill-offline';
-    badge.title = 'No internet: everything runs on the laptop';
+    badge.title = 'Everything runs on the laptop';
     badge.hidden = false;
   } else {
     badge.hidden = true;
@@ -810,6 +810,18 @@ function demoTransport(onHello, onState, onStatus) {
       case 'word': {
         const w = a.text.toLowerCase().replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '');
         if (!w || w.length > MAX_WORD) throw new Error('word must be one word');
+        const alt = st.alternatives;
+        if (alt && st.suggestions[alt.suggestion]) {
+          // A word typed while correcting replaces the word being corrected, as the hub does.
+          const words = st.suggestions[alt.suggestion].words;
+          st.typed = [...words.slice(0, alt.word), w, ...st.typed.slice(alt.word + 1)].slice(0, MAX_TOKENS);
+          st.stats.keys += w.length;
+          st.pending = true;
+          st.alternatives = null;
+          st.focus = null;
+          st.version += 1;
+          return [['suggest']];
+        }
         return append(w);
       }
       case 'backspace':

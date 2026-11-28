@@ -83,7 +83,10 @@ class Found:
 
 
 def pick_pair(devices: Iterable[Found], channel: str | None = None) -> tuple[Found, Found] | None:
-    """The first channel with both a left and a right arm (or the given channel)."""
+    """The first channel with both a left and a right arm (or the given channel).
+
+    Pure helper: with several pairs in range it does not choose safely; `G1Glasses._session` refuses
+    that case when no channel is set."""
     arms: dict[str, dict[str, Found]] = {}
     for d in devices:
         parsed = parse_name(d.name)
@@ -341,7 +344,19 @@ class G1Glasses:
 
     async def _session(self) -> None:
         self.status = "scanning"
-        pair = pick_pair(await scan(self.scan_seconds, self.channel), self.channel)
+        if self.channel is None:
+            # No channel set: scan the full time and refuse when several pairs are in range, since the
+            # link has no pairing and a stranger's glasses would otherwise get our screens and taps.
+            found = await scan(self.scan_seconds, None, stop_on_pair=False)
+            channels = {p[0] for p in (parse_name(f.name) for f in found) if p is not None}
+            if len(channels) > 1:
+                raise ConnectionError(
+                    f"several G1 pairs in range (channels {sorted(channels)}): "
+                    "set [glasses] channel in config.toml"
+                )
+        else:
+            found = await scan(self.scan_seconds, self.channel)
+        pair = pick_pair(found, self.channel)
         if pair is None:
             raise ConnectionError("no G1 pair found (asleep, in the case, or connected to the phone app?)")
         self._lost = False

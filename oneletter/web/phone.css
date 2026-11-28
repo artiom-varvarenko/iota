@@ -153,19 +153,25 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* ------------------------------------------------ answer strip: buttons, speaking, or a hint (fixed height) */
 
 .answer { height: 60px; display: flex; align-items: stretch; }
+/* Four or five options wrap to a second row of buttons; only then does the strip grow. */
+.answer:has(.answers-many) { height: auto; min-height: 60px; }
 
 .answers { display: flex; gap: var(--gap); width: 100%; }
-.answers-many { overflow-x: auto; scrollbar-width: none; }
+.answers-many { flex-wrap: wrap; }
+.answers-many .answer-btn { flex: 1 1 calc(50% - var(--gap)); }
+/* Labels wrap to two lines so the whole sentence that will be spoken is readable. */
 .answer-btn {
   flex: 1 1 0; min-width: 96px; min-height: var(--tap);
   border: 2px solid rgba(108, 184, 255, 0.5);
   border-radius: var(--radius);
   background: rgba(108, 184, 255, 0.12);
-  font-size: 21px; font-weight: 700;
-  padding: 0 14px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 17px; font-weight: 700; line-height: 1.1;
+  padding: 4px 10px;
+  white-space: normal; overflow-wrap: anywhere; text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .answer-btn:active { background: rgba(108, 184, 255, 0.28); }
+.answer-yes, .answer-no { font-size: 21px; }
 .answer-yes { border-color: rgba(52, 199, 123, 0.6); background: rgba(52, 199, 123, 0.12); }
 .answer-no { border-color: rgba(255, 107, 107, 0.55); background: rgba(255, 107, 107, 0.1); }
 
@@ -222,8 +228,11 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .card-main { display: flex; align-items: stretch; gap: 8px; height: 100%; }
 .words { flex: 1; display: flex; flex-wrap: wrap; align-content: center; gap: 2px 3px; min-width: 0; }
 
+/* min-width 40 px and 5 px padding: at 44 px with 8 px padding, 25 of 198 test sentences need a third row of
+   chips at 360 px wide; at this size 9 do (3 with no minimum). */
 .chip {
-  min-height: var(--chip);
+  position: relative;
+  min-height: var(--chip); min-width: 40px;
   padding: 0 5px;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -231,6 +240,8 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   font-size: 20px; font-weight: 500; line-height: 1;
   color: var(--text);
 }
+/* The hit area reaches 48 px high without changing the layout (-2 px each side at 44 px, -4 px at 40 px). */
+.chip:not(.chip-alt):not(.chip-ghost)::after { content: ""; position: absolute; inset: calc((var(--chip) - var(--tap)) / 2) 0; }
 .chip:active { background: var(--surface-3); }
 .chip-target { background: rgba(255, 213, 74, 0.16); border-color: var(--focus); color: var(--focus); }
 .chip:disabled { color: inherit; }
