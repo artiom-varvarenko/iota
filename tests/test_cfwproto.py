@@ -305,7 +305,7 @@ def test_choose_pair() -> None:
 def test_several_channels_refuses_a_crowded_room() -> None:
     from oneletter.glasses.g1cfw import several_channels
 
-    one = {"a": (None, "Even G1_47_L_1133BC", -50), "b": (None, "Even G1_47_R_5B27D2", -52)}
+    one = {"a": (None, "Even G1_47_L_AAAAAA", -50), "b": (None, "Even G1_47_R_BBBBBB", -52)}
     assert several_channels(one) == []
     crowded = {**one, "c": (None, "Even G1_12_L_A0B1C2", -80)}
     assert several_channels(crowded) == ["12", "47"]

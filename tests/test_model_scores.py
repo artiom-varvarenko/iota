@@ -1,4 +1,4 @@
-"""The sentence model's score file must match the scores published in BUILD_SPEC.md section 10."""
+"""The sentence model's score file must match the scores measured on the distil labs platform."""
 
 import json
 from pathlib import Path
