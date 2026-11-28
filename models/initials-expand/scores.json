@@ -1,0 +1,51 @@
+{
+  "measured_on": "distil labs platform, 28 Nov 2026",
+  "test_set": "test.jsonl (198 reviewed rows)",
+  "metric": "exact sentence on the first guess",
+  "students": [
+    {
+      "model": "Qwen3.5-0.8B",
+      "untouched": 0.0,
+      "tuned": 38.9,
+      "epochs": 5,
+      "training_rows": 19907,
+      "platform_id": "c43b0bc2-e1ae-4c6b-99e2-1f222dffed58"
+    },
+    {
+      "model": "Qwen3.5-2B",
+      "untouched": 2.0,
+      "tuned": 44.4,
+      "epochs": 5,
+      "training_rows": 19907,
+      "platform_id": "de517c36-06ba-41d7-bb58-e3912cd9edb9"
+    },
+    {
+      "model": "Qwen3.5-4B",
+      "untouched": 6.6,
+      "tuned": 29.8,
+      "training_rows": 623,
+      "note": "trained on only 623 rows; the full-data run is not finished",
+      "platform_id_full_data_run": "6c3bc265-bcce-4a2b-8a2d-05ba49f9de49"
+    }
+  ],
+  "references": [
+    {
+      "model": "teacher zai.glm-5.3-low-thinking",
+      "runs": [
+        44.9,
+        42.9
+      ]
+    },
+    {
+      "model": "Gemini 3.8 Flash",
+      "score": 52.0
+    }
+  ],
+  "tuned_2b_by_situation": {
+    "other person spoke first": 50.4,
+    "user starts, nothing heard": 31.1,
+    "letters only": 38.9,
+    "one or two whole words typed": 61.2
+  },
+  "unit": "percent"
+}

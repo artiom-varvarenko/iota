@@ -1,0 +1,34 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+
+# Local data
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db
+config.toml
+
+# Model files and audio
+*.gguf
+*.safetensors
+*.bin
+*.onnx
+*.pt
+*.pth
+*.wav
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

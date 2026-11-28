@@ -1,0 +1,198 @@
+{"messages": [{"role": "user", "content": "Heard: What kind of music do you like listening to?\nTyped: m f s a j"}, {"role": "assistant", "content": "mostly folk songs and jazz"}]}
+{"messages": [{"role": "user", "content": "Heard: Did you see anything good on television this week?\nTyped: y a d a t"}, {"role": "assistant", "content": "yes a drama about trains"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you watching the game or the movie tonight?\nTyped: t m s b"}, {"role": "assistant", "content": "the movie sounds better"}]}
+{"messages": [{"role": "user", "content": "Heard: Should we get pizza or burgers for dinner?\nTyped: p sounds g t m"}, {"role": "assistant", "content": "pizza sounds good to me"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you want to sit inside or out on the patio?\nTyped: l s o t p"}, {"role": "assistant", "content": "let's sit on the patio"}]}
+{"messages": [{"role": "user", "content": "Heard: Coffee, tea, or something cold?\nTyped: s cold w b g"}, {"role": "assistant", "content": "something cold would be great"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you in any pain right now?\nTyped: y m l h a s m"}, {"role": "assistant", "content": "yes my left hip aches so much"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you warm enough under that blanket?\nTyped: y b m f a s c"}, {"role": "assistant", "content": "yes but my feet are still cold"}]}
+{"messages": [{"role": "user", "content": "Heard: Is that position comfortable for you?\nTyped: n p s m o t l"}, {"role": "assistant", "content": "no please slide me onto the left"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: g m"}, {"role": "assistant", "content": "good morning"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: i h"}, {"role": "assistant", "content": "i'm hungry"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t t t o"}, {"role": "assistant", "content": "turn the tv on"}]}
+{"messages": [{"role": "user", "content": "Heard: Is this seat taken?\nTyped: n i i n"}, {"role": "assistant", "content": "no it is not"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you getting off at the next stop?\nTyped: n o m"}, {"role": "assistant", "content": "no one more"}]}
+{"messages": [{"role": "user", "content": "Heard: Did you say the museum is near here?\nTyped: y v c"}, {"role": "assistant", "content": "yes very close"}]}
+{"messages": [{"role": "user", "content": "Heard: Mom, do you want me to call you tonight or tomorrow morning?\nTyped: p c tonight i"}, {"role": "assistant", "content": "please call tonight instead"}]}
+{"messages": [{"role": "user", "content": "Heard: Should we video chat on Saturday or would Sunday work better for you?\nTyped: s i g f m"}, {"role": "assistant", "content": "sunday is good for me"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you prefer tea, coffee, or just water right now?\nTyped: j w f n"}, {"role": "assistant", "content": "just water for now"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: i d n w m"}, {"role": "assistant", "content": "i do not want morphine"}]}
+{"messages": [{"role": "user", "content": "Heard: Nurse Jones will be looking after you tonight.\nTyped: n i i s"}, {"role": "assistant", "content": "no it is smith"}]}
+{"messages": [{"role": "user", "content": "Heard: I thought you loved horror movies?\nTyped: t a n m t a a"}, {"role": "assistant", "content": "they are not my type at all"}]}
+{"messages": [{"role": "user", "content": "Heard: Want to come to the beach with us tomorrow?\nTyped: sorry i c n g o t weekend"}, {"role": "assistant", "content": "sorry i can not go out this weekend"}]}
+{"messages": [{"role": "user", "content": "Heard: We are almost out of coffee in the break room.\nTyped: c y b s m w y g o"}, {"role": "assistant", "content": "can you buy some more when you go out"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: m b h t m"}, {"role": "assistant", "content": "my back hurts too much"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: i need t g t t b"}, {"role": "assistant", "content": "i need to go to the bathroom"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you think it will rain tomorrow?\nTyped: p n b t s s c"}, {"role": "assistant", "content": "probably not but the sky seems cloudy"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: s m t m a f"}, {"role": "assistant", "content": "send me the meeting agenda first"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you ready for your bath now?\nTyped: n m b h t m"}, {"role": "assistant", "content": "no my back hurts too much"}]}
+{"messages": [{"role": "user", "content": "Heard: I brought you a warm blanket, you must be cold.\nTyped: a t h i f t"}, {"role": "assistant", "content": "actually the heat is fine thanks"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: m a i a n"}, {"role": "assistant", "content": "my appointment is at nine"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t d i b"}, {"role": "assistant", "content": "the dentist is booked"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: m b i h t morning"}, {"role": "assistant", "content": "my back is hurting this morning"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: p t o m b"}, {"role": "assistant", "content": "please turn over my blanket"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y turn m o"}, {"role": "assistant", "content": "can you turn me over"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: i a t c i h"}, {"role": "assistant", "content": "i am too cold in here"}]}
+{"messages": [{"role": "user", "content": "Heard: What is the traffic like on this route?\nTyped: i i q busy a t m"}, {"role": "assistant", "content": "it is quite busy at the moment"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y p t v o f m"}, {"role": "assistant", "content": "could you put the volume on for me"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t d i t s n w"}, {"role": "assistant", "content": "the dishes in the sink need washing"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you feeling okay today?\nTyped: n i f a l t b t y"}, {"role": "assistant", "content": "no i feel a little tired but thank you"}]}
+{"messages": [{"role": "user", "content": "Heard: Is the pain bothering you right now?\nTyped: y a l b i w soon b a"}, {"role": "assistant", "content": "yes a little but it will soon be alright"}]}
+{"messages": [{"role": "user", "content": "Heard: How are you feeling in bed tonight?\nTyped: t pillow i t c"}, {"role": "assistant", "content": "the pillow is too cold"}]}
+{"messages": [{"role": "user", "content": "Heard: How can I help you at the pharmacy counter?\nTyped: p r m"}, {"role": "assistant", "content": "pain relief medicine"}]}
+{"messages": [{"role": "user", "content": "Heard: What kind of bread would you like?\nTyped: w s"}, {"role": "assistant", "content": "wholemeal sliced"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y h m o t c m"}, {"role": "assistant", "content": "can you hear me on this call mum"}]}
+{"messages": [{"role": "user", "content": "Heard: I finally watched that movie last night.\nTyped: t e w n a g a s"}, {"role": "assistant", "content": "the ending was not as good as suggested"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t w t s a i o n"}, {"role": "assistant", "content": "that was the silliest argument in our neighborhood"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: w m a t s"}, {"role": "assistant", "content": "we meet at three sharp"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: m appointment w f i b"}, {"role": "assistant", "content": "my appointment was friday i believe"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c w book t next a t"}, {"role": "assistant", "content": "can we book the next available time"}]}
+{"messages": [{"role": "user", "content": "Heard: Can I turn the light off now?\nTyped: n l i o s i c r"}, {"role": "assistant", "content": "no leave it on so i can read"}]}
+{"messages": [{"role": "user", "content": "Heard: Where does it hurt the most right now?\nTyped: m l s a"}, {"role": "assistant", "content": "my left shoulder aches"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c someone p c m i"}, {"role": "assistant", "content": "could someone please call my internist"}]}
+{"messages": [{"role": "user", "content": "Heard: How are you feeling after the operation?\nTyped: t p i m b t"}, {"role": "assistant", "content": "the pain is much better today"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you feeling okay today?\nTyped: i a f a b t"}, {"role": "assistant", "content": "i am feeling a bit tired"}]}
+{"messages": [{"role": "user", "content": "Heard: Is something bothering you?\nTyped: i a w a t doctor"}, {"role": "assistant", "content": "i am worried about the doctor"}]}
+{"messages": [{"role": "user", "content": "Heard: What seems to be the problem today?\nTyped: i h a bad h"}, {"role": "assistant", "content": "i have a bad headache"}]}
+{"messages": [{"role": "user", "content": "Heard: How was your night on the ward?\nTyped: i s m o t n"}, {"role": "assistant", "content": "i slept most of the night"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you feeling okay?\nTyped: n p c t n"}, {"role": "assistant", "content": "no please call the nurse"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you need anything right now?\nTyped: y p g t d"}, {"role": "assistant", "content": "yes please get the doctor"}]}
+{"messages": [{"role": "user", "content": "Heard: Can it wait until after lunch?\nTyped: n i f d"}, {"role": "assistant", "content": "no i feel dizzy"}]}
+{"messages": [{"role": "user", "content": "Heard: Is everything alright in here?\nTyped: n s c m w"}, {"role": "assistant", "content": "no someone call my wife"}]}
+{"messages": [{"role": "user", "content": "Heard: We're ordering pizza, any preferences?\nTyped: g m a l o p"}, {"role": "assistant", "content": "get me a large one please"}]}
+{"messages": [{"role": "user", "content": "Heard: What would you like for dinner tonight?\nTyped: m a p s a pizza"}, {"role": "assistant", "content": "maybe a pasta salad and pizza"}]}
+{"messages": [{"role": "user", "content": "Heard: How was your day at the care center?\nTyped: i h a r g t"}, {"role": "assistant", "content": "i had a really good time"}]}
+{"messages": [{"role": "user", "content": "Heard: Where should we go for our walk this morning?\nTyped: l t t p b t r"}, {"role": "assistant", "content": "let's take the path by the river"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you prefer the morning appointment or the afternoon one?\nTyped: m p i w e"}, {"role": "assistant", "content": "morning please i wake early"}]}
+{"messages": [{"role": "user", "content": "Heard: What can I do to make you more comfortable?\nTyped: p t m o m l s"}, {"role": "assistant", "content": "please turn me on my left side"}]}
+{"messages": [{"role": "user", "content": "Heard: Is the room okay for you tonight?\nTyped: t a i f t c i h"}, {"role": "assistant", "content": "the air is far too cold in here"}]}
+{"messages": [{"role": "user", "content": "Heard: So what did you think of the movie last night?\nTyped: r g"}, {"role": "assistant", "content": "really good"}]}
+{"messages": [{"role": "user", "content": "Heard: Where are you thinking of going this weekend?\nTyped: t b"}, {"role": "assistant", "content": "the beach"}]}
+{"messages": [{"role": "user", "content": "Heard: How was your lunch today?\nTyped: p t"}, {"role": "assistant", "content": "pretty tasty"}]}
+{"messages": [{"role": "user", "content": "Heard: What kind of music have you been listening to lately?\nTyped: o p"}, {"role": "assistant", "content": "old punk"}]}
+{"messages": [{"role": "user", "content": "Heard: You told me the concert starts at eight.\nTyped: a t c s a s"}, {"role": "assistant", "content": "actually the concert starts at seven"}]}
+{"messages": [{"role": "user", "content": "Heard: I heard your favorite team won the match.\nTyped: n t lost t match y"}, {"role": "assistant", "content": "no they lost the match yesterday"}]}
+{"messages": [{"role": "user", "content": "Heard: Want to come bowling with us tonight?\nTyped: s i a t tired t"}, {"role": "assistant", "content": "sorry i am too tired tonight"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y h m g u"}, {"role": "assistant", "content": "could you help me get up"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: p p m blanket o t sofa"}, {"role": "assistant", "content": "please put my blanket on the sofa"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you feeling okay today?\nTyped: y b a l t"}, {"role": "assistant", "content": "yes but a little tired"}]}
+{"messages": [{"role": "user", "content": "Heard: Was the meal good for you?\nTyped: y t s w delicious"}, {"role": "assistant", "content": "yes that soup was delicious"}]}
+{"messages": [{"role": "user", "content": "Heard: Did you sleep well last night?\nTyped: n i w u again"}, {"role": "assistant", "content": "no i woke up again"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you happy with the new nurse?\nTyped: y s i v k"}, {"role": "assistant", "content": "yes she is very kind"}]}
+{"messages": [{"role": "user", "content": "Heard: Did you remember the doctor appointment today?\nTyped: y i a t appointment"}, {"role": "assistant", "content": "yes i arranged the appointment"}]}
+{"messages": [{"role": "user", "content": "Heard: Should we plan the trip for Sunday?\nTyped: n s i b"}, {"role": "assistant", "content": "no sunday is busy"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c s t m n p"}, {"role": "assistant", "content": "can someone take my notes please"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: p send t r a f t"}, {"role": "assistant", "content": "please send the report after four today"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: h m a y c"}, {"role": "assistant", "content": "hi mom are you coming"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y h m n"}, {"role": "assistant", "content": "can you hear me now"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t v i n w"}, {"role": "assistant", "content": "the video is not working"}]}
+{"messages": [{"role": "user", "content": "Heard: Should we have pasta or rice tonight?\nTyped: p s b f m"}, {"role": "assistant", "content": "pasta sounds better for me"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you rather have coffee, tea, or juice?\nTyped: t w b g f m"}, {"role": "assistant", "content": "tea would be good for me"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t y f h m w t"}, {"role": "assistant", "content": "thank you for helping me with that"}]}
+{"messages": [{"role": "user", "content": "Heard: Is everything alright at home?\nTyped: p c m because i a w"}, {"role": "assistant", "content": "please call mum because i am worried"}]}
+{"messages": [{"role": "user", "content": "Heard: How are you feeling today?\nTyped: i f a l b t t"}, {"role": "assistant", "content": "i feel a little bit tired today"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t g w a o s"}, {"role": "assistant", "content": "the game was awesome on saturday"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: d y w t w t b"}, {"role": "assistant", "content": "do you want to watch the band"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: s w s tired f t b"}, {"role": "assistant", "content": "she was so tired from the beach"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you like me to take the highway?\nTyped: p d n t t r"}, {"role": "assistant", "content": "please do not take that road"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you like toast or porridge this morning?\nTyped: t p"}, {"role": "assistant", "content": "toast please"}]}
+{"messages": [{"role": "user", "content": "Heard: Shall we do your bath now or after breakfast?\nTyped: a b"}, {"role": "assistant", "content": "after breakfast"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you want the blue shirt or the green one today?\nTyped: t g o"}, {"role": "assistant", "content": "the green one"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you rather sit in the chair or stay in bed for a while?\nTyped: s i t c"}, {"role": "assistant", "content": "sit in the chair"}]}
+{"messages": [{"role": "user", "content": "Heard: Your cousin finally got a new job in Berlin.\nTyped: t s l a r g o"}, {"role": "assistant", "content": "that sounds like a really great opportunity"}]}
+{"messages": [{"role": "user", "content": "Heard: Should I schedule the meeting for nine tomorrow?\nTyped: n t e s e"}, {"role": "assistant", "content": "no the email says eleven"}]}
+{"messages": [{"role": "user", "content": "Heard: The client call is with Mr. Johnson, right?\nTyped: n i i m j"}, {"role": "assistant", "content": "no it is ms jones"}]}
+{"messages": [{"role": "user", "content": "Heard: I made you a sandwich with ham.\nTyped: n t d s n m"}, {"role": "assistant", "content": "no the doctor said no meat"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: p d n t o t t"}, {"role": "assistant", "content": "please do not turn on the tv"}]}
+{"messages": [{"role": "user", "content": "Heard: Your brother is coming at six, right?\nTyped: n h i coming a eight"}, {"role": "assistant", "content": "no he is coming at eight"}]}
+{"messages": [{"role": "user", "content": "Heard: Want me to close the curtains for you?\nTyped: n k t o p"}, {"role": "assistant", "content": "no keep them open please"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you like coffee or tea?\nTyped: j t w t t"}, {"role": "assistant", "content": "just the white tea thanks"}]}
+{"messages": [{"role": "user", "content": "Heard: Should I bring you still water or sparkling?\nTyped: s w w b l"}, {"role": "assistant", "content": "still water would be lovely"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y b m a c w t s"}, {"role": "assistant", "content": "can you bring me a coffee with two sugars"}]}
+{"messages": [{"role": "user", "content": "Heard: What did you do at work today?\nTyped: i f a b p t m"}, {"role": "assistant", "content": "i finished a big project this morning"}]}
+{"messages": [{"role": "user", "content": "Heard: How are you feeling after the surgery?\nTyped: t p i s g m better"}, {"role": "assistant", "content": "the pain is slowly getting much better"}]}
+{"messages": [{"role": "user", "content": "Heard: Where did you put the remote control?\nTyped: i t i i o t t"}, {"role": "assistant", "content": "i think it is on the table"}]}
+{"messages": [{"role": "user", "content": "Heard: Time for your bath now, shall we get you undressed?\nTyped: w a m"}, {"role": "assistant", "content": "wait a minute"}]}
+{"messages": [{"role": "user", "content": "Heard: Which shirt do you want to wear today?\nTyped: t b o"}, {"role": "assistant", "content": "the blue one"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you need anything before I leave?\nTyped: c m b"}, {"role": "assistant", "content": "close my blinds"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: thank y s m"}, {"role": "assistant", "content": "thank you so much"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: i m h"}, {"role": "assistant", "content": "i miss him"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: l y t"}, {"role": "assistant", "content": "love you too"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you like to sit upstairs or downstairs on the bus?\nTyped: d p i f s u"}, {"role": "assistant", "content": "downstairs please i feel sick upstairs"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you want the taxi to take the highway or the local roads?\nTyped: t highway i a i a hurry"}, {"role": "assistant", "content": "the highway i am in a hurry"}]}
+{"messages": [{"role": "user", "content": "Heard: The doctor says your blood pressure is much better today.\nTyped: t i g"}, {"role": "assistant", "content": "that is great"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t h s"}, {"role": "assistant", "content": "this hospital stinks"}]}
+{"messages": [{"role": "user", "content": "Heard: We can move your physiotherapy session to the morning if you prefer.\nTyped: s g"}, {"role": "assistant", "content": "sounds good"}]}
+{"messages": [{"role": "user", "content": "Heard: How are you feeling today?\nTyped: i f a l b"}, {"role": "assistant", "content": "i feel a lot better"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: p close t door f m"}, {"role": "assistant", "content": "please close the door for me"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you worried about the appointment?\nTyped: y i a n a b"}, {"role": "assistant", "content": "yes i am nervous a bit"}]}
+{"messages": [{"role": "user", "content": "Heard: This queue is moving so slowly today.\nTyped: t s i always r"}, {"role": "assistant", "content": "this store is always ridiculous"}]}
+{"messages": [{"role": "user", "content": "Heard: These strawberries are on sale, two boxes for five dollars.\nTyped: t p h g b"}, {"role": "assistant", "content": "the price has gotten better"}]}
+{"messages": [{"role": "user", "content": "Heard: What kind of music do you like?\nTyped: m o c a j"}, {"role": "assistant", "content": "mostly old classical and jazz"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: i h a d a tomorrow"}, {"role": "assistant", "content": "i have a doctor appointment tomorrow"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t m s a t o c"}, {"role": "assistant", "content": "the meeting starts at two o clock"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c i g s p f t"}, {"role": "assistant", "content": "could i get sleeping pills for tonight"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: d y h a s b o b"}, {"role": "assistant", "content": "do you have any small bags of bread"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y h m w m h"}, {"role": "assistant", "content": "could you help me wash my hair"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: i n a blanket right n"}, {"role": "assistant", "content": "i need a blanket right now"}]}
+{"messages": [{"role": "user", "content": "Heard: The printer is jammed again, any ideas?\nTyped: t c t m a r i"}, {"role": "assistant", "content": "try clearing the memory and restarting it"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you coming to the party on Saturday?\nTyped: y b t"}, {"role": "assistant", "content": "yes bring tony"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: p m s"}, {"role": "assistant", "content": "pass my sunglasses"}]}
+{"messages": [{"role": "user", "content": "Heard: We're picking a movie, any preferences?\nTyped: c s a"}, {"role": "assistant", "content": "choose something action"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: d y h s b o c"}, {"role": "assistant", "content": "do you have small bags of carrots"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y t m w t t a"}, {"role": "assistant", "content": "could you tell me where the tills are"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: e m p t m w s i n"}, {"role": "assistant", "content": "excuse me please tell me which stop is next"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: w s t f a t p"}, {"role": "assistant", "content": "we should totally film a tiktok prank"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: d a w t o s d"}, {"role": "assistant", "content": "does anyone want to order some dumplings"}]}
+{"messages": [{"role": "user", "content": "Heard: I brought you a warm blanket, is that better?\nTyped: n i a t hot"}, {"role": "assistant", "content": "no i am too hot"}]}
+{"messages": [{"role": "user", "content": "Heard: You went to the toilet an hour ago, so you're fine.\nTyped: n i need t g"}, {"role": "assistant", "content": "no i need to go"}]}
+{"messages": [{"role": "user", "content": "Heard: Hi grandma, it's me, I just got home from work.\nTyped: how w y d"}, {"role": "assistant", "content": "how was your day"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y h m a"}, {"role": "assistant", "content": "can you hear me aunt"}]}
+{"messages": [{"role": "user", "content": "Heard: Good afternoon, are you ready to order?\nTyped: w i t s o t d"}, {"role": "assistant", "content": "what is the soup of the day"}]}
+{"messages": [{"role": "user", "content": "Heard: Here's your coffee, anything else for you?\nTyped: h m i t s o l c"}, {"role": "assistant", "content": "how much is the slice of lemon cake"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you like some more soup?\nTyped: n thank y i h enough"}, {"role": "assistant", "content": "no thank you i had enough"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: t y s m f y h"}, {"role": "assistant", "content": "thank you so much for your help"}]}
+{"messages": [{"role": "user", "content": "Heard: You said the appointment was on Tuesday, right?\nTyped: n i said i w o w"}, {"role": "assistant", "content": "no i said it was on wednesday"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y t m o"}, {"role": "assistant", "content": "could you turn me over"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: i a feeling t c h"}, {"role": "assistant", "content": "i am feeling too cold here"}]}
+{"messages": [{"role": "user", "content": "Heard: Did you want to pay with card?\nTyped: n i o p w c"}, {"role": "assistant", "content": "no i only pay with cash"}]}
+{"messages": [{"role": "user", "content": "Heard: Want to come to the party tonight?\nTyped: n t i a t t s"}, {"role": "assistant", "content": "not tonight i am too tired sorry"}]}
+{"messages": [{"role": "user", "content": "Heard: I heard you moved to Chicago last year.\nTyped: n i s l i boston"}, {"role": "assistant", "content": "no i still live in boston"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you feeling okay this morning?\nTyped: y b m l s a a l"}, {"role": "assistant", "content": "yes but my legs still ache a little"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you like me to help you wash now?\nTyped: n i h a s a"}, {"role": "assistant", "content": "no i had a shower already"}]}
+{"messages": [{"role": "user", "content": "Heard: Should we video call tonight or tomorrow morning?\nTyped: tonight w s b t t"}, {"role": "assistant", "content": "tonight would suit better than tomorrow"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you want me to bring pizza or pasta on Saturday?\nTyped: p s b t m f o"}, {"role": "assistant", "content": "pizza sounds better to me for once"}]}
+{"messages": [{"role": "user", "content": "Heard: The appointment is at ten tomorrow, right?\nTyped: n i i a n"}, {"role": "assistant", "content": "no it is at noon"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you free on friday evening?\nTyped: s b t d"}, {"role": "assistant", "content": "sorry busy that day"}]}
+{"messages": [{"role": "user", "content": "Heard: The printer is acting up again, any ideas?\nTyped: c y r t printer again"}, {"role": "assistant", "content": "can you restart the printer again"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: p s t r t m f"}, {"role": "assistant", "content": "please send the report to mark first"}]}
+{"messages": [{"role": "user", "content": "Heard: We're ordering lunch for the meeting, what do you want?\nTyped: get m a chicken s p"}, {"role": "assistant", "content": "get me a chicken sandwich please"}]}
+{"messages": [{"role": "user", "content": "Heard: Is this seat taken?\nTyped: n i a g o a t s"}, {"role": "assistant", "content": "no i am getting off at the station"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you know which bus goes to the airport?\nTyped: y t f o i t r o"}, {"role": "assistant", "content": "yes the forty one is the right one"}]}
+{"messages": [{"role": "user", "content": "Heard: Is the museum far from here?\nTyped: y i t a f m t w"}, {"role": "assistant", "content": "yes it takes about fifteen minutes to walk"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you tired of me being here?\nTyped: n i l c"}, {"role": "assistant", "content": "no i love company"}]}
+{"messages": [{"role": "user", "content": "Heard: Was the food good tonight?\nTyped: y v d"}, {"role": "assistant", "content": "yes very delicious"}]}
+{"messages": [{"role": "user", "content": "Heard: Is the pain in your back or your stomach?\nTyped: t p i i m s n b"}, {"role": "assistant", "content": "the pain is in my side not back"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you want to lie on your side or sit up?\nTyped: p h m s u i a v tired"}, {"role": "assistant", "content": "please help me sit up i am very tired"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you need the toilet now or in a while?\nTyped: i n t g n p c q"}, {"role": "assistant", "content": "i need to go now please come quickly"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: thank y f h m s m"}, {"role": "assistant", "content": "thank you for helping me so much"}]}
+{"messages": [{"role": "user", "content": "Heard: I made soup for lunch, is that okay?\nTyped: t s wonderful b p l kale"}, {"role": "assistant", "content": "that sounds wonderful but please less kale"}]}
+{"messages": [{"role": "user", "content": "Heard: You seem quiet, is something bothering you?\nTyped: i a w a m d"}, {"role": "assistant", "content": "i am worried about my doctor"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you want the bed raised or lowered?\nTyped: p r i u m l h"}, {"role": "assistant", "content": "please raise it up my legs hurt"}]}
+{"messages": [{"role": "user", "content": "Heard: Is the pain sharp or dull today?\nTyped: i i m d t a a"}, {"role": "assistant", "content": "it is more dull today and aching"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you need the toilet now or later?\nTyped: i n t g n c y h m"}, {"role": "assistant", "content": "i need to go now can you help me"}]}
+{"messages": [{"role": "user", "content": "Heard: I finally watched that movie last night.\nTyped: w d y t o i"}, {"role": "assistant", "content": "what did you think of it"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: d y w t g t t b tomorrow"}, {"role": "assistant", "content": "do you want to go to the beach tomorrow"}]}
+{"messages": [{"role": "user", "content": "Heard: Is there anything you need before I go?\nTyped: i n t g t t b n p"}, {"role": "assistant", "content": "i need to go to the bathroom now please"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you too hot or too cold?\nTyped: i a a l b c"}, {"role": "assistant", "content": "i am a little bit cold"}]}
+{"messages": [{"role": "user", "content": "Heard: Is the pain in your head or your stomach?\nTyped: t p i i m s"}, {"role": "assistant", "content": "the pain is in my stomach"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you need the toilet now or in a bit?\nTyped: i n t g r n"}, {"role": "assistant", "content": "i need to go right now"}]}
+{"messages": [{"role": "user", "content": "Heard: Would you like fries with that?\nTyped: n t y i w a salad"}, {"role": "assistant", "content": "no thank you i want a salad"}]}
+{"messages": [{"role": "user", "content": "Heard: That will be twelve dollars, is that right?\nTyped: a i o t s d"}, {"role": "assistant", "content": "actually i ordered the soup dish"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you need to use the toilet?\nTyped: y n q"}, {"role": "assistant", "content": "yes now quickly"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you warm enough in here?\nTyped: n t c"}, {"role": "assistant", "content": "no too cold"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: h t"}, {"role": "assistant", "content": "hello there"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: g m r"}, {"role": "assistant", "content": "good morning rachel"}]}
+{"messages": [{"role": "user", "content": "Heard: (nothing)\nTyped: c y h m g t b"}, {"role": "assistant", "content": "could you help me get to bed"}]}
+{"messages": [{"role": "user", "content": "Heard: Are you feeling any better today?\nTyped: a l b t y"}, {"role": "assistant", "content": "a little better than yesterday"}]}
+{"messages": [{"role": "user", "content": "Heard: Can you swallow the pills okay?\nTyped: y b w water"}, {"role": "assistant", "content": "yes but with water"}]}

@@ -1,0 +1,624 @@
+"""Suggestions, word alternatives and answer buttons.
+
+Every public method returns something usable and never raises (except asyncio.CancelledError, which the hub
+uses to drop work that went stale): a model that is missing, slow or wrong gives fewer suggestions, not an
+error on the user's screen.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+from collections import Counter
+from collections.abc import Awaitable, Sequence
+
+from . import text
+from .config import Config
+from .llm import LLM, WORDS, build_grammar
+from .phrases import PhraseStore
+from .state import BUTTON_KINDS, Buttons, Suggestion
+
+log = logging.getLogger(__name__)
+
+TWO_LETTER_WORDS = frozenset(
+    "am an as at be by do go he hi if in is it me my no of oh ok on or ox so to tv up us we ya yo".split()
+)
+ALT_SAMPLES = 8  # one wave on the 8-slot llama-server; 12 needed two waves
+ALT_TEMPERATURE = 1.0
+MAX_OPTION_CHARS = 60
+MAX_OPTION_WORDS = 7
+MAX_OPTIONS = 5
+
+
+class SuggestionEngine:
+    def __init__(
+        self,
+        sentence: LLM | None,
+        buttons: LLM | None,
+        phrases: PhraseStore,
+        cfg: Config,
+        sentence_contract: dict,
+        buttons_contract: dict | None,
+    ) -> None:
+        system = sentence_contract.get("task_description") if isinstance(sentence_contract, dict) else None
+        if not isinstance(system, str) or not system.strip():
+            raise ValueError("sentence contract has no task_description")
+        self._system = system
+        bsys = buttons_contract.get("task_description") if isinstance(buttons_contract, dict) else None
+        self._buttons_system = bsys if isinstance(bsys, str) and bsys.strip() else None
+        # The config switches win over what the hub passes, so "enabled = false" always means rules only.
+        self._sentence = sentence if cfg.sentence.enabled else None
+        self._buttons = buttons if cfg.buttons.enabled and self._buttons_system else None
+        self._phrases = phrases
+        self._cfg = cfg
+
+    # ---------------------------------------------------------------- suggestions
+
+    async def suggest(self, heard: str | None, tokens: Sequence[str], k: int = 3) -> list[Suggestion]:
+        tokens = list(tokens)
+        if not tokens or k <= 0:
+            return []
+        try:
+            found = self._phrases.match(tokens, limit=k)
+        except Exception:
+            log.exception("phrase store failed")
+            found = []
+        out: list[Suggestion] = []
+        seen: set[tuple[str, ...]] = set()
+
+        def add(words: list[str], source: str) -> None:
+            key = tuple(words)
+            if key not in seen and len(out) < k:
+                seen.add(key)
+                out.append(Suggestion(words=list(words), text=text.display(words), source=source))
+
+        if found:
+            add(found[0], "phrase")
+        for words in await self._model_sentences(heard, tokens):
+            add(words, "model")
+        for words in found[1:]:
+            add(words, "phrase")
+        return out
+
+    async def _model_sentences(self, heard: str | None, tokens: list[str]) -> list[list[str]]:
+        """Greedy plus sampled completions, in parallel; valid ones ranked by how often they came back."""
+        if self._sentence is None:
+            return []
+        sc = self._cfg.sentence
+        try:
+            grammar = build_grammar(tokens)
+        except ValueError:
+            return []
+        user = text.user_message(heard, tokens)
+        calls = [self._complete(user, grammar, 0.0, 0)]
+        calls += [self._complete(user, grammar, sc.temperature, seed) for seed in range(1, sc.samples + 1)]
+        answers = await _gather_within(calls, sc.timeout)
+        return _rank(answers, tokens)
+
+    def _complete(self, user: str, grammar: str, temperature: float, seed: int) -> Awaitable[str]:
+        assert self._sentence is not None
+        return self._sentence.complete(
+            self._system, user, grammar=grammar, temperature=temperature, seed=seed,
+            max_tokens=12 + 6 * text.MAX_TOKENS,
+        )  # fmt: skip
+
+    # ---------------------------------------------------------------- alternatives
+
+    async def alternatives(
+        self, heard: str | None, tokens: Sequence[str], words: Sequence[str], index: int, k: int = 6
+    ) -> list[str]:
+        """Other words for position `index` with the same first letter, most likely first."""
+        tokens, words = list(tokens), list(words)
+        if k <= 0 or len(tokens) != len(words) or not 0 <= index < len(words) or not words[index]:
+            return []
+        current = words[index]
+        # Words before the position are fixed as shown; the position itself is open to any word with the
+        # same first letter, even when the user typed it in full.
+        asked = words[:index] + [current[0]] + tokens[index + 1 :]
+        counts: Counter[str] = Counter()
+        if self._sentence is not None:
+            try:
+                # The shown word is excluded by the grammar: the tuned model is so sure of it that sampling
+                # alone returned it every time (measured on the tuned 2B), leaving only filler words.
+                grammar = build_grammar(asked, {index: current})
+            except ValueError:
+                grammar = None
+            if grammar is not None:
+                user = text.user_message(heard, asked)
+                calls = [
+                    self._sentence.complete(
+                        self._system,
+                        user,
+                        grammar=grammar,
+                        temperature=ALT_TEMPERATURE,
+                        seed=100 + i,
+                        max_tokens=12 + 6 * text.MAX_TOKENS,
+                    )  # fmt: skip
+                    for i in range(ALT_SAMPLES)
+                ]
+                for answer in await _gather_within(calls, self._cfg.sentence.timeout):
+                    got = text.normalise(answer)
+                    if len(got) == len(asked) and got[:index] == words[:index] and text.matches(asked, got):
+                        w = got[index]
+                        # The grammar pushes the model off its favourite word; a two-letter result is then
+                        # often a fragment ("ou"), so keep only real two-letter words.
+                        if len(w) > 2 or w in TWO_LETTER_WORDS:
+                            counts[w] += 1
+        ranked = [w for w, _ in counts.most_common() if w != current]
+        if len(ranked) < k:
+            # Fill from the user's own sentences and then common words, so the row is never empty.
+            for extra in self._phrase_words(asked, index) + WORDS.get(current[0], []):
+                if extra != current and extra not in ranked and extra.startswith(current[0]):
+                    ranked.append(extra)
+        return ranked[:k]
+
+    def _phrase_words(self, tokens: list[str], index: int) -> list[str]:
+        try:
+            return [m[index] for m in self._phrases.match(tokens, limit=10)]
+        except Exception:
+            log.exception("phrase store failed")
+            return []
+
+    # ---------------------------------------------------------------- answer buttons
+
+    async def buttons(self, heard: str) -> Buttons | None:
+        if not isinstance(heard, str) or not heard.strip():
+            return None
+        heard = " ".join(heard.split())
+        if self._buttons is not None and self._buttons_system is not None:
+            try:
+                answer = await asyncio.wait_for(
+                    self._buttons.complete(
+                        self._buttons_system,
+                        f"Heard: {heard}",
+                        temperature=0.0,
+                        max_tokens=80,
+                        json_mode=True,
+                    ),
+                    timeout=self._cfg.buttons.timeout,
+                )
+                parsed = parse_buttons(answer)
+                if parsed is not None:
+                    return parsed
+                log.info("answer-buttons model gave an unusable answer; using the rules")
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:
+                log.warning("answer-buttons model failed (%s); using the rules", type(e).__name__)
+        return rule_buttons(heard)
+
+
+async def _gather_within(calls: list[Awaitable[str]], timeout: float) -> list[str]:
+    """Run all calls at once under one total timeout. Returns the answers in call order, with "" for a call
+    that failed or did not finish; never raises except on cancellation."""
+    tasks = [asyncio.ensure_future(c) for c in calls]
+    try:
+        await asyncio.wait(tasks, timeout=timeout)
+    finally:
+        for t in tasks:
+            if not t.done():
+                t.cancel()
+    answers: list[str] = []
+    late = 0
+    for t in tasks:
+        if t.cancelled() or not t.done():
+            late += 1
+            answers.append("")
+        elif t.exception() is not None:
+            log.warning("model call failed: %s: %s", type(t.exception()).__name__, t.exception())
+            answers.append("")
+        else:
+            result = t.result()
+            answers.append(result if isinstance(result, str) else "")
+    if late:
+        log.info("%d of %d model calls did not finish within %.1f s", late, len(tasks), timeout)
+    return answers
+
+
+def _rank(answers: list[str], tokens: list[str]) -> list[list[str]]:
+    """Normalise, keep those that fit the tokens, order by count; ties go to the earliest (answers[0] is the
+    greedy one)."""
+    counts: Counter[tuple[str, ...]] = Counter()
+    first: dict[tuple[str, ...], int] = {}
+    for i, answer in enumerate(answers):
+        words = text.normalise(answer) if answer else []
+        if not words or not text.matches(tokens, words):
+            continue
+        key = tuple(words)
+        counts[key] += 1
+        first.setdefault(key, i)
+    return [list(key) for key in sorted(counts, key=lambda s: (-counts[s], first[s]))]
+
+
+# -------------------------------------------------------------------- answer buttons: parsing
+
+_JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
+
+
+def parse_buttons(answer: str) -> Buttons | None:
+    """Parse and validate the model's JSON. None when it is not a usable answer."""
+    if not isinstance(answer, str):
+        return None
+    m = _JSON_OBJECT.search(answer)
+    if not m:
+        return None
+    try:
+        data = json.loads(m.group(0))
+    except (json.JSONDecodeError, RecursionError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    kind, options = data.get("kind"), data.get("options")
+    if kind not in BUTTON_KINDS or not isinstance(options, list):
+        return None
+    if kind == "open":
+        return Buttons("open", [])
+    if kind == "yes_no":
+        return Buttons("yes_no", ["yes", "no"])
+    clean: list[str] = []
+    for option in options:
+        if not isinstance(option, str):
+            return None
+        words = text.normalise(option)
+        if words and words[0] in _DETERMINERS:
+            words = words[1:]
+        phrase = " ".join(words)
+        if not phrase or len(phrase) > MAX_OPTION_CHARS or len(words) > MAX_OPTION_WORDS:
+            return None
+        if phrase not in clean:
+            clean.append(phrase)
+    if len(clean) < 2:
+        return None
+    return Buttons("choice", clean[:MAX_OPTIONS])
+
+
+# -------------------------------------------------------------------- answer buttons: rules
+
+_DETERMINERS = {"the", "a", "an", "some", "your", "my"}
+_NP_BOUNDARY = _DETERMINERS | {"this", "that", "these", "those", "his", "her", "our", "their"}
+_FILLERS = {"um", "uh", "er", "erm", "uhm", "hmm", "ah", "mm", "eh"}
+_SOFT_FILLERS = ({"like"}, {"you", "know"})  # fillers only when they stand between commas
+_DISCOURSE = {
+    "so", "well", "right", "okay", "ok", "oh", "hi", "hey", "hello", "and", "but", "now", "sorry", "look",
+    "listen", "alright", "then", "darling", "love", "dear", "mum", "dad", "gran", "grandma", "grandpa",
+}  # fmt: skip
+_AUX = {
+    "do", "does", "did", "is", "are", "was", "were", "will", "would", "can", "could", "shall", "should",
+    "may", "might", "have", "has", "had", "am", "want", "wanna", "fancy", "need", "any", "anything", "ready",
+} | {w for w in text.QUESTION_STARTS if w.endswith("n't")}  # fmt: skip
+_WH = {"what", "what's", "where", "where's", "when", "who", "who's", "whom", "whose", "why", "which", "how",
+       "how's"}  # fmt: skip
+_AUX_PROPER = {"do", "does", "did", "is", "are", "was", "were", "can", "could", "shall", "should", "would",
+               "will", "may"}  # fmt: skip
+_SUBJECTS = {"you", "i", "we", "it", "this", "that", "there", "he", "she", "they"}
+_PRONOUNS = {"you", "i", "we", "it", "he", "she", "they", "that", "there", "this"}
+_TAGS = {"right", "okay", "ok", "yeah", "eh", "yes"}
+# Phrases where "or" does not offer a choice.
+_NOT_CHOICE = [
+    ("or", "so"), ("more", "or", "less"), ("or", "two"), ("or", "three"), ("give", "or", "take"),
+    ("or", "anything"), ("or", "something"), ("or", "not"), ("or", "whatever"), ("or", "what"),
+]  # fmt: skip
+# Words that end the question stem before the first alternative.
+_STEM_END = {
+    "you", "i", "we", "to", "have", "like", "want", "prefer", "fancy", "need", "get", "bring", "at", "be",
+    "either", "rather", "could", "can", "shall", "should", "me", "will", "is", "it's", "on", "for", "just",
+    "maybe", "wanna", "let's", "us", "go",
+}  # fmt: skip
+# Words a verb-phrase alternative usually starts with.
+_VERBS = {
+    "take", "walk", "sit", "stay", "go", "come", "watch", "cook", "grab", "push", "wait", "visit", "send",
+    "bring", "call", "play", "read", "eat", "have", "make", "get", "keep", "turn", "open", "close", "put",
+    "leave", "fry", "scramble", "boil", "water", "binge", "catch", "chill", "hold", "press", "give", "use",
+    "do", "see", "try", "book", "move", "help", "drink", "order", "pay", "ring", "phone", "write", "listen",
+    "sleep", "rest", "lie", "stand", "drive", "ride", "fly", "start", "finish", "stop", "join", "meet",
+    "buy", "pick", "change", "wear", "wash", "clean", "tidy", "share", "skip", "save", "show", "tell", "ask",
+    "check", "fix", "set", "switch", "carry", "head", "pop", "nip", "run", "dance", "sing", "swim", "bake",
+    "heat", "warm", "cut", "pour", "fetch", "lay", "text", "email", "message", "pack", "post", "return",
+}  # fmt: skip
+# Where the second alternative ends.
+_RIGHT_STOP = {
+    "whichever", "whatever", "while", "when", "because", "since", "if", "so", "unless",
+    "which", "it's", "or",
+}  # fmt: skip
+_TRAILING = [
+    ("for", "you"), ("for", "me"), ("instead",), ("today",), ("tonight",), ("then",), ("really",),
+    ("please",), ("first",), ("now",), ("right", "now"), ("again",), ("this", "time"), ("for", "now"),
+    ("for", "breakfast"), ("for", "lunch"), ("for", "dinner"), ("for", "tea"), ("for", "dessert"),
+    ("to", "your", "place"), ("to", "drink"), ("to", "eat"), ("love",), ("dear",), ("darling",),
+    ("this", "morning"), ("this", "afternoon"), ("this", "evening"), ("this", "week"), ("with", "that"),
+]  # fmt: skip
+# A right alternative ends before these, unless that would leave nothing.
+_RIGHT_CUT = [("with", "your"), ("with", "my"), ("for", "the", "pain")]
+_RIGHT_LEAD = [
+    ("would", "you", "prefer"), ("would", "you", "rather"), ("would", "you", "like"), ("do", "you", "want"),
+    ("do", "you", "want", "to"), ("you", "want", "to"), ("should", "i"), ("shall", "i"), ("should", "we"),
+    ("shall", "we"), ("we", "could"), ("i", "could"), ("you", "could"), ("we", "can"), ("i", "can"),
+    ("you", "can"), ("maybe",), ("just",), ("perhaps",), ("rather",), ("even",), ("else",),
+    ("would", "you", "prefer", "to"), ("would", "you", "rather", "i"), ("prefer", "to"), ("to",),
+]  # fmt: skip
+_TOKEN = re.compile(r"[a-z0-9']+|[,.?!;:]")
+
+
+def _tokenise(heard: str) -> list[str]:
+    raw = heard.lower().replace("’", "'").replace("‘", "'").replace("-", " ")
+    toks = [t.strip("'") or t for t in _TOKEN.findall(raw)]
+    out = [t for t in toks if t not in _FILLERS]
+    # "like" / "you know" between commas (", like, walk") is a filler.
+    for filler in _SOFT_FILLERS:
+        n = len(filler)
+        i = 0
+        while i + n <= len(out):
+            if set(out[i : i + n]) == filler and i > 0 and out[i - 1] in {",", "or"}:
+                del out[i : i + n]
+            else:
+                i += 1
+    return _dedupe(_squash_commas(out))
+
+
+def _squash_commas(toks: list[str]) -> list[str]:
+    out: list[str] = []
+    for t in toks:
+        if t == "," and (not out or out[-1] in {",", "or"}):
+            continue
+        out.append(t)
+    while out and out[-1] == ",":
+        out.pop()
+    return out
+
+
+def _dedupe(toks: list[str]) -> list[str]:
+    """Remove stutters: "the the", "we could, we could"."""
+    changed = True
+    while changed:
+        changed = False
+        for n in (4, 3, 2, 1):
+            i = 0
+            while i + 2 * n <= len(toks):
+                a = toks[i : i + n]
+                gap = 1 if i + n < len(toks) and toks[i + n] == "," else 0
+                b = toks[i + n + gap : i + 2 * n + gap]
+                if a == b and all(t not in ",.?!;:" for t in a):
+                    del toks[i : i + n + gap]
+                    changed = True
+                else:
+                    i += 1
+    return toks
+
+
+def _strip_lead(words: list[str], leads: list[tuple[str, ...]]) -> list[str]:
+    changed = True
+    while changed and words:
+        changed = False
+        for lead in sorted(leads, key=len, reverse=True):
+            if len(words) > len(lead) and tuple(words[: len(lead)]) == lead:
+                words = words[len(lead) :]
+                changed = True
+                break
+    return words
+
+
+def _strip_trailing(words: list[str]) -> list[str]:
+    changed = True
+    while changed and words:
+        changed = False
+        for tail in sorted(_TRAILING, key=len, reverse=True):
+            if len(words) > len(tail) and tuple(words[-len(tail) :]) == tail:
+                words = words[: -len(tail)]
+                changed = True
+                break
+    return words
+
+
+def _drop_det(words: list[str]) -> list[str]:
+    return words[1:] if len(words) > 1 and words[0] in _DETERMINERS else words
+
+
+def _or_positions(toks: list[str]) -> list[int]:
+    masked: set[int] = set()
+    for phrase in _NOT_CHOICE:
+        n = len(phrase)
+        for i in range(len(toks) - n + 1):
+            if tuple(toks[i : i + n]) == phrase:
+                masked.update(range(i, i + n))
+    return [i for i, t in enumerate(toks) if t == "or" and i not in masked]
+
+
+def _right_option(toks: list[str]) -> list[str]:
+    words: list[str] = []
+    for t in toks:
+        if t in ",.?!;:" or t in _RIGHT_STOP:
+            break
+        words.append(t)
+    for cut in _RIGHT_CUT:
+        n = len(cut)
+        for i in range(1, len(words) - n + 1):
+            if tuple(words[i : i + n]) == cut:
+                words = words[:i]
+                break
+    return _strip_trailing(_strip_lead(words, _RIGHT_LEAD))
+
+
+def _left_option(toks: list[str], right: list[str], verb_mode: bool) -> list[str]:
+    # The left alternative is in the same clause as the "or".
+    clause: list[str] = []
+    for t in reversed(toks):
+        if t in ".?!;:":
+            break
+        clause.insert(0, t)
+    words = [t for t in clause if t != ","]
+    if "either" in words:
+        words = words[len(words) - words[::-1].index("either") :]
+    if not words:
+        return []
+    if verb_mode:
+        for i in range(len(words) - 1, -1, -1):
+            if words[i] in _VERBS and (i == 0 or words[i - 1] in _STEM_END | {","}):
+                return _strip_trailing(words[i:])
+        for i in range(len(words) - 1, -1, -1):
+            if words[i] in _STEM_END:
+                return _strip_trailing(words[i + 1 :]) or words[-1:]
+        return _strip_trailing(words)
+    words = _strip_trailing(words)
+    # A noun phrase: back to the nearest determiner or stem word, if it is close; else as long as the right.
+    limit = max(1, len(right)) + 1
+    for back in range(1, min(len(words), limit) + 1):
+        w = words[-back]
+        if w in _NP_BOUNDARY or w in _STEM_END:
+            return words[len(words) - back + 1 :] if w not in _DETERMINERS else words[-back:]
+    return words[-max(1, len(right)) :]
+
+
+_NOT_AN_OPTION = _STEM_END | _DISCOURSE | _AUX | _PRONOUNS | _WH | {"are", "please"}
+
+
+def _choice(toks: list[str], at: int) -> list[str] | None:
+    right = _right_option(toks[at + 1 :])
+    if not right:
+        return None
+    # A single word after "or" is a thing ("water"), not an action ("water the plants").
+    verb_mode = right[0] in _VERBS and len(right) > 1
+    before = toks[:at]
+    while before and before[-1] == ",":
+        before = before[:-1]
+    # A list before the "or": "tea, coffee or juice".
+    middle: list[list[str]] = []
+    while True:
+        if "," not in before:
+            break
+        cut = len(before) - 1 - before[::-1].index(",")
+        seg = [t for t in before[cut + 1 :] if t not in ".?!;:"]
+        if 1 <= len(seg) <= 3 and not (set(seg) & (_STEM_END - {"go"})) and cut > 0:
+            middle.insert(0, seg)
+            before = before[:cut]
+        else:
+            break
+    left = _left_option(before, right, verb_mode)
+    if not left:
+        return None
+    options = [" ".join(_drop_det(o)) for o in [left, *middle, right] if not set(o) <= _NOT_AN_OPTION]
+    out: list[str] = []
+    for o in options:
+        if o and o not in out and len(o) <= MAX_OPTION_CHARS:
+            out.append(o)
+    return out[:MAX_OPTIONS] if len(out) >= 2 else None
+
+
+def _clauses(toks: list[str]) -> list[list[str]]:
+    out: list[list[str]] = [[]]
+    for t in toks:
+        if t in ",.?!;:":
+            if out[-1]:
+                out.append([])
+        else:
+            out[-1].append(t)
+    return [c for c in out if c]
+
+
+def _is_yes_no(toks: list[str]) -> bool:
+    clauses = _clauses(toks)
+    if not clauses:
+        return False
+    # A tag at the end: ", isn't it?", "have you", ", right?".
+    last = clauses[-1]
+    if len(clauses) > 1 and len(last) == 1 and last[0] in _TAGS:
+        return True
+    words = [t for t in toks if t not in ",.?!;:"]
+    if len(words) >= 3 and words[-2] in _AUX | {"isn't", "aren't"} and words[-1] in _PRONOUNS:
+        return True
+    for clause in clauses:
+        i = 0
+        while i < len(clause) and clause[i] in _DISCOURSE:
+            i += 1
+        if i < len(clause) and clause[i] in _WH:
+            return False
+        if i < len(clause) and clause[i] in _AUX:
+            return True
+        for j in range(i, len(clause) - 1):
+            if clause[j] in _WH:
+                break
+            if (
+                clause[j] in _AUX_PROPER
+                and clause[j + 1] in _SUBJECTS
+                and j > 0
+                and clause[j - 1] not in _PRONOUNS
+            ):
+                return True
+    return False
+
+
+def rule_buttons(heard: str) -> Buttons:
+    """The built-in rules used when no answer-buttons model is running."""
+    toks = _tokenise(heard)
+    for at in _or_positions(toks):
+        options = _choice(toks, at)
+        if options:
+            return Buttons("choice", options)
+    if _is_yes_no(toks):
+        return Buttons("yes_no", ["yes", "no"])
+    return Buttons("open", [])
+
+
+# -------------------------------------------------------------------- measuring the rules
+
+
+def score_rules(rows: Sequence[tuple[str, Buttons]]) -> dict:
+    """How often the rules get the kind right, and kind plus options exactly, on (heard, expected) rows."""
+    n = kind_ok = exact = 0
+    per_kind: dict[str, list[int]] = {k: [0, 0, 0] for k in BUTTON_KINDS}  # rows, kind right, exact
+    for heard, want in rows:
+        got = rule_buttons(heard)
+        n += 1
+        per_kind[want.kind][0] += 1
+        if got.kind == want.kind:
+            kind_ok += 1
+            per_kind[want.kind][1] += 1
+            if got.options == want.options:
+                exact += 1
+                per_kind[want.kind][2] += 1
+    return {"rows": n, "kind_right": kind_ok, "exact": exact, "per_kind": per_kind}
+
+
+def load_rows(path: str) -> list[tuple[str, Buttons]]:
+    """Rows of the answer-buttons test set: chat messages with 'Heard: ...' and the JSON answer."""
+    rows: list[tuple[str, Buttons]] = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            msgs = json.loads(line)["messages"]
+            user = next(m["content"] for m in msgs if m["role"] == "user")
+            answer = json.loads(next(m["content"] for m in msgs if m["role"] == "assistant"))
+            heard = user.split("Heard:", 1)[1].strip()
+            rows.append((heard, Buttons(answer["kind"], list(answer["options"]))))
+    return rows
+
+
+def _main(argv: Sequence[str]) -> int:
+    import sys
+
+    if len(argv) != 1:
+        sys.stderr.write("usage: python -m oneletter.engine <answer-buttons test set .jsonl>\n")
+        return 2
+    rows = load_rows(argv[0])
+    result = score_rules(rows)
+    n = result["rows"]
+    lines = [
+        f"rows: {n}",
+        f"kind right: {result['kind_right']} ({result['kind_right'] / n:.1%})",
+        f"kind and options exact: {result['exact']} ({result['exact'] / n:.1%})",
+    ]
+    for kind, (rows_k, kind_k, exact_k) in result["per_kind"].items():
+        if rows_k:
+            lines.append(
+                f"  {kind}: {rows_k} rows, kind right {kind_k / rows_k:.1%}, exact {exact_k / rows_k:.1%}"
+            )
+    sys.stdout.write("\n".join(lines) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+
+    raise SystemExit(_main(sys.argv[1:]))

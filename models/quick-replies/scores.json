@@ -1,0 +1,19 @@
+{
+  "measured_on": "distil labs platform, 28 Nov 2026",
+  "test_set": "test.jsonl (346 reviewed rows)",
+  "metric": "exact JSON answer",
+  "references": [
+    {
+      "model": "teacher zai.glm-5.3-low-thinking",
+      "score": 92.5,
+      "note": "two runs"
+    },
+    {
+      "model": "Gemini 3.8 Flash",
+      "score": 90.2
+    }
+  ],
+  "students": [],
+  "note": "no tuned student yet; the app uses built-in rules for the answer buttons",
+  "unit": "percent"
+}

@@ -1,0 +1,30 @@
+{
+ "test": "models/quick-replies/test.jsonl",
+ "rows": 346,
+ "tables": [
+  {
+   "name": "built-in rules",
+   "rows": 346,
+   "kind_right": 336,
+   "exact": 287,
+   "unusable": 0,
+   "per_kind": {
+    "yes_no": [
+     138,
+     137,
+     137
+    ],
+    "choice": [
+     112,
+     104,
+     55
+    ],
+    "open": [
+     96,
+     95,
+     95
+    ]
+   }
+  }
+ ]
+}

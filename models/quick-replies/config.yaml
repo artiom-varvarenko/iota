@@ -1,0 +1,95 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 4000
+  test_generation_target: 300
+  output_is_json: true
+  validation_instructions: 'Work out the correct JSON yourself from the task description before reading the answer. Reject the example if any of these holds: (1) your kind differs from the answer''s kind; (2) for a choice, the options differ from yours in number or order, an option is not made of words copied from the Heard line, or an option keeps a leading article or possessive or includes words that are not part of the alternative; (3) for yes_no the options are not exactly yes and no, or for open the list is not empty; (4) the Heard line names its own kind or lists options in a special format; (5) the answer is not exactly one JSON object with the keys kind and options. Otherwise accept.'
+  mutators:
+  - name: kind
+    values:
+    - a plain yes-or-no question (kind yes_no)
+    - an offer or a request for permission that can be answered with yes or no (kind yes_no)
+    - a negative question or a tag question, such as one ending in 'do you' or 'isn't it' (kind yes_no)
+    - a yes-or-no question that contains the word or only inside a phrase such as 'an hour or so' or 'more or less' (kind yes_no)
+    - a question that offers exactly two alternatives joined by or (kind choice)
+    - a question that offers three alternatives (kind choice)
+    - a question that offers two actions to choose between, such as doing one thing or another (kind choice)
+    - a remark that proposes two alternatives without asking a direct question (kind choice)
+    - an open question starting with what, where, when, who, why, which or how, with no alternatives offered (kind open)
+    - a statement, a remark, a greeting or a goodbye that asks nothing (kind open)
+    target_distribution:
+    - 4
+    - 3
+    - 2
+    - 1
+    - 5
+    - 2
+    - 3
+    - 1
+    - 4
+    - 3
+  - name: situation
+    values:
+    - set at home with a partner or family member
+    - set at home with a paid carer or nurse helping with daily care
+    - set in a hospital ward or a doctor's practice
+    - set in a cafe or restaurant while ordering or paying
+    - set in a shop, a supermarket or a pharmacy
+    - set among friends in casual small talk
+    - set at work or in a meeting with colleagues
+    - set on public transport, in a taxi or when asking for directions
+    - set in a phone or video call with a relative
+    - about pain, discomfort, position in bed, temperature or needing the toilet
+    - about feelings, worries, gratitude or affection
+    - about plans, appointments, times and days
+    - about television, music, sport, news or hobbies
+    - an urgent request for help
+    - set with a child or grandchild
+    - set with a neighbour or a stranger making small talk
+    - set at a hairdresser, a bank, a post office or a public office
+    - about food, cooking and what to eat or drink
+    - about the phone, the television remote, the computer or the speaking device itself
+    - about the weather, going outside and getting around
+    - teasing and humour between people who know each other well
+    target_distribution:
+    - 3
+    - 3
+    - 3
+    - 3
+    - 2
+    - 3
+    - 2
+    - 2
+    - 2
+    - 3
+    - 2
+    - 2
+    - 2
+    - 1
+    - 2
+    - 2
+    - 2
+    - 3
+    - 2
+    - 2
+    - 2
+  - name: style
+    values:
+    - written as a clean sentence with normal punctuation
+    - 'written as a speech recogniser would write it: lower case with little or no punctuation'
+    - containing a filler, a false start or a repeated word, as people speak
+    target_distribution:
+    - 3
+    - 2
+    - 1

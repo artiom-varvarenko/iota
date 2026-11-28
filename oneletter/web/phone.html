@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0e12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>One Letter</title>
+  <link rel="icon" href="data:,">
+  <!-- The hub serves this page at / and its files under /static/. The relative copy is for a plain file
+       server or the file itself (?demo=1). A module with the same URL is only run once. -->
+  <link rel="stylesheet" href="/static/phone.css">
+  <script type="module" src="/static/phone.js"></script>
+</head>
+<body>
+  <div id="banner" class="banner" role="status" aria-live="polite" hidden>
+    <span class="banner-spin" aria-hidden="true"></span>
+    <span id="banner-text">Connecting to the laptop</span>
+  </div>
+
+  <main id="app" class="app">
+    <header class="status" aria-label="Status">
+      <div class="status-left">
+        <span id="conn-dot" class="dot" aria-hidden="true"></span>
+        <span id="app-name" class="app-name">One Letter</span>
+        <span id="glasses" class="pill pill-quiet" title="Glasses">Glasses</span>
+      </div>
+      <div class="status-right">
+        <button id="mic" class="pill pill-mic" type="button" aria-pressed="false">
+          <span class="mic-dot" aria-hidden="true"></span><span id="mic-label">Mic off</span>
+        </button>
+        <span id="badge" class="pill pill-quiet" hidden></span>
+      </div>
+    </header>
+
+    <section class="heard" aria-label="What was heard">
+      <div id="heard" class="bubble bubble-empty" aria-live="polite">
+        <div class="bubble-head">
+          <span class="bubble-label">They said</span>
+          <button id="demo-next" class="pill pill-demo" type="button" hidden>Next line</button>
+        </div>
+        <span id="heard-text" class="bubble-text">Nothing heard yet</span>
+      </div>
+    </section>
+
+    <section id="answer" class="answer" aria-label="Answer buttons" aria-live="polite"></section>
+
+    <section id="cards" class="cards" aria-label="Suggestions"></section>
+
+    <section class="typed" aria-label="What you typed">
+      <div id="tokens" class="tokens" aria-live="polite"></div>
+      <button id="backspace" class="tool" type="button" aria-label="Delete the last letter">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9l5 6M17 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="clear" class="tool tool-text" type="button">Clear</button>
+    </section>
+
+    <section id="keyboard" class="keyboard" aria-label="Keyboard: one letter per word"></section>
+
+    <section id="quick" class="quick" aria-label="Quick replies"></section>
+  </main>
+
+  <div id="sheet" class="sheet" hidden>
+    <form id="word-form" class="sheet-card" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <h2 id="sheet-title">Type a whole word</h2>
+      <p class="sheet-help">For a name or a word the model should not guess. It counts as one word.</p>
+      <input id="word-input" type="text" maxlength="300" autocapitalize="off" autocorrect="off" spellcheck="false"
+             enterkeyhint="done" inputmode="text" placeholder="for example: Berlin">
+      <p id="word-hint" class="sheet-hint" aria-live="polite"></p>
+      <div class="sheet-actions">
+        <button id="word-cancel" class="btn btn-quiet" type="button">Cancel</button>
+        <button id="word-say" class="btn btn-quiet" type="button">Say as typed</button>
+        <button id="word-add" class="btn btn-primary" type="submit">Add word</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+
+  <!-- Shown only if the script cannot run, for example when Chrome blocks modules opened as a file. -->
+  <div class="no-script" role="alert">
+    <p><strong>The page could not start.</strong></p>
+    <p>Open it through the One Letter hub on the laptop. For the demo without the hub, serve this folder:
+       <code>python3 -m http.server 8000</code> in <code>oneletter/web</code>, then open
+       <code>http://127.0.0.1:8000/phone.html?demo=1</code>.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,202 @@
+"""The evaluation scripts: row parsing, groups and the key-press simulator, against a scripted engine."""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+import pytest
+from conftest import make_suggestion
+
+from oneletter.state import Suggestion
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "eval"))
+
+import harness  # noqa: E402
+import keypress_sim  # noqa: E402
+import local_score  # noqa: E402
+
+
+def row(sentence: str, typed: str, heard: str | None = "Do you want something to drink?") -> harness.Row:
+    obj = {
+        "messages": [
+            {"role": "user", "content": f"Heard: {heard or '(nothing)'}\nTyped: {typed}"},
+            {"role": "assistant", "content": sentence},
+        ]
+    }
+    return harness.parse_row(0, obj)
+
+
+class ScriptedEngine:
+    """Answers suggest() from a list of rounds and alternatives() from a dict; records every call."""
+
+    def __init__(self, rounds: list[list[str]], alts: dict[int, list[str]] | None = None) -> None:
+        self.rounds = rounds
+        self.alts = alts or {}
+        self.suggest_calls: list[list[str]] = []
+        self.alt_calls: list[tuple[list[str], list[str], int]] = []
+
+    async def suggest(self, heard: str | None, tokens: Sequence[str], k: int = 3) -> list[Suggestion]:
+        self.suggest_calls.append(list(tokens))
+        n = min(len(self.suggest_calls), len(self.rounds)) - 1
+        return [make_suggestion(s) for s in self.rounds[n]][:k] if self.rounds else []
+
+    async def alternatives(
+        self, heard: str | None, tokens: Sequence[str], words: Sequence[str], index: int, k: int = 6
+    ) -> list[str]:
+        self.alt_calls.append((list(tokens), list(words), index))
+        return self.alts.get(index, [])[:k]
+
+
+TEA = "i would like a cup of tea please"
+
+
+def test_parse_row_and_groups() -> None:
+    r = row("I'd like Tea, please!", "i'd l tea p")
+    assert r.target == ["i'd", "like", "tea", "please"]
+    assert r.tokens == ["i'd", "l", "tea", "p"]
+    assert harness.groups(r) == {
+        "heard": "other spoke first",
+        "typed": "with whole words",
+        "length": "2-4 words",
+    }
+    r2 = row("can you open the window", "c y o t w", heard=None)
+    assert r2.heard is None
+    assert harness.groups(r2) == {"heard": "user starts", "typed": "letters only", "length": "5-6 words"}
+    assert harness.groups(row(TEA, "i w l a c o t p"))["length"] == "7-9 words"
+
+
+def test_parse_row_rejects_a_mismatch() -> None:
+    with pytest.raises(ValueError):
+        row("i would like tea", "i w l c")
+
+
+def test_load_rows_with_limit(tmp_path: Path) -> None:
+    lines = [
+        json.dumps({"messages": [{"role": "user", "content": f"Heard: Hi\nTyped: h {w[0]}"},
+                                 {"role": "assistant", "content": f"hello {w}"}]})
+        for w in ["there", "you", "friend"]
+    ]  # fmt: skip
+    path = tmp_path / "t.jsonl"
+    path.write_text("\n".join(lines) + "\n\n")
+    assert [r.sentence for r in harness.load_rows(path)] == ["hello there", "hello you", "hello friend"]
+    assert len(harness.load_rows(path, limit=2)) == 2
+
+
+async def test_right_at_first_look_costs_letters_plus_one_tap() -> None:
+    engine = ScriptedEngine([["i want lots", TEA, "i will leave"]])
+    r = await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
+    assert r.first_look and r.outcome == "first look"
+    assert r.presses == 8 + 1
+    assert r.full_chars == len(TEA)
+    assert r.corrections == 0
+    assert engine.alt_calls == []
+
+
+async def test_correction_through_an_alternative() -> None:
+    wrong = "i want lots and cups of tea please"
+    engine = ScriptedEngine([[wrong, "x", "y"], [TEA]], alts={1: ["will", "would"]})
+    r = await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
+    assert r.outcome == "corrected" and not r.first_look
+    # 8 letters, tap the wrong word, tap the right alternative, tap the sentence.
+    assert r.presses == 8 + 1 + 1 + 1
+    assert engine.alt_calls == [(list("iwlacotp"), wrong.split(), 1)]
+    # The second suggest call has the fixed prefix as whole words and the rest as typed.
+    assert engine.suggest_calls[1] == ["i", "would", "l", "a", "c", "o", "t", "p"]
+
+
+async def test_correction_by_typing_the_word_when_no_alternative_fits() -> None:
+    engine = ScriptedEngine([["i would love a cup of tea please"], [TEA]], alts={2: ["love", "leave"]})
+    r = await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
+    assert r.outcome == "corrected"
+    assert r.presses == 8 + 1 + len("like") + 1
+    assert [s.action for s in r.steps] == ["type", "correct", "type_word", "say"]
+
+
+async def test_several_corrections_in_order() -> None:
+    engine = ScriptedEngine(
+        [
+            ["i want lots and cups of tea please"],
+            ["i would love a cup of tea please"],
+            [TEA],
+        ],
+        alts={1: ["would"], 2: ["like"]},
+    )
+    r = await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
+    assert r.corrections == 2
+    assert r.presses == 8 + 2 + 2 + 1
+    assert engine.suggest_calls[2][:3] == ["i", "would", "like"]
+
+
+async def test_whole_words_typed_count_their_length() -> None:
+    engine = ScriptedEngine([["something cold was big", "something cold would be great"]])
+    r = await keypress_sim.simulate_row(engine, row("something cold would be great", "s cold w b g"))
+    assert r.presses == 1 + 4 + 1 + 1 + 1 + 1
+
+
+async def test_no_suggestion_means_typing_in_full() -> None:
+    engine = ScriptedEngine([[]])
+    r = await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
+    assert r.outcome == "typed in full"
+    assert r.presses == 8 + len(TEA)
+    assert r.saved < 0
+
+
+async def test_engine_that_never_gets_it_right_stops() -> None:
+    # The engine ignores fixes and repeats the same wrong sentence: the user gives up instead of looping.
+    engine = ScriptedEngine([["i want lots and cups of tea please"]], alts={1: ["would"]})
+    r = await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
+    assert r.outcome == "typed in full"
+    assert len(engine.suggest_calls) <= len(TEA.split()) + 1
+
+
+async def test_engine_error_counts_as_typed_in_full() -> None:
+    class Broken(ScriptedEngine):
+        async def suggest(self, heard, tokens, k=3):  # type: ignore[override]
+            raise TimeoutError("model too slow")
+
+    r = await keypress_sim.simulate_row(Broken([]), row(TEA, "i w l a c o t p"))
+    assert r.outcome == "typed in full" and r.error and "TimeoutError" in r.error
+
+
+def test_first_wrong() -> None:
+    assert keypress_sim.first_wrong(["a", "b", "c"], ["a", "x", "c"]) == 1
+    assert keypress_sim.first_wrong(["a", "b"], ["a", "b"]) is None
+    assert keypress_sim.first_wrong(["a"], ["a", "b"]) == 1
+
+
+def test_summary_and_groups() -> None:
+    rows = [row(TEA, "i w l a c o t p"), row("can you open the window", "c y o t w", heard=None)]
+    results = [
+        keypress_sim.SimResult(0, TEA, 9, 32, True, "first look", 0),
+        keypress_sim.SimResult(1, "can you open the window", 12, 23, False, "corrected", 1),
+    ]
+    grouped = harness.by_group(rows, results, keypress_sim.summarise)
+    assert grouped["overall"]["rows"] == 2
+    assert grouped["overall"]["saved"] == pytest.approx(1 - 21 / 55)
+    assert grouped["overall"]["first_look"] == 0.5
+    assert grouped["heard"]["user starts"]["rows"] == 1
+    assert "with whole words" not in grouped["typed"]
+    md = keypress_sim.markdown(
+        harness.Setup(engine=None, model="scripted", settings={"samples": 0}, closers=[]), "t.jsonl", grouped
+    )
+    assert "| **overall** | 2 |" in md and "user starts" in md
+
+
+async def test_local_score_exact_at_one_and_three() -> None:
+    r = row(TEA, "i w l a c o t p")
+    hit1 = await local_score.score_row(ScriptedEngine([[TEA, "x"]]), r)
+    hit3 = await local_score.score_row(ScriptedEngine([["x", "y", TEA]]), r)
+    miss = await local_score.score_row(ScriptedEngine([["x", "y", "z", TEA]]), r)
+    assert (hit1.exact1, hit1.exact3) == (True, True)
+    assert (hit3.exact1, hit3.exact3) == (False, True)
+    assert (miss.exact1, miss.exact3) == (False, False)
+    summary = local_score.summarise([hit1, hit3, miss])
+    assert summary["exact1"] == pytest.approx(1 / 3) and summary["exact3"] == pytest.approx(2 / 3)
+
+
+def test_safe_label() -> None:
+    assert harness.safe_label("/models/de517c36 tuned-2b.gguf") == "de517c36-tuned-2b.gguf"
+    assert harness.safe_label("../..") == "model"

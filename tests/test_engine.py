@@ -1,0 +1,369 @@
+"""Tests for suggestions, word alternatives and answer buttons."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+
+import pytest
+
+from oneletter import config, text
+from oneletter.engine import SuggestionEngine, load_rows, parse_buttons, rule_buttons, score_rules
+from oneletter.llm import WORDS, FakeLLM
+from oneletter.phrases import PhraseStore
+from oneletter.state import Buttons
+
+CONTRACT = {"task_description": "SYSTEM PROMPT, VERBATIM"}
+BUTTONS_CONTRACT = {"task_description": "BUTTONS PROMPT"}
+TOKENS = ["i", "w", "l", "t"]
+CH = "choice"
+SMALL = "Would you, um, would you like a small coffee or a large one?"
+
+
+class Scripted:
+    """A model whose answer depends on the seed (None for the buttons calls)."""
+
+    def __init__(self, by_seed: dict | None = None, default: str = "", delay: float = 0.0,
+                 fail: set | None = None, slow: set | None = None) -> None:  # fmt: skip
+        self.name = "scripted"
+        self.by_seed = by_seed or {}
+        self.default = default
+        self.delay = delay
+        self.fail = fail or set()
+        self.slow = slow or set()
+        self.calls: list[dict] = []
+
+    async def complete(self, system, user, *, grammar=None, temperature=0.0, seed=None, max_tokens=40,
+                       json_mode=False) -> str:  # fmt: skip
+        self.calls.append(dict(system=system, user=user, grammar=grammar, temperature=temperature, seed=seed,
+                               json_mode=json_mode))  # fmt: skip
+        if seed in self.slow:
+            await asyncio.sleep(10)
+        if self.delay:
+            await asyncio.sleep(self.delay)
+        if seed in self.fail:
+            raise RuntimeError("boom")
+        return self.by_seed.get(seed, self.default)
+
+    async def healthy(self) -> bool:
+        return True
+
+
+def make(sentence=None, buttons=None, store=None, samples=6, timeout=2.0, buttons_enabled=True):
+    cfg = config.load(None)
+    cfg.sentence.samples = samples
+    cfg.sentence.timeout = timeout
+    cfg.buttons.enabled = buttons_enabled
+    cfg.buttons.timeout = timeout
+    return SuggestionEngine(
+        sentence, buttons, store or PhraseStore(":memory:"), cfg, CONTRACT, BUTTONS_CONTRACT
+    )
+
+
+# ---------------------------------------------------------------- suggest
+
+
+async def test_suggest_calls_greedy_plus_samples_with_contract_and_grammar() -> None:
+    m = Scripted(default="i want lots tea")
+    eng = make(m, samples=6)
+    await eng.suggest("Tea?", TOKENS)
+    assert len(m.calls) == 7
+    assert m.calls[0]["temperature"] == 0.0
+    assert all(c["temperature"] == 0.8 for c in m.calls[1:])
+    assert len({c["seed"] for c in m.calls}) == 7
+    for c in m.calls:
+        assert c["system"] == CONTRACT["task_description"]
+        assert c["user"] == text.user_message("Tea?", TOKENS)
+        assert c["grammar"] == eng_grammar(TOKENS)
+
+
+def eng_grammar(tokens):
+    from oneletter.llm import build_grammar
+
+    return build_grammar(tokens)
+
+
+async def test_suggest_ranks_by_count_and_removes_duplicates() -> None:
+    m = Scripted(
+        by_seed={
+            0: "i would like tea",
+            1: "i want lots tea",
+            2: "I want lots, tea!",  # same as seed 1 after normalising
+            3: "i want lots tea",
+            4: "i would like tea",
+            5: "i will leave tomorrow",
+            6: "this does not fit",
+        }
+    )
+    got = await make(m).suggest(None, TOKENS)
+    assert [s.words for s in got] == [
+        ["i", "want", "lots", "tea"],
+        ["i", "would", "like", "tea"],
+        ["i", "will", "leave", "tomorrow"],
+    ]
+    assert all(s.source == "model" for s in got)
+    assert got[0].text == "I want lots tea."
+
+
+async def test_suggest_greedy_wins_ties() -> None:
+    by_seed = {0: "i would like tea", 1: "i want lots tea", 2: "i want lots tea", 3: "i would like tea"}
+    m = Scripted(by_seed=by_seed, default="")
+    got = await make(m).suggest(None, TOKENS)
+    assert got[0].words == ["i", "would", "like", "tea"]
+
+
+async def test_suggest_drops_answers_that_do_not_fit() -> None:
+    m = Scripted(by_seed={0: "you would like tea", 1: "i would like", 2: "i would like tea"})
+    got = await make(m).suggest(None, TOKENS)
+    assert [s.words for s in got] == [["i", "would", "like", "tea"]]
+
+
+async def test_suggest_phrase_first() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["i", "want", "lukewarm", "tea"], 1.0)
+    store.record(["i", "want", "lukewarm", "tea"], 2.0)
+    store.record(["i", "wish", "less", "talk"], 3.0)
+    m = Scripted(default="i would like tea", by_seed={1: "i want lukewarm tea"})
+    got = await make(m, store=store).suggest(None, TOKENS)
+    assert got[0].words == ["i", "want", "lukewarm", "tea"] and got[0].source == "phrase"
+    # The model's copy of the phrase is not shown twice; the second phrase fills the last place.
+    assert [s.words for s in got[1:]] == [["i", "would", "like", "tea"], ["i", "wish", "less", "talk"]]
+    assert [s.source for s in got] == ["phrase", "model", "phrase"]
+
+
+async def test_suggest_without_model_gives_phrases_only() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["i", "want", "lukewarm", "tea"], 1.0)
+    store.record(["i", "wish", "less", "talk"], 2.0)
+    got = await make(None, store=store).suggest(None, TOKENS)
+    assert [s.source for s in got] == ["phrase", "phrase"]
+    assert await make(None).suggest(None, TOKENS) == []
+
+
+async def test_suggest_disabled_in_config_ignores_model() -> None:
+    m = Scripted(default="i would like tea")
+    cfg = config.load(None)
+    cfg.sentence.enabled = False
+    eng = SuggestionEngine(m, None, PhraseStore(":memory:"), cfg, CONTRACT, None)
+    assert await eng.suggest(None, TOKENS) == []
+    assert m.calls == []
+
+
+async def test_suggest_timeout_keeps_finished_answers() -> None:
+    m = Scripted(default="i would like tea", slow={1, 2, 3, 4, 5, 6})
+    loop = asyncio.get_running_loop()
+    start = loop.time()
+    got = await make(m, timeout=0.2).suggest(None, TOKENS)
+    assert loop.time() - start < 1.0
+    assert [s.words for s in got] == [["i", "would", "like", "tea"]]
+
+
+async def test_suggest_total_timeout_gives_phrases() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["i", "want", "lukewarm", "tea"], 1.0)
+    m = Scripted(default="i would like tea", delay=5.0)
+    got = await make(m, store=store, timeout=0.1).suggest(None, TOKENS)
+    assert [s.source for s in got] == ["phrase"]
+
+
+async def test_suggest_never_raises_on_model_errors() -> None:
+    m = Scripted(default="i would like tea", fail={0, 1, 2, 3})
+    got = await make(m).suggest(None, TOKENS)
+    assert [s.words for s in got] == [["i", "would", "like", "tea"]]
+    m2 = Scripted(fail=set(range(7)))
+    assert await make(m2).suggest(None, TOKENS) == []
+
+
+async def test_suggest_empty_tokens() -> None:
+    m = Scripted(default="x")
+    assert await make(m).suggest(None, []) == []
+    assert m.calls == []
+
+
+async def test_suggest_with_fake_llm_fills_three() -> None:
+    tokens = ["c", "y", "o", "t", "w"]
+    got = await make(FakeLLM()).suggest(None, tokens)
+    assert len(got) == 3
+    assert len({tuple(s.words) for s in got}) == 3
+    assert all(text.matches(tokens, s.words) for s in got)
+
+
+async def test_suggest_can_be_cancelled() -> None:
+    m = Scripted(default="i would like tea", delay=5.0)
+    task = asyncio.ensure_future(make(m, timeout=10).suggest(None, TOKENS))
+    await asyncio.sleep(0.05)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+
+# ---------------------------------------------------------------- alternatives
+
+
+async def test_alternatives_fix_the_words_before_and_rank_by_count() -> None:
+    words = ["i", "would", "like", "tea"]
+    answers = {100 + i: s for i, s in enumerate([
+        "i wish like tea", "i want lots tea", "i want less tea", "i would like tea", "i will love tea",
+        "i want lots tea", "you want lots tea", "i wish like tea", "i want lots tea",
+    ])}  # fmt: skip
+    m = Scripted(by_seed=answers)
+    got = await make(m).alternatives("Tea?", ["i", "w", "l", "t"], words, 1, k=6)
+    assert got[:3] == ["want", "wish", "will"]
+    assert "would" not in got
+    assert all(w.startswith("w") for w in got)
+    assert len(got) == 6  # filled from common words
+    assert len(m.calls) == 8
+    assert all(c["temperature"] == 1.0 for c in m.calls)
+    assert all('w1 ::= "w" a1x1' in c["grammar"] for c in m.calls)  # "would" is excluded by the grammar
+    assert m.calls[0]["user"] == text.user_message("Tea?", ["i", "w", "l", "t"])
+
+
+async def test_alternatives_later_word_fixes_the_prefix() -> None:
+    m = Scripted(default="i would love tea")
+    words = ["i", "would", "like", "tea"]
+    got = await make(m).alternatives(None, ["i", "w", "l", "t"], words, 2, k=3)
+    assert m.calls[0]["user"].endswith("Typed: i would l t")
+    assert got[0] == "love"
+
+
+async def test_alternatives_for_a_whole_word_use_its_first_letter() -> None:
+    m = Scripted(default="i would like coconut")
+    got = await make(m).alternatives(None, ["i", "w", "l", "coffee"], ["i", "would", "like", "coffee"], 3)
+    assert m.calls[0]["user"].endswith("Typed: i would like c")
+    assert got[0] == "coconut"
+
+
+async def test_alternatives_without_model_use_phrases_then_common_words() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["i", "wish", "like", "tea"], 1.0)
+    got = await make(None, store=store).alternatives(None, TOKENS, ["i", "would", "like", "tea"], 1, k=4)
+    assert got[0] == "wish"
+    assert got[1:] == [w for w in WORDS["w"] if w not in ("would", "wish")][:3]
+
+
+@pytest.mark.parametrize("index", [-1, 4])
+async def test_alternatives_bad_index(index: int) -> None:
+    assert await make(FakeLLM()).alternatives(None, TOKENS, ["i", "would", "like", "tea"], index) == []
+
+
+async def test_alternatives_mismatched_lengths() -> None:
+    assert await make(FakeLLM()).alternatives(None, TOKENS, ["i", "would"], 0) == []
+
+
+# ---------------------------------------------------------------- buttons
+
+
+async def test_buttons_with_model() -> None:
+    m = Scripted(default='{"kind": "choice", "options": ["The blue shirt", "green one"]}')
+    got = await make(buttons=m).buttons("Do you want the blue shirt or the green one?")
+    assert got == Buttons("choice", ["blue shirt", "green one"])
+    call = m.calls[0]
+    assert call["system"] == "BUTTONS PROMPT"
+    assert call["user"] == "Heard: Do you want the blue shirt or the green one?"
+    assert call["json_mode"] is True
+
+
+async def test_buttons_model_garbage_falls_back_to_rules() -> None:
+    m = Scripted(default="I think tea")
+    assert await make(buttons=m).buttons("Tea or coffee?") == Buttons("choice", ["tea", "coffee"])
+
+
+async def test_buttons_model_error_or_timeout_falls_back() -> None:
+    m = Scripted(fail={None})
+    assert await make(buttons=m).buttons("Are you cold?") == Buttons("yes_no", ["yes", "no"])
+    slow = Scripted(default='{"kind": "open", "options": []}', delay=5.0)
+    assert await make(buttons=slow, timeout=0.1).buttons("Are you cold?") == Buttons("yes_no", ["yes", "no"])
+
+
+async def test_buttons_disabled_uses_rules() -> None:
+    m = Scripted(default='{"kind": "open", "options": []}')
+    assert await make(buttons=m, buttons_enabled=False).buttons("Are you cold?") == Buttons(
+        "yes_no", ["yes", "no"]
+    )
+    assert m.calls == []
+
+
+async def test_buttons_empty_heard() -> None:
+    assert await make().buttons("   ") is None
+
+
+@pytest.mark.parametrize(
+    "answer, want",
+    [
+        ('{"kind": "yes_no", "options": ["yes", "no"]}', Buttons("yes_no", ["yes", "no"])),
+        ('{"kind": "yes_no", "options": []}', Buttons("yes_no", ["yes", "no"])),
+        ('{"kind": "open", "options": []}', Buttons("open", [])),
+        (
+            '```json\n{"kind": "choice", "options": ["tea", "coffee"]}\n```',
+            Buttons("choice", ["tea", "coffee"]),
+        ),
+        ('{"kind": "choice", "options": ["Tea!", "tea", "a coffee"]}', Buttons("choice", ["tea", "coffee"])),
+        ('{"kind": "choice", "options": ["tea"]}', None),
+        ('{"kind": "choice", "options": ["tea", 3]}', None),
+        ('{"kind": "choice", "options": "tea, coffee"}', None),
+        ('{"kind": "choice", "options": ["tea", "' + "x" * 80 + '"]}', None),
+        ('{"kind": "maybe", "options": []}', None),
+        ('["yes_no"]', None),
+        ("not json", None),
+        ('{"kind": "open"', None),
+    ],
+)
+def test_parse_buttons(answer: str, want: Buttons | None) -> None:
+    assert parse_buttons(answer) == want
+
+
+@pytest.mark.parametrize(
+    "heard, want",
+    [
+        ("Tea or coffee?", Buttons("choice", ["tea", "coffee"])),
+        ("Do you want the blue shirt or the green one today?", Buttons(CH, ["blue shirt", "green one"])),
+        ("Should I open the window or turn on the fan?", Buttons(CH, ["open the window", "turn on the fan"])),
+        ("Would you like tea, coffee or juice?", Buttons("choice", ["tea", "coffee", "juice"])),
+        (SMALL, Buttons(CH, ["small coffee", "large one"])),
+        ("Would you like some soup?", Buttons("yes_no", ["yes", "no"])),
+        ("Can you join the meeting in an hour or so?", Buttons("yes_no", ["yes", "no"])),
+        ("Is it ready, more or less?", Buttons("yes_no", ["yes", "no"])),
+        ("The table by the window is free, isn't it?", Buttons("yes_no", ["yes", "no"])),
+        ("You liked it, right?", Buttons("yes_no", ["yes", "no"])),
+        ("How did you sleep last night?", Buttons("open", [])),
+        ("Good morning!", Buttons("open", [])),
+    ],
+)  # fmt: skip
+def test_rule_buttons(heard: str, want: Buttons) -> None:
+    assert rule_buttons(heard) == want
+
+
+def test_rule_buttons_never_fail_on_odd_input() -> None:
+    for heard in ["or", "or or or", "?", ",,,", "a or", "or b", "x" * 300, "Or what?", "tea, or, coffee"]:
+        assert rule_buttons(heard).kind in ("yes_no", "choice", "open")
+
+
+def test_score_rules_counts() -> None:
+    rows = [
+        ("Tea or coffee?", Buttons("choice", ["tea", "coffee"])),
+        ("Tea or coffee?", Buttons("choice", ["green tea", "coffee"])),
+        ("Are you cold?", Buttons("open", [])),
+    ]
+    result = score_rules(rows)
+    assert (result["rows"], result["kind_right"], result["exact"]) == (3, 2, 1)
+
+
+# The answer-buttons test set lives in the private working folder (or models/ once the models worker has
+# copied it). The test is skipped where neither exists.
+_TEST_SETS = [
+    Path(__file__).resolve().parent.parent / "models" / "quick-replies" / "test.jsonl",
+    Path(__file__).resolve().parents[2] / "distil" / "quick-replies" / "work" / "test_v1.jsonl",
+]
+
+
+@pytest.mark.skipif(not any(p.exists() for p in _TEST_SETS), reason="answer-buttons test set not present")
+def test_rules_on_the_answer_buttons_test_set() -> None:
+    path = next(p for p in _TEST_SETS if p.exists())
+    rows = load_rows(str(path))
+    assert len(rows) == 346
+    result = score_rules(rows)
+    # A guard against regressions, set below what was measured (see the engine worker's report).
+    assert result["kind_right"] / result["rows"] > 0.9
+    assert result["exact"] / result["rows"] > 0.75
+    json.dumps(result)

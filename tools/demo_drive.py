@@ -1,0 +1,303 @@
+"""Drive a running hub through one whole conversation over its WebSocket, checking the state at every step.
+
+    uv run python -m oneletter --fake-llm --no-mic --no-voice --port 8790 &
+    uv run python tools/demo_drive.py --port 8790
+
+It plays the other person (the `heard` action), types letters, corrects a word, speaks, uses a quick reply and
+moves the focus with `nav` the way the glasses or the Flipper Zero would. Every step waits for the state it
+expects and fails loudly if it does not come. It prints the time from the last key press to the suggestions.
+Exit code 0 means every check passed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+import time
+from collections.abc import Callable
+
+import aiohttp
+
+State = dict
+
+
+class Failed(Exception):
+    pass
+
+
+class Drive:
+    def __init__(self, ws: aiohttp.ClientWebSocketResponse, timeout: float) -> None:
+        self.ws = ws
+        self.timeout = timeout
+        self.state: State = {}
+        self.hello: dict = {}
+        self.timings: list[tuple[str, float]] = []
+        self.start_sentences = 0
+
+    async def send(self, action: dict) -> None:
+        await self.ws.send_str(json.dumps(action))
+
+    async def until(self, what: str, ok: Callable[[State], bool], timeout: float | None = None) -> State:
+        """Read frames until a state passes `ok`; fail after the timeout."""
+        deadline = time.monotonic() + (timeout or self.timeout)
+        if self.state and ok(self.state):
+            return self.state
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise Failed(
+                    f"{what}: not seen within {timeout or self.timeout:.1f} s; last state:\n"
+                    + json.dumps(brief(self.state), indent=1)
+                )
+            try:
+                msg = await asyncio.wait_for(self.ws.receive(), left)
+            except TimeoutError:
+                continue
+            if msg.type != aiohttp.WSMsgType.TEXT:
+                raise Failed(f"{what}: socket closed ({msg.type})")
+            data = json.loads(msg.data)
+            if data["type"] == "hello":
+                self.hello = data
+            elif data["type"] == "error":
+                raise Failed(f"{what}: hub said error: {data['message']}")
+            elif data["type"] == "state":
+                self.state = data["state"]
+                if ok(self.state):
+                    return self.state
+
+    async def act(
+        self, action: dict, what: str, ok: Callable[[State], bool], timeout: float | None = None
+    ) -> State:
+        before = self.state.get("version")
+        started = time.monotonic()
+        await self.send(action)
+        # A state that passes `ok` before the action is not proof; wait for at least one new frame first.
+        self.state = {}
+        s = await self.until(what, ok, timeout)
+        secs = time.monotonic() - started
+        show(action, s, secs, before)
+        return s
+
+
+def brief(s: State) -> dict:
+    if not s:
+        return {}
+    alt = s.get("alternatives")
+    return {
+        "version": s.get("version"),
+        "heard": (s.get("heard") or {}).get("text"),
+        "buttons": s.get("buttons"),
+        "typed": s.get("typed"),
+        "pending": s.get("pending"),
+        "suggestions": [
+            g["text"] + (" [said before]" if g["source"] == "phrase" else "") for g in s["suggestions"]
+        ],
+        "alternatives": alt
+        and {
+            "suggestion": alt["suggestion"],
+            "word": alt["word"],
+            "options": alt["options"],
+            "pending": alt["pending"],
+        },
+        "focus": s.get("focus"),
+        "speaking": s.get("speaking"),
+        "glasses": s.get("glasses", {}).get("lines"),
+    }
+
+
+def show(action: dict, s: State, secs: float, before: int | None) -> None:
+    b = brief(s)
+    out = [f"-> {json.dumps(action)}  ({secs * 1000:.0f} ms, v{before} -> v{b['version']})"]
+    for key in ("heard", "buttons", "typed", "suggestions", "alternatives", "focus", "speaking"):
+        if b[key] not in (None, [], ""):
+            out.append(f"     {key}: {b[key]}")
+    out.append("     glasses: " + " | ".join(b["glasses"] or []))
+    print("\n".join(out), flush=True)  # noqa: T201 - this is a command-line tool
+
+
+def need(cond: bool, what: str) -> None:
+    if not cond:
+        raise Failed(what)
+
+
+def glasses_show(s: State, fragment: str) -> bool:
+    return any(fragment in line for line in s["glasses"]["lines"])
+
+
+def ready(s: State) -> bool:
+    """Suggestions computed for what is typed now."""
+    return bool(s["typed"]) and not s["pending"] and bool(s["suggestions"])
+
+
+async def conversation(d: Drive, slow: float) -> None:
+    # 1. The other person offers a choice; the answer buttons appear and take the focus.
+    s = await d.act(
+        {"type": "heard", "text": "Do you want something to drink? Tea or coffee?"},
+        "choice buttons",
+        lambda s: s["buttons"] is not None,
+    )
+    need(s["buttons"] == {"kind": "choice", "options": ["tea", "coffee"]}, f"buttons wrong: {s['buttons']}")
+    need(s["focus"] == {"row": "buttons", "index": 0}, f"focus not on the first button: {s['focus']}")
+    need(
+        glasses_show(s, "< Do you want") and glasses_show(s, "Coffee"),
+        "glasses do not mirror heard + buttons",
+    )
+
+    # 2. Navigate like the remote: right, then ok says "Coffee."
+    s = await d.act({"type": "nav", "dir": "right"}, "focus moves right", lambda s: s["focus"]["index"] == 1)
+    need(glasses_show(s, "[Coffee]"), "glasses do not bracket the focused button")
+    s = await d.act({"type": "nav", "dir": "ok"}, "button spoken", lambda s: s["history"][-1]["who"] == "me")
+    need(s["history"][-1]["text"] == "Coffee", f"spoken {s['history'][-1]['text']!r}, wanted 'Coffee'")
+    need(s["buttons"] is None and s["focus"] is None, "screen not cleared after speaking")
+
+    # 3. An open question; the user types one letter per word.
+    s = await d.act(
+        {"type": "heard", "text": "What would you like with it?"},
+        "open buttons",
+        lambda s: s["buttons"] is not None,
+    )
+    if s["buttons"]["kind"] != "open":  # the rules say open; a model may offer options here
+        print(f"note: an open question got {s['buttons']} (not a failure)", flush=True)  # noqa: T201
+    letters = "amolp"  # a mug of lemonade please / ... whatever the model makes of it
+    started = time.monotonic()
+    for ch in letters:
+        await d.send({"type": "key", "letter": ch})
+    d.state = {}
+    s = await d.until(
+        "suggestions for the typed letters", lambda s: s["typed"] == list(letters) and ready(s), slow
+    )
+    secs = time.monotonic() - started
+    d.timings.append(("last of 5 key presses -> 3 suggestions", secs))
+    show({"type": "key", "letter": " ".join(letters)}, s, secs, None)
+    need(len(s["suggestions"]) >= 1, "no suggestion")
+    for g in s["suggestions"]:
+        words = g["text"].lower().rstrip(".?").replace(",", "").split()
+        need(
+            len(words) == len(letters) and all(w[0] == c for w, c in zip(words, letters, strict=True)),
+            f"suggestion does not fit the letters: {g['text']!r}",
+        )
+    need(s["focus"] == {"row": "suggestions", "index": 0}, f"focus not on the first suggestion: {s['focus']}")
+    need(
+        glasses_show(s, "> " + s["suggestions"][0]["text"][:20]), "glasses do not show the focused suggestion"
+    )
+
+    # 4. Tap a wrong word, pick another word with the same first letter, and let the sentence re-form.
+    started = time.monotonic()
+    s = await d.act(
+        {"type": "correct", "suggestion": 0, "word": 2},
+        "alternatives",
+        lambda s: s["alternatives"] is not None and not s["alternatives"]["pending"],
+        slow,
+    )
+    d.timings.append(("correct -> alternatives", time.monotonic() - started))
+    opts = s["alternatives"]["options"]
+    need(len(opts) >= 1 and all(o[0] == letters[2] for o in opts), f"alternatives wrong: {opts}")
+    need(s["focus"]["row"] == "alternatives", "focus not on the alternatives")
+    need(glasses_show(s, "["), "glasses do not bracket the word being corrected")
+    chosen = opts[0]
+    started = time.monotonic()
+    s = await d.act(
+        {"type": "alt", "index": 0},
+        "re-formed suggestions",
+        lambda s: ready(s) and s["typed"][2] == chosen,
+        slow,
+    )
+    d.timings.append(("alt -> re-formed suggestions", time.monotonic() - started))
+    need(
+        all(chosen in g["text"].lower() for g in s["suggestions"]),
+        "the chosen word is not in every suggestion",
+    )
+
+    # 5. Say the first suggestion.
+    said = s["suggestions"][0]["text"]
+    s = await d.act(
+        {"type": "choose", "index": 0}, "sentence spoken", lambda s: s["history"][-1]["who"] == "me"
+    )
+    need(
+        s["history"][-1]["text"] == said and s["typed"] == [],
+        f"spoken {s['history'][-1]['text']!r}, wanted {said!r}",
+    )
+
+    # 6. Hold the turn.
+    s = await d.act(
+        {"type": "quick", "id": "hold"},
+        "quick reply spoken",
+        lambda s: s["history"][-1]["text"] == "One moment, please.",
+    )
+
+    # 7. The same letters again: the sentence said before now ranks first (design rule 5).
+    for ch in letters[:2] + chosen[0] + letters[3:]:
+        await d.send({"type": "key", "letter": ch})
+    d.state = {}
+    s = await d.until("own phrase first", lambda s: ready(s) and len(s["typed"]) == len(letters), slow)
+    show({"type": "key", "letter": "(same letters)"}, s, 0.0, None)
+    need(
+        s["suggestions"][0]["source"] == "phrase" and s["suggestions"][0]["text"] == said,
+        f"the sentence said before is not first: {brief(s)['suggestions']}",
+    )
+
+    # 8. Pure navigation: right to the second suggestion, then back twice, then clear.
+    if len(s["suggestions"]) > 1:
+        s = await d.act(
+            {"type": "nav", "dir": "right"},
+            "focus second suggestion",
+            lambda s: s["focus"] == {"row": "suggestions", "index": 1},
+        )
+        need(glasses_show(s, "> " + s["suggestions"][1]["text"][:20]), "glasses focus mark did not move")
+    s = await d.act({"type": "nav", "dir": "down"}, "focus quick row", lambda s: s["focus"]["row"] == "quick")
+    s = await d.act(
+        {"type": "nav", "dir": "back"}, "back removes a token", lambda s: len(s["typed"]) == len(letters) - 1
+    )
+    s = await d.act({"type": "clear"}, "cleared", lambda s: s["typed"] == [] and s["suggestions"] == [])
+    st = s["stats"]
+    print(f"stats: {st}", flush=True)  # noqa: T201
+    need(st["sentences"] == d.start_sentences + 3, f"expected 3 more sentences spoken, got {st['sentences']}")
+
+
+async def run(args: argparse.Namespace) -> int:
+    base = f"http://127.0.0.1:{args.port}"
+    async with aiohttp.ClientSession() as http:
+        for path, kind in (
+            ("/api/health", "json"),
+            ("/", "text/html"),
+            ("/stage", "text/html"),
+            ("/qr.svg", "image/svg+xml"),
+            ("/static/shared.js", "javascript"),
+        ):
+            async with http.get(base + path) as r:
+                body = await r.read()
+                print(
+                    f"GET {path} -> {r.status} {r.headers.get('Content-Type')} {len(body)} bytes", flush=True
+                )  # noqa: T201
+                if r.status != 200 or kind not in (r.headers.get("Content-Type") or ""):
+                    print(f"FAILED: {path}", flush=True)  # noqa: T201
+                    return 1
+        async with http.ws_connect(base + "/ws", headers={"Origin": base}) as ws:
+            d = Drive(ws, args.timeout)
+            await d.until("first state", lambda s: True)
+            d.start_sentences = d.state["stats"]["sentences"]  # the hub may have spoken before
+            print(f"hello: {json.dumps(d.hello)}", flush=True)  # noqa: T201
+            print(f"services: {d.state['services']}  glasses: {d.state['glasses']['driver']}", flush=True)  # noqa: T201
+            try:
+                await conversation(d, args.slow)
+            except Failed as exc:
+                print(f"FAILED: {exc}", flush=True)  # noqa: T201
+                return 1
+            for what, secs in d.timings:
+                print(f"time, {what}: {secs * 1000:.0f} ms", flush=True)  # noqa: T201
+    print("ALL CHECKS PASSED", flush=True)  # noqa: T201
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--timeout", type=float, default=5.0, help="seconds to wait for a quick step")
+    p.add_argument("--slow", type=float, default=15.0, help="seconds to wait for model work")
+    return asyncio.run(run(p.parse_args(argv)))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

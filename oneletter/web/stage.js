@@ -1,0 +1,645 @@
+// Stage page: the big screen the audience and the camera see.
+// It only draws the state the hub sends; every decision (focus, suggestions, what is spoken) is made by the hub.
+// stage.html?demo=1 plays a built-in scripted conversation in a loop and never opens the WebSocket.
+
+import { connect, el, bindKeys, percent } from "./shared.js";
+
+const APP_FALLBACK = "One Letter";
+const QUICK_FALLBACK = [
+  { id: "yes", label: "Yes" },
+  { id: "no", label: "No" },
+  { id: "thanks", label: "Thanks" },
+  { id: "hold", label: "One moment" },
+  { id: "sorry", label: "Not that" },
+  { id: "again", label: "Say again" },
+];
+const SLOTS = 3;               // three suggestions, in fixed places
+const RECENT_TURNS = 6;        // older bubbles are dimmed
+const MOMENT_MIN_MS = 2600;    // the spoken moment stays at least this long
+const MOMENT_MAX_MS = 8000;
+const MAX_HEARD = 300;
+
+const DEMO = new URLSearchParams(location.search).get("demo") === "1";
+
+const $ = (id) => document.getElementById(id);
+
+let quick = QUICK_FALLBACK;
+let prev = null;               // the state drawn last time
+let latest = null;
+let seenTurns = null;          // keys of turns already drawn; null until the first state
+let send = () => {};
+let moment = { open: false, at: 0, timer: 0 };
+
+// ---------------------------------------------------------------- small helpers
+
+function h(tag, cls, ...children) {
+  const node = el(tag, {}, ...children.filter((c) => c !== null && c !== undefined && c !== false));
+  if (cls) node.className = cls;
+  return node;
+}
+
+function arr(x) { return Array.isArray(x) ? x : []; }
+function str(x) { return typeof x === "string" ? x : ""; }
+function num(x) { return typeof x === "number" && Number.isFinite(x) ? x : 0; }
+
+function replace(node, ...children) {
+  node.replaceChildren(...children);
+}
+
+function upperFirst(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+
+function isFocused(state, row, index) {
+  const f = state.focus;
+  return !!f && f.row === row && f.index === index;
+}
+
+function turnKey(t) { return `${str(t.who)}|${num(t.at)}|${str(t.text)}`; }
+
+function tap(cls, label, action) {
+  const b = h("button", `tap ${cls}`.trim(), label);
+  b.type = "button";
+  b.addEventListener("click", (e) => { e.stopPropagation(); send(action); });
+  return b;
+}
+
+// The words of a suggestion as shown on screen: the display form split back into words when it lines up.
+function shownWords(sugg) {
+  const words = arr(sugg.words).map(str);
+  const parts = str(sugg.text).split(" ").filter(Boolean);
+  return parts.length === words.length ? parts : words;
+}
+
+// ---------------------------------------------------------------- drawing
+
+function drawHeader(state) {
+  const listen = $("badge-listen");
+  listen.textContent = state.listening ? "Listening" : "Microphone off";
+  listen.className = `badge ${state.listening ? "badge-good" : ""}`;
+
+  const off = $("badge-offline");
+  const offline = state.services ? state.services.offline : undefined;
+  if (offline === true) {
+    off.textContent = "Offline: no internet";
+    off.className = "badge badge-offline";
+  } else if (offline === false) {
+    off.textContent = "Internet is on";
+    off.className = "badge badge-warn";
+  } else {
+    off.textContent = "Internet: not checked";
+    off.className = "badge";
+  }
+}
+
+function drawTalk(state) {
+  const turns = arr(state.history);
+  const first = seenTurns === null;
+  const seen = new Set(seenTurns || []);
+  const bubbles = turns.map((t, i) => {
+    const me = t.who === "me";
+    const key = turnKey(t);
+    let cls = `bubble ${me ? "bubble-me" : "bubble-other"}`;
+    if (i < turns.length - RECENT_TURNS) cls += " bubble-old";
+    if (!first && !seen.has(key)) cls += " bubble-new";
+    return h("div", cls, h("span", "bubble-who", me ? "Me" : "They said"), str(t.text));
+  });
+  if (!bubbles.length) {
+    bubbles.push(h("p", "typed-hint", "The conversation appears here."));
+  }
+  replace($("talk"), ...bubbles);
+}
+
+function drawHeardNow(state) {
+  const box = $("heard-now");
+  const heard = state.heard && str(state.heard.text);
+  if (heard) {
+    box.className = "heard-now";
+    replace(box, h("span", "label", "They said:"), heard);
+  } else {
+    box.className = "heard-now empty";
+    replace(box, "Nothing heard yet. The user starts the conversation.");
+  }
+}
+
+function drawTyped(state) {
+  const typed = arr(state.typed).map(str);
+  const before = prev ? arr(prev.typed).map(str) : [];
+  const grew = typed.length > before.length && before.every((t, i) => t === typed[i]);
+  const chips = typed.map((t, i) => {
+    let cls = t.length === 1 ? "token" : "token token-word";
+    if (grew && i >= before.length) cls += " token-new";
+    return h("span", cls, t);
+  });
+  if (!chips.length) chips.push(h("span", "typed-hint", "Waiting for the first letter"));
+  replace($("typed"), ...chips);
+}
+
+function drawButtons(state) {
+  const b = state.buttons;
+  const box = $("buttons");
+  if (!b || b.kind === "open" || !arr(b.options).length) {
+    replace(box);
+    return;
+  }
+  const items = arr(b.options).map((o, i) => {
+    const btn = tap("answer", upperFirst(str(o)), { type: "button", index: i });
+    if (isFocused(state, "buttons", i)) btn.classList.add("focus");
+    return btn;
+  });
+  replace(box, ...items);
+}
+
+function drawSuggestions(state) {
+  const suggestions = arr(state.suggestions);
+  const typed = arr(state.typed).map(str);
+  const alt = state.alternatives;
+  $("sugg-title").className = state.pending ? "busy" : "";
+
+  const items = [];
+  for (let i = 0; i < Math.max(SLOTS, suggestions.length); i += 1) {
+    const s = suggestions[i];
+    if (!s) {
+      let hint = "";
+      if (i === 0 && state.pending) hint = "Writing the sentence...";
+      else if (i === 0 && !typed.length) hint = "Suggestions appear here";
+      const li = h("li", "sugg sugg-stale", h("span", "sugg-num", String(i + 1)), h("span", "sugg-words", hint));
+      li.style.cursor = "default";
+      items.push(li);
+      continue;
+    }
+    const words = shownWords(s);
+    const aligned = typed.length === words.length;
+    const fixing = alt && alt.suggestion === i ? alt.word : -1;
+    const chips = words.map((w, j) => {
+      const letterTyped = aligned ? typed[j].length === 1 : true;
+      const chip = letterTyped
+        ? h("span", "word", h("span", "initial", w.slice(0, 1)), w.slice(1))
+        : h("span", "word", w);
+      if (j === fixing) chip.classList.add("word-fixing");
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        send({ type: "correct", suggestion: i, word: j });
+      });
+      return chip;
+    });
+    let cls = "sugg";
+    if (isFocused(state, "suggestions", i)) cls += " focus";
+    if (state.pending) cls += " sugg-stale";
+    const li = h(
+      "li",
+      cls,
+      h("span", "sugg-num", String(i + 1)),
+      h("span", "sugg-words", ...chips),
+      s.source === "phrase" ? h("span", "sugg-mark", "Said before") : null,
+    );
+    li.addEventListener("click", () => send({ type: "choose", index: i }));
+    items.push(li);
+    if (fixing >= 0) items.push(drawAlternatives(state, words[fixing] || ""));
+  }
+  replace($("suggestions"), ...items);
+}
+
+function drawAlternatives(state, current) {
+  const alt = state.alternatives;
+  const letter = current.slice(0, 1).toLowerCase();
+  const parts = [h("span", "alts-label", `Other words with "${letter}":`)];
+  if (alt.pending) {
+    parts.push(h("span", "alts-label", "finding words..."));
+  } else if (!arr(alt.options).length) {
+    parts.push(h("span", "alts-label", "no other words found"));
+  } else {
+    arr(alt.options).forEach((o, k) => {
+      const b = tap("alt", str(o), { type: "alt", index: k });
+      if (isFocused(state, "alternatives", k)) b.classList.add("focus");
+      parts.push(b);
+    });
+  }
+  return h("li", "alts", ...parts);
+}
+
+function drawQuick(state) {
+  const items = quick.map((q, i) => {
+    const b = tap("", q.label, { type: "quick", id: q.id });
+    if (isFocused(state, "quick", i)) b.classList.add("focus");
+    return b;
+  });
+  replace($("quick"), ...items);
+}
+
+function drawGlasses(state) {
+  const g = state.glasses || {};
+  const name = g.driver === "g1" ? "Even Realities G1" : "simulator";
+  $("glasses-status").textContent = `${name}, ${g.connected ? "connected" : "not connected"}`;
+  const lines = arr(g.lines).map((l) => h("div", "g-line", String(l)));
+  if (!lines.length) lines.push(h("div", "g-line g-empty", "(the display is empty)"));
+  replace($("glasses-lines"), ...lines);
+}
+
+function setStat(id, value) {
+  const node = $(id);
+  if (node.textContent !== value) {
+    node.textContent = value;
+    const tile = node.parentElement;
+    tile.classList.remove("stat-bump");
+    void tile.offsetWidth; // restart the animation
+    tile.classList.add("stat-bump");
+  }
+}
+
+function drawStats(state) {
+  const st = state.stats || {};
+  setStat("st-presses", String(num(st.keys) + num(st.taps)));
+  setStat("st-chars", String(num(st.chars_spoken)));
+  setStat("st-saved", percent(typeof st.saved === "number" ? st.saved : null));
+}
+
+function drawServices(state) {
+  const sv = state.services || {};
+  const rows = [
+    ["Sentence model", sv.sentence_model, "not running"],
+    ["Answer buttons", sv.buttons_model, "built-in rules"],
+    ["Listening", sv.stt, "off"],
+    ["Voice", sv.tts, "off"],
+  ];
+  const out = [];
+  for (const [label, value, none] of rows) {
+    out.push(h("dt", "", label));
+    out.push(typeof value === "string" && value ? h("dd", "", value) : h("dd", "off", none));
+  }
+  out.push(h("dt", "", "Internet"));
+  if (sv.offline === true) out.push(h("dd", "yes", "none: everything runs on this laptop"));
+  else if (sv.offline === false) out.push(h("dd", "no", "connected"));
+  else out.push(h("dd", "off", "not checked"));
+  replace($("services"), ...out);
+}
+
+// ---------------------------------------------------------------- the spoken moment
+
+// When the user speaks a suggestion, the letters they typed grow into the words of the sentence.
+function newSpokenTurn(state) {
+  if (seenTurns === null) return null;
+  const seen = new Set(seenTurns);
+  const fresh = arr(state.history).filter((t) => t.who === "me" && !seen.has(turnKey(t)));
+  return fresh.length ? fresh[fresh.length - 1] : null;
+}
+
+function openMoment(turn) {
+  const said = str(turn.text);
+  const before = prev || {};
+  const sugg = arr(before.suggestions).find((s) => str(s.text) === said);
+  const box = $("moment");
+  const parts = [h("div", "moment-label", "Speaking")];
+
+  if (sugg) {
+    const typed = arr(before.typed).map(str);
+    const words = shownWords(sugg);
+    const aligned = typed.length === words.length;
+    if (typed.length) parts.push(h("div", "moment-letters", typed.join(" ")));
+    const spans = words.map((w, j) => {
+      const letter = aligned ? typed[j].length === 1 : true;
+      if (!letter) return h("span", "m-word m-whole", w);
+      const rest = h("span", "m-rest", w.slice(1));
+      rest.style.setProperty("--delay", `${250 + j * 140}ms`);
+      rest.style.setProperty("--w", `${w.length * 0.8 + 0.2}em`);
+      return h("span", "m-word", h("span", "m-initial", w.slice(0, 1)), rest);
+    });
+    parts.push(h("div", "moment-sentence", ...spans));
+  } else {
+    parts.push(h("div", "moment-sentence m-plain", said));
+  }
+
+  replace(box, ...parts);
+  box.classList.remove("leaving");
+  box.hidden = false;
+  moment.open = true;
+  moment.at = Date.now();
+  clearTimeout(moment.timer);
+  moment.timer = setTimeout(maybeCloseMoment, MOMENT_MIN_MS);
+}
+
+function maybeCloseMoment() {
+  if (!moment.open) return;
+  const age = Date.now() - moment.at;
+  const stillSpeaking = latest && latest.speaking;
+  if (age < MOMENT_MIN_MS || (stillSpeaking && age < MOMENT_MAX_MS)) {
+    clearTimeout(moment.timer);
+    moment.timer = setTimeout(maybeCloseMoment, stillSpeaking ? 300 : MOMENT_MIN_MS - age);
+    return;
+  }
+  moment.open = false;
+  const box = $("moment");
+  box.classList.add("leaving");
+  moment.timer = setTimeout(() => { if (!moment.open) box.hidden = true; }, 500);
+}
+
+// ---------------------------------------------------------------- one state
+
+function draw(state) {
+  if (!state || typeof state !== "object") return;
+  latest = state;
+  const spokenTurn = newSpokenTurn(state);
+  drawHeader(state);
+  drawTalk(state);
+  drawHeardNow(state);
+  drawTyped(state);
+  drawButtons(state);
+  drawSuggestions(state);
+  drawQuick(state);
+  drawGlasses(state);
+  drawStats(state);
+  drawServices(state);
+  if (spokenTurn) openMoment(spokenTurn);
+  else maybeCloseMoment();
+  seenTurns = arr(state.history).map(turnKey);
+  prev = state;
+}
+
+function onHello(msg) {
+  if (!msg || typeof msg !== "object") return;
+  const name = str(msg.app) || APP_FALLBACK;
+  $("app-name").textContent = name;
+  document.title = `${name}: stage`;
+  const q = arr(msg.quick).filter((x) => x && typeof x.id === "string" && typeof x.label === "string");
+  if (q.length) quick = q.map((x) => ({ id: x.id, label: x.label }));
+  if (latest) drawQuick(latest);
+}
+
+function onState(msg) {
+  // Accept either the state itself or the whole {"type": "state", "state": ...} frame.
+  const state = msg && msg.type === "state" && msg.state ? msg.state : msg;
+  draw(state);
+}
+
+function onStatus(status) {
+  // shared.js reports the connection; accept a boolean, a word, or an object with `connected`.
+  let up = false;
+  let word = "";
+  if (typeof status === "boolean") up = status;
+  else if (typeof status === "string") { word = status; up = /^(open|connected|online|up)$/i.test(status); }
+  else if (status && typeof status === "object") up = !!(status.connected ?? status.open);
+  const badge = $("badge-conn");
+  badge.textContent = up ? "Hub connected" : word && !/closed|down|offline/i.test(word) ? `Hub: ${word}` : "Hub disconnected";
+  badge.className = `badge ${up ? "badge-good" : "badge-bad"}`;
+}
+
+// ---------------------------------------------------------------- the heard field
+
+function setupHeardForm() {
+  const form = $("heard-form");
+  const input = $("heard-input");
+  // Keys typed into the field must not move the focus or delete letters.
+  input.addEventListener("keydown", (e) => e.stopPropagation());
+  if (DEMO) {
+    input.disabled = true;
+    input.placeholder = "Not used in demo mode";
+    form.querySelector("button").disabled = true;
+  }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value.trim().slice(0, MAX_HEARD);
+    if (!text || DEMO) return;
+    send({ type: "heard", text });
+    input.value = "";
+    input.blur(); // so the remote's keys reach bindKeys again
+
+  });
+}
+
+function setupQr() {
+  const img = $("qr-img");
+  const note = $("qr-note");
+  if (DEMO) {
+    img.hidden = true;
+    note.textContent = "The QR code for the phone appears when the hub runs.";
+    return;
+  }
+  img.addEventListener("error", () => {
+    img.hidden = true;
+    note.textContent = "No QR code: the hub did not serve /qr.svg.";
+  });
+  img.src = "/qr.svg";
+}
+
+// ---------------------------------------------------------------- demo mode
+
+const QUESTION_WORDS = new Set([
+  "what", "where", "when", "why", "who", "whom", "whose", "which", "how", "can", "could", "do", "does", "did",
+  "is", "are", "was", "were", "will", "would", "shall", "should", "may", "might", "must", "have", "has", "had",
+  "am", "don't", "doesn't", "didn't", "isn't", "aren't", "can't", "won't", "wouldn't", "couldn't", "shouldn't",
+]);
+const CAPITAL = new Set(["i", "i'm", "i'll", "i'd", "i've"]);
+
+function displayWords(words) {
+  const out = words.map((w) => (CAPITAL.has(w) ? upperFirst(w) : w));
+  out[0] = upperFirst(out[0]);
+  return out.join(" ") + (QUESTION_WORDS.has(words[0]) ? "?" : ".");
+}
+
+function cut(s, n) { return s.length <= n ? s : `${s.slice(0, n - 3)}...`; }
+
+// A small copy of the glasses layout, only so the demo has something to mirror. With the hub running the
+// page shows state.glasses.lines exactly as the hub sent them.
+function demoGlassesLines(S, width = 38, max = 5) {
+  const lines = [];
+  if (S.heard) lines.push(cut(`< ${S.heard.text}`, width));
+  const f = S.focus;
+  if (S.alternatives) {
+    const a = S.alternatives;
+    const words = S.suggestions[a.suggestion].words;
+    lines.push(cut(words.map((w, i) => (i === a.word ? `[${w}]` : w)).join(" "), width));
+    if (a.pending) lines.push("  ...");
+    else {
+      let line = "";
+      a.options.forEach((o, i) => {
+        const item = `${f && f.row === "alternatives" && f.index === i ? ">" : " "}${o}`;
+        if (line && (line + " " + item).length > width) { lines.push(line); line = item; }
+        else line = line ? `${line} ${item}` : item;
+      });
+      if (line) lines.push(line);
+    }
+  } else {
+    const b = S.buttons;
+    if (b && b.kind !== "open" && b.options.length) {
+      lines.push(cut(b.options.map((o, i) => (f && f.row === "buttons" && f.index === i ? `[${o}]` : o)).join("  "), width));
+    }
+    S.suggestions.slice(0, 3).forEach((s, i) => {
+      const mark = f && f.row === "suggestions" && f.index === i ? "> " : "  ";
+      lines.push(cut(mark + s.text, width));
+    });
+  }
+  let out = lines.slice(0, max);
+  if (S.speaking) out = [...lines.slice(0, max - 1), cut(`>> ${S.speaking}`, width)];
+  return out;
+}
+
+function demoFresh() {
+  return {
+    heard: null, listening: true, buttons: null, typed: [], suggestions: [], pending: false, alternatives: null,
+    focus: null, speaking: null, history: [],
+    stats: { keys: 0, taps: 0, chars_spoken: 0, sentences: 0, saved: null },
+    version: 0,
+    glasses: { driver: "sim", connected: true, lines: [] },
+    services: {
+      sentence_model: "demo script (no model)", buttons_model: "demo script", stt: "demo script",
+      tts: "demo script (silent)", offline: null,
+    },
+  };
+}
+
+function runDemo() {
+  let S = demoFresh();
+  let clock = 0;
+  const now = () => (clock += 1);
+  const sugg = (words, source = "model") => ({ words, text: displayWords(words), source });
+  const saved = () => (S.stats.chars_spoken ? 1 - (S.stats.keys + S.stats.taps) / S.stats.chars_spoken : null);
+
+  const A = {
+    reset() { S = demoFresh(); },
+    heard(text) {
+      S.heard = { text, at: now() };
+      S.history.push({ who: "other", text, at: S.heard.at });
+      S.buttons = null; S.alternatives = null; S.version += 1;
+      if (S.focus && S.focus.row !== "quick") S.focus = null;
+    },
+    buttons(kind, options) {
+      S.buttons = { kind, options };
+      if (kind !== "open" && !S.typed.length) S.focus = { row: "buttons", index: 0 };
+    },
+    key(letter) { S.typed.push(letter); S.stats.keys += 1; S.pending = true; S.version += 1; },
+    suggest(list) {
+      S.suggestions = list; S.pending = false;
+      S.focus = list.length ? { row: "suggestions", index: 0 } : S.focus;
+    },
+    focus(row, index) { S.focus = { row, index }; },
+    say(text) {
+      S.stats.taps += 1;
+      S.history.push({ who: "me", text, at: now() });
+      S.speaking = text;
+      S.stats.chars_spoken += text.length; S.stats.sentences += 1;
+      S.typed = []; S.suggestions = []; S.alternatives = null; S.buttons = null; S.pending = false;
+      S.focus = null; S.version += 1;
+    },
+    done() { S.speaking = null; },
+    correct(s, w) {
+      S.stats.taps += 1;
+      S.alternatives = { suggestion: s, word: w, options: [], pending: true };
+      S.focus = { row: "alternatives", index: 0 };
+    },
+    alts(options) { S.alternatives.options = options; S.alternatives.pending = false; },
+    alt(i) {
+      const a = S.alternatives;
+      const words = S.suggestions[a.suggestion].words;
+      S.typed = [...words.slice(0, a.word), a.options[i], ...S.typed.slice(a.word + 1)];
+      S.stats.taps += 1; S.pending = true; S.alternatives = null; S.version += 1;
+      S.focus = { row: "suggestions", index: a.suggestion };
+    },
+  };
+
+  const tea = ["i", "would", "like", "a", "cup", "of", "tea", "please"];
+  const steps = [];
+  const at = (wait, fn) => steps.push([wait, fn]);
+  const typeLetters = (letters) => letters.forEach((l, i) => at(i ? 420 : 900, () => A.key(l)));
+
+  at(0, () => A.reset());
+  at(1500, () => A.heard("Hi! Do you want something to drink?"));
+  at(700, () => A.buttons("yes_no", ["yes", "no"]));
+  typeLetters(tea.map((w) => w[0]));
+  at(800, () => A.suggest([
+    sugg(tea),
+    sugg(["i", "would", "love", "a", "cup", "of", "tea", "please"]),
+    sugg(["i", "would", "like", "a", "can", "of", "tonic", "please"]),
+  ]));
+  at(1300, () => A.focus("suggestions", 1));
+  at(900, () => A.focus("suggestions", 0));
+  at(900, () => A.say(displayWords(tea)));
+  at(2400, () => A.done());
+
+  at(1200, () => A.heard("Sure. Milk or lemon?"));
+  at(700, () => A.buttons("choice", ["milk", "lemon"]));
+  at(1200, () => A.focus("buttons", 1));
+  at(1000, () => A.say("Lemon"));
+  at(1800, () => A.done());
+
+  at(1200, () => A.heard("What did you do at the weekend?"));
+  at(600, () => A.buttons("open", []));
+  typeLetters(["w", "w", "t", "t", "m"]);
+  at(800, () => A.suggest([
+    sugg(["we", "went", "to", "the", "market"]),
+    sugg(["we", "walked", "to", "the", "museum"]),
+    sugg(["we", "went", "to", "the", "movies"]),
+  ]));
+  at(1500, () => A.correct(0, 4));
+  at(800, () => A.alts(["museum", "mall", "mountains", "movies", "mosque"]));
+  at(800, () => A.focus("alternatives", 1));
+  at(700, () => A.focus("alternatives", 2));
+  at(900, () => A.alt(2));
+  at(700, () => A.suggest([sugg(["we", "went", "to", "the", "mountains"])]));
+  at(1200, () => A.say("We went to the mountains."));
+  at(2400, () => A.done());
+
+  at(1200, () => A.heard("Lovely. Is that seat by the window free?"));
+  at(700, () => A.buttons("yes_no", ["yes", "no"]));
+  at(1200, () => A.focus("quick", 3));
+  at(900, () => A.say("One moment, please."));
+  at(2000, () => A.done());
+
+  at(1200, () => A.heard("Take your time. What else would you like?"));
+  at(600, () => A.buttons("open", []));
+  typeLetters(tea.map((w) => w[0]));
+  at(700, () => A.suggest([
+    sugg(tea, "phrase"),
+    sugg(["i", "would", "love", "a", "cup", "of", "tea", "please"]),
+    sugg(["i", "will", "leave", "a", "cup", "of", "tea", "please"]),
+  ]));
+  at(1500, () => A.say(displayWords(tea)));
+  at(2400, () => A.done());
+  at(5000, () => {});
+
+  let i = 0;
+  let timer = 0;
+  let paused = false;
+  const badge = $("badge-demo");
+  badge.hidden = false;
+
+  function publish() {
+    S.stats.saved = saved();
+    S.glasses.lines = demoGlassesLines(S);
+    onState({ type: "state", state: JSON.parse(JSON.stringify(S)) });
+  }
+  function step() {
+    const [, fn] = steps[i];
+    fn();
+    publish();
+    i = (i + 1) % steps.length;
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!paused) timer = setTimeout(step, steps[i][0]);
+  }
+
+  // OK (Enter or Space) pauses and resumes the demo, for the presenter.
+  send = (action) => {
+    if (!action || action.type !== "nav" || action.dir !== "ok") return;
+    paused = !paused;
+    badge.textContent = paused ? "Demo paused" : "Demo";
+    schedule();
+  };
+  onHello({ type: "hello", app: APP_FALLBACK, quick: QUICK_FALLBACK, keyboard: "qwerty" });
+  onStatus(true);
+  $("badge-conn").textContent = "No hub (demo)";
+  $("badge-conn").className = "badge";
+  publish();
+  schedule();
+}
+
+// ---------------------------------------------------------------- start
+
+setupHeardForm();
+setupQr();
+if (DEMO) {
+  runDemo();
+} else {
+  const conn = connect({ onHello, onState, onStatus });
+  send = (action) => conn.send(action);
+}
+bindKeys((action) => send(action));

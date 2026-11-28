@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>One Letter: stage</title>
+  <link rel="stylesheet" href="/static/stage.css">
+  <script type="module" src="/static/stage.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1 id="app-name">One Letter</h1>
+    <p class="tagline">Type one letter per word. A small model on this laptop writes the sentence.</p>
+    <div class="badges">
+      <span id="badge-demo" class="badge badge-demo" hidden>Demo</span>
+      <span id="badge-listen" class="badge">Microphone off</span>
+      <span id="badge-offline" class="badge">Internet: not checked</span>
+      <span id="badge-conn" class="badge badge-bad">Connecting</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="col col-talk" aria-label="Conversation">
+      <h2>Conversation</h2>
+      <div id="talk" class="talk" aria-live="polite"></div>
+      <form id="heard-form" class="heard-form" autocomplete="off">
+        <label for="heard-input">What the other person said</label>
+        <div class="heard-row">
+          <input id="heard-input" name="heard" type="text" maxlength="300"
+                 placeholder="Type it here when there is no microphone">
+          <button type="submit">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="col col-main" aria-label="Typing and suggestions">
+      <div id="heard-now" class="heard-now"></div>
+      <div class="typed-wrap">
+        <h2>Typed</h2>
+        <div id="typed" class="typed"></div>
+      </div>
+      <div id="buttons" class="buttons"></div>
+      <div class="sugg-wrap">
+        <h2 id="sugg-title">Suggestions</h2>
+        <ol id="suggestions" class="suggestions"></ol>
+      </div>
+      <div id="quick" class="quick" aria-label="Quick replies"></div>
+      <div id="moment" class="moment" hidden aria-live="assertive"></div>
+    </section>
+
+    <section class="col col-side" aria-label="Glasses and statistics">
+      <div class="glasses">
+        <div class="glasses-head">
+          <h2>Glasses</h2>
+          <span id="glasses-status" class="glasses-status"></span>
+        </div>
+        <div id="glasses-lines" class="glasses-lines"></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span id="st-presses" class="stat-num">0</span><span class="stat-label">key presses and taps</span></div>
+        <div class="stat"><span id="st-chars" class="stat-num">0</span><span class="stat-label">characters spoken</span></div>
+        <div class="stat stat-big"><span id="st-saved" class="stat-num">-</span><span class="stat-label">saved</span></div>
+      </div>
+      <dl id="services" class="services"></dl>
+      <div class="qr">
+        <img id="qr-img" alt="QR code that opens the phone keyboard" width="148" height="148">
+        <p id="qr-note">Scan to open the keyboard on the phone</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# One Letter configuration. Copy to config.toml and run: uv run python -m oneletter --config config.toml
+# Every key is optional; a missing key keeps the built-in default shown here.
+
+[hub]
+host = "127.0.0.1"          # bind address; LAN mode binds to all interfaces
+port = 8765
+lan = false                 # true = let the phone connect over the local network (needs the pairing token)
+
+[store]
+path = "~/.local/share/oneletter/phrases.sqlite"   # the user's own sentences
+
+[sentence]
+base_url = "http://127.0.0.1:8081/v1"   # local OpenAI-compatible model server (llama.cpp)
+model = "initials-expand"
+contract = "models/initials-expand/job_description.json"
+samples = 6                 # sampled completions on top of the greedy one
+temperature = 0.8
+timeout = 4.0               # seconds
+enabled = true
+
+[buttons]
+# Answer buttons. Measured on the 346-row test set (eval/results/buttons_*.md): the untouched qwen3.5:4b
+# from Ollama, with the rules for its few unusable answers, got 83.2% exact; the built-in rules alone 82.9%
+# (rules tuned on this same set). The model is much better on choices (60.7% vs 49.1% exact), so it is on
+# here. With enabled = false, or when Ollama does not answer within the timeout, the rules are used.
+base_url = "http://127.0.0.1:11434/v1"   # Ollama on this machine
+model = "qwen3.5:4b"
+contract = "models/quick-replies/job_description.json"
+timeout = 3.0
+enabled = true
+reasoning_effort = "none"   # Ollama: no thinking, answer at once
+
+[stt]
+enabled = false
+capture = ["pw-record", "--rate", "16000", "--channels", "1", "--format", "s16", "-"]
+transcribe = ["/usr/lib/voxtype/voxtype-vulkan", "transcribe", "{wav}"]
+min_seconds = 0.5
+max_seconds = 12.0
+silence_seconds = 0.7
+
+[tts]
+backend = "phonon"          # "phonon", "piper" or "espeak"; falls back to espeak when Phonon is missing
+voice = "en"
+play = ["pw-play", "{wav}"]
+cache = "~/.cache/oneletter/tts"
+
+[glasses]
+driver = "sim"              # "sim" or "g1"
+width = 38
+lines = 5
+channel = ""                # G1 only: the number in the arm names "Even G1_<channel>_L_..."; empty = first pair
+
+[remote]
+evdev_name = ""             # substring of the input device name; empty = off
