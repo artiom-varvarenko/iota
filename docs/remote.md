@@ -164,7 +164,7 @@ words, start with yes (or no / not), use plain characters only and contain no bl
 fewer than two good answers keeps the file's phrases. The answers fill "Yes >" and "No >" first and the
 file's phrases fill the rest, answers are cached per question, a category that is open is never changed
 under the user, and a late or failed request changes nothing (`[tree] fuller_timeout`, 12 s by default:
-the request writes about a hundred tokens of JSON, so it takes seconds, not the fraction of a second a
+the request writes a whole JSON of ten answers, so it takes seconds rather than the fraction of a second a
 suggestion takes). The pages say how many were "written by the untouched model, not measured". Not measured:
 their quality, and how much the request slows suggestions typed at the same moment (it shares the sentence
 server).
