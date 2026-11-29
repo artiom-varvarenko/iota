@@ -301,6 +301,29 @@
       }
     },
     {
+      "label": "B3.2",
+      "round": "sweep",
+      "platform_id": "0994a87a-1c8e-4ef2-9986-8756f8c9115b",
+      "model": "Qwen3.5-4B",
+      "epochs": 1,
+      "training_rows": 47190,
+      "dataset_id": "9603958a-a79b-4946-b1f9-63e2a39149a5",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "B3's recipe and data with another random seed (7 instead of 123)",
+      "base_model_performance": {
+        "rouge": 0.4142606939,
+        "binary": 0.0707070707,
+        "llm-as-a-judge": 0.1717171717,
+        "llm-as-a-judge-reference-free": 0.1868686869
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8197697679,
+        "binary": 0.5505050505,
+        "llm-as-a-judge": 0.898989899,
+        "llm-as-a-judge-reference-free": 0.904040404
+      }
+    },
+    {
       "label": "B4",
       "round": "sweep",
       "platform_id": "40157cbd-a7db-40f5-9039-1695e41991aa",
