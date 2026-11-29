@@ -401,6 +401,8 @@ The tuned 2B on the CPU: one request 0.37 s. See `models/README.md` and `eval/RE
 - The Flipper Zero has not been tried on the real device.
 - Listening has been checked on synthetic speech clips only, not yet on a live voice in a room.
 - The phone page has been checked in a desktop browser only, not yet on the phone.
+- The untouched base models were scored on the distil labs platform only, not on the laptop.
+- The hub's end-to-end timings above were printed by `tools/demo_drive.py --timing` and not saved as files.
 - The model runs on the laptop, not on the phone itself.
 - English only.
 - The Aikido scan has not been run yet.
