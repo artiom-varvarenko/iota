@@ -87,3 +87,6 @@ uv run python eval/keypress_sim.py --base-url http://127.0.0.1:8083/v1 --test mo
 11.0 presses per sentence against 26.2 characters typed in full, 58.2% saved; 61.6% right at first look,
 38.4% fixed by taps, 0.0% typed in full (`results/keypress_sim_4b-q6k-lora-vulkan_final.md`). The eval
 raises the engine's time limits to `--timeout` (20 s); the app stops a round after 1.5 s.
+Same settings with `local_score.py --concurrency 1 --sampling greedy+n --fill --label 4b-q6k-lora-vulkan_final`:
+Exact@1 51.0%, Exact@3 62.1%, median 0.95 s to the first list and 1.33 s per row, 150 rows filled
+(`results/local_score_4b-q6k-lora-vulkan_final.md`).
