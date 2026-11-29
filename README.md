@@ -29,7 +29,7 @@ to no keys at all when the other person asked a yes/no question or offered choic
            v
   +-----------------+     transcript     +-------------------------------------------+
   | laptop mic      | -----------------> |  hub on the laptop (python -m oneletter)  |
-  | Whisper (local) |                    |                                           |
+  | whisper.cpp GPU |                    |                                           |
   +-----------------+                    |  state + reducer       phrase store       |
                                          |  (what was heard,      (sentences the     |
   +-----------------+   letters, taps    |   typed letters,        user said before, |
@@ -44,27 +44,32 @@ to no keys at all when the other person asked a yes/no question or offered choic
                                          |  voice (espeak-ng / Piper / Phonon)       |
   +-----------------+   lines of text    |        |                                  |
   | Even Realities  | <----------------- |        +--> laptop speaker                |
-  | G1 glasses      |   Bluetooth LE     |                                           |
+  | G1 glasses      | text and boxes,    |                                           |
+  | (Glassly fw)    | taps back, BLE     |                                           |
   +-----------------+                    +-------------------------------------------+
                                                    |
                                                    v
                                           stage page (big screen)
 ```
 
-1. The other person speaks. The laptop microphone records the utterance and Whisper transcribes it on the
-   laptop. (For demos without a microphone, the stage page has a field to type what was "heard".)
+1. The other person speaks. The laptop microphone records the utterance and Whisper small.en, kept loaded
+   in a whisper.cpp server on the laptop GPU, transcribes it (recognition starts during the silence wait). (For demos without a microphone, the stage page has a field to type what was "heard".)
 2. If it was a question with obvious answers ("tea or coffee?", "are you cold?"), answer buttons appear at
    once: Yes / No, or the choices that were offered. One tap answers.
 3. Otherwise the user types one letter per word on the phone. A token longer than one letter is a whole
    word typed in full, for names or rare words.
-4. After every key press the hub asks the model for the sentence. It runs one greedy completion and several
-   sampled ones in parallel, each forced by a grammar to have one word per typed token starting with that
-   letter. The answers are counted, and the three most frequent are shown. A sentence the user has said
-   before that fits the letters is shown first.
+4. When the user pauses for 80 ms after a key, the hub asks the model for the sentence (a newer key cancels
+   the round). It sends one greedy request and one request for six samples (`"n": 6`) in parallel, each
+   forced by a grammar to have one word per typed token starting with that letter. The answers are
+   counted, and the three most frequent are shown. When fewer than three different sentences came back,
+   those are shown at once and one more request fills the empty rows. A sentence the user has said before
+   that fits the letters is shown first. A one-letter word that is already settled ("I", "a") is kept in
+   upper case, so it stays that word and is never read as a first letter.
 5. If a suggestion is nearly right, the user taps the wrong word, picks another word with the same first
    letter, and the rest of the sentence is formed again around it.
-6. The user picks a sentence (a tap on the phone, or OK on the remote). Only then is it spoken. The
-   sentence is stored, so it ranks first the next time.
+6. The user picks a sentence (a tap on the phone, OK on the remote, or a tap on the right temple of the
+   glasses). Only then is it spoken; its audio was already prepared in the background while the options
+   were shown. The sentence is stored, so it ranks first the next time.
 
 The glasses show what was heard and the reply options in the user's view. The Flipper Zero, held at the
 side, moves the focus and picks an option. A quick row is always there: Yes, No, Thanks, One moment ("One
@@ -76,9 +81,10 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 | Device | What runs on it |
 |---|---|
-| Laptop | The hub (Python, aiohttp), the sentence model in a local llama.cpp server, speech recognition (Whisper), the voice, the phrase store, the stage page in a browser |
+| Laptop, GPU (Radeon RX 7700S, Vulkan) | The tuned 4B sentence model (llama.cpp, port 8083), the tuned 0.8B answer-buttons model (llama.cpp, port 8082), speech recognition (whisper.cpp with Whisper small.en, port 8085) |
+| Laptop, CPU | The hub (Python, aiohttp), the voice (Gradium Phonon), the phrase store, the stage page in a browser; the tuned 2B on llama.cpp (port 8081) as the fallback sentence model |
 | Phone | A web page served by the laptop: the keyboard, the suggestions, tap-to-correct, the answer buttons, the quick row. No app to install, no model on the phone in this version |
-| Even Realities G1 glasses | Only a display: they show lines of text sent by the laptop over Bluetooth LE |
+| Even Realities G1 glasses, on Glassly's custom firmware | The display and a second selector: they draw the scene the laptop sends (text and boxes on a 640 x 200 canvas) and report temple taps over Bluetooth LE |
 | Flipper Zero | Its stock Bluetooth remote app, which acts as a keyboard with arrows, OK and back |
 
 ## Scores
@@ -125,7 +131,27 @@ fallback (82.9%). See `models/README.md`.
 Even the large cloud model gets the exact sentence on the first guess only about half the time on this
 test set (52.0%). That is why the app shows three suggestions and lets the user correct one word with a tap.
 
-Measured on the laptop through the app's own suggestion path (tuned 2B, 8-bit, CPU; one greedy and six
+Measured on the laptop through the app's own suggestion path with the tuned 4B on the GPU, as the app runs it
+(a greedy request plus one request with six samples; the fill request when fewer than three sentences came
+back; empty phrase store), on the 198 rows with
+`uv run python eval/local_score.py --base-url http://127.0.0.1:8083/v1 --concurrency 1 --sampling greedy+n --fill`
+(`eval/results/local_score_4b-q6k-lora-vulkan_greedy-n_fill.md`):
+
+| Tuned 4B on the laptop | Rows | Exact, first suggestion | Exact, any of the three |
+|---|---|---|---|
+| All | 198 | 51.0% | 62.6% |
+| The other person spoke first | 137 | 61.3% | 69.3% |
+| The user starts | 61 | 27.9% | 47.5% |
+| Letters only | 149 | 47.0% | 59.7% |
+| With whole words | 49 | 63.3% | 71.4% |
+
+The simulated careful user described below, with the same 4B settings
+(`uv run python eval/keypress_sim.py --test models/initials-expand/test.jsonl --sampling greedy+n --fill`,
+`eval/results/keypress_sim_4b-q6k-lora-vulkan_final.md`), needed 11.0 presses and taps per sentence where
+typing in full takes 26.2 characters: 58.2% fewer. 61.6% of sentences were right at first look, 38.4% were
+fixed by taps, none had to be typed in full. When the other person spoke first: 9.9 presses, 61.2% saved.
+
+Earlier, with the tuned 2B, 8-bit, on the CPU (one greedy and six
 sampled answers per round, each forced by a grammar to fit the typed letters; empty phrase store), on the
 same 198 rows with `uv run python eval/local_score.py` (`eval/results/local_score_2b-q8-lora.md`):
 
@@ -166,8 +192,8 @@ The models were trained on the [distil labs](https://www.distillabs.ai/) platfor
   the form it was trained on.
 - **The test set** was reviewed by hand. No test sentence appears in the training data.
 - **The students** are Qwen3.5 models of 0.8, 2 and 4 billion parameters, tuned for 5 epochs on 19,907 rows.
-  The tuned 4B is the most accurate (51.5%, level with Gemini 3.8 Flash). The app is set up for the tuned
-  2B; the 4B has not been run on the laptop yet.
+  The tuned 4B is the most accurate (51.5%, level with Gemini 3.8 Flash) and is the one the app uses, on the
+  laptop GPU; the tuned 2B on the CPU is the fallback.
 - **Answer buttons** are a second task (`Heard:` in, a small JSON object with the kind of answer and the
   options out). Qwen3.5 students of 0.8 and 2 billion parameters were tuned on 4,000 rows for 3 or 5
   epochs. All of them reach 94.2% to 94.8% exact, above the teacher (92.5%).
@@ -187,17 +213,22 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
    uv run pytest -q             # the test suite
    cp config.example.toml config.toml
    ```
-2. Get and serve the sentence model. The scripts under `models/runtime/` download llama.cpp and the model
-   files (every download resumes after a network drop), convert the tuned adapter to GGUF and start
-   `llama-server` on 127.0.0.1:8081 with `--jinja` and thinking turned off. See `models/README.md` for the
-   commands. Model files and llama.cpp are not in this repo. Without this step the hub still runs and
-   suggests only the user's own sentences.
-3. Answer buttons. The tuned model (Qwen3.5-0.8B, `fae7eb3c-...`) is served by
-   `models/runtime/serve_gpu.sh <runtime dir> buttons` on 127.0.0.1:8082 under the name `quick-replies`,
-   and `config.example.toml` uses it. The tuned 4B sentence model is served the same way with the role `4b`
-   on 127.0.0.1:8083, which `config.example.toml` also uses; the 2B on the CPU (step 2, port 8081) is the
-   fallback. In every setup the built-in rules are the fallback for the buttons, and
-   `[buttons] enabled = false` uses the rules alone. All three were measured; see `models/README.md`.
+2. Get the models. `models/runtime/fetch.sh` and `convert.sh` download llama.cpp and the model files into a
+   runtime folder outside the repo (every download resumes after a network drop) and convert the tuned
+   adapters to GGUF. For the GPU, unpack llama.cpp's Vulkan release under `dl/vulkan/` in that folder (the
+   header of `models/runtime/serve_gpu.sh` lists the files it expects). Model files and llama.cpp are not
+   in this repo. Without a model server the hub still runs and suggests only the user's own sentences.
+3. Serve them on the GPU (checked; llama.cpp Vulkan build, every layer on the GPU, thinking off):
+   ```bash
+   models/runtime/serve_gpu.sh <runtime dir> 4b        # tuned 4B sentences, 127.0.0.1:8083, "initials-expand"
+   models/runtime/serve_gpu.sh <runtime dir> buttons   # tuned 0.8B answer buttons, 127.0.0.1:8082, "quick-replies"
+   models/runtime/serve_stt.sh <runtime dir> gpu       # whisper.cpp server with Whisper small.en, 127.0.0.1:8085
+   ```
+   `config.example.toml` uses all three. `DEVICE=Vulkan1` (the default) picks the second GPU; list them with
+   `llama-server --list-devices`. The two model servers took 5.3 of 8.2 GB of graphics memory, the
+   recogniser about 0.7 GB. The tuned 2B on the CPU (`models/runtime/serve.sh`, port 8081) is the fallback
+   sentence model; the built-in rules are the fallback for the buttons, and `[buttons] enabled = false`
+   uses the rules alone. See `models/README.md`.
 4. The voice (checked): `tools/setup_phonon.sh` installs Gradium's on-device Phonon model next to the repo
    (about 65 MB, resumable) and `config.example.toml` selects it. Test it with
    `uv run python tools/say.py --backend phonon "I would like a cup of tea, please."`. Where Phonon is
@@ -216,15 +247,31 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
    open the printed URL, or scan the QR code on the stage page. The URL holds a pairing token; any client
    other than the laptop itself gets a 403 without it. `/stage?demo=1` and `/?demo=1` play a scripted demo
    with no model.
-7. Listening (checked on recorded speech, not yet on a live voice). Set `[stt] enabled = true` in
-   `config.toml`, or use the microphone toggle on the phone. The default command transcribes with Whisper
-   large-v3-turbo through Voxtype's `voxtype-vulkan transcribe`; any command that takes a 16 kHz mono WAV and
-   prints the text can be put in `[stt] transcribe`. `uv run python tools/listen_check.py --help` explains
-   how to pick the microphone and tests it.
-8. The glasses (not yet tried in the running app on a real pair). For a pair on Glassly's custom firmware
-   (G1CFW, which is what the build pair runs), take the glasses out of the case and close the Glassly
-   phone app. Run `uv run python tools/glasses_cfw_check.py`, then set `[glasses] driver = "g1cfw"`. See
-   [docs/glasses-glassly.md](docs/glasses-glassly.md). The stock screens do not draw on that firmware, so
+7. Listening (checked on synthetic speech clips, not yet on a live voice). Set `[stt] enabled = true` in
+   `config.toml`, or use the microphone toggle on the phone. With the recogniser server from step 3
+   (`[stt] server`, default `http://127.0.0.1:8085`; only addresses on this laptop are accepted) the model
+   stays loaded and recognition starts after 0.3 s of silence, during the wait. When the server does not
+   answer, the per-utterance command in `[stt] transcribe` is used (default: Whisper large-v3-turbo through
+   Voxtype's `voxtype-vulkan transcribe`; any command that takes a 16 kHz mono WAV and prints the text
+   works). `uv run python tools/listen_check.py --help` explains how to pick the microphone and tests it.
+8. The glasses (checked: the hub connected to both arms of the build pair and the firmware acknowledged
+   every scene; in that run the glasses were not worn, so nobody looked at the lens). For a pair on Glassly's custom firmware
+   (G1CFW, which is what the build pair runs), set `[glasses] driver = "g1cfw"` and `channel` (the number
+   in the arm names `Even G1_<channel>_L_...`; needed when another pair is in range). **The laptop must be
+   bonded:** the firmware asks for pairing five seconds after a connection and hangs up without it. The
+   driver and `tools/glasses_cfw_check.py` call bleak's `pair()` after connecting (no PIN; it returns at
+   once when already bonded). The firmware keeps one host, so pairing the laptop removes the phone's bond
+   and the phone app must pair again afterwards. Run `uv run python tools/glasses_cfw_check.py` once with
+   the glasses worn. See [docs/glasses-glassly.md](docs/glasses-glassly.md).
+
+   | Temple gesture | What it does |
+   |---|---|
+   | Right arm, single tap | `ok`: say or pick the highlighted option |
+   | Left arm, single tap | `right`: next option |
+   | Double tap, either arm | `back` |
+   | Triple tap, either arm | `down`: next row |
+
+   The stock screens do not draw on that firmware, so
    the `g1` driver and `tools/glasses_check.py` show nothing there. For a pair on the stock Even Realities
    firmware (untested), set `[glasses] driver = "g1"` and run `uv run python tools/glasses_check.py` with
    the phone's Bluetooth off. Without glasses, the `sim` driver mirrors the display on the stage page. See
@@ -244,12 +291,13 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
 | distil labs command line tool (`distil`) | Uploading the task and data, starting trainings and evaluations, downloading the tuned model | No |
 | Google Gemini 3.8 Flash | The large cloud model in the score table, run as a teacher evaluation on the distil labs platform. Not used by the app | No |
 | llama.cpp (`llama-server`, `convert_lora_to_gguf.py`) | Converting the tuned adapter to GGUF and serving it on 127.0.0.1 with an OpenAI-compatible API; the hub uses its `grammar` field (GBNF) to force one word per typed letter | Yes |
-| Whisper large-v3-turbo through Voxtype (`voxtype-vulkan transcribe`) | Turning what the other person said into text, on the laptop GPU. Replaceable by any local command | Yes |
+| whisper.cpp (`whisper-server`, MIT) with OpenAI's Whisper small.en model | Turning what the other person said into text, on the laptop GPU, with the model kept loaded (`models/runtime/serve_stt.sh`) | Yes |
+| Whisper large-v3-turbo through Voxtype (`voxtype-vulkan transcribe`) | The fallback recogniser, started once per utterance. Replaceable by any local command | Yes, when the server is not running |
 | PipeWire (`pw-record`, `pw-play`) | Recording from the microphone and playing the voice | Yes |
 | espeak-ng | The fallback voice, always available | Yes |
 | Piper | Optional, more natural local voice, if installed | Yes |
 | Gradium Phonon (`phonon-31m-en` through the `ptts` runtime) | The voice, on the laptop CPU, offline; installed by `tools/setup_phonon.sh` | Yes |
-| Ollama with the untouched `qwen3.5:4b` | Only the comparison row in the answer-buttons table; the app does not call it | Yes |
+| Ollama with the untouched `qwen3.5:4b` | Only an earlier comparison run for the answer buttons (`eval/results/buttons_qwen3.5-4b.md`); the app does not call it | No |
 | aiohttp | The hub: web server for the pages, the WebSocket, and the client for the local model server | Yes |
 | bleak | Bluetooth LE connection to the glasses | Yes |
 | segno | The QR code with the phone URL on the stage page | Yes |
@@ -270,19 +318,50 @@ The pages load no fonts, scripts or styles from the internet.
 - Flipper Zero: the hand-held selector.
 - Android phone: the keyboard, through its browser.
 
-Model speed on this laptop (tuned 2B, CPU only): one request 0.37 s; one round of suggestions (seven
-requests at once) 0.66 to 1.46 s. The tuned 4B and the tuned 0.8B answer-buttons model run on the GPU
-(llama.cpp Vulkan build). See `models/README.md`.
+## Speed, measured on this laptop
+
+Measured on 29 November 2026 through the running hub (tuned 4B and 0.8B on the GPU, Phonon voice, the
+Glassly glasses connected on both arms but not worn, so the firmware reported the panel off), with
+`uv run python tools/demo_drive.py --port 8765 --timing 10`: the scripted conversation played ten times,
+median and slowest of what the hub wrote into `state.timing`. Other programs shared the GPU during the run.
+
+| Step | Median | Slowest | Values | Target |
+|---|---|---|---|---|
+| Key press to suggestions shown (`suggest_ms`, includes the 80 ms typing pause) | 628 ms | 762 ms | 30 | about 0.5 s |
+| Tap on a word to its alternatives (`alternatives_ms`) | 611 ms | 760 ms | 10 | |
+| Heard sentence to answer buttons (`buttons_ms`) | 174 ms | 293 ms | 20 | |
+| Choice to the start of the voice (`speak_ms`, audio prepared while the options were shown) | 5 ms | 422 ms | 18 | under 0.2 s |
+| Scene handed to the glasses until both arms acknowledged it (`glasses_ms`) | 548 ms | 1175 ms | 75 | 0.15 s focus move, 0.3 s new screen |
+| End of speech to answer buttons (`heard_ms`) | not measured (no microphone in this run) | | | about 1 s |
+
+The script sends its steps back to back, so a scene often waited for the one before it to be acknowledged;
+`glasses_ms` above includes that wait. Measured on the glasses alone, one scene at a time
+(`uv run python tools/glasses_cfw_check.py --bench 10`, see `docs/glasses-glassly.md`): a focus move 149 ms
+median (slowest 152 ms), a new screen 202 ms median in one run and 359 to 480 ms in others. Most of that is
+the firmware's drawing time (about 190 ms for a full scene on one arm), and the second arm finishes about
+0.25 s after the first because the laptop does not serve the two links in parallel.
+
+Listening, on 12 synthetic speech clips with Whisper small.en on the GPU:
+the end of the audio to the transcript took 210 ms median (3.1% word errors) when the recogniser ran alone,
+and 1003 ms median while the GPU was fully busy with other work. Through the listener, with recognition
+started during the silence wait, the transcript was ready when the wait ended: 700 ms after the end of
+speech with the default 0.7 s wait, 500 to 541 ms with a 0.5 s wait.
+
+Model requests: one round of suggestions (greedy request plus one request with `"n": 6`) 0.611 s median
+against 1.206 s for seven separate requests (`eval/speed_bench.py`); answer buttons 0.144 s per request.
+The tuned 2B on the CPU: one request 0.37 s. See `models/README.md` and `eval/README.md`.
 
 ## Not done yet
 
-- The glasses have not been tried in the running app on a real pair. The `g1cfw` driver (Glassly firmware)
-  follows Glassly's protocol notes; the `g1` driver (stock firmware) follows the published Even Realities
-  protocol and is untested.
+- The glasses were driven by the running app on the real pair, but not yet looked at while worn in the app
+  (the partial redraws for focus moves are acknowledged by the firmware but were not seen on the lens).
+  The `g1` driver (stock firmware) follows the published Even Realities protocol and is untested.
+- Speed targets not met yet: suggestions take about 0.6 s (target 0.5 s), and a new screen on the glasses
+  takes 0.2 to 0.5 s on its own (target 0.3 s). The end-of-speech-to-buttons time has not been measured
+  with a microphone.
 - The Flipper Zero has not been tried on the real device.
-- Listening has been checked on recorded speech only, not yet on a live voice in a room.
+- Listening has been checked on synthetic speech clips only, not yet on a live voice in a room.
 - The phone page has been checked in a desktop browser only, not yet on the phone.
-- The tuned 4B and 0.8B sentence models are not yet served on the laptop; the app uses the tuned 2B.
 - The model runs on the laptop, not on the phone itself.
 - English only.
 - The Aikido scan has not been run yet.

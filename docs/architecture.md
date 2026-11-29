@@ -79,17 +79,20 @@ rest ::= [a-z']*
 `SuggestionEngine`:
 
 - `suggest(heard, tokens)`: at most one matching sentence from the phrase store goes first (source
-  `phrase`). Then the model: one greedy completion plus `samples` sampled ones with different seeds, all in
-  parallel, all with the grammar. Each answer is normalised; answers that do not match the tokens are
+  `phrase`). Then the model: one greedy request and ONE request for `samples` sampled completions
+  (`"n"`, so the prompt is processed once), in parallel, both with the grammar (`sampling = "greedy+n"`;
+  `"n"` and `"separate"` are the measured alternatives, see `eval/README.md`). A round stops after
+  `suggest_budget` (1.5 s) with what has arrived. With the optional `early` callback, when fewer than three
+  sentences came back the engine hands those over at once and asks once more at temperature 1.2 for the
+  empty rows. Each answer is normalised; answers that do not match the tokens are
   dropped; the rest are counted and ordered by how often they came back (the greedy one wins ties); the
   list is filled up to three. If the model is missing or times out, only the phrase matches are returned.
   The system prompt is the model contract's task description, verbatim.
-- `alternatives(heard, tokens, words, index)`: more sampled completions in which the words before `index`
-  are fixed to the ones already shown; the distinct words at `index`, most frequent first, without the
+- `alternatives(heard, tokens, words, index)`: one request for eight sampled completions (`"n": 8`, at most
+  `alt_budget`, 2 s) in which the words before `index` are fixed to the ones already shown; the distinct words at `index`, most frequent first, without the
   current one.
-- `buttons(heard)`: with the answer-buttons model (in `config.example.toml`, the untouched qwen3.5:4b in
-  Ollama, asked with `reasoning_effort: none` because Ollama ignores the llama.cpp thinking switch), a JSON
-  answer that is parsed and validated. Without it,
+- `buttons(heard)`: with the answer-buttons model (the tuned Qwen3.5-0.8B on llama.cpp, port 8082, alias
+  `quick-replies`), a JSON answer that is parsed and validated. Without it,
   or when it fails, built-in rules: a question with " or " (not in phrases such as "more or less") gives
   `choice` buttons with the offered options; a sentence that starts with an auxiliary verb or ends in a
   tag ("do you", "isn't it", "right") gives `yes_no`; anything else is `open` (no buttons).
@@ -97,15 +100,22 @@ rest ::= [a-z']*
 ### stt.py, tts.py, remote.py, glasses/
 
 - `Listener` runs the capture command (`pw-record`, raw 16-bit 16 kHz mono), finds utterances with an
-  energy threshold that adapts to the room, writes each to a temporary WAV, runs the transcribe command
-  (Whisper through `voxtype-vulkan transcribe` by default), drops empty or noise-only results and passes
-  the text to the hub, which turns it into a `heard` action. The hub mutes it while the voice plays, so the
+  energy threshold that adapts to the room, and sends each utterance as an in-memory WAV to the loaded
+  recogniser (`[stt] server`, whisper.cpp's `whisper-server` on 127.0.0.1:8085; only addresses on this
+  laptop are accepted). After 0.3 s of silence the utterance is already sent; if nobody speaks before the
+  full wait (`silence_seconds`) ends, that early transcript is used. When the server is not reachable it
+  is not tried again for 20 s and the per-utterance transcribe command is used (Whisper through
+  `voxtype-vulkan transcribe` by default). It drops empty or noise-only results and passes
+  the text to the hub as `on_utterance(text, ended_at)`, where `ended_at` is `time.monotonic()` at the
+  last loud frame (for `timing.heard_ms`); the hub turns it into a `heard` action. The hub mutes it while the voice plays, so the
   app does not hear itself.
 - `Speaker.say(text, on_start)` makes a WAV with the chosen back end (Gradium Phonon through
   `tools/setup_phonon.sh`, Piper, or espeak-ng as the fallback), caches it by a hash of back end, voice and
   text, calls `on_start(seconds)` just before playback (the hub mutes the listener there for exactly the
   audio length), plays it with `pw-play`, and returns when playback ends. The quick replies are cached at
-  start.
+  start. While suggestions or answer buttons are shown, the hub prepares their audio in the background,
+  one sentence at a time, starting 50 ms after they appear; typing on stops it, and a choice reuses the
+  sentence being prepared, so the chosen one plays at once.
 - `remote.py` turns arrow keys, Enter/Space and Backspace/Escape from a named input device into `nav`
   actions. If evdev, the device or the permission is missing, it logs one line and stays off.
 - `glasses/layout.py` `render(state, width=38, lines=5)` turns the state into at most 5 plain ASCII lines
@@ -115,6 +125,14 @@ rest ::= [a-z']*
   sentence. `sim.py` only keeps the lines (the stage page mirrors them); `g1.py` sends them to the G1 over
   Bluetooth LE with `bleak`, following the published protocol, and passes taps on the glasses to the hub
   as `nav` actions.
+- `glasses/scene.py` `render_scene(state)` is the draw list for Glassly's firmware: text, rounded outlines
+  and fills on a 640 x 200 canvas. `g1cfw.py` connects to both arms, calls `pair()` (the firmware hangs up
+  on a host that is not bonded), keeps the scene each arm's frame holds and sends only the difference
+  (`cfwproto.compile_update`, mode `outline` by default: a focus move redraws only the outlines), always
+  the newest scene once the last one is acknowledged. `last_ms` is the time from a scene being handed over
+  until both arms acknowledged it. Temple taps: right single = `ok`, left single = `right`, double =
+  `back`, triple = `down`. `make_glasses(cfg)` picks the driver from `[glasses] driver` and falls back to
+  the simulator with one log line.
 
 All subprocesses get argument lists, never a shell.
 
@@ -127,7 +145,7 @@ All subprocesses get argument lists, never a shell.
 | `heard` | `{text, at}`: what the other person said last, or `null` |
 | `listening` | the microphone is on |
 | `buttons` | `{kind, options}` with `kind` `yes_no`, `choice` or `open`, or `null` |
-| `typed` | the tokens typed so far: single letters and whole words |
+| `typed` | the tokens typed so far: a lower-case single letter is the first letter of a word; an upper-case single letter ("I", "A") is a settled one-letter word; longer tokens are whole words |
 | `suggestions` | up to three `{words, text, source}`; `text` is the display form, `source` is `phrase` or `model` |
 | `pending` | suggestions are being computed; the old ones stay visible until the new ones arrive |
 | `alternatives` | `{suggestion, word, options, pending}` while a word is being corrected, else `null` |
@@ -136,7 +154,8 @@ All subprocesses get argument lists, never a shell.
 | `history` | the last 40 turns `{who, text, at}`, `who` is `other` or `me` |
 | `stats` | `keys`, `taps`, `chars_spoken`, `sentences`, and `saved` = 1 - (keys + taps) / chars_spoken (`null` until something was spoken; it can be negative) |
 | `version` | goes up by one whenever `typed` or `heard` changes |
-| `glasses` | `{driver, connected, lines}`: the lines currently on the glasses |
+| `glasses` | `{driver, connected, lines, scene}`: the lines and the draw list currently on the glasses (`scene` is an empty list when there is none) |
+| `timing` | `{suggest_ms, alternatives_ms, buttons_ms, speak_ms, glasses_ms, heard_ms}`: the last measured delay of each step in ms, or `null`; the stage page shows them |
 | `services` | `{sentence_model, buttons_model, stt, tts, offline}`: what is running; `offline` is true when every model endpoint in the config is on this machine (the hub does not probe the internet) |
 
 The state also has `heard_version` (not sent to the pages): the version at which `heard` last changed.
@@ -243,19 +262,23 @@ Page to server: one action object per frame, exactly as in the actions table, fo
 ```
 
 **Effects.** `("suggest",)` starts `engine.suggest` for the current version, cancelling an older one, and
-applies the result with `set_suggestions`. `("buttons", text)` and `("alternatives", s, w)` work the same
+applies the result with `set_suggestions`. After a key, word, backspace or nav the hub first waits 80 ms
+for the next key (a newer key cancels the round, even one already at the model); a tap on an alternative
+and a newly heard sentence ask at once. The hub passes `early`, so a short first list is shown at once and
+the filled one replaces it. `("buttons", text)` and `("alternatives", s, w)` work the same
 way with `engine.buttons` and `engine.alternatives`. `("speak", text, words)` calls `spoken`, records the
 words (or `normalise(text)`) in the phrase store, mutes the listener for the length of the audio, and plays
 it. `("listen", on)` starts or stops the listener. After every action and every finished effect the hub
-sends the state to all pages (bursts merged into one message) and calls `glasses.show(render(state))` on
-the device at most three times a second, only when the lines changed. `state.glasses.lines` is rendered
+sends the state to all pages (bursts merged into one message). A driver with `show_scene` (Glassly) gets
+each new scene at once; the driver itself skips stale ones. A text-only driver gets `glasses.show(render(state))`
+at most three times a second, only when the lines changed. `state.glasses.lines` is rendered
 before every send, so the stage mirror is always current.
 
 ## From a key press to a spoken sentence
 
 The other person has asked "Do you want something to drink?" and the user types `i w l a c o t p`:
 
-1. The listener hears the question, Whisper transcribes it, and the hub reduces
+1. The listener hears the question, the loaded Whisper model transcribes it, and the hub reduces
    `{"type": "heard", "text": "Do you want something to drink?"}`. The version goes up, the other person's
    turn is added, and the effect `("buttons", text)` starts. The question starts with "do", so the rules
    give Yes / No buttons; they appear on the phone, the stage page and the glasses.
@@ -273,8 +296,8 @@ The other person has asked "Do you want something to drink?" and the user types 
    Typed: i w l a c o t p
    ```
 
-   to the llama.cpp server: one greedy and several sampled completions, each with the grammar for these
-   eight tokens. The answers are normalised, checked with `matches`, counted, and the top three become
+   to the llama.cpp server: one greedy request and one request for six samples, each with the grammar for
+   these eight tokens. The answers are normalised, checked with `matches`, counted, and the top three become
    suggestions, for example "I would like a cup of tea please."
 5. `set_suggestions` accepts them because the version has not moved, focuses the first one, and the hub
    sends the state and redraws the glasses.
