@@ -425,7 +425,10 @@ SCALE_TABLE = [
     ("When do you want to eat?", ["in an hour", "now", "later", "tomorrow"]),
     ("When are you free?", ["in an hour", "now", "later", "tomorrow"]),
     ("How soon can you come?", ["in an hour", "now", "later", "tomorrow"]),
-    ("What time should I pick you up tomorrow?", ["at noon", "in the morning", "in the afternoon", "in the evening"]),  # noqa: E501
+    (
+        "What time should I pick you up tomorrow?",
+        ["at noon", "in the morning", "in the afternoon", "in the evening"],
+    ),
     ("How often do you go there?", ["sometimes", "never", "often", "every day"]),
     ("How are you?", ["good", "okay", "great", "tired", "not great"]),
     ("Hi! How are you feeling today?", ["good", "okay", "great", "tired", "not great"]),
@@ -437,6 +440,9 @@ SCALE_TABLE = [
     ("What size would you like?", ["medium", "small", "large"]),
     ("How spicy do you want it?", ["medium", "mild", "hot"]),
     ("I'm making tea. How many sugars?", ["one", "none", "two", "three", "four"]),
+    ("How many sugars? Milk too.", ["one", "none", "two", "three", "four"]),
+    ("How long is the wait?", ["an hour", "a few minutes", "a couple of hours", "all day"]),
+    ("How do you like Berlin?", ["good", "okay", "great", "not great"]),
 ]
 STAY_OPEN = [
     "What is your name?",
@@ -453,6 +459,12 @@ STAY_OPEN = [
     "Why did you leave?",
     "What would you like to eat?",
     "Tell me about your weekend.",
+    "How are you? What did you do today?",  # the last question is the one being answered
+    "How long is the table?",
+    "How long ago did it happen?",
+    "How much do you weigh?",
+    "How hot is it outside?",
+    "How do you like your eggs?",
     "",
 ]
 

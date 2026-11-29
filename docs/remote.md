@@ -71,7 +71,8 @@ tap chooses (`state.pad_slots`, `state.five_way`).
 
 Two options take the centre and the right, not left and right of an empty centre: OK then always says
 the most likely answer whatever the count, and "Yes  No" still reads in order. A key on an empty position
-does nothing.
+does nothing. OK says the highlighted answer: that is the centre one, unless temple taps moved the
+highlight, so taps and the remote can be mixed (the arrows always say their own position).
 
 Example, "How many spoons of sugar would you like?":
 

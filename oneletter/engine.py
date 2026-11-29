@@ -756,6 +756,12 @@ _PRICE = {
     "cost", "costs", "price", "owe", "pay", "charge", "money", "worth", "euros", "dollars", "pounds", "bill",
 }  # fmt: skip
 _PAIN_WORDS = {"hurt", "hurts", "hurting", "pain", "ache", "aches", "sore"}
+_WEIGHT = {"weigh", "weighs", "weight", "tall", "far"}  # "How much do you weigh?": a measure, not an amount
+# "How long is the table?" asks a length: "how long is" stays open unless it is clearly a stretch of time.
+_TIMED = {
+    "wait", "waiting", "flight", "film", "movie", "trip", "drive", "journey", "meeting", "show", "break",
+    "visit", "stay", "it", "that", "this", "lunch", "dinner", "class", "lesson", "shift",
+}  # fmt: skip
 _LONG_TERM = {"lived", "living", "known", "worked", "working", "married", "together", "studied", "had"}
 _DAYS = {
     "tomorrow", "today", "tonight", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
@@ -789,10 +795,14 @@ def _scale(words: list[str]) -> list[str] | None:
                     return None  # "How much is it?", "How much does it cost?": a price, not an amount
                 if set(rest) & _PAIN_WORDS:
                     return list(_PAIN)
+                if set(rest) & _WEIGHT:
+                    return None
                 if after in {"time", "longer"}:
                     return list(_DURATION)
                 return list(_AMOUNT)
             if nxt == "long":
+                if after == "ago" or (after in _BE and not set(rest[2:]) & _TIMED):
+                    return None  # "How long ago...?" wants a date; "How long is the table?" a length
                 return list(_YEARS if set(rest) & _LONG_TERM else _DURATION)
             if nxt == "often":
                 return list(_OFTEN)
@@ -802,8 +812,8 @@ def _scale(words: list[str]) -> list[str] | None:
                 return list(_PAIN)
             if nxt in {"big", "large"}:
                 return list(_SIZE)
-            if nxt in {"hot", "spicy"}:
-                return list(_HEAT)
+            if nxt == "spicy" or (nxt == "hot" and set(rest) & {"like", "want", "you'd"}):
+                return list(_HEAT)  # not "How hot is it outside?"
             if nxt == "did" and after == "you" and rest[2:3] == ["sleep"]:
                 return list(_SLEPT)
             if nxt == "are" and after == "you" and set(rest[2:]) <= _HOW_ARE_TAIL:
@@ -814,8 +824,8 @@ def _scale(words: list[str]) -> list[str] | None:
                 return list(_FEELING if rest[2:3] else _VERDICT)
             if nxt in {"was", "is"} and after in _VERDICT_OF:
                 return list(_VERDICT)
-            if nxt == "do" and after == "you" and rest[2:3] == ["like"]:
-                return list(_VERDICT)
+            if nxt == "do" and after == "you" and rest[2:3] == ["like"] and "your" not in rest[3:4]:
+                return list(_VERDICT)  # "How do you like Berlin?", not "How do you like your eggs?"
             return None
         if w == "what" and nxt == "time":
             if rest[1:3] == ["is", "it"]:
@@ -839,15 +849,19 @@ def scale_buttons(heard: str) -> Buttons | None:
     five, in pad order), or None. Applied only where the model or the rules said "open"."""
     if not isinstance(heard, str):
         return None
+    sentences: list[tuple[list[str], bool]] = []  # (words, ends with "?")
     sentence: list[str] = []
-    found: list[str] | None = None
     for t in [*_tokenise(heard), "."]:
         if t in ".?!;:":
-            # The last question in what was heard is the one being answered.
-            found = _scale(sentence) or found
+            if sentence:
+                sentences.append((sentence, t == "?"))
             sentence = []
         elif t != ",":
             sentence.append(t)
+    # The last question in what was heard is the one being answered ("How are you? What did you do today?"
+    # gets no feeling options); without a question mark, the last sentence.
+    asked = [words for words, question in sentences if question] or [words for words, _q in sentences[-1:]]
+    found = _scale(asked[-1]) if asked else None
     return Buttons(SCALE, found[:MAX_OPTIONS]) if found else None
 
 

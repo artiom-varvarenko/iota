@@ -1038,3 +1038,16 @@ def test_taps_still_walk_the_five_way_answers_in_order(state: State) -> None:
 def test_pad_validation(state: State, bad: dict) -> None:
     with pytest.raises(ValueError):
         reduce(state, bad, 0.0)
+
+
+def test_pad_ok_says_the_focused_answer_after_taps_moved_it(state: State) -> None:
+    # Temple taps (nav) and the remote together: OK says what the thick outline shows, not always the centre.
+    asked(state, SUGAR)
+    act(state, type="nav", dir="right")
+    act(state, type="nav", dir="right")
+    assert state.focus == Focus("buttons", 2) and five_way(state)
+    assert act(state, 2.0, type="pad", dir="ok") == [("speak", "Two", None)]
+    # The arrows still say their own position whatever the focus.
+    asked(state, SUGAR, now=3.0)
+    act(state, type="nav", dir="right")
+    assert act(state, 4.0, type="pad", dir="down") == [("speak", "Four", None)]

@@ -986,8 +986,9 @@ function demoTransport(onHello, onState, onStatus) {
         // As the hub does: on the five-way answers the key says the option in that position (an empty
         // position does nothing); anywhere else it is nav.
         if (!fiveWay(st)) return nav(a.dir);
-        const at = padSlots(st.buttons.options.length).indexOf(a.dir);
+        let at = padSlots(st.buttons.options.length).indexOf(a.dir);
         if (at < 0) return [];
+        if (a.dir === 'ok' && st.focus && st.focus.row === 'buttons') at = st.focus.index;  // OK says the focused one
         st.focus = { row: 'buttons', index: at };
         return reduce({ type: 'button', index: at });
       }

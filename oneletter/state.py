@@ -290,7 +290,8 @@ def five_way(state: State) -> bool:
 
 def _pad(state: State, direction: str, now: float) -> list[Effect]:
     """A key of a five-button remote. On the five-way answers it says the option in that position at once
-    (it is the user's choice, so rule 3 holds); an empty position does nothing. Anywhere else it is `nav`."""
+    (it is the user's choice, so rule 3 holds); OK says the focused one, which is the centre unless taps moved
+    the focus; an empty position does nothing. Anywhere else it is `nav`."""
     if now - state.pad_at < PAD_GUARD:
         return []  # the same press again: a key that repeats or bounces must not answer twice
     if not five_way(state):
@@ -299,6 +300,10 @@ def _pad(state: State, direction: str, now: float) -> list[Effect]:
     if direction not in slots:
         return []
     index = slots.index(direction)
+    f = state.focus
+    if direction == "ok" and f is not None and f.row == "buttons":
+        # OK says what the outline shows: the centre, unless temple taps (nav) moved the focus to another box.
+        index = f.index
     effects = reduce(state, {"type": "button", "index": index}, now)
     state.focus = Focus("buttons", index)  # the pages show which one was said
     state.pad_at = now
