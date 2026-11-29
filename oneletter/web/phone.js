@@ -143,7 +143,10 @@ function tidy(raw) {
   const a = s.alternatives && typeof s.alternatives === 'object' ? s.alternatives : null;
   const f = s.focus && typeof s.focus === 'object' ? s.focus : null;
   return {
-    heard: s.heard && typeof s.heard.text === 'string' ? { text: s.heard.text } : null,
+    heard:
+      s.heard && typeof s.heard.text === 'string'
+        ? { text: s.heard.text, at: typeof s.heard.at === 'number' ? s.heard.at : null }
+        : null,
     listening: s.listening === true,
     buttons: b ? { kind: str(b.kind), options: arr(b.options).filter((o) => typeof o === 'string') } : null,
     typed: arr(s.typed).filter((t) => typeof t === 'string'),
@@ -246,6 +249,7 @@ function renderHeard() {
     text.textContent = state.listening ? 'Listening' : 'Nothing heard yet';
   }
   box.classList.toggle('is-listening', state.listening);
+  $('heard-drop').hidden = !state.heard;
 }
 
 function hint(textContent, cls = '') {
@@ -511,6 +515,15 @@ function buildTools() {
   $('mic').addEventListener('click', () => {
     if (!state) return;
     send({ type: 'listen', on: !state.listening });
+  });
+  // Drop a misheard line: the hub forgets it, takes down its answer buttons and re-suggests from the letters
+  // alone. It never speaks. `at` names the line on show, so a newer one that just arrived is kept.
+  $('heard-drop').addEventListener('click', () => {
+    if (!state || !state.heard) return;
+    buzz(12);
+    const action = { type: 'drop_heard' };
+    if (state.heard.at !== null) action.at = state.heard.at;
+    send(action);
   });
 }
 
@@ -944,6 +957,23 @@ function demoTransport(onHello, onState, onStatus) {
       case 'listen':
         st.listening = a.on === true;
         return [];
+      case 'drop_heard': {
+        // As the hub does: forget the line and its buttons; letters typed are suggested again. Never speaks.
+        if (!st.heard) return [];
+        const gone = st.heard;
+        st.heard = null;
+        st.buttons = null;
+        const i = st.history.findLastIndex((t) => t.who === 'other' && t.text === gone.text);
+        if (i >= 0) st.history.splice(i, 1);
+        st.version += 1;
+        closeAlt();
+        fixFocus();
+        if (st.typed.length) {
+          st.pending = true;
+          return [['suggest']];
+        }
+        return [];
+      }
       case 'speak':
         st.stats.keys += a.text.length;
         return [['speak', a.text, null]];

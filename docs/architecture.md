@@ -180,6 +180,7 @@ the effects.
 | `alt` | `index` | take an alternative: `typed` becomes the suggestion's words before the position, the chosen word, then the original tokens after it; `taps += 1` | `("suggest",)` |
 | `nav` | `dir`: left, right, up, down, ok, back | move or use the focus (below) | whatever the activated item returns |
 | `heard` | `text`, 1 to 300 characters | set `heard`, add a turn for the other person, clear the buttons, close alternatives | `("buttons", text)`, and `("suggest",)` if tokens are typed |
+| `drop_heard` | optional `at`: the heard line's `at` as the page saw it (a number) | forget `heard` and its turn, clear the buttons, close alternatives; nothing when nothing was heard; refused when `at` names an older line (a newer one is kept). Never speaks. Phone: the x on the heard box; stage: the x or the Delete key | `("suggest",)` if tokens are typed (from the letters alone) |
 | `listen` | `on` true/false | set `listening` | `("listen", on)` |
 | `speak` | `text`, 1 to 300 characters | free text typed in full; `keys += len(text)` | `("speak", text, None)` |
 

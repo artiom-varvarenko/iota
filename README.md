@@ -93,7 +93,9 @@ to no keys at all when the other person asked a yes/no question or offered choic
 ```
 
 1. The other person speaks. The laptop microphone records the utterance and Whisper small.en, kept loaded
-   in a whisper.cpp server on the laptop GPU, transcribes it (recognition starts during the silence wait). (For demos without a microphone, the stage page has a field to type what was "heard".)
+   in a whisper.cpp server on the laptop GPU, transcribes it (recognition starts during the silence wait). (For demos without a microphone, the stage page has a field to type what was "heard".) When the
+   microphone caught chatter or misheard, one tap on the x of the phone's heard box (or Delete on the stage)
+   drops the line: its answer buttons go and the letters already typed are suggested again without it.
 2. If it was a question with obvious answers ("tea or coffee?", "are you cold?"), answer buttons appear at
    once: Yes / No, or the choices that were offered. One tap answers.
 3. Otherwise the user types one letter per word on the phone. A token longer than one letter is a whole

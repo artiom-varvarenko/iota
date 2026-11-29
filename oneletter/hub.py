@@ -374,6 +374,8 @@ class Hub:
             self._cancel("suggest")
         if self.state.alternatives is None:
             self._cancel("alternatives")
+        if self.state.heard is None:
+            self._cancel("buttons")  # what they were for was dropped
 
     def _heard_text(self) -> str | None:
         return self.state.heard.text if self.state.heard else None

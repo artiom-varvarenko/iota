@@ -131,7 +131,12 @@ function drawHeardNow(state) {
   const heard = state.heard && str(state.heard.text);
   if (heard) {
     box.className = "heard-now";
-    replace(box, h("span", "label", "They said:"), heard);
+    const drop = h("button", "heard-drop", "\u2715");
+    drop.type = "button";
+    drop.title = "Drop what was heard (Delete key)";
+    drop.setAttribute("aria-label", "Drop what was heard");
+    drop.addEventListener("click", (e) => { e.stopPropagation(); dropHeard(); });
+    replace(box, h("span", "label", "They said:"), heard, drop);
   } else {
     box.className = "heard-now empty";
     replace(box, "Nothing heard yet. The user starts the conversation.");
@@ -886,6 +891,27 @@ function runDemo() {
 
 // ---------------------------------------------------------------- start
 
+// Drop what was heard (the microphone caught chatter or misheard): the hub forgets the line, takes down its
+// answer buttons and suggests again from the letters alone. It never speaks. `at` names the line on show, so
+// a newer one that arrived meanwhile is kept.
+function dropHeard() {
+  if (!latest || !latest.heard) return;
+  const action = { type: "drop_heard" };
+  if (typeof latest.heard.at === "number") action.at = latest.heard.at;
+  send(action);
+}
+
+// The Delete key does the same as the x next to the heard line. Keys typed into a field are left alone.
+function bindDropKey() {
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Delete" || e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+    e.preventDefault();
+    dropHeard();
+  });
+}
+
 // OK on a suggestion the hub would refuse (new ones are being written) is dropped here, like a click.
 function navAllowed(action) {
   if (!action || action.type !== "nav" || action.dir !== "ok" || !latest) return true;
@@ -903,3 +929,4 @@ if (DEMO) {
   send = (action) => conn.send(action);
 }
 bindKeys((action) => { if (DEMO || navAllowed(action)) send(action); });
+bindDropKey();

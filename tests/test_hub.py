@@ -399,6 +399,66 @@ async def test_heard_while_typing_reruns_suggestions(make_kit) -> None:
     await ws.close()
 
 
+async def test_drop_heard_resuggests_from_the_letters_and_the_glasses_follow(make_kit) -> None:
+    kit = await make_kit()
+    heard_seen: list[str | None] = []
+    plain_suggest = kit.hub.engine.suggest
+
+    async def suggest(heard: str | None, tokens: Sequence[str], k: int = 3) -> list[Suggestion]:
+        heard_seen.append(heard)
+        return await plain_suggest(heard, tokens, k)
+
+    kit.hub.engine.suggest = suggest
+    ws, _, _ = await connect(kit)
+    await type_letters(ws, "tc")
+    await send(ws, {"type": "heard", "text": "Tea or coffee?"})
+    s = await until(ws, lambda s: s["buttons"] is not None and not s["pending"])
+    assert any(line.startswith("< ") for line in kit.hub.state.glasses["lines"])
+    assert heard_seen[-1] == "Tea or coffee?"
+
+    await send(ws, {"type": "drop_heard", "at": s["heard"]["at"]})
+    s = await until(ws, lambda s: s["heard"] is None and not s["pending"] and s["suggestions"])
+    assert s["buttons"] is None and s["typed"] == ["t", "c"]
+    assert all(t["text"] != "Tea or coffee?" for t in s["history"])
+    assert heard_seen[-1] is None  # re-suggested from the typed letters alone
+    assert not any(line.startswith("< ") for line in kit.hub.state.glasses["lines"])  # the glasses follow
+    for _ in range(40):  # the glasses refresh at most three times a second
+        if kit.hub.glasses.shown and kit.hub.glasses.shown[-1][1] == kit.hub.state.glasses["lines"]:
+            break
+        await asyncio.sleep(0.05)
+    assert kit.hub.glasses.shown[-1][1] == kit.hub.state.glasses["lines"]
+    assert kit.hub.speaker.said == []  # it never speaks
+    await ws.close()
+
+
+async def test_buttons_still_being_made_for_a_dropped_line_never_appear(make_kit) -> None:
+    kit = await make_kit(delay=0.2)
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "Tea or coffee?"})
+    s = await until(ws, lambda s: s["heard"] is not None)
+    await send(ws, {"type": "drop_heard", "at": s["heard"]["at"]})
+    await until(ws, lambda s: s["heard"] is None)
+    assert "buttons" not in kit.hub.tasks  # the request was cancelled
+    await asyncio.sleep(0.3)
+    assert kit.hub.state.buttons is None and kit.hub.state.focus is None
+    assert kit.hub.speaker.said == []
+    await ws.close()
+
+
+async def test_drop_heard_for_an_older_line_is_refused(make_kit) -> None:
+    kit = await make_kit()
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "Tea?"})
+    old = (await until(ws, lambda s: s["heard"] is not None))["heard"]["at"]
+    await send(ws, {"type": "heard", "text": "Or coffee?"})
+    await until(ws, lambda s: s["heard"]["text"] == "Or coffee?")
+    await send(ws, {"type": "drop_heard", "at": old - 1})
+    error = await recv(ws, "error")
+    assert "newer" in error["message"]
+    assert kit.hub.state.heard is not None and kit.hub.state.heard.text == "Or coffee?"
+    await ws.close()
+
+
 async def test_quick_reply(make_kit) -> None:
     kit = await make_kit()
     ws, _, _ = await connect(kit)

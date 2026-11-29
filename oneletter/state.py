@@ -29,7 +29,7 @@ ROWS = ("alternatives", "buttons", "suggestions", "quick")
 DIRS = ("left", "right", "up", "down", "ok", "back")
 ACTIONS = (
     "key", "word", "backspace", "clear", "choose", "button", "quick", "correct", "alt", "nav", "heard",
-    "listen", "speak",
+    "drop_heard", "listen", "speak",
 )  # fmt: skip
 
 Effect = tuple
@@ -337,6 +337,35 @@ def _add_turn(state: State, who: str, said: str, now: float) -> None:
     del state.history[:-MAX_HISTORY]
 
 
+def _drop_heard(state: State, action: dict) -> list[Effect]:
+    """Forget what was heard (the microphone caught chatter or misheard): the line, its turn in the history
+    and its answer buttons go; letters already typed are suggested again from the letters alone. Never
+    speaks. `at`, when given, is the heard line's own `at` as the page saw it: a newer line is kept."""
+    at = action.get("at")
+    if at is not None and (isinstance(at, bool) or not isinstance(at, int | float)):
+        raise ValueError("at must be a number")
+    dropped = state.heard
+    if dropped is None:
+        return []  # nothing to drop: a second tap does nothing
+    if at is not None and at != dropped.at:
+        raise ValueError("something newer was heard; it was kept")
+    state.heard = None
+    state.buttons = None
+    for i in range(len(state.history) - 1, -1, -1):
+        t = state.history[i]
+        if t.who == "other" and t.text == dropped.text and t.at == dropped.at:
+            del state.history[i]
+            break
+    state.version += 1
+    state.heard_version = state.version  # buttons still being made for the dropped line become stale
+    _close_alternatives(state)
+    fix_focus(state)
+    if state.typed:
+        state.pending = True
+        return [("suggest",)]
+    return []
+
+
 # ---------------------------------------------------------------- the reducer
 
 
@@ -462,6 +491,9 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
             state.pending = True
             effects.append(("suggest",))
         return effects
+
+    if kind == "drop_heard":
+        return _drop_heard(state, action)
 
     if kind == "listen":
         on = action.get("on")
