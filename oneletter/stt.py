@@ -404,6 +404,7 @@ async def transcribe_pcm(command: Sequence[str], pcm: bytes, timeout: float = 30
 
 SERVER_ENV = "ONELETTER_STT_SERVER"  # overrides [stt] server; an empty value turns the fast path off
 DEFAULT_SERVER = "http://127.0.0.1:8085"
+KEEPALIVE_SECONDS = 2.0  # below whisper-server's 5 s idle close (see llm.KEEPALIVE_SECONDS)
 _LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 STOP_WAIT = 3.0  # seconds stop() waits for each listening task after cancelling it
 
@@ -475,16 +476,13 @@ class WhisperServer:
         import aiohttp
 
         if self._session is None:
-            self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=self.timeout))
-        form = aiohttp.FormData()
-        form.add_field("file", wav_bytes(pcm), filename="utterance.wav", content_type="audio/wav")
-        form.add_field("temperature", "0.0")
-        form.add_field("response_format", "json")
+            # whisper-server closes a connection after 5 s without a request; drop idle ones sooner (llm.py).
+            self._session = aiohttp.ClientSession(
+                timeout=aiohttp.ClientTimeout(total=self.timeout),
+                connector=aiohttp.TCPConnector(keepalive_timeout=KEEPALIVE_SECONDS),
+            )
         try:
-            async with self._session.post(f"{self.url}/inference", data=form) as resp:
-                if resp.status != 200:
-                    raise ValueError(f"HTTP {resp.status}")
-                body = await resp.json(content_type=None)
+            body = await self._post(pcm)
             text = body.get("text") if isinstance(body, dict) else None
             if not isinstance(text, str):
                 raise ValueError("no text in the answer")
@@ -494,6 +492,25 @@ class WhisperServer:
             self._down_until = time.monotonic() + self.retry_seconds
             return None
         return parse_transcript(text)
+
+    async def _post(self, pcm: bytes) -> Any:
+        """POST one utterance; again once when the server dropped a reused connection (never reached it)."""
+        import aiohttp
+
+        for attempt in (1, 2):
+            form = aiohttp.FormData()  # a form can be sent only once
+            form.add_field("file", wav_bytes(pcm), filename="utterance.wav", content_type="audio/wav")
+            form.add_field("temperature", "0.0")
+            form.add_field("response_format", "json")
+            try:
+                async with self._session.post(f"{self.url}/inference", data=form) as resp:
+                    if resp.status != 200:
+                        raise ValueError(f"HTTP {resp.status}")
+                    return await resp.json(content_type=None)
+            except aiohttp.ServerDisconnectedError:
+                if attempt == 2:
+                    raise
+        return None
 
 
 # --- the listener -------------------------------------------------------------------------------------------

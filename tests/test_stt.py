@@ -530,3 +530,37 @@ async def test_listener_falls_back_to_the_command_when_the_server_is_down(tmp_pa
     assert got == ["Do you want tea?"] and r.via == "command"
     assert listener.server is not None and not listener.server.up
     await listener.stop()
+
+
+async def test_the_server_is_asked_again_when_it_dropped_the_connection() -> None:
+    # whisper-server closes idle connections after 5 s; a request on such a connection must not send the
+    # listener to the slow per-utterance command for 20 s.
+    from aiohttp import web
+
+    from oneletter.stt import WhisperServer
+
+    dropped: list[int] = []
+
+    async def inference(request: web.Request) -> web.Response:
+        await request.post()
+        if not dropped:
+            dropped.append(1)
+            assert request.transport is not None
+            request.transport.close()
+            return web.Response()
+        return web.json_response({"text": " Small or large?\n"})
+
+    app = web.Application()
+    app.router.add_post("/inference", inference)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    port = site._server.sockets[0].getsockname()[1]  # noqa: SLF001
+    server = WhisperServer(f"http://127.0.0.1:{port}", timeout=2.0)
+    try:
+        assert await server.transcribe(b"\x00\x00" * 1600) == "Small or large?"
+        assert server.up
+    finally:
+        await server.close()
+        await runner.cleanup()
