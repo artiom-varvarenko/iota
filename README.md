@@ -153,8 +153,6 @@ and Say again: one tap holds the turn, takes back a wrong sentence, or asks the 
 One moment and Say again leave the letters, the suggestions and the buttons where they are (`QUICK_KEEP` in
 `oneletter/state.py`), so the user holds the turn and goes on typing.
 
-A new question that arrives while letters are typed re-forms the suggestions for it, with no new key.
-
 **Answer tree (optional, `[tree] enabled = true`, off by default).** The five keys reach up to 21 answers
 within two presses. Level one keeps the question's own answers where they are (Yes in the centre, No on the
 right) and fills every free position with a category, drawn dashed with a ">" ("Yes >", "No >", "Answers >",
@@ -167,6 +165,8 @@ the tuned adapter switched off for that one request, writes fuller "Yes, ..." an
 question in the background; each is checked strictly, the file's phrases stay when it is late or fails, and
 the pages say these answers were written by the untouched model and are not measured. Nothing about the
 tree has been measured. Details: [docs/remote.md](docs/remote.md), section 1c.
+
+A new question that arrives while letters are typed re-forms the suggestions for it, with no new key.
 
 More detail: [docs/architecture.md](docs/architecture.md). How to check every claim:
 [docs/EVALUATION.md](docs/EVALUATION.md).
