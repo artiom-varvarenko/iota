@@ -70,7 +70,8 @@ and every option are right.
 | The same, with the rules for its 2 unusable answers (what the app does) | 99.1% | 94.8% | 98.6% | 86.6% | 99.0% | 0.144 s |
 
 The rules were corrected after reading their mistakes on this same test set, so their number is
-optimistic (the two model runs above were scored with the rules of that time: 82.9%, one choice row fewer); before that correction they scored 94.5% kind right and 77.2% exact. The app asks the tuned 0.8B
+optimistic; before that correction they scored 94.5% kind right and 77.2% exact. The model run files also
+hold a rules row, scored with the rules of that time (82.9%, one choice row fewer). The app asks the tuned 0.8B
 on port 8082 (`[buttons]` in `config.example.toml` and the built-in defaults) and falls back to the rules
 when it does not answer within `[buttons] timeout`.
 
