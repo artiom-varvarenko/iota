@@ -20,8 +20,9 @@ One JSON object per line, each with `kind`, `wall` (time.time(), epoch seconds, 
     connect / disconnect
     hello       msg: the hub's hello frame
     state       n (1, 2, ...), state: the exact state the pages receive, with glasses.scene (the draw list)
-    voice       derived: event "start" (the state in which the hub reported speak_ms, i.e. playback began)
-                or "end", with the text being spoken; "approx": true when no speak_ms report was seen
+    voice       derived: event "start" (the frame where `speaking` became the text; "approx" when the hub's
+                speak_ms report was not in it, and a second "start" with "refines": true when it came later)
+                or "end", with the text being spoken
     beep        n, label, sr, mark_at (seconds from the start of the WAV to the first chirp), wall/mono taken
                 just before the play command starts; chirp_wall = wall + mark_at
     beep_end    n, rc (the play command's exit code), audio_seconds, wall/mono when the command returned
@@ -149,34 +150,39 @@ def without_query(url: str) -> str:
 class VoiceTracker:
     """Derives when each spoken line started and ended from the state stream.
 
-    The hub sets `speaking` when a line is taken for playback, and writes timing.speak_ms in the change made
-    just before the player starts (tts.Speaker.say calls on_start right before the play command). So the
-    first state after `speaking` became a text in which speak_ms has a new value marks the playback start."""
+    The hub sets `speaking` when a line is taken for playback and writes timing.speak_ms in the change made
+    just before the player starts (tts.Speaker.say calls on_start right before the play command). When the
+    audio was prepared ahead, both land in the same frame, and speak_ms may repeat its old value. So: the
+    frame in which `speaking` becomes a text is the start (exact when speak_ms changed in it, else "approx");
+    a later frame with a new speak_ms for the same text is the real start ("refines": true)."""
 
     def __init__(self) -> None:
         self.text: str | None = None
         self.speak_ms: Any = None
-        self.started = False
+        self.exact = False
 
     def feed(self, st: dict) -> list[dict]:
         out: list[dict] = []
-        speaking = st.get("speaking") if isinstance(st.get("speaking"), str) and st.get("speaking") else None
+        raw = st.get("speaking")
+        speaking = raw if isinstance(raw, str) and raw else None
         timing = st.get("timing") if isinstance(st.get("timing"), dict) else {}
         ms = timing.get("speak_ms")
+        fresh = ms is not None and ms != self.speak_ms
         if speaking != self.text:
             if self.text is not None:
-                if not self.started:  # never saw the report: the best guess is when speaking was set
-                    out.append({"event": "start", "text": self.text, "approx": True})
                 out.append({"event": "end", "text": self.text})
             if speaking is not None:
-                self.started = False
-                if ms is not None and ms != self.speak_ms:  # the report came in the same frame
-                    self.started = True
-                    out.append({"event": "start", "text": speaking, "speak_ms": ms})
+                self.exact = fresh
+                ev: dict = {"event": "start", "text": speaking}
+                if fresh:
+                    ev["speak_ms"] = ms
+                else:
+                    ev["approx"] = True
+                out.append(ev)
             self.text = speaking
-        elif speaking is not None and not self.started and ms is not None and ms != self.speak_ms:
-            self.started = True
-            out.append({"event": "start", "text": speaking, "speak_ms": ms})
+        elif speaking is not None and not self.exact and fresh:
+            self.exact = True
+            out.append({"event": "start", "text": speaking, "speak_ms": ms, "refines": True})
         self.speak_ms = ms
         return out
 

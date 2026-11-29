@@ -235,18 +235,24 @@ async def test_failed_player_is_logged_not_fatal(tmp_path: Path) -> None:
     assert end["rc"] is None and end["error"]
 
 
-def test_voice_start_is_the_frame_with_the_new_speak_ms() -> None:
+def test_voice_start_and_end_from_the_state_stream() -> None:
     v = rs.VoiceTracker()
     assert v.feed({"speaking": None, "timing": {"speak_ms": 40}}) == []
-    assert v.feed({"speaking": "Coffee", "timing": {"speak_ms": 40}}) == []  # taken, not yet playing
+    # taken for playback; the voice is still being made: approximate start, refined when speak_ms arrives
+    assert v.feed({"speaking": "Coffee", "timing": {"speak_ms": 40}}) == [
+        {"event": "start", "text": "Coffee", "approx": True}
+    ]
     assert v.feed({"speaking": "Coffee", "timing": {"speak_ms": 180}}) == [
-        {"event": "start", "text": "Coffee", "speak_ms": 180}
+        {"event": "start", "text": "Coffee", "speak_ms": 180, "refines": True}
     ]
     assert v.feed({"speaking": "Coffee", "timing": {"speak_ms": 180}}) == []
     assert v.feed({"speaking": None, "timing": {"speak_ms": 180}}) == [{"event": "end", "text": "Coffee"}]
-    # no report seen at all: the start is marked approximate when the line ends
-    assert v.feed({"speaking": "Yes.", "timing": {"speak_ms": 180}}) == []
-    assert v.feed({"speaking": None, "timing": {"speak_ms": 180}}) == [
-        {"event": "start", "text": "Yes.", "approx": True},
+    # prepared audio: the report comes in the same frame as the text
+    assert v.feed({"speaking": "Yes.", "timing": {"speak_ms": 3}}) == [
+        {"event": "start", "text": "Yes.", "speak_ms": 3}
+    ]
+    # one line straight after another
+    assert v.feed({"speaking": "No.", "timing": {"speak_ms": 3}}) == [
         {"event": "end", "text": "Yes."},
+        {"event": "start", "text": "No.", "approx": True},
     ]
