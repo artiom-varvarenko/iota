@@ -275,17 +275,16 @@ async def conversation(d: Drive, slow: float) -> None:
         lambda s: s["history"][-1]["text"] == "One moment, please.",
     )
 
-    # 7. The same letters again: the sentence said before now ranks first (design rule 5).
+    # 7. The same letters again: the sentence said before is offered again (design rule 5). With a heard line
+    #    it leads only when the model also wrote it for that line; otherwise it is second.
     for ch in letters[:2] + chosen[0] + letters[3:]:
         await d.send({"type": "key", "letter": ch})
     d.state = {}
     s = await d.until("own phrase first", lambda s: ready(s) and len(s["typed"]) == len(letters), slow)
     show({"type": "key", "letter": "(same letters)"}, s, 0.0, None)
     d.take("suggest_ms")
-    need(
-        s["suggestions"][0]["source"] == "phrase" and s["suggestions"][0]["text"] == said,
-        f"the sentence said before is not first: {brief(s)['suggestions']}",
-    )
+    own = [i for i, g in enumerate(s["suggestions"]) if g["source"] == "phrase" and g["text"] == said]
+    need(own and own[0] <= 1, f"the sentence said before is not first or second: {brief(s)['suggestions']}")
 
     # 8. Pure navigation: right to the second suggestion, then back twice, then clear.
     if len(s["suggestions"]) > 1:

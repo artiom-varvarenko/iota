@@ -32,6 +32,7 @@ WEB_DIR = Path(__file__).resolve().parent / "web"
 MAX_FRAME = 2048  # bytes in one page-to-hub frame
 MAX_PAGES = 16  # open WebSockets at once
 GLASSES_INTERVAL = 1 / 3  # text-only drivers: at most three refreshes a second
+STATUS_INTERVAL = 1.0  # seconds between checks of the glasses' connection for the stage label
 GLASSES_ACK_WAIT = 2.0  # seconds to wait for the arms' acknowledgement before reading last_ms
 SEND_TIMEOUT = 2.0
 SUGGEST_WAIT = 0.08  # after a key, wait this long for the next one before asking the model
@@ -272,7 +273,7 @@ class Hub:
         # Audio prepared ahead of the choice: one synthesis at a time, in one task.
         self._prep_task: asyncio.Task | None = None
         self._prep_now: str | None = None  # the text being synthesised right now
-        self._prep_halt = False  # stop after the current text (it is about to be spoken)
+        self._prep_halting: asyncio.Task | None = None  # finishing the text about to be spoken, then stops
         self._standing = [spoken for _, _, spoken in QUICK]  # always worth having ready
         self._scene_tasks: set[asyncio.Task] = set()
         # Timing: when the action that started each kind of work arrived (time.monotonic()).
@@ -407,6 +408,7 @@ class Hub:
                 shown_early = True
                 self._timed("suggest_ms", since)
                 self.changed()
+                self._prepare_shown()
 
         try:
             async with asyncio.timeout(self._timeout(self.cfg.sentence.timeout)):
@@ -416,9 +418,13 @@ class Hub:
         except Exception:
             log.exception("suggestions failed for %s", tokens)
             found = []
-        if state.set_suggestions(self.state, version, list(found)[:3]):
-            if not shown_early:
-                self._timed("suggest_ms", since)
+        if shown_early:
+            # The user may already be moving the focus or correcting a word on the early list: add below it.
+            if state.add_suggestions(self.state, version, list(found)):
+                self.changed()
+                self._prepare_shown()
+        elif state.set_suggestions(self.state, version, list(found)[:3]):
+            self._timed("suggest_ms", since)
             self.changed()
             self._prepare_shown()
 
@@ -485,15 +491,24 @@ class Hub:
             return
         wanted = list(dict.fromkeys([*texts, *self._standing]))
         self._cancel_prepare()
-        self._prep_halt = False
-        self._prep_task = asyncio.ensure_future(self._prepare_run(prepare, wanted))
+        halting = self._prep_halting
+        if halting is not None and halting.done():
+            halting = None
+        self._prep_task = asyncio.ensure_future(self._prepare_run(prepare, wanted, halting))
         self._prep_task.add_done_callback(self._log_failure)
 
-    async def _prepare_run(self, prepare: Callable[..., Any], texts: list[str]) -> None:
+    async def _prepare_run(
+        self, prepare: Callable[..., Any], texts: list[str], after: asyncio.Task | None = None
+    ) -> None:
         await asyncio.sleep(PREPARE_DELAY)
+        if after is not None:
+            # One synthesis at a time: the chosen sentence being finished goes first.
+            with contextlib.suppress(Exception):
+                await asyncio.shield(after)
+        me = asyncio.current_task()
         try:
             for said in texts:
-                if self._prep_halt:
+                if self._prep_task is not me:  # halted by a choice, or replaced
                     break
                 self._prep_now = said
                 try:
@@ -503,19 +518,22 @@ class Hub:
                 except Exception:
                     log.exception("could not prepare the voice for a sentence of %d characters", len(said))
         finally:
-            self._prep_now = None
+            if self._prep_task is me or self._prep_halting is me:
+                self._prep_now = None
 
     def _cancel_prepare(self, keep: str | None = None) -> None:
         """Stop preparing audio. When `keep` is the text being synthesised right now, let that one finish
         (the voice waits for it and reuses it) and stop after it."""
         task = self._prep_task
         if task is None or task.done():
+            # A task halted for the chosen sentence is left to finish it: cancelling it would throw the
+            # audio away and the voice would synthesise the sentence again from the start.
             return
+        self._prep_task = None
         if keep is not None and self._prep_now == keep:
-            self._prep_halt = True
+            self._prep_halting = task
             return
         task.cancel()
-        self._prep_task = None
 
     def _speak(self, said: str, words: list[str] | None, keep: bool = False) -> None:
         # The user has chosen: the screen clears now, the voice follows (in order, if several are queued).
@@ -528,7 +546,10 @@ class Hub:
             for slot in ("suggest", "alternatives", "buttons"):
                 self._cancel(slot)
         chosen_at = self._acted
-        self._cancel_prepare(keep=said)  # one synthesis at a time: the chosen sentence goes first
+        if not keep:
+            # One synthesis at a time: the chosen sentence goes first. A reply that holds the turn leaves
+            # the options on show, so their preparation goes on (quick replies are prepared at start-up).
+            self._cancel_prepare(keep=said)
         state.spoken(self.state, said, words, self.clock(), keep=keep)
         if self.store is not None:
             try:
@@ -673,6 +694,13 @@ class Hub:
             if show_scene is None:
                 await asyncio.sleep(GLASSES_INTERVAL)  # a text-only driver (stock G1) redraws slowly
 
+    async def _status_loop(self) -> None:
+        """The drivers do not report connects and drops, so look once a second and tell the pages."""
+        while True:
+            await asyncio.sleep(STATUS_INTERVAL)
+            if bool(getattr(self.glasses, "connected", False)) != bool(self.state.glasses.get("connected")):
+                self.changed()
+
     def _push_scene(self, show_scene: Callable[[list[dict]], Any], scene: list[dict]) -> None:
         task = asyncio.ensure_future(self._show_scene(show_scene, scene))
         self._scene_tasks.add(task)
@@ -708,6 +736,7 @@ class Hub:
         self._loops = [
             asyncio.ensure_future(self._broadcast_loop()),
             asyncio.ensure_future(self._glasses_loop()),
+            asyncio.ensure_future(self._status_loop()),
         ]
         self.glasses.on_tap(self.nav)
         self._spawn(self._start_glasses())
@@ -755,8 +784,7 @@ class Hub:
     async def stop(self) -> None:
         self.closing = True
         work = [*self._loops, *self.tasks.values(), *self.background, *self._scene_tasks]
-        if self._prep_task is not None:
-            work.append(self._prep_task)
+        work += [t for t in (self._prep_task, self._prep_halting) if t is not None]
         for task in work:
             task.cancel()
         await asyncio.gather(*work, return_exceptions=True)

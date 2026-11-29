@@ -964,6 +964,44 @@ async def test_the_chosen_sentence_being_prepared_is_not_thrown_away(make_kit) -
     await ws.close()
 
 
+async def test_a_key_right_after_the_choice_does_not_throw_its_audio_away(make_kit) -> None:
+    speaker = PrepSpeaker(delay=0.3)
+    kit = await make_kit(speaker=speaker)
+    ws, _, _ = await connect(kit)
+    s = await type_letters(ws, "iw")
+    first = s["suggestions"][0]["text"]
+    for _ in range(200):
+        if kit.hub._prep_now == first:
+            break
+        await asyncio.sleep(0.01)
+    assert kit.hub._prep_now == first
+    await send(ws, {"type": "choose", "index": 0})
+    await until(ws, lambda s: s["stats"]["sentences"] == 1)
+    await send(ws, {"type": "key", "letter": "t"})  # the user goes on at once
+    await until(ws, lambda s: s["typed"] == ["t"] and s["suggestions"])
+    await asyncio.sleep(0.5)
+    assert first in speaker.prepared and first not in speaker.cancelled
+    assert speaker.most == 1  # the new preparation waited for the chosen sentence
+    await ws.close()
+
+
+async def test_holding_the_turn_keeps_preparing_the_options_on_show(make_kit) -> None:
+    speaker = PrepSpeaker(delay=0.3)
+    kit = await make_kit(speaker=speaker)
+    ws, _, _ = await connect(kit)
+    s = await type_letters(ws, "iw")
+    first = s["suggestions"][0]["text"]
+    for _ in range(200):
+        if kit.hub._prep_now == first:
+            break
+        await asyncio.sleep(0.01)
+    await send(ws, {"type": "quick", "id": "hold"})
+    await until(ws, lambda s: s["history"] and s["history"][-1]["text"] == "One moment, please.")
+    await asyncio.sleep(0.4)
+    assert first in speaker.prepared and first not in speaker.cancelled
+    await ws.close()
+
+
 async def test_timing_is_filled_for_every_step(make_kit) -> None:
     kit = await make_kit(speaker=PrepSpeaker(delay=0.0))
     kit.hub.engine = FakeEngine(delay=0.05)
@@ -1067,6 +1105,66 @@ async def test_early_suggestions_are_shown_before_the_fill(make_kit) -> None:
     assert first_ms is not None and first_ms < 300
     s = await until(ws, lambda s: len(s["suggestions"]) == 3)
     assert s["timing"]["suggest_ms"] == first_ms  # the time to the first list, not to the filled one
+    await ws.close()
+
+
+class TwoThenFillEngine(FakeEngine):
+    """Two sentences early, the third after `wait` seconds."""
+
+    def __init__(self, wait: float = 0.5) -> None:
+        super().__init__()
+        self.wait = wait
+
+    async def suggest(self, heard, tokens, k=3, *, early=None):  # type: ignore[override]
+        full = await super().suggest(heard, tokens, k)
+        if early is not None:
+            early(full[:2])
+            await asyncio.sleep(self.wait)
+        return full
+
+
+async def test_the_fill_keeps_the_focus_the_user_moved(make_kit) -> None:
+    kit = await make_kit()
+    kit.hub.engine = TwoThenFillEngine()
+    ws, _, _ = await connect(kit)
+    for ch in "iw":
+        await send(ws, {"type": "key", "letter": ch})
+    s = await until(ws, lambda s: len(s["suggestions"]) == 2 and not s["pending"])
+    early = [g["text"] for g in s["suggestions"]]
+    await send(ws, {"type": "nav", "dir": "right"})
+    await until(ws, lambda s: s["focus"] == {"row": "suggestions", "index": 1})
+    s = await until(ws, lambda s: len(s["suggestions"]) == 3)
+    assert s["focus"] == {"row": "suggestions", "index": 1}
+    assert [g["text"] for g in s["suggestions"][:2]] == early
+    await ws.close()
+
+
+async def test_the_fill_leaves_an_open_correction_open(make_kit) -> None:
+    kit = await make_kit()
+    kit.hub.engine = TwoThenFillEngine()
+    ws, _, _ = await connect(kit)
+    for ch in "iw":
+        await send(ws, {"type": "key", "letter": ch})
+    await until(ws, lambda s: len(s["suggestions"]) == 2 and not s["pending"])
+    await send(ws, {"type": "correct", "suggestion": 1, "word": 1})
+    s = await until(ws, lambda s: len(s["suggestions"]) == 3)
+    # The alternatives (no delay in the fake) landed before the fill; the fill must not close them.
+    assert s["alternatives"] is not None and not s["alternatives"]["pending"]
+    assert s["alternatives"]["suggestion"] == 1 and s["alternatives"]["options"]
+    assert s["focus"]["row"] == "alternatives"
+    await ws.close()
+
+
+async def test_the_glasses_connection_reaches_the_pages_without_a_key(make_kit, monkeypatch) -> None:
+    monkeypatch.setattr(hub_module, "STATUS_INTERVAL", 0.05)
+    glasses = SceneGlasses()
+    kit = await make_kit(glasses=glasses)
+    ws, _, _ = await connect(kit)
+    glasses.connected = False  # the arms dropped; nobody types
+    await until(ws, lambda s: s["glasses"]["connected"] is False)
+    glasses.connected = True  # and came back
+    s = await until(ws, lambda s: s["glasses"]["connected"] is True)
+    assert s["glasses"]["connected"] is True
     await ws.close()
 
 
