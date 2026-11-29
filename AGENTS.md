@@ -110,9 +110,9 @@ glasses' drawing times) are marked as such in the README and in docs/EVALUATION.
   (`text.py` -> `test_text.py`, `engine.py` -> `test_engine.py`, `glasses/g1cfw.py` ->
   `test_g1cfw_driver.py`, ...). Change a module and its tests together.
 - **Tests use fakes only.** `FakeLLM`, `FakeListener`, `FakeSpeaker` and the `sim` glasses; no test needs
-  the internet or a device (the suite passes in a network namespace with no network:
-  `unshare -rn sh -c 'ip link set lo up && uv run --offline pytest -q'`). Run `uv run pytest -q` and `uv run ruff check .` before handing
-  work back; both must stay green.
+  the internet or a device. The suite passes in a network namespace with only the loopback device:
+  `unshare -rn sh -c 'ip link set lo up && uv run --offline pytest -q'`. Run `uv run pytest -q` and
+  `uv run ruff check .` before handing work back; both must stay green.
 - **No network at run time.** Only 127.0.0.1 servers, Bluetooth, and the phone on the local network
   (with the pairing token). Pages load no remote fonts, scripts or styles (`tests/test_offline.py`).
 - **Security rules.** No `shell=True`, `eval`, `exec`, `pickle` or unsafe YAML; subprocesses get argument
