@@ -322,7 +322,9 @@ These come from the author and the code must not break them:
 3. **Nothing is spoken until the user chooses it.** The first navigation press only shows the focus. One
    action says "Sorry, that is not what I meant."
 4. **Hold the turn:** one action says "One moment, please."
-5. **The user's own sentences come first:** sentences said before rank above the model's guesses.
+5. **The user's own sentences come first:** sentences said before rank above the model's guesses, except
+   after a heard line the model's guess does not share: then the model's best guess is first and the
+   sentence said before is second, so a drink is not ordered again when the bill is asked.
 6. **A wrong guess is fixed by tapping the wrong word**, choosing another word with the same first letter,
    and letting the rest re-form.
 7. **Three suggestions, in fixed places.**

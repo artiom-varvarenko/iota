@@ -63,8 +63,10 @@ to no keys at all when the other person asked a yes/no question or offered choic
    forced by a grammar to have one word per typed token starting with that letter. The answers are
    counted, and the three most frequent are shown. When fewer than three different sentences came back,
    those are shown at once and one more request fills the empty rows. A sentence the user has said before
-   that fits the letters is shown first. A one-letter word that is already settled ("I", "a") is kept in
-   upper case, so it stays that word and is never read as a first letter.
+   that fits the letters is shown first when nothing was heard, or when the model also wrote it for what was
+   heard; otherwise the model's best guess is first and the sentence said before is second. A one-letter
+   word that is already settled ("I", "a") is kept in upper case, so it stays that word and is never read
+   as a first letter.
 5. If a suggestion is nearly right, the user taps the wrong word, picks another word with the same first
    letter, and the rest of the sentence is formed again around it.
 6. The user picks a sentence (a tap on the phone, OK on the remote, or a tap on the right temple of the
