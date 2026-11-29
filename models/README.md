@@ -81,7 +81,16 @@ and every option are right.
 |---|---|---|---|---|---|---|
 | Built-in rules (`oneletter/engine.py`, current code; `eval/results/buttons_rules.md`) | 97.4% | 83.2% | 99.3% | 50.0% | 99.0% | no model call |
 | Tuned 0.8B, llama.cpp Vulkan on the GPU, JSON mode | 98.6% | 94.5% | 98.6% | 85.7% | 99.0% | 0.144 s |
-| The same, with the rules for its 2 unusable answers (what the app does) | 99.1% | 94.8% | 98.6% | 86.6% | 99.0% | 0.144 s |
+| The same, with the rules for its 2 unusable answers (the model's part of what the app does) | 99.1% | 94.8% | 98.6% | 86.6% | 99.0% | 0.144 s |
+
+These rows score the contract only: the kind (`yes_no`, `choice`, `open`) and the options. The app then
+adds options from rules (kind `scale`, `oneletter/engine.py` `scale_buttons`) when the answer is `open` and
+the question asks for an amount, a time or a feeling; the contract has no such kind and the model never
+writes one, so its score above is unchanged (recounted from the saved answers with the current code: 327
+and 328 of 346). On the test set the scale rules add options on 10 of the 96 rows labelled open and on none
+labelled otherwise, the same 10 with or without the model; so the app's buttons equal the label in 318
+rows. Judged by an AI coding agent, not scored: 7 helpful, 1 harmless, 2 wrong
+(`eval/buttons_scale_check.py`, `eval/results/buttons_scale_qr-0.8b-tuned-vulkan.md`).
 
 The rules were corrected after reading their mistakes on this same test set, so their number is
 optimistic; before that correction they scored 94.5% kind right and 77.2% exact. The model run files also
@@ -92,6 +101,7 @@ when it does not answer within `[buttons] timeout`.
 ```bash
 uv run python eval/buttons_score.py                                                   # the rules
 uv run python eval/buttons_score.py --base-url http://127.0.0.1:8082/v1 --model quick-replies
+uv run python eval/buttons_scale_check.py                                             # scale options, no model
 ```
 
 Platform ids, sentence model: tuned 4B `6c3bc265-bcce-4a2b-8a2d-05ba49f9de49`, tuned 2B
