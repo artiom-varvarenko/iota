@@ -5,7 +5,7 @@
 import { connect, el, bindKeys, percent, isLetter, fiveWay, padSlots } from "./shared.js";
 import { drawStageTranslation } from "./translate.js";
 
-const APP_FALLBACK = "One Letter";
+const APP_FALLBACK = "Iota";
 const QUICK_FALLBACK = [
   { id: "yes", label: "Yes" },
   { id: "no", label: "No" },

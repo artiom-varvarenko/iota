@@ -6,7 +6,7 @@
 import { bindKeys, connect, el, fiveWay, isLetter, padSlots } from './shared.js';
 import { drawPhoneTranslation } from './translate.js';
 
-const APP_NAME = 'One Letter';
+const APP_NAME = 'Iota';
 const SLOTS = 3;
 const MAX_TOKENS = 12;
 const MAX_WORD = 24;
