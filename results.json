@@ -1266,7 +1266,8 @@
       "wording": "Tried, not in the app: B3, Qwen3.5-4B, 1 epoch, 47,190 rows, exact on the first guess (platform)",
       "source": "models/initials-expand/platform/later_runs.json",
       "field": "students[B3].tuned_model_performance.binary",
-      "count": "115 of 198"
+      "count": "115 of 198",
+      "headline": true
     },
     {
       "id": "tried.platform.b4.tuned",
@@ -1404,7 +1405,8 @@
       "wording": "The 198 rows on the laptop: B3 (5c33b67a, not in the app), greedy with the app's grammar",
       "source": "eval/results/sentences_4b-5c33b67a-vulkan_app-grammar.json",
       "field": "summary.exact / summary.rows",
-      "count": "112 of 198"
+      "count": "112 of 198",
+      "headline": true
     }
   ]
 }
