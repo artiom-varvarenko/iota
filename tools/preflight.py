@@ -84,6 +84,7 @@ ITEMS = {
     "clock": "clock",
 }
 USB_FIX = "or use USB: `adb reverse tcp:8765 tcp:8765`, then the phone opens http://127.0.0.1:8765/"
+AGAIN_FIX = "run it once more; if it repeats, check this item by hand (docs/hardware.md, Before a demo)"
 
 
 @dataclass
@@ -254,8 +255,12 @@ async def check_model(
         return Item(name, FAIL, detail, f"{fix} (without NO_LORA)")
     shown = ", ".join(f"{Path(str(a.get('path', '?'))).name} at scale {a.get('scale', '?')}"
                       for a in adapters)  # fmt: skip
-    if not any(isinstance(a.get("scale"), int | float) and a["scale"] > 0 for a in adapters):
+    on = [a for a in adapters if isinstance(a.get("scale"), int | float) and a["scale"] > 0]
+    if not on:
         return Item(name, FAIL, f"answers at {where}, adapter off: {shown}", fix)
+    if len(on) > 1:
+        return Item(name, WARN, f"answers at {where}, more than one adapter on at once: {shown}",
+                    f"restart it with one adapter: {fix[len('start it: '):]}")  # fmt: skip
     return Item(name, OK, f"answers at {where}, adapter {shown}")
 
 
@@ -294,7 +299,8 @@ async def check_voice(cfg: Config, env: Env) -> Item:
             await asyncio.wait_for(backend.synthesize(VOICE_TEXT, cfg.tts.voice, wav), VOICE_LIMIT)
             seconds = tts.wav_seconds(wav)
         except TimeoutError:
-            return Item(name, FAIL, f"{backend.label} wrote nothing within {VOICE_LIMIT:.0f} s", "")
+            return Item(name, FAIL, f"{backend.label} wrote nothing within {VOICE_LIMIT:.0f} s",
+                        "try it alone: uv run python tools/say.py --no-play --no-cache Ready")  # fmt: skip
         except Exception as exc:  # noqa: BLE001 - any failure of the voice is the answer here
             return Item(name, FAIL, f"{backend.label} failed: {str(exc)[:120]}", "tools/say.py --no-play")
         took = time.perf_counter() - start
@@ -667,9 +673,9 @@ async def _limited(name: str, work: Awaitable[Item], limit: float) -> Item:
     try:
         return await asyncio.wait_for(work, limit)
     except TimeoutError:
-        return Item(name, FAIL, f"no result within {limit:.1f} s", "")
+        return Item(name, FAIL, f"no result within {limit:.1f} s", AGAIN_FIX)
     except Exception as exc:  # noqa: BLE001 - one broken check must not hide the others
-        return Item(name, FAIL, f"the check itself failed: {type(exc).__name__}: {str(exc)[:100]}", "")
+        return Item(name, FAIL, f"the check itself failed: {type(exc).__name__}: {str(exc)[:100]}", AGAIN_FIX)
 
 
 async def _sync(fn: Callable[..., Item], *args: Any) -> Item:
@@ -734,10 +740,10 @@ async def run_checks(setup: Setup, env: Env, skip: set[str], deadline: str) -> t
             return_exceptions=True,
         )
         for key, result in zip(keys, results[: len(keys)], strict=True):
-            out[key] = result if isinstance(result, Item) else Item(ITEMS[key], FAIL, str(result), "")
+            out[key] = result if isinstance(result, Item) else Item(ITEMS[key], FAIL, str(result), AGAIN_FIX)
     for key in ("hub", "glasses", "phone"):
         if key not in skip and key not in out:
-            out[key] = Item(ITEMS[key], FAIL, "no result within the time limit", "")
+            out[key] = Item(ITEMS[key], FAIL, "no result within the time limit", AGAIN_FIX)
     return [out[k] for k in ITEMS if k in out], token
 
 
@@ -776,7 +782,7 @@ async def amain(argv: list[str] | None = None, env: Env | None = None) -> int:
     try:
         setup = load_setup(env, args.config)
     except (OSError, ValueError) as exc:
-        print(f"FAIL  config          {exc}")
+        print(f"FAIL  config          {exc}  -> fix the config (see config.example.toml), or pass --config")
         return 1
     items, token = await run_checks(setup, env, args.skip, args.deadline)
     seconds = time.perf_counter() - started

@@ -795,7 +795,7 @@
       "criterion": "usefulness",
       "value": 153,
       "unit": "rows",
-      "wording": "... and it is the sentence the user wants",
+      "wording": "The next day, with the rule: the sentence said before in first place is the one the user wants",
       "source": "eval/results/phrase_day_saved.json",
       "field": "summary[the next day].said_before_first_with_rule_right, of said_before_first_with_rule",
       "count": "153 of 155"

@@ -333,6 +333,50 @@ async def test_a_server_that_hangs_is_cut_off_in_time(world, capsys):
     assert "TimeoutError" in items["sentence model"]["detail"]
 
 
+def every_fail_has_a_fix(items: dict[str, dict]) -> bool:
+    return all(i["fix"].strip() for i in items.values() if i["status"] == "FAIL")
+
+
+async def test_every_failure_comes_with_a_fix(world, capsys):
+    _, items, _ = await run(world, capsys)  # nothing running
+    assert every_fail_has_a_fix(items), items
+    world.adapters["sentence"] = []
+    world.adapters["buttons"][0]["scale"] = 0.0
+    world.slow.add("sentence")
+    await world.start()
+    _, items, _ = await run(world, capsys)
+    assert any(i["status"] == "FAIL" for i in items.values())
+    assert every_fail_has_a_fix(items), items
+
+
+def test_a_check_that_times_out_or_breaks_still_gives_a_fix():
+    async def slow() -> pf.Item:
+        await asyncio.sleep(1)
+        return pf.Item("x", pf.OK, "")
+
+    async def broken() -> pf.Item:
+        raise RuntimeError("boom")
+
+    for work, limit in ((slow(), 0.01), (broken(), 1.0)):
+        item = asyncio.run(pf._limited("x", work, limit))
+        assert item.status == pf.FAIL and item.fix
+
+
+async def test_two_adapters_on_at_once_warns(world, capsys):
+    world.adapters["sentence"].append({"id": 1, "path": "gguf/other-lora-f16.gguf", "scale": 1.0})
+    await world.start()
+    _, items, _ = await run(world, capsys)
+    assert items["sentence model"]["status"] == "WARN"
+    assert "more than one adapter on" in items["sentence model"]["detail"]
+
+
+async def test_a_second_adapter_at_scale_zero_is_fine(world, capsys):
+    world.adapters["sentence"].append({"id": 1, "path": "gguf/other-lora-f16.gguf", "scale": 0.0})
+    await world.start()
+    _, items, _ = await run(world, capsys)
+    assert items["sentence model"]["status"] == "OK"
+
+
 @pytest.mark.parametrize(
     ("driver", "connected", "status", "detail"),
     [
