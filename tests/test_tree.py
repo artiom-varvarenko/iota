@@ -224,3 +224,11 @@ YN = {"yes": {"phrases": ["y"]}, "no": {"phrases": ["n"]}}
 def test_bad_phrase_files_are_refused(data: dict) -> None:
     with pytest.raises(ValueError):
         tree.parse_phrases(data)
+
+
+def test_a_new_question_lifts_the_guard_of_an_earlier_back(s: State) -> None:
+    pad(s, "up", 1.0)
+    state.reduce(s, {"type": "nav", "dir": "back"}, 2.0)
+    sugar = Buttons("scale", ["one", "none", "two", "three", "four"])
+    heard(s, "How many sugars would you like?", sugar, 2.1)
+    assert pad(s, "right", 2.2) == [] and labels(s)[0] == "2"

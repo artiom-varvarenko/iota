@@ -276,6 +276,7 @@ def on_heard(state: st.State) -> None:
     t.waiting = True
     t.level = {}
     t.plain = None
+    t.changed_at = float("-inf")  # a new question: the guard of an earlier level change no longer applies
     _show(state)
 
 

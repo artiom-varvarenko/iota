@@ -5,9 +5,10 @@
 
 It plays the other person (the `heard` action), types letters, corrects a word, speaks, uses a quick reply,
 moves the focus with `nav` the way the glasses would, and answers a how-many question with one `pad` press
-the way the Flipper Zero would (and checks that a bounce of that key does not answer twice). Every step waits
-for the state it expects and fails loudly if it does not come. It prints the time from the last key press to
-the suggestions.
+the way the Flipper Zero would (and checks that a bounce of that key does not answer twice). With the answer
+tree on (`[tree] enabled = true`) it plays the tree's conversation instead (tree_conversation). Every step
+waits for the state it expects and fails loudly if it does not come. It prints the time from the last key
+press to the suggestions.
 Exit code 0 means every check passed.
 
     uv run python tools/demo_drive.py --port 8790 --timing 10
@@ -218,6 +219,87 @@ async def five_way(d: Drive) -> None:
     await d.quiet()
 
 
+def spoken(s: State) -> list[str]:
+    return [t["text"] for t in s["history"] if t["who"] == "me"]
+
+
+async def tree_conversation(d: Drive) -> None:
+    """With [tree] enabled: the answer tree (oneletter/tree.py). Level one, a category opened with one press
+    that says nothing, a second-level answer with the second press, a bounce after opening that must not say
+    the centre, Back, the counter for a how-many question, and the glasses' taps (nav) on a category."""
+    s = d.state
+    tree = s["tree"]
+    need(tree["level"] == 1 and s["buttons"] is not None, f"no phrase board at the start: {brief(s)}")
+    board_ok = tree["slots"][0] == "say" and tree["slots"].count("open") == 4
+    need(board_ok, f"board slots wrong: {tree['slots']}")
+    sentences, taps = s["stats"]["sentences"], s["stats"]["taps"]
+
+    # 1. A yes-or-no question: Yes and No stay one press away; "Yes >" opens fuller yes answers.
+    s = await d.act(
+        {"type": "heard", "text": "Do you want sugar in your coffee?"},
+        "tree level one for a yes-or-no question",
+        lambda s: s["buttons"] is not None and s["buttons"]["kind"] != "phrases",
+    )
+    b, tree = s["buttons"], s["tree"]
+    if b["kind"] == "yes_no":
+        o = b["options"]
+        need(o[0] == "Yes" and o[2] == "No", f"one-press Yes / No moved: {o}")
+        need(o[3] == "Yes >" and o[1] == "No >", f"no Yes / No categories: {o}")
+    else:
+        print(f"note: the yes-or-no question got {b} (not a failure)", flush=True)  # noqa: T201
+    up = b["options"][b["pad"].index("up")]
+    need(tree["slots"][b["pad"].index("up")] == "open", f"up is not a category: {tree}")
+    await d.quiet()
+    s = await d.act({"type": "pad", "dir": "up"}, f"open {up!r}", lambda s: s["tree"]["level"] == 2)
+    need(len(spoken(s)) == sentences, "opening a category said something")
+    need(s["focus"] == {"row": "buttons", "index": 0}, f"focus not on the centre of level two: {s['focus']}")
+    await d.send({"type": "pad", "dir": "ok"})  # a bounce right after opening: must be ignored
+    await asyncio.sleep(0.6)  # past state.PAD_GUARD
+    level_two = s["buttons"]
+    want = level_two["options"][level_two["pad"].index("right")] if "right" in level_two["pad"] else None
+    key = "right" if want else "ok"
+    want = want or level_two["options"][0]
+    d.state = {}
+    s = await d.act({"type": "pad", "dir": key}, "second-level answer", lambda s: len(spoken(s)) > sentences)
+    need(len(spoken(s)) == sentences + 1, "the bounce after opening said the centre")
+    need(spoken(s)[-1].rstrip(".?!") == want.rstrip(".?!"), f"spoken {spoken(s)[-1]!r}, wanted {want!r}")
+    need(s["stats"]["taps"] == taps + 2, f"two presses not counted as two: {s['stats']}")
+    need(s["tree"]["level"] == 1, "not back on level one after the answer")
+
+    # 2. The glasses' taps: left temple (nav right) walks to a category, right temple (nav ok) opens it,
+    #    a double tap (nav back) returns. Nothing is said.
+    await d.quiet()
+    s = await d.act({"type": "nav", "dir": "right"}, "first tap shows the focus", lambda s: True)
+    if s["focus"] != {"row": "buttons", "index": 0}:
+        s = await d.act({"type": "nav", "dir": "up"}, "focus to the answers", lambda s: True)
+    s = await d.act({"type": "nav", "dir": "right"}, "focus a category", lambda s: s["focus"]["index"] == 1)
+    need(s["tree"]["slots"][1] == "open", f"left is not a category on the board: {s['tree']}")
+    await asyncio.sleep(0.6)
+    s = await d.act({"type": "nav", "dir": "ok"}, "tap opens it", lambda s: s["tree"]["level"] == 2)
+    s = await d.act({"type": "nav", "dir": "back"}, "double tap goes back", lambda s: s["tree"]["level"] == 1)
+    need(len(spoken(s)) == sentences + 1, "opening or going back said something")
+
+    # 3. A how-many question: a counter. Right raises, OK says it.
+    s = await d.act(
+        {"type": "heard", "text": SUGAR}, "counter", lambda s: s["buttons"] is not None and "tree" in s
+    )
+    if s["tree"]["counter"]:
+        need(s["buttons"]["options"][:3] == ["1", "-1", "+1"], f"counter wrong: {s['buttons']}")
+        s = await d.act({"type": "pad", "dir": "right"}, "raise", lambda s: s["buttons"]["options"][0] == "2")
+        await asyncio.sleep(0.2)
+        s = await d.act({"type": "pad", "dir": "right"}, "raise", lambda s: s["buttons"]["options"][0] == "3")
+        need(len(spoken(s)) == sentences + 1, "stepping the counter said something")
+        await d.quiet()
+        s = await d.act({"type": "pad", "dir": "ok"}, "say it", lambda s: len(spoken(s)) > sentences + 1)
+        need(spoken(s)[-1] == "Three, please.", f"counter said {spoken(s)[-1]!r}")
+    else:
+        print(f"note: the how-many question got {s['buttons']} (not a failure)", flush=True)  # noqa: T201
+        await d.quiet()
+        s = await d.act({"type": "pad", "dir": "ok"}, "centre", lambda s: len(spoken(s)) > sentences + 1)
+    await d.quiet()
+    print(f"stats: {s['stats']}", flush=True)  # noqa: T201
+
+
 async def conversation(d: Drive, slow: float) -> None:
     # 1. The other person offers a choice; the answer buttons appear and take the focus.
     s = await d.act(
@@ -393,7 +475,10 @@ async def run(args: argparse.Namespace) -> int:
                         await d.act({"type": "clear"}, "cleared", lambda s: s["typed"] == [])
                     d.start_sentences = d.state["stats"]["sentences"]
                 try:
-                    await conversation(d, args.slow)
+                    if "tree" in d.state:  # [tree] enabled: the answer tree's conversation instead
+                        await tree_conversation(d)
+                    else:
+                        await conversation(d, args.slow)
                 except Failed as exc:
                     print(f"FAILED: {exc}", flush=True)  # noqa: T201
                     return 1
