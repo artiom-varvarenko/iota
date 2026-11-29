@@ -1,0 +1,403 @@
+{
+  "about": "Trainings and evaluations after round 1 (29 Nov 2026), none of them in the app: round 2 (short-answer rows added) and the sweep (settings, another student, more general rows). Platform scores as exported by `distil slm metrics --output json <platform_id>` (base = untouched, tuned) and `distil teacher-evaluation metrics --output json <evaluation_id>`, unchanged; fractions of the test rows (binary = exact match). `deployments` are the platform-hosted tuned models asked every row of both test sets at temperature 0 (the only way to score an existing model on the short-answer test); their answers are in the predictions_deployed-* files and `*_exact` is recounted from them (answer equal to the reference).",
+  "students": [
+    {
+      "label": "S2.1",
+      "round": "round 2",
+      "platform_id": "0e905832-5a3c-422d-bb29-cb785f37d9e1",
+      "model": "Qwen3.5-4B",
+      "epochs": 2,
+      "training_rows": 28144,
+      "dataset_id": "0fa245b7-32e4-4abe-9f69-2854f7f3d490",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "+ 8,277 short-answer rows",
+      "base_model_performance": {
+        "rouge": 0.4053274225,
+        "binary": 0.0707070707,
+        "llm-as-a-judge": 0.1717171717,
+        "llm-as-a-judge-reference-free": 0.202020202
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8000534134,
+        "binary": 0.5151515152,
+        "llm-as-a-judge": 0.8636363636,
+        "llm-as-a-judge-reference-free": 0.8888888889
+      }
+    },
+    {
+      "label": "S2.2",
+      "round": "round 2",
+      "platform_id": "c9ae21a3-18e7-4a9d-a381-286f3822316e",
+      "model": "Qwen3.5-4B",
+      "epochs": 3,
+      "training_rows": 28144,
+      "dataset_id": "0fa245b7-32e4-4abe-9f69-2854f7f3d490",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "+ 8,277 short-answer rows",
+      "base_model_performance": {
+        "rouge": 0.4074240962,
+        "binary": 0.0707070707,
+        "llm-as-a-judge": 0.1767676768,
+        "llm-as-a-judge-reference-free": 0.2525252525
+      },
+      "tuned_model_performance": {
+        "rouge": 0.7886393085,
+        "binary": 0.4949494949,
+        "llm-as-a-judge": 0.8383838384,
+        "llm-as-a-judge-reference-free": 0.8484848485
+      }
+    },
+    {
+      "label": "S2.3",
+      "round": "round 2",
+      "platform_id": "e41e1c3f-98ea-43a1-bca9-d28558fb999f",
+      "model": "Qwen3.5-2B",
+      "epochs": 4,
+      "training_rows": 28144,
+      "dataset_id": "0fa245b7-32e4-4abe-9f69-2854f7f3d490",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "+ 8,277 short-answer rows; batch 16",
+      "base_model_performance": {
+        "rouge": 0.1981914913,
+        "binary": 0.0050505051,
+        "llm-as-a-judge": 0.0202020202,
+        "llm-as-a-judge-reference-free": 0.0303030303
+      },
+      "tuned_model_performance": {
+        "rouge": 0.7877695083,
+        "binary": 0.4595959596,
+        "llm-as-a-judge": 0.803030303,
+        "llm-as-a-judge-reference-free": 0.797979798
+      }
+    },
+    {
+      "label": "S2.4",
+      "round": "round 2",
+      "platform_id": "66fd2f33-32ba-4bcc-ad65-347fcdcee381",
+      "model": "Qwen3.5-4B",
+      "epochs": 2,
+      "training_rows": 28144,
+      "dataset_id": "3be6516d-fda3-4b82-8e3a-fae1d90a57ff",
+      "test_set": "models/initials-expand/test_short_v1.jsonl (255 rows)",
+      "change": "the same training as S2.1, scored on the short-answer test",
+      "base_model_performance": {
+        "rouge": 0.2542490842,
+        "binary": 0.0509803922,
+        "llm-as-a-judge": 0.1647058824,
+        "llm-as-a-judge-reference-free": 0.168627451
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8889513754,
+        "binary": 0.7098039216,
+        "llm-as-a-judge": 0.9725490196,
+        "llm-as-a-judge-reference-free": 0.968627451
+      }
+    },
+    {
+      "label": "W1",
+      "round": "sweep",
+      "platform_id": "529fb96e-4360-4b85-b46b-ab1a26298ccd",
+      "model": "Qwen3-4B-Instruct-2507",
+      "epochs": 3,
+      "training_rows": 19907,
+      "dataset_id": "e5333d7b-aff4-4565-9abf-661f0c3ee25c",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "other student",
+      "base_model_performance": {
+        "rouge": 0.415907879,
+        "binary": 0.0606060606,
+        "llm-as-a-judge": 0.2121212121,
+        "llm-as-a-judge-reference-free": 0.2373737374
+      },
+      "tuned_model_performance": {
+        "rouge": 0.7678289739,
+        "binary": 0.4747474747,
+        "llm-as-a-judge": 0.8434343434,
+        "llm-as-a-judge-reference-free": 0.8434343434
+      }
+    },
+    {
+      "label": "W2",
+      "round": "sweep",
+      "platform_id": "406360de-b1c9-4a24-a2ed-f6a92354784d",
+      "model": "Qwen3.5-4B",
+      "epochs": 3,
+      "training_rows": 19907,
+      "dataset_id": "e5333d7b-aff4-4565-9abf-661f0c3ee25c",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "learning rate 1e-4",
+      "base_model_performance": {
+        "rouge": 0.4149772151,
+        "binary": 0.0808080808,
+        "llm-as-a-judge": 0.1616161616,
+        "llm-as-a-judge-reference-free": 0.2070707071
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8067110193,
+        "binary": 0.5202020202,
+        "llm-as-a-judge": 0.8838383838,
+        "llm-as-a-judge-reference-free": 0.898989899
+      }
+    },
+    {
+      "label": "W3",
+      "round": "sweep",
+      "platform_id": "c1915264-47e8-434b-87b9-feaa5c481949",
+      "model": "Qwen3.5-4B",
+      "epochs": 3,
+      "training_rows": 19907,
+      "dataset_id": "e5333d7b-aff4-4565-9abf-661f0c3ee25c",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "learning rate 4e-4",
+      "base_model_performance": {
+        "rouge": 0.4107019224,
+        "binary": 0.0555555556,
+        "llm-as-a-judge": 0.1616161616,
+        "llm-as-a-judge-reference-free": 0.1767676768
+      },
+      "tuned_model_performance": {
+        "rouge": 0.7917817763,
+        "binary": 0.4898989899,
+        "llm-as-a-judge": 0.8383838384,
+        "llm-as-a-judge-reference-free": 0.8737373737
+      }
+    },
+    {
+      "label": "W4",
+      "round": "sweep",
+      "platform_id": "ad88d38d-4f5f-46cb-8c67-23b562bf8aba",
+      "model": "Qwen3.5-4B",
+      "epochs": 3,
+      "training_rows": 19907,
+      "dataset_id": "e5333d7b-aff4-4565-9abf-661f0c3ee25c",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "LoRA rank 128",
+      "base_model_performance": {
+        "rouge": 0.419276906,
+        "binary": 0.0606060606,
+        "llm-as-a-judge": 0.1767676768,
+        "llm-as-a-judge-reference-free": 0.2070707071
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8114863119,
+        "binary": 0.5,
+        "llm-as-a-judge": 0.8535353535,
+        "llm-as-a-judge-reference-free": 0.8838383838
+      }
+    },
+    {
+      "label": "W5",
+      "round": "sweep",
+      "platform_id": "429cb156-06cc-4269-9ba5-54dff0373324",
+      "model": "Qwen3.5-4B",
+      "epochs": 3,
+      "training_rows": 19907,
+      "dataset_id": "e5333d7b-aff4-4565-9abf-661f0c3ee25c",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "effective batch 32",
+      "base_model_performance": {
+        "rouge": 0.386601679,
+        "binary": 0.0555555556,
+        "llm-as-a-judge": 0.1565656566,
+        "llm-as-a-judge-reference-free": 0.1717171717
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8085931679,
+        "binary": 0.5252525253,
+        "llm-as-a-judge": 0.8787878788,
+        "llm-as-a-judge-reference-free": 0.904040404
+      }
+    },
+    {
+      "label": "W6",
+      "round": "sweep",
+      "platform_id": "c29ca05a-5d56-4d0c-99cf-cd4cb74f6dd5",
+      "model": "Qwen3.5-4B",
+      "epochs": 3,
+      "training_rows": 19907,
+      "dataset_id": "e5333d7b-aff4-4565-9abf-661f0c3ee25c",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "none (control for W2 to W5)",
+      "base_model_performance": {
+        "rouge": 0.4123140682,
+        "binary": 0.0707070707,
+        "llm-as-a-judge": 0.1818181818,
+        "llm-as-a-judge-reference-free": 0.2171717172
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8037014778,
+        "binary": 0.5101010101,
+        "llm-as-a-judge": 0.8636363636,
+        "llm-as-a-judge-reference-free": 0.9090909091
+      }
+    },
+    {
+      "label": "B1",
+      "round": "sweep",
+      "platform_id": "4ba108f3-6bc8-4153-ab99-4f3990a9a988",
+      "model": "Qwen3.5-4B",
+      "epochs": 2,
+      "training_rows": 32873,
+      "dataset_id": "265ef268-08a1-4c08-8a4e-cc1e174d91bb",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "round 2's rows + 4,729 new general rows",
+      "base_model_performance": {
+        "rouge": 0.4106152913,
+        "binary": 0.0555555556,
+        "llm-as-a-judge": 0.1414141414,
+        "llm-as-a-judge-reference-free": 0.2070707071
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8225404135,
+        "binary": 0.5555555556,
+        "llm-as-a-judge": 0.8737373737,
+        "llm-as-a-judge-reference-free": 0.8888888889
+      }
+    },
+    {
+      "label": "B2",
+      "round": "sweep",
+      "platform_id": "ff5879ff-8e52-4452-8e9e-cffe958cf53e",
+      "model": "Qwen3.5-4B",
+      "epochs": 2,
+      "training_rows": 47190,
+      "dataset_id": "9603958a-a79b-4946-b1f9-63e2a39149a5",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "round 2's rows + 19,046 new general rows; batch 16 x 1",
+      "base_model_performance": {
+        "rouge": 0.4160059786,
+        "binary": 0.0555555556,
+        "llm-as-a-judge": 0.1767676768,
+        "llm-as-a-judge-reference-free": 0.196969697
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8298249771,
+        "binary": 0.5606060606,
+        "llm-as-a-judge": 0.8888888889,
+        "llm-as-a-judge-reference-free": 0.9393939394
+      }
+    },
+    {
+      "label": "B3",
+      "round": "sweep",
+      "platform_id": "5c33b67a-1738-487b-8f16-c27dd3e6da93",
+      "model": "Qwen3.5-4B",
+      "epochs": 1,
+      "training_rows": 47190,
+      "dataset_id": "9603958a-a79b-4946-b1f9-63e2a39149a5",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "round 2's rows + 19,046 new general rows",
+      "base_model_performance": {
+        "rouge": 0.4099675104,
+        "binary": 0.0454545455,
+        "llm-as-a-judge": 0.1717171717,
+        "llm-as-a-judge-reference-free": 0.202020202
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8338453395,
+        "binary": 0.5808080808,
+        "llm-as-a-judge": 0.9141414141,
+        "llm-as-a-judge-reference-free": 0.9292929293
+      }
+    },
+    {
+      "label": "B4",
+      "round": "sweep",
+      "platform_id": "40157cbd-a7db-40f5-9039-1695e41991aa",
+      "model": "Qwen3.5-2B",
+      "epochs": 5,
+      "training_rows": 47190,
+      "dataset_id": "9603958a-a79b-4946-b1f9-63e2a39149a5",
+      "test_set": "models/initials-expand/test.jsonl (198 rows)",
+      "change": "round 2's rows + 19,046 new general rows; batch 16",
+      "base_model_performance": {
+        "rouge": 0.1835267284,
+        "binary": 0,
+        "llm-as-a-judge": 0.0202020202,
+        "llm-as-a-judge-reference-free": 0.0303030303
+      },
+      "tuned_model_performance": {
+        "rouge": 0.8047045662,
+        "binary": 0.4898989899,
+        "llm-as-a-judge": 0.8383838384,
+        "llm-as-a-judge-reference-free": 0.8787878788
+      }
+    }
+  ],
+  "short_test_evaluations": [
+    {
+      "evaluation_id": "0ccfb682-7f9a-4bf2-beec-1c1615421987",
+      "model": "zai.glm-5.3-low-thinking",
+      "note": "teacher, run 1",
+      "test_set": "models/initials-expand/test_short_v1.jsonl (255 rows)",
+      "teacher_performance": {
+        "rouge": 0.6999814534,
+        "binary": 0.4666666667,
+        "llm-as-a-judge": 0.7607843137,
+        "llm-as-a-judge-reference-free": 0.831372549
+      }
+    },
+    {
+      "evaluation_id": "40b51eac-ebc4-4c9b-9348-e5ace88862ab",
+      "model": "zai.glm-5.3-low-thinking",
+      "note": "teacher, run 2",
+      "test_set": "models/initials-expand/test_short_v1.jsonl (255 rows)",
+      "teacher_performance": {
+        "rouge": 0.7123860997,
+        "binary": 0.4666666667,
+        "llm-as-a-judge": 0.7764705882,
+        "llm-as-a-judge-reference-free": 0.8470588235
+      }
+    },
+    {
+      "evaluation_id": "4cfc82c9-1500-48df-8f43-0d8cb81d4a1f",
+      "model": "google.gemini-3.8-flash",
+      "note": "Gemini 3.8 Flash",
+      "test_set": "models/initials-expand/test_short_v1.jsonl (255 rows)",
+      "teacher_performance": {
+        "rouge": 0.8340941629,
+        "binary": 0.6117647059,
+        "llm-as-a-judge": 0.9294117647,
+        "llm-as-a-judge-reference-free": 0.937254902
+      }
+    }
+  ],
+  "deployments": [
+    {
+      "label": "S1.2",
+      "platform_id": "6c3bc265-bcce-4a2b-8a2d-05ba49f9de49",
+      "deployment_id": "638cdd44-97a8-4087-964d-2138e4eb46c2",
+      "temperature": 0,
+      "short_file": "predictions_deployed-short_s12_6c3bc265.jsonl",
+      "short_rows": 255,
+      "short_exact": 105,
+      "v1_file": "predictions_deployed-v1_s12_6c3bc265.jsonl",
+      "v1_rows": 198,
+      "v1_exact": 102
+    },
+    {
+      "label": "S2.1",
+      "platform_id": "0e905832-5a3c-422d-bb29-cb785f37d9e1",
+      "deployment_id": "bbe7b754-91d3-4fc0-b4b6-297797f7208a",
+      "temperature": 0,
+      "short_file": "predictions_deployed-short_s21_0e905832.jsonl",
+      "short_rows": 255,
+      "short_exact": 176,
+      "v1_file": "predictions_deployed-v1_s21_0e905832.jsonl",
+      "v1_rows": 198,
+      "v1_exact": 102
+    },
+    {
+      "label": "B3",
+      "platform_id": "5c33b67a-1738-487b-8f16-c27dd3e6da93",
+      "deployment_id": "9a53bd4e-c05c-48c1-9dc2-6e7ec0d2a2f6",
+      "temperature": 0,
+      "short_file": "predictions_deployed-short_b3_5c33b67a.jsonl",
+      "short_rows": 255,
+      "short_exact": 173,
+      "v1_file": "predictions_deployed-v1_b3_5c33b67a.jsonl",
+      "v1_rows": 198,
+      "v1_exact": 112
+    }
+  ]
+}

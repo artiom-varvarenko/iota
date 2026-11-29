@@ -1,0 +1,198 @@
+{"input": "Heard: What kind of music do you like listening to?\nTyped: m f s a j", "reference": "mostly folk songs and jazz", "prediction": "mostly folk songs and jazz"}
+{"input": "Heard: Did you see anything good on television this week?\nTyped: y a d a t", "reference": "yes a drama about trains", "prediction": "yes a documentary about the ocean"}
+{"input": "Heard: Are you watching the game or the movie tonight?\nTyped: t m s b", "reference": "the movie sounds better", "prediction": "the movie sounds better"}
+{"input": "Heard: Should we get pizza or burgers for dinner?\nTyped: p sounds g t m", "reference": "pizza sounds good to me", "prediction": "pizza sounds good to me"}
+{"input": "Heard: Do you want to sit inside or out on the patio?\nTyped: l s o t p", "reference": "let's sit on the patio", "prediction": "let's sit on the patio"}
+{"input": "Heard: Coffee, tea, or something cold?\nTyped: s cold w b g", "reference": "something cold would be great", "prediction": "something cold would be great"}
+{"input": "Heard: Are you in any pain right now?\nTyped: y m l h a s m", "reference": "yes my left hip aches so much", "prediction": "yes my left hip aches some mornings"}
+{"input": "Heard: Are you warm enough under that blanket?\nTyped: y b m f a s c", "reference": "yes but my feet are still cold", "prediction": "yes but my feet are still cold"}
+{"input": "Heard: Is that position comfortable for you?\nTyped: n p s m o t l", "reference": "no please slide me onto the left", "prediction": "no please shift me onto the left"}
+{"input": "Heard: (nothing)\nTyped: g m", "reference": "good morning", "prediction": "good morning"}
+{"input": "Heard: (nothing)\nTyped: i h", "reference": "i'm hungry", "prediction": "i'm hungry"}
+{"input": "Heard: (nothing)\nTyped: t t t o", "reference": "turn the tv on", "prediction": "turn the tv on"}
+{"input": "Heard: Is this seat taken?\nTyped: n i i n", "reference": "no it is not", "prediction": "no it is not"}
+{"input": "Heard: Are you getting off at the next stop?\nTyped: n o m", "reference": "no one more", "prediction": "no one more"}
+{"input": "Heard: Did you say the museum is near here?\nTyped: y v c", "reference": "yes very close", "prediction": "yes very close"}
+{"input": "Heard: Mom, do you want me to call you tonight or tomorrow morning?\nTyped: p c tonight i", "reference": "please call tonight instead", "prediction": "please call tonight instead"}
+{"input": "Heard: Should we video chat on Saturday or would Sunday work better for you?\nTyped: s i g f m", "reference": "sunday is good for me", "prediction": "sunday is good for me"}
+{"input": "Heard: Do you prefer tea, coffee, or just water right now?\nTyped: j w f n", "reference": "just water for now", "prediction": "just water for now"}
+{"input": "Heard: (nothing)\nTyped: i d n w m", "reference": "i do not want morphine", "prediction": "i do not want milk"}
+{"input": "Heard: Nurse Jones will be looking after you tonight.\nTyped: n i i s", "reference": "no it is smith", "prediction": "no it is saturday"}
+{"input": "Heard: I thought you loved horror movies?\nTyped: t a n m t a a", "reference": "they are not my type at all", "prediction": "that's a nice movie they always ask"}
+{"input": "Heard: Want to come to the beach with us tomorrow?\nTyped: sorry i c n g o t weekend", "reference": "sorry i can not go out this weekend", "prediction": "sorry i can not go on the weekend"}
+{"input": "Heard: We are almost out of coffee in the break room.\nTyped: c y b s m w y g o", "reference": "can you buy some more when you go out", "prediction": "can you buy some more while you get out"}
+{"input": "Heard: (nothing)\nTyped: m b h t m", "reference": "my back hurts too much", "prediction": "my back hurts too much"}
+{"input": "Heard: (nothing)\nTyped: i need t g t t b", "reference": "i need to go to the bathroom", "prediction": "i need to go to the bathroom"}
+{"input": "Heard: Do you think it will rain tomorrow?\nTyped: p n b t s s c", "reference": "probably not but the sky seems cloudy", "prediction": "probably not but the sky looks cloudy"}
+{"input": "Heard: (nothing)\nTyped: s m t m a f", "reference": "send me the meeting agenda first", "prediction": "send me the meeting agenda first"}
+{"input": "Heard: Are you ready for your bath now?\nTyped: n m b h t m", "reference": "no my back hurts too much", "prediction": "no my back hurts this morning"}
+{"input": "Heard: I brought you a warm blanket, you must be cold.\nTyped: a t h i f t", "reference": "actually the heat is fine thanks", "prediction": "actually the heat is fine thanks"}
+{"input": "Heard: (nothing)\nTyped: m a i a n", "reference": "my appointment is at nine", "prediction": "my appointment is at noon"}
+{"input": "Heard: (nothing)\nTyped: t d i b", "reference": "the dentist is booked", "prediction": "the door is broken"}
+{"input": "Heard: (nothing)\nTyped: m b i h t morning", "reference": "my back is hurting this morning", "prediction": "my back is hurting this morning"}
+{"input": "Heard: (nothing)\nTyped: p t o m b", "reference": "please turn over my blanket", "prediction": "put this on my bed"}
+{"input": "Heard: (nothing)\nTyped: c y turn m o", "reference": "can you turn me over", "prediction": "can you turn me over"}
+{"input": "Heard: (nothing)\nTyped: i a t c i h", "reference": "i am too cold in here", "prediction": "i am too cold in here"}
+{"input": "Heard: What is the traffic like on this route?\nTyped: i i q busy a t m", "reference": "it is quite busy at the moment", "prediction": "it is quite busy at this moment"}
+{"input": "Heard: (nothing)\nTyped: c y p t v o f m", "reference": "could you put the volume on for me", "prediction": "can you put the volume on for me"}
+{"input": "Heard: (nothing)\nTyped: t d i t s n w", "reference": "the dishes in the sink need washing", "prediction": "the doctor is the same not walking"}
+{"input": "Heard: Are you feeling okay today?\nTyped: n i f a l t b t y", "reference": "no i feel a little tired but thank you", "prediction": "no i feel a little tired but thank you"}
+{"input": "Heard: Is the pain bothering you right now?\nTyped: y a l b i w soon b a", "reference": "yes a little but it will soon be alright", "prediction": "yes a little but i will soon be asleep"}
+{"input": "Heard: How are you feeling in bed tonight?\nTyped: t pillow i t c", "reference": "the pillow is too cold", "prediction": "the pillow is too cold"}
+{"input": "Heard: How can I help you at the pharmacy counter?\nTyped: p r m", "reference": "pain relief medicine", "prediction": "please renew my"}
+{"input": "Heard: What kind of bread would you like?\nTyped: w s", "reference": "wholemeal sliced", "prediction": "wholegrain sliced"}
+{"input": "Heard: (nothing)\nTyped: c y h m o t c m", "reference": "can you hear me on this call mum", "prediction": "can you hear me on the call mom"}
+{"input": "Heard: I finally watched that movie last night.\nTyped: t e w n a g a s", "reference": "the ending was not as good as suggested", "prediction": "the ending was not as good as expected"}
+{"input": "Heard: (nothing)\nTyped: t w t s a i o n", "reference": "that was the silliest argument in our neighborhood", "prediction": "the weather turned sunny again i'm out now"}
+{"input": "Heard: (nothing)\nTyped: w m a t s", "reference": "we meet at three sharp", "prediction": "we meet at the station"}
+{"input": "Heard: (nothing)\nTyped: m appointment w f i b", "reference": "my appointment was friday i believe", "prediction": "my appointment was for i'm busy"}
+{"input": "Heard: (nothing)\nTyped: c w book t next a t", "reference": "can we book the next available time", "prediction": "can we book the next appointment tomorrow"}
+{"input": "Heard: Can I turn the light off now?\nTyped: n l i o s i c r", "reference": "no leave it on so i can read", "prediction": "no leave it on since i can't read"}
+{"input": "Heard: Where does it hurt the most right now?\nTyped: m l s a", "reference": "my left shoulder aches", "prediction": "my left shoulder area"}
+{"input": "Heard: (nothing)\nTyped: c someone p c m i", "reference": "could someone please call my internist", "prediction": "can someone please check my iv"}
+{"input": "Heard: How are you feeling after the operation?\nTyped: t p i m b t", "reference": "the pain is much better today", "prediction": "the pain is much better today"}
+{"input": "Heard: Are you feeling okay today?\nTyped: i a f a b t", "reference": "i am feeling a bit tired", "prediction": "i am feeling a bit tired"}
+{"input": "Heard: Is something bothering you?\nTyped: i a w a t doctor", "reference": "i am worried about the doctor", "prediction": "i am worried about the doctor"}
+{"input": "Heard: What seems to be the problem today?\nTyped: i h a bad h", "reference": "i have a bad headache", "prediction": "i have a bad headache"}
+{"input": "Heard: How was your night on the ward?\nTyped: i s m o t n", "reference": "i slept most of the night", "prediction": "i slept most of the night"}
+{"input": "Heard: Are you feeling okay?\nTyped: n p c t n", "reference": "no please call the nurse", "prediction": "no please call the nurse"}
+{"input": "Heard: Do you need anything right now?\nTyped: y p g t d", "reference": "yes please get the doctor", "prediction": "yes please get the doctor"}
+{"input": "Heard: Can it wait until after lunch?\nTyped: n i f d", "reference": "no i feel dizzy", "prediction": "no i feel dizzy"}
+{"input": "Heard: Is everything alright in here?\nTyped: n s c m w", "reference": "no someone call my wife", "prediction": "no someone call my wife"}
+{"input": "Heard: We're ordering pizza, any preferences?\nTyped: g m a l o p", "reference": "get me a large one please", "prediction": "get me a large one please"}
+{"input": "Heard: What would you like for dinner tonight?\nTyped: m a p s a pizza", "reference": "maybe a pasta salad and pizza", "prediction": "maybe a pasta salad and pizza"}
+{"input": "Heard: How was your day at the care center?\nTyped: i h a r g t", "reference": "i had a really good time", "prediction": "i had a really good time"}
+{"input": "Heard: Where should we go for our walk this morning?\nTyped: l t t p b t r", "reference": "let's take the path by the river", "prediction": "let's take the path by the river"}
+{"input": "Heard: Do you prefer the morning appointment or the afternoon one?\nTyped: m p i w e", "reference": "morning please i wake early", "prediction": "morning please i wake early"}
+{"input": "Heard: What can I do to make you more comfortable?\nTyped: p t m o m l s", "reference": "please turn me on my left side", "prediction": "please turn me onto my left side"}
+{"input": "Heard: Is the room okay for you tonight?\nTyped: t a i f t c i h", "reference": "the air is far too cold in here", "prediction": "the air is far too cold in here"}
+{"input": "Heard: So what did you think of the movie last night?\nTyped: r g", "reference": "really good", "prediction": "really good"}
+{"input": "Heard: Where are you thinking of going this weekend?\nTyped: t b", "reference": "the beach", "prediction": "the beach"}
+{"input": "Heard: How was your lunch today?\nTyped: p t", "reference": "pretty tasty", "prediction": "pasta today"}
+{"input": "Heard: What kind of music have you been listening to lately?\nTyped: o p", "reference": "old punk", "prediction": "old pop"}
+{"input": "Heard: You told me the concert starts at eight.\nTyped: a t c s a s", "reference": "actually the concert starts at seven", "prediction": "actually the concert starts at seven"}
+{"input": "Heard: I heard your favorite team won the match.\nTyped: n t lost t match y", "reference": "no they lost the match yesterday", "prediction": "no they lost the match yesterday"}
+{"input": "Heard: Want to come bowling with us tonight?\nTyped: s i a t tired t", "reference": "sorry i am too tired tonight", "prediction": "sorry i am too tired tonight"}
+{"input": "Heard: (nothing)\nTyped: c y h m g u", "reference": "could you help me get up", "prediction": "can you help me get up"}
+{"input": "Heard: (nothing)\nTyped: p p m blanket o t sofa", "reference": "please put my blanket on the sofa", "prediction": "please put my blanket on the sofa"}
+{"input": "Heard: Are you feeling okay today?\nTyped: y b a l t", "reference": "yes but a little tired", "prediction": "yes but a little tired"}
+{"input": "Heard: Was the meal good for you?\nTyped: y t s w delicious", "reference": "yes that soup was delicious", "prediction": "yes the soup was delicious"}
+{"input": "Heard: Did you sleep well last night?\nTyped: n i w u again", "reference": "no i woke up again", "prediction": "no i woke up again"}
+{"input": "Heard: Are you happy with the new nurse?\nTyped: y s i v k", "reference": "yes she is very kind", "prediction": "yes she is very kind"}
+{"input": "Heard: Did you remember the doctor appointment today?\nTyped: y i a t appointment", "reference": "yes i arranged the appointment", "prediction": "yes i am there appointment"}
+{"input": "Heard: Should we plan the trip for Sunday?\nTyped: n s i b", "reference": "no sunday is busy", "prediction": "not saturday is better"}
+{"input": "Heard: (nothing)\nTyped: c s t m n p", "reference": "can someone take my notes please", "prediction": "can someone take my notes please"}
+{"input": "Heard: (nothing)\nTyped: p send t r a f t", "reference": "please send the report after four today", "prediction": "please send the report about friday tomorrow"}
+{"input": "Heard: (nothing)\nTyped: h m a y c", "reference": "hi mom are you coming", "prediction": "hi mum are you calling"}
+{"input": "Heard: (nothing)\nTyped: c y h m n", "reference": "can you hear me now", "prediction": "can you hear me now"}
+{"input": "Heard: (nothing)\nTyped: t v i n w", "reference": "the video is not working", "prediction": "the video is not working"}
+{"input": "Heard: Should we have pasta or rice tonight?\nTyped: p s b f m", "reference": "pasta sounds better for me", "prediction": "pasta sounds better for me"}
+{"input": "Heard: Would you rather have coffee, tea, or juice?\nTyped: t w b g f m", "reference": "tea would be good for me", "prediction": "tea would be good for me"}
+{"input": "Heard: (nothing)\nTyped: t y f h m w t", "reference": "thank you for helping me with that", "prediction": "thank you for helping me with this"}
+{"input": "Heard: Is everything alright at home?\nTyped: p c m because i a w", "reference": "please call mum because i am worried", "prediction": "please call me because i am worried"}
+{"input": "Heard: How are you feeling today?\nTyped: i f a l b t t", "reference": "i feel a little bit tired today", "prediction": "i feel a little better than today"}
+{"input": "Heard: (nothing)\nTyped: t g w a o s", "reference": "the game was awesome on saturday", "prediction": "the game was an old song"}
+{"input": "Heard: (nothing)\nTyped: d y w t w t b", "reference": "do you want to watch the band", "prediction": "do you want to watch the basketball"}
+{"input": "Heard: (nothing)\nTyped: s w s tired f t b", "reference": "she was so tired from the beach", "prediction": "someone was so tired for the bus"}
+{"input": "Heard: Would you like me to take the highway?\nTyped: p d n t t r", "reference": "please do not take that road", "prediction": "please do not take the route"}
+{"input": "Heard: Would you like toast or porridge this morning?\nTyped: t p", "reference": "toast please", "prediction": "toast please"}
+{"input": "Heard: Shall we do your bath now or after breakfast?\nTyped: a b", "reference": "after breakfast", "prediction": "after breakfast"}
+{"input": "Heard: Do you want the blue shirt or the green one today?\nTyped: t g o", "reference": "the green one", "prediction": "the green one"}
+{"input": "Heard: Would you rather sit in the chair or stay in bed for a while?\nTyped: s i t c", "reference": "sit in the chair", "prediction": "sit in the chair"}
+{"input": "Heard: Your cousin finally got a new job in Berlin.\nTyped: t s l a r g o", "reference": "that sounds like a really great opportunity", "prediction": "that sounds like a real good opportunity"}
+{"input": "Heard: Should I schedule the meeting for nine tomorrow?\nTyped: n t e s e", "reference": "no the email says eleven", "prediction": "no the early start is annoying"}
+{"input": "Heard: The client call is with Mr. Johnson, right?\nTyped: n i i m j", "reference": "no it is ms jones", "prediction": "no it is my job"}
+{"input": "Heard: I made you a sandwich with ham.\nTyped: n t d s n m", "reference": "no the doctor said no meat", "prediction": "no the doctor said no meat"}
+{"input": "Heard: (nothing)\nTyped: p d n t o t t", "reference": "please do not turn on the tv", "prediction": "please do not turn on the tv"}
+{"input": "Heard: Your brother is coming at six, right?\nTyped: n h i coming a eight", "reference": "no he is coming at eight", "prediction": "no he is coming at eight"}
+{"input": "Heard: Want me to close the curtains for you?\nTyped: n k t o p", "reference": "no keep them open please", "prediction": "no keep them open please"}
+{"input": "Heard: Would you like coffee or tea?\nTyped: j t w t t", "reference": "just the white tea thanks", "prediction": "just tea with two sugars"}
+{"input": "Heard: Should I bring you still water or sparkling?\nTyped: s w w b l", "reference": "still water would be lovely", "prediction": "still water would be lovely"}
+{"input": "Heard: (nothing)\nTyped: c y b m a c w t s", "reference": "can you bring me a coffee with two sugars", "prediction": "could you bring me another coffee with two sugars"}
+{"input": "Heard: What did you do at work today?\nTyped: i f a b p t m", "reference": "i finished a big project this morning", "prediction": "i finished a big project this morning"}
+{"input": "Heard: How are you feeling after the surgery?\nTyped: t p i s g m better", "reference": "the pain is slowly getting much better", "prediction": "the pain is slightly getting much better"}
+{"input": "Heard: Where did you put the remote control?\nTyped: i t i i o t t", "reference": "i think it is on the table", "prediction": "i think it is on the table"}
+{"input": "Heard: Time for your bath now, shall we get you undressed?\nTyped: w a m", "reference": "wait a minute", "prediction": "wait a minute"}
+{"input": "Heard: Which shirt do you want to wear today?\nTyped: t b o", "reference": "the blue one", "prediction": "the blue one"}
+{"input": "Heard: Do you need anything before I leave?\nTyped: c m b", "reference": "close my blinds", "prediction": "call me back"}
+{"input": "Heard: (nothing)\nTyped: thank y s m", "reference": "thank you so much", "prediction": "thank you so much"}
+{"input": "Heard: (nothing)\nTyped: i m h", "reference": "i miss him", "prediction": "i'm missing home"}
+{"input": "Heard: (nothing)\nTyped: l y t", "reference": "love you too", "prediction": "love you too"}
+{"input": "Heard: Would you like to sit upstairs or downstairs on the bus?\nTyped: d p i f s u", "reference": "downstairs please i feel sick upstairs", "prediction": "down please i feel safer upstairs"}
+{"input": "Heard: Do you want the taxi to take the highway or the local roads?\nTyped: t highway i a i a hurry", "reference": "the highway i am in a hurry", "prediction": "the highway i am in a hurry"}
+{"input": "Heard: The doctor says your blood pressure is much better today.\nTyped: t i g", "reference": "that is great", "prediction": "that is good"}
+{"input": "Heard: (nothing)\nTyped: t h s", "reference": "this hospital stinks", "prediction": "the honey smells"}
+{"input": "Heard: We can move your physiotherapy session to the morning if you prefer.\nTyped: s g", "reference": "sounds good", "prediction": "sounds good"}
+{"input": "Heard: How are you feeling today?\nTyped: i f a l b", "reference": "i feel a lot better", "prediction": "i feel a little better"}
+{"input": "Heard: (nothing)\nTyped: p close t door f m", "reference": "please close the door for me", "prediction": "please close the door for me"}
+{"input": "Heard: Are you worried about the appointment?\nTyped: y i a n a b", "reference": "yes i am nervous a bit", "prediction": "yes i am nervous about blood"}
+{"input": "Heard: This queue is moving so slowly today.\nTyped: t s i always r", "reference": "this store is always ridiculous", "prediction": "this service is always ridiculous"}
+{"input": "Heard: These strawberries are on sale, two boxes for five dollars.\nTyped: t p h g b", "reference": "the price has gotten better", "prediction": "they probably have gotten better"}
+{"input": "Heard: What kind of music do you like?\nTyped: m o c a j", "reference": "mostly old classical and jazz", "prediction": "mostly old classical and jazz"}
+{"input": "Heard: (nothing)\nTyped: i h a d a tomorrow", "reference": "i have a doctor appointment tomorrow", "prediction": "i have a doctor appointment tomorrow"}
+{"input": "Heard: (nothing)\nTyped: t m s a t o c", "reference": "the meeting starts at two o clock", "prediction": "tell me something about the old church"}
+{"input": "Heard: (nothing)\nTyped: c i g s p f t", "reference": "could i get sleeping pills for tonight", "prediction": "could i get some painkillers for tonight"}
+{"input": "Heard: (nothing)\nTyped: d y h a s b o b", "reference": "do you have any small bags of bread", "prediction": "do you have a smaller bag of bread"}
+{"input": "Heard: (nothing)\nTyped: c y h m w m h", "reference": "could you help me wash my hair", "prediction": "can you help me with my homework"}
+{"input": "Heard: (nothing)\nTyped: i n a blanket right n", "reference": "i need a blanket right now", "prediction": "i need a blanket right now"}
+{"input": "Heard: The printer is jammed again, any ideas?\nTyped: t c t m a r i", "reference": "try clearing the memory and restarting it", "prediction": "try cleaning the margins and reinserting it"}
+{"input": "Heard: Are you coming to the party on Saturday?\nTyped: y b t", "reference": "yes bring tony", "prediction": "yes but tired"}
+{"input": "Heard: (nothing)\nTyped: p m s", "reference": "pass my sunglasses", "prediction": "pass me salt"}
+{"input": "Heard: We're picking a movie, any preferences?\nTyped: c s a", "reference": "choose something action", "prediction": "comedy sounds alright"}
+{"input": "Heard: (nothing)\nTyped: d y h s b o c", "reference": "do you have small bags of carrots", "prediction": "do you have small bags of chips"}
+{"input": "Heard: (nothing)\nTyped: c y t m w t t a", "reference": "could you tell me where the tills are", "prediction": "could you tell me where the taxi stand is"}
+{"input": "Heard: (nothing)\nTyped: e m p t m w s i n", "reference": "excuse me please tell me which stop is next", "prediction": "excuse me please the milk was spilled i need"}
+{"input": "Heard: (nothing)\nTyped: w s t f a t p", "reference": "we should totally film a tiktok prank", "prediction": "we should totally fish at the park"}
+{"input": "Heard: (nothing)\nTyped: d a w t o s d", "reference": "does anyone want to order some dumplings", "prediction": "dad are we taking our school day"}
+{"input": "Heard: I brought you a warm blanket, is that better?\nTyped: n i a t hot", "reference": "no i am too hot", "prediction": "no i am too hot"}
+{"input": "Heard: You went to the toilet an hour ago, so you're fine.\nTyped: n i need t g", "reference": "no i need to go", "prediction": "no i need to go"}
+{"input": "Heard: Hi grandma, it's me, I just got home from work.\nTyped: how w y d", "reference": "how was your day", "prediction": "how was your day"}
+{"input": "Heard: (nothing)\nTyped: c y h m a", "reference": "can you hear me aunt", "prediction": "can you hear me auntie"}
+{"input": "Heard: Good afternoon, are you ready to order?\nTyped: w i t s o t d", "reference": "what is the soup of the day", "prediction": "what is there supposed to be done"}
+{"input": "Heard: Here's your coffee, anything else for you?\nTyped: h m i t s o l c", "reference": "how much is the slice of lemon cake", "prediction": "how much is this sugar or lemon coffee"}
+{"input": "Heard: Would you like some more soup?\nTyped: n thank y i h enough", "reference": "no thank you i had enough", "prediction": "no thank you i have enough"}
+{"input": "Heard: (nothing)\nTyped: t y s m f y h", "reference": "thank you so much for your help", "prediction": "thank you so much for your help"}
+{"input": "Heard: You said the appointment was on Tuesday, right?\nTyped: n i said i w o w", "reference": "no i said it was on wednesday", "prediction": "no i said it was on wednesday"}
+{"input": "Heard: (nothing)\nTyped: c y t m o", "reference": "could you turn me over", "prediction": "can you turn me over"}
+{"input": "Heard: (nothing)\nTyped: i a feeling t c h", "reference": "i am feeling too cold here", "prediction": "i am feeling too cold here"}
+{"input": "Heard: Did you want to pay with card?\nTyped: n i o p w c", "reference": "no i only pay with cash", "prediction": "no i only pay with cash"}
+{"input": "Heard: Want to come to the party tonight?\nTyped: n t i a t t s", "reference": "not tonight i am too tired sorry", "prediction": "not tonight i am too tired sorry"}
+{"input": "Heard: I heard you moved to Chicago last year.\nTyped: n i s l i boston", "reference": "no i still live in boston", "prediction": "no i stayed last in boston"}
+{"input": "Heard: Are you feeling okay this morning?\nTyped: y b m l s a a l", "reference": "yes but my legs still ache a little", "prediction": "yes but my legs still ache a little"}
+{"input": "Heard: Would you like me to help you wash now?\nTyped: n i h a s a", "reference": "no i had a shower already", "prediction": "no i have a shower already"}
+{"input": "Heard: Should we video call tonight or tomorrow morning?\nTyped: tonight w s b t t", "reference": "tonight would suit better than tomorrow", "prediction": "tonight would suit better than tomorrow"}
+{"input": "Heard: Do you want me to bring pizza or pasta on Saturday?\nTyped: p s b t m f o", "reference": "pizza sounds better to me for once", "prediction": "pizza sounds better to me for once"}
+{"input": "Heard: The appointment is at ten tomorrow, right?\nTyped: n i i a n", "reference": "no it is at noon", "prediction": "no it is at nine"}
+{"input": "Heard: Are you free on friday evening?\nTyped: s b t d", "reference": "sorry busy that day", "prediction": "sorry but that's dinner"}
+{"input": "Heard: The printer is acting up again, any ideas?\nTyped: c y r t printer again", "reference": "can you restart the printer again", "prediction": "can you restart the printer again"}
+{"input": "Heard: (nothing)\nTyped: p s t r t m f", "reference": "please send the report to mark first", "prediction": "please send the report to my friend"}
+{"input": "Heard: We're ordering lunch for the meeting, what do you want?\nTyped: get m a chicken s p", "reference": "get me a chicken sandwich please", "prediction": "get me a chicken sandwich please"}
+{"input": "Heard: Is this seat taken?\nTyped: n i a g o a t s", "reference": "no i am getting off at the station", "prediction": "no i am going over a train station"}
+{"input": "Heard: Do you know which bus goes to the airport?\nTyped: y t f o i t r o", "reference": "yes the forty one is the right one", "prediction": "yes the forty one is the right one"}
+{"input": "Heard: Is the museum far from here?\nTyped: y i t a f m t w", "reference": "yes it takes about fifteen minutes to walk", "prediction": "yes it takes a few minutes to walk"}
+{"input": "Heard: Are you tired of me being here?\nTyped: n i l c", "reference": "no i love company", "prediction": "no i like company"}
+{"input": "Heard: Was the food good tonight?\nTyped: y v d", "reference": "yes very delicious", "prediction": "yes very delicious"}
+{"input": "Heard: Is the pain in your back or your stomach?\nTyped: t p i i m s n b", "reference": "the pain is in my side not back", "prediction": "the pain is in my stomach not back"}
+{"input": "Heard: Do you want to lie on your side or sit up?\nTyped: p h m s u i a v tired", "reference": "please help me sit up i am very tired", "prediction": "please help me sit up i am very tired"}
+{"input": "Heard: Do you need the toilet now or in a while?\nTyped: i n t g n p c q", "reference": "i need to go now please come quickly", "prediction": "i need to go now please come quickly"}
+{"input": "Heard: (nothing)\nTyped: thank y f h m s m", "reference": "thank you for helping me so much", "prediction": "thank you for helping me so much"}
+{"input": "Heard: I made soup for lunch, is that okay?\nTyped: t s wonderful b p l kale", "reference": "that sounds wonderful but please less kale", "prediction": "that sounds wonderful but please leave kale"}
+{"input": "Heard: You seem quiet, is something bothering you?\nTyped: i a w a m d", "reference": "i am worried about my doctor", "prediction": "i am worried about my daughter"}
+{"input": "Heard: Do you want the bed raised or lowered?\nTyped: p r i u m l h", "reference": "please raise it up my legs hurt", "prediction": "please raise it up my left hip"}
+{"input": "Heard: Is the pain sharp or dull today?\nTyped: i i m d t a a", "reference": "it is more dull today and aching", "prediction": "it is more dull today and achy"}
+{"input": "Heard: Do you need the toilet now or later?\nTyped: i n t g n c y h m", "reference": "i need to go now can you help me", "prediction": "i need to go now can you help me"}
+{"input": "Heard: I finally watched that movie last night.\nTyped: w d y t o i", "reference": "what did you think of it", "prediction": "what did you think of it"}
+{"input": "Heard: (nothing)\nTyped: d y w t g t t b tomorrow", "reference": "do you want to go to the beach tomorrow", "prediction": "do you want to go to the beach tomorrow"}
+{"input": "Heard: Is there anything you need before I go?\nTyped: i n t g t t b n p", "reference": "i need to go to the bathroom now please", "prediction": "i need to go to the bathroom now please"}
+{"input": "Heard: Are you too hot or too cold?\nTyped: i a a l b c", "reference": "i am a little bit cold", "prediction": "i am a little bit cold"}
+{"input": "Heard: Is the pain in your head or your stomach?\nTyped: t p i i m s", "reference": "the pain is in my stomach", "prediction": "the pain is in my stomach"}
+{"input": "Heard: Do you need the toilet now or in a bit?\nTyped: i n t g r n", "reference": "i need to go right now", "prediction": "i need to go right now"}
+{"input": "Heard: Would you like fries with that?\nTyped: n t y i w a salad", "reference": "no thank you i want a salad", "prediction": "no thank you i want a salad"}
+{"input": "Heard: That will be twelve dollars, is that right?\nTyped: a i o t s d", "reference": "actually i ordered the soup dish", "prediction": "actually it's only the same dish"}
+{"input": "Heard: Do you need to use the toilet?\nTyped: y n q", "reference": "yes now quickly", "prediction": "yes not quickly"}
+{"input": "Heard: Are you warm enough in here?\nTyped: n t c", "reference": "no too cold", "prediction": "no too cold"}
+{"input": "Heard: (nothing)\nTyped: h t", "reference": "hello there", "prediction": "hi there"}
+{"input": "Heard: (nothing)\nTyped: g m r", "reference": "good morning rachel", "prediction": "get me reading"}
+{"input": "Heard: (nothing)\nTyped: c y h m g t b", "reference": "could you help me get to bed", "prediction": "can you help me get the blanket"}
+{"input": "Heard: Are you feeling any better today?\nTyped: a l b t y", "reference": "a little better than yesterday", "prediction": "a little bit thank you"}
+{"input": "Heard: Can you swallow the pills okay?\nTyped: y b w water", "reference": "yes but with water", "prediction": "yes but with water"}

@@ -1,0 +1,255 @@
+{"input": "Heard: Is it raining outside or just cloudy?\nTyped: o c w s r", "reference": "only cloudy with some rain", "prediction": "only cloudy with some rain"}
+{"input": "Heard: How many bags are you checking in?\nTyped: o s p", "reference": "one suitcase please", "prediction": "one small package"}
+{"input": "Heard: Where would you like to sit?\nTyped: b t w p", "reference": "by the window please", "prediction": "by the window please"}
+{"input": "Heard: Where should I put your coffee?\nTyped: h o t r s", "reference": "here on the right side", "prediction": "half on the right side"}
+{"input": "Heard: Where do you want the receipt left?\nTyped: i t b p", "reference": "in the bag please", "prediction": "i think by post"}
+{"input": "Heard: Where are the others sitting tonight?\nTyped: a t back o t room", "reference": "at the back of the room", "prediction": "around the back of the room"}
+{"input": "Heard: How long will the appointment take?\nTyped: h a h", "reference": "half an hour", "prediction": "half an hour"}
+{"input": "Heard: How long are you staying at the physiotherapist?\nTyped: f t q o a h", "reference": "for three quarters of an hour", "prediction": "for the quarter of an hour"}
+{"input": "Heard: How long does the train to the clinic take?\nTyped: o f m", "reference": "only five minutes", "prediction": "only five minutes"}
+{"input": "Heard: Which day works best for your haircut?\nTyped: f m p", "reference": "friday morning please", "prediction": "friday maybe please"}
+{"input": "Heard: um who is calling you on the phone\nTyped: m s", "reference": "my sister", "prediction": "my sister"}
+{"input": "Heard: so who took the remote control\nTyped: m b", "reference": "my brother", "prediction": "my brother"}
+{"input": "Heard: Where are you right now?\nTyped: i a i t k", "reference": "i am in the kitchen", "prediction": "i am in the kitchen"}
+{"input": "Heard: Where should I put your birthday present?\nTyped: i m b o t s", "reference": "in my bedroom on the shelf", "prediction": "in my bedroom on the shelf"}
+{"input": "Heard: so when are you coming in tomorrow\nTyped: i t m a eleven", "reference": "in the morning around eleven", "prediction": "i think maybe around eleven"}
+{"input": "Heard: so what size box do you need for those\nTyped: t m o", "reference": "the medium one", "prediction": "the medium one"}
+{"input": "Heard: What time shall I come back to help you get dressed?\nTyped: a q t eight", "reference": "a quarter to eight", "prediction": "a quarter to eight"}
+{"input": "Heard: Which day do you want your bath this week?\nTyped: o f m p", "reference": "on friday morning please", "prediction": "on friday maybe please"}
+{"input": "Heard: When should I prepare your tablets tomorrow?\nTyped: r a s", "reference": "right after supper", "prediction": "right after supper"}
+{"input": "Heard: um which coat are you wearing today the thick one or the thin one\nTyped: t t o i i f", "reference": "the thick one it is freezing", "prediction": "the thick one it is freezing"}
+{"input": "Heard: um when does the football match start\nTyped: i t m", "reference": "in ten minutes", "prediction": "i think monday"}
+{"input": "Heard: um so how much is a ticket to the station\nTyped: f e t", "reference": "five euros total", "prediction": "five euros today"}
+{"input": "Heard: so what did the taxi cost you\nTyped: t e f", "reference": "twelve euros fifty", "prediction": "two hundred euros"}
+{"input": "Heard: so how much was the bus fare\nTyped: o e e", "reference": "one euro eighty", "prediction": "one euro each"}
+{"input": "Heard: um where did you leave the shopping bags\nTyped: b t f d", "reference": "by the front door", "prediction": "by the front door"}
+{"input": "Heard: um where would you like to sit in the waiting room\nTyped: n t t window p", "reference": "next to the window please", "prediction": "near the big window please"}
+{"input": "Heard: Which soup would you like with your bread?\nTyped: t v o p", "reference": "the vegetable one please", "prediction": "the vegetable one please"}
+{"input": "Heard: um what time would you like your breakfast\nTyped: a h p e p", "reference": "at half past eight please", "prediction": "around half past eight please"}
+{"input": "Heard: which day is the district nurse coming\nTyped: saturday m i t", "reference": "saturday morning i think", "prediction": "saturday morning i think"}
+{"input": "Heard: um what time do you usually get up\nTyped: h p s i t m", "reference": "half past seven in the morning", "prediction": "half past seven in the morning"}
+{"input": "Heard: what time did you say the shop closes\nTyped: a quarter t s", "reference": "a quarter to six", "prediction": "a quarter to six"}
+{"input": "Heard: um when are you usually free\nTyped: i t a o t e", "reference": "in the afternoon or the evening", "prediction": "i think around two every evening"}
+{"input": "Heard: How long does the bus take to the station?\nTyped: a q o a h", "reference": "a quarter of an hour", "prediction": "a quarter of an hour"}
+{"input": "Heard: How long is the taxi ride from the airport?\nTyped: half a h o s", "reference": "half an hour or so", "prediction": "half an hour or so"}
+{"input": "Heard: um how much would you like to take out today\nTyped: f h e", "reference": "five hundred euros", "prediction": "five hundred euros"}
+{"input": "Heard: so how many centimetres should i trim off\nTyped: t o t top p", "reference": "two off the top please", "prediction": "take off the top please"}
+{"input": "Heard: how many copies of the form do you want\nTyped: o c i e", "reference": "one copy is enough", "prediction": "one copy is enough"}
+{"input": "Heard: um so how much did the pharmacy charge you for those dressings?\nTyped: s e", "reference": "seven euros", "prediction": "some extra"}
+{"input": "Heard: how much is that cream the doctor prescribed?\nTyped: t e f", "reference": "twelve euros fifty", "prediction": "two euros forty"}
+{"input": "Heard: so what did you pay the hairdresser for the home visit?\nTyped: f e", "reference": "fifteen euros", "prediction": "fixed expense"}
+{"input": "Heard: um how much do we owe the chemist for the delivery?\nTyped: n e t", "reference": "nine euros total", "prediction": "no extra charge"}
+{"input": "Heard: what size shoes does your little girl take\nTyped: a s e", "reference": "a size eight", "prediction": "a small one"}
+{"input": "Heard: um who is coming to help you with the bath today\nTyped: m d a t n", "reference": "my daughter and the nurse", "prediction": "my daughter and the nurse"}
+{"input": "Heard: who do you want to call about the pain\nTyped: t doctor a m s", "reference": "the doctor and my son", "prediction": "the doctor and my sister"}
+{"input": "Heard: When do you want to do the video call?\nTyped: a l p", "reference": "after lunch please", "prediction": "after lunch please"}
+{"input": "Heard: um where did you leave your glasses\nTyped: o t t i t k", "reference": "on the table in the kitchen", "prediction": "on the table in the kitchen"}
+{"input": "Heard: um how long do you need the phone for\nTyped: o f m", "reference": "only five minutes", "prediction": "only for me"}
+{"input": "Heard: so how long will you be watching tv\nTyped: u t end o t match", "reference": "until the end of the match", "prediction": "until the end of the match"}
+{"input": "Heard: um where did you leave your walking stick\nTyped: b t b", "reference": "beside the bed", "prediction": "by the bridge"}
+{"input": "Heard: so where does it hurt\nTyped: l s o m s", "reference": "lower side of my stomach", "prediction": "lower stomach or my shoulder"}
+{"input": "Heard: where should we put your flowers\nTyped: o t table b t window", "reference": "on the table by the window", "prediction": "on the table by the window"}
+{"input": "Heard: When will the soup be ready?\nTyped: i f m", "reference": "in five minutes", "prediction": "i'm finishing mine"}
+{"input": "Heard: When should I put the cake in the oven?\nTyped: i half a h", "reference": "in half an hour", "prediction": "i half an hour"}
+{"input": "Heard: When do you want me to make the tea?\nTyped: r n p", "reference": "right now please", "prediction": "right now please"}
+{"input": "Heard: um how often do you go swimming these days\nTyped: twice a m o s", "reference": "twice a month or so", "prediction": "twice a month or so"}
+{"input": "Heard: um how often are you on that thing anyway\nTyped: h t d a m", "reference": "half the day at most", "prediction": "how the days a month"}
+{"input": "Heard: um who was that on the phone\nTyped: m s", "reference": "my sister", "prediction": "my sister"}
+{"input": "Heard: so who should i call back on your phone\nTyped: t d", "reference": "the doctor", "prediction": "the doctor"}
+{"input": "Heard: who do you want to text on the computer\nTyped: m b a m", "reference": "my brother and mum", "prediction": "my brother and mom"}
+{"input": "Heard: um who took the tv remote\nTyped: t n", "reference": "the nurse", "prediction": "the kids"}
+{"input": "Heard: How often do you come here for lunch?\nTyped: o a w", "reference": "once a week", "prediction": "once a week"}
+{"input": "Heard: How long does this medicine take to work?\nTyped: u t a d o s", "reference": "usually takes a day or so", "prediction": "usually ten and sometimes up to twenty"}
+{"input": "Heard: Who would you like to stay with you during the visit?\nTyped: j m b p", "reference": "just my brother please", "prediction": "just my brother paula"}
+{"input": "Heard: um so which jumper do you want me to bring tomorrow\nTyped: t g o p", "reference": "the grey one please", "prediction": "the green one please"}
+{"input": "Heard: Where did you leave your glasses?\nTyped: o t t i t k", "reference": "on the table in the kitchen", "prediction": "on the table in the kitchen"}
+{"input": "Heard: How frequently do you and your family eat out?\nTyped: m t a month", "reference": "maybe twice a month", "prediction": "maybe twice a month"}
+{"input": "Heard: How often do you treat yourself to dessert?\nTyped: o o s d", "reference": "only on special days", "prediction": "once or twice daily"}
+{"input": "Heard: What time do you need to be at the station?\nTyped: b q t s", "reference": "by quarter to six", "prediction": "be quick the station"}
+{"input": "Heard: Which day are you taking the train to the coast?\nTyped: o f m", "reference": "on friday morning", "prediction": "on friday morning"}
+{"input": "Heard: What time should the taxi pick you up tomorrow?\nTyped: h p s i t e", "reference": "half past seven in the evening", "prediction": "half past six is too early"}
+{"input": "Heard: How long do you usually sleep in the afternoon?\nTyped: a h a a h", "reference": "an hour and a half", "prediction": "about half an hour"}
+{"input": "Heard: How long should I leave the heat pad on your shoulder?\nTyped: t minutes s b e", "reference": "ten minutes should be enough", "prediction": "ten minutes should be enough"}
+{"input": "Heard: How much storage is left on your computer?\nTyped: f g o s", "reference": "forty gigabytes or so", "prediction": "few gigabytes only sorry"}
+{"input": "Heard: Who should I say is with you today?\nTyped: j m s a n", "reference": "just my son and nephew", "prediction": "just my sister and nurse"}
+{"input": "Heard: um so when do you think you'll be ready to go\nTyped: i f m", "reference": "in five minutes", "prediction": "i feel mature"}
+{"input": "Heard: when will the painkillers start working\nTyped: a a a h", "reference": "after about an hour", "prediction": "around an hour"}
+{"input": "Heard: so how soon can you eat something\nTyped: o l i h", "reference": "once lunch is here", "prediction": "only later i'm hungry"}
+{"input": "Heard: So how much is the repair going to cost you?\nTyped: n e s f", "reference": "ninety euros so far", "prediction": "not even sixty figures"}
+{"input": "Heard: What price are they asking for the flat now?\nTyped: e h a m", "reference": "eight hundred a month", "prediction": "eight hundred a month"}
+{"input": "Heard: How many sugars do you take in your coffee?\nTyped: t s p", "reference": "two sugars please", "prediction": "two sugars please"}
+{"input": "Heard: How much did the bus fare cost you?\nTyped: f e", "reference": "four euros", "prediction": "five euros"}
+{"input": "Heard: How much milk should I put in the bowl?\nTyped: h a glass p", "reference": "half a glass please", "prediction": "half a glass please"}
+{"input": "Heard: um who is coming for dinner tonight\nTyped: m s a h s", "reference": "my sister and her son", "prediction": "my sister and her son"}
+{"input": "Heard: who was at the door earlier\nTyped: t p d m", "reference": "the parcel delivery man", "prediction": "the postman did maybe"}
+{"input": "Heard: um who wants the last slice of cake\nTyped: g i t m p", "reference": "give it to mum please", "prediction": "good i take my pick"}
+{"input": "Heard: um how much sugar do you take in your coffee\nTyped: t s p", "reference": "two spoons please", "prediction": "two spoons please"}
+{"input": "Heard: When does the match start?\nTyped: i half a h", "reference": "in half an hour", "prediction": "it half an hour"}
+{"input": "Heard: When will you finish that model plane you are building?\nTyped: b t e o t w", "reference": "by the end of the week", "prediction": "by the end of this weekend"}
+{"input": "Heard: When is your mum coming over?\nTyped: o s m", "reference": "on saturday morning", "prediction": "on saturday morning"}
+{"input": "Heard: When should we leave for the station?\nTyped: q a e", "reference": "quarter after eleven", "prediction": "quick and early"}
+{"input": "Heard: Which soup would you like today?\nTyped: t v o p", "reference": "the vegetable one please", "prediction": "the vegetable one please"}
+{"input": "Heard: What kind of bread do you want for your sandwich?\nTyped: w b p", "reference": "wholemeal brown please", "prediction": "whole bread please"}
+{"input": "Heard: Which size coffee did you want?\nTyped: a l o w s", "reference": "a large one with soy", "prediction": "a large one with sugar"}
+{"input": "Heard: What kind of pasta should I get for you?\nTyped: s w s tomato s", "reference": "spaghetti with spicy tomato sauce", "prediction": "some with some tomato sauce"}
+{"input": "Heard: so how long has the nurse been gone today\nTyped: s m", "reference": "since morning", "prediction": "she left"}
+{"input": "Heard: how long will the bath take you think\nTyped: forty m o s", "reference": "forty minutes or so", "prediction": "forty minutes or so"}
+{"input": "Heard: How long have you lived in this building now?\nTyped: n y", "reference": "nine years", "prediction": "not yet"}
+{"input": "Heard: How long does it take you to get to the station from here?\nTyped: ten m o f", "reference": "ten minutes on foot", "prediction": "ten minutes or fifteen"}
+{"input": "Heard: That dog of yours was barking a lot last night. How long did it go on for?\nTyped: q a w h", "reference": "quite a while honestly", "prediction": "quite a while honestly"}
+{"input": "Heard: so how much soup would you like\nTyped: h t b p", "reference": "half the bowl please", "prediction": "half the bowl please"}
+{"input": "Heard: What's the fare to the station?\nTyped: o e f t r t", "reference": "one euro for the return trip", "prediction": "only eight for the regular ticket"}
+{"input": "Heard: um how are you feeling right now\nTyped: m s h q a b", "reference": "my stomach hurts quite a bit", "prediction": "my stomach hurts quickly and badly"}
+{"input": "Heard: How long did the meeting run today?\nTyped: n t h", "reference": "nearly two hours", "prediction": "not too long"}
+{"input": "Heard: How long are you staying at your daughter's?\nTyped: until t e o m", "reference": "until the end of may", "prediction": "until the end of month"}
+{"input": "Heard: um how many sugars do you want in your coffee\nTyped: t p", "reference": "two please", "prediction": "two please"}
+{"input": "Heard: how many slices of toast would you like\nTyped: t w b", "reference": "two with butter", "prediction": "two with butter"}
+{"input": "Heard: how much is the soup of the day\nTyped: s e", "reference": "six euros", "prediction": "soup expense"}
+{"input": "Heard: um how many sugars do you want in your coffee\nTyped: t s p", "reference": "two sugars please", "prediction": "two sugars please"}
+{"input": "Heard: so how much bread would you like\nTyped: j one s p", "reference": "just one slice please", "prediction": "just one small piece"}
+{"input": "Heard: How long does the train to the station take?\nTyped: h a h", "reference": "half an hour", "prediction": "half an hour"}
+{"input": "Heard: How long has your grandson been learning the violin?\nTyped: s m", "reference": "six months", "prediction": "six months"}
+{"input": "Heard: How long will you watch the children this afternoon?\nTyped: t o t h", "reference": "two or three hours", "prediction": "two or three hours"}
+{"input": "Heard: How soon will the news be on?\nTyped: i t m", "reference": "in ten minutes", "prediction": "i think morning"}
+{"input": "Heard: When are you going to practise the guitar?\nTyped: a l", "reference": "after lunch", "prediction": "a lot"}
+{"input": "Heard: When shall we put the album on?\nTyped: r n", "reference": "right now", "prediction": "right now"}
+{"input": "Heard: so what did the plumber charge you\nTyped: f f e i t e", "reference": "fifty five euros in the end", "prediction": "for four hours i think everything"}
+{"input": "Heard: um where did you put my school bag\nTyped: b t stairs i t k", "reference": "by the stairs in the kitchen", "prediction": "by the stairs in the kitchen"}
+{"input": "Heard: where did your granddaughter leave her bike\nTyped: b t garage i t yard", "reference": "behind the garage in the yard", "prediction": "by the garage in the yard"}
+{"input": "Heard: Where did you put the projector remote?\nTyped: i t d o m d", "reference": "in the drawer of my desk", "prediction": "i think it's on my desk"}
+{"input": "Heard: How much is that new phone you wanted?\nTyped: n m t a h e", "reference": "not more than a hundred euros", "prediction": "no my previous one had extra"}
+{"input": "Heard: Where did you put my glasses? I need them right now.\nTyped: i t drawer b t b", "reference": "in the drawer by the bed", "prediction": "i think drawer by the bed"}
+{"input": "Heard: Where are the spare batteries? This remote is dying.\nTyped: t s i t k c", "reference": "top shelf in the kitchen cupboard", "prediction": "the spares are in the kitchen cabinet"}
+{"input": "Heard: Where is your inhaler? You look like you need it now.\nTyped: i m j p", "reference": "inside my jacket pocket", "prediction": "i miss my jetifier"}
+{"input": "Heard: Where are the keys? We have to leave right now.\nTyped: h b t f d", "reference": "hanging by the front door", "prediction": "have been taking them off"}
+{"input": "Heard: um what time does your son need picking up from school\nTyped: q t f", "reference": "quarter to four", "prediction": "quite the finish"}
+{"input": "Heard: so when is your granddaughter's birthday party\nTyped: o s m", "reference": "on saturday morning", "prediction": "on saturday morning"}
+{"input": "Heard: what time do the kids usually go to bed\nTyped: h p s", "reference": "half past seven", "prediction": "around seven please\nsometime around seven please"}
+{"input": "Heard: um which day is your daughter coming to visit\nTyped: s a t", "reference": "sunday afternoon then", "prediction": "saturday at three"}
+{"input": "Heard: so how many layers are you wearing for the walk\nTyped: t l a a j", "reference": "two layers and a jacket", "prediction": "two layers and a jacket"}
+{"input": "Heard: um how many minutes does it take to wheel to the station\nTyped: f m o s", "reference": "five minutes or so", "prediction": "forty minutes or so"}
+{"input": "Heard: um what time would you like your evening tablet\nTyped: a e p", "reference": "at eight please", "prediction": "around eight please"}
+{"input": "Heard: which day is your check up with the consultant\nTyped: o f m", "reference": "on friday morning", "prediction": "on friday morning"}
+{"input": "Heard: Where are you meeting your friends?\nTyped: o a t c t", "reference": "outside at the corner table", "prediction": "on at the cafe tomorrow"}
+{"input": "Heard: What would you like on your sandwich?\nTyped: c a a l m p", "reference": "cheese and a little mayonnaise please", "prediction": "cheese and a little mustard please"}
+{"input": "Heard: How much did those shoes set you back?\nTyped: f e n", "reference": "forty euros ninety", "prediction": "forty euros no"}
+{"input": "Heard: How much is the train ticket to your mum's place?\nTyped: t p f t r", "reference": "twelve pounds for the return", "prediction": "the price for the route"}
+{"input": "Heard: How much do I owe you for this week?\nTyped: one h f p", "reference": "one hundred fifty pounds", "prediction": "one hundred fifty pounds"}
+{"input": "Heard: Did the nurse say what the home visit would cost?\nTyped: n i i f", "reference": "nothing it is free", "prediction": "no it is free"}
+{"input": "Heard: Who was at the door?\nTyped: t p", "reference": "the postman", "prediction": "the postman"}
+{"input": "Heard: How many episodes are left of that series?\nTyped: t m o t", "reference": "three more of them", "prediction": "the movie on tv"}
+{"input": "Heard: How much storage is left on your phone?\nTyped: a f g l", "reference": "a few gigabytes left", "prediction": "a few gigabytes left"}
+{"input": "Heard: um who is coming to dinner tonight\nTyped: m s a h s", "reference": "my sister and her son", "prediction": "my sister and her son"}
+{"input": "Heard: who was on the phone just now\nTyped: y b a m m", "reference": "your brother and my mum", "prediction": "yes but only my mother"}
+{"input": "Heard: so how long has this account been inactive\nTyped: n t y", "reference": "nearly two years", "prediction": "no two years"}
+{"input": "Heard: um how long will you need to fill in this form\nTyped: f m o s", "reference": "five minutes or so", "prediction": "for me it takes"}
+{"input": "Heard: when should we leave if the rain clears up\nTyped: r a l", "reference": "right after lunch", "prediction": "right away love"}
+{"input": "Heard: how soon do you need the taxi to the station\nTyped: i h a h o s", "reference": "in half an hour or so", "prediction": "i have an hour or so"}
+{"input": "Heard: How long do you need to stay in the bath?\nTyped: a q o a h", "reference": "a quarter of an hour", "prediction": "a quarter of an hour"}
+{"input": "Heard: How long should I leave the heating pad on your back?\nTyped: t m i e", "reference": "ten minutes is enough", "prediction": "twenty minutes is enough"}
+{"input": "Heard: um what do you want on your toast\nTyped: b a c jam", "reference": "butter and cherry jam", "prediction": "bread and cheese jam"}
+{"input": "Heard: do you want ice cream with that and which flavour\nTyped: o s o vanilla p", "reference": "one scoop of vanilla please", "prediction": "only some orange vanilla please"}
+{"input": "Heard: How far is the walk to the station?\nTyped: t m b t s", "reference": "ten minutes by the shortcut", "prediction": "take my bus to school"}
+{"input": "Heard: What time does the chemist open tomorrow?\nTyped: a e i t m", "reference": "at eight in the morning", "prediction": "around eleven i think maybe"}
+{"input": "Heard: um how long do you think you will stay on the phone tonight\nTyped: m h a h", "reference": "maybe half an hour", "prediction": "my head aches horribly"}
+{"input": "Heard: so how long will it take you to get here\nTyped: t minutes o s", "reference": "ten minutes or so", "prediction": "ten minutes or so"}
+{"input": "Heard: how long has grandma been on the line with you\nTyped: q a w honestly", "reference": "quite a while honestly", "prediction": "quite a while honestly"}
+{"input": "Heard: who is coming to fix the boiler tomorrow\nTyped: t p f t g service", "reference": "the plumber from the gas service", "prediction": "the plumber from the gas service"}
+{"input": "Heard: um how many messages should i read out to you\nTyped: j t l one p", "reference": "just the last one please", "prediction": "just the last one please"}
+{"input": "Heard: so how much volume do you want on the tv\nTyped: t i t h p", "reference": "turn it to half please", "prediction": "turn it to high please"}
+{"input": "Heard: um how often do you water the plants\nTyped: t a d", "reference": "twice a day", "prediction": "they are dry"}
+{"input": "Heard: so how often does mum call you\nTyped: e s d", "reference": "every single day", "prediction": "every sunday day"}
+{"input": "Heard: how often do you need your medicine\nTyped: o e four h", "reference": "once every four hours", "prediction": "every four hours"}
+{"input": "Heard: how often should we change the sheets love\nTyped: o a w i t s", "reference": "once a week in the summer", "prediction": "once a week is too soon"}
+{"input": "Heard: Do you want the big mug or the small one?\nTyped: t s o p", "reference": "the small one please", "prediction": "the small one please"}
+{"input": "Heard: What kind of sandwich should I make you?\nTyped: c a salad w m", "reference": "cheese and salad with mayo", "prediction": "cheese and salad with mustard"}
+{"input": "Heard: um so how much is the soup of the day\nTyped: s e f p", "reference": "six euros fifty please", "prediction": "soup every Friday please"}
+{"input": "Heard: um how much do i owe you for the coffee and the cake\nTyped: t e s", "reference": "twelve euros seventy", "prediction": "the espresso sounds"}
+{"input": "Heard: Who should I call on the phone?\nTyped: m s a h b", "reference": "my sister and her boyfriend", "prediction": "my sister or help button"}
+{"input": "Heard: Who do you want to video call on the computer?\nTyped: m b a t g", "reference": "my brother and the grandkids", "prediction": "my brother and the grandkids"}
+{"input": "Heard: When do you need the report by?\nTyped: b t end o t d", "reference": "by the end of the day", "prediction": "by the end of the day"}
+{"input": "Heard: um which jumper do you want me to pack for you\nTyped: t g w o p", "reference": "the grey woolly one please", "prediction": "the green with orange pockets"}
+{"input": "Heard: um how big a slice of cake do you want\nTyped: a v t s p", "reference": "a very thin slice please", "prediction": "a very tiny slice please"}
+{"input": "Heard: so how much rice should i put in\nTyped: o c f t people", "reference": "one cup for two people", "prediction": "one cup for the people"}
+{"input": "Heard: how big is the fish you caught\nTyped: a a f l", "reference": "about a foot long", "prediction": "about a foot long"}
+{"input": "Heard: um what size coffee do you want\nTyped: t l o p", "reference": "the large one please", "prediction": "the large one please"}
+{"input": "Heard: so what do you want on your sandwich\nTyped: c a tomato p", "reference": "cheese and tomato please", "prediction": "cheese and tomato please"}
+{"input": "Heard: Which of these designs should we show the client?\nTyped: t s o o t l", "reference": "the second one on the left", "prediction": "the second one on the left"}
+{"input": "Heard: What sort of report does the manager expect?\nTyped: a s s w t f", "reference": "a short summary with the figures", "prediction": "a sales summary with the figures"}
+{"input": "Heard: Who should I send the report to?\nTyped: o m a t p d", "reference": "our manager and the project director", "prediction": "our manager and the project director"}
+{"input": "Heard: Which mug do you want for your coffee?\nTyped: t r one w t h", "reference": "the red one with the heart", "prediction": "the red one with the handle"}
+{"input": "Heard: where should i put these coins\nTyped: i m c purse p", "reference": "in my coin purse please", "prediction": "in my coin purse please"}
+{"input": "Heard: um where do you need to sign\nTyped: a t b o t f", "reference": "at the bottom of the form", "prediction": "at the bottom of the form"}
+{"input": "Heard: what's the price for the big bag?\nTyped: f f e", "reference": "fifty five euros", "prediction": "five dollars extra"}
+{"input": "Heard: how much were you thinking of spending on the present?\nTyped: u t f e", "reference": "up to forty euros", "prediction": "under two hundred euros"}
+{"input": "Heard: How much louder should I turn the television?\nTyped: a l bit m", "reference": "a little bit more", "prediction": "a little bit more"}
+{"input": "Heard: um how much are we paying for the new software licence?\nTyped: f h a y", "reference": "five hundred a year", "prediction": "five hundred a year"}
+{"input": "Heard: when would you like breakfast tomorrow\nTyped: a h p seven p", "reference": "around half past seven please", "prediction": "around half past seven please"}
+{"input": "Heard: How many sugars do you want in your coffee?\nTyped: t s p", "reference": "two spoons please", "prediction": "two sugars please"}
+{"input": "Heard: How much is the soup of the day?\nTyped: s e f", "reference": "six euros fifty", "prediction": "soup every friday"}
+{"input": "Heard: What time shall I bring your soup?\nTyped: half p s p", "reference": "half past six please", "prediction": "half past six please"}
+{"input": "Heard: where shall we meet tomorrow\nTyped: o t e o t s", "reference": "outside the entrance of the station", "prediction": "on the edge of the street"}
+{"input": "Heard: How much is the fare to the airport?\nTyped: f e fifty p", "reference": "five euros fifty please", "prediction": "fees are fifty pesos"}
+{"input": "Heard: um which blanket do you want on you\nTyped: t t o", "reference": "the thick one", "prediction": "the thick one"}
+{"input": "Heard: do you need to pee or something else\nTyped: i n t p", "reference": "i need to poo", "prediction": "i need to pee"}
+{"input": "Heard: which side should i roll you onto\nTyped: t r o p", "reference": "the right one please", "prediction": "the right one please"}
+{"input": "Heard: um which jumper do you want to wear today\nTyped: t g o", "reference": "the grey one", "prediction": "the green one"}
+{"input": "Heard: um how much did you pay for that jacket\nTyped: f e", "reference": "forty euros", "prediction": "forty euros"}
+{"input": "Heard: so what did the train ticket cost you in the end\nTyped: t p", "reference": "twelve pounds", "prediction": "two pounds"}
+{"input": "Heard: how much are they asking for the flat\nTyped: s h a m", "reference": "six hundred a month", "prediction": "six hundred a month"}
+{"input": "Heard: How long have you been waiting for your order?\nTyped: q o a h s f", "reference": "quarter of an hour so far", "prediction": "quite old an hour seems fair"}
+{"input": "Heard: so how much milk should i add\nTyped: j a splash p", "reference": "just a splash please", "prediction": "just a splash please"}
+{"input": "Heard: how many slices of bread would you like\nTyped: t s w b", "reference": "two slices with butter", "prediction": "two slices with butter"}
+{"input": "Heard: how much is the soup today\nTyped: s e f", "reference": "seven euros fifty", "prediction": "soup is expensive here"}
+{"input": "Heard: um how often do you back up the files\nTyped: n e s d", "reference": "nearly every single day", "prediction": "not every single day"}
+{"input": "Heard: How much are these batteries?\nTyped: f euros n e", "reference": "four euros ninety each", "prediction": "five euros not expensive"}
+{"input": "Heard: What's your budget for the shampoo?\nTyped: n m t s e", "reference": "not more than six euros", "prediction": "not much ten dollars maybe"}
+{"input": "Heard: um which charger do you need for your phone?\nTyped: t s b o", "reference": "the small black one", "prediction": "the small battery one"}
+{"input": "Heard: so what kind of remote are we looking for?\nTyped: t o w b b", "reference": "the one with big buttons", "prediction": "the one with the batteries"}
+{"input": "Heard: which computer do you want to use today?\nTyped: m l p", "reference": "my laptop please", "prediction": "my laptop please"}
+{"input": "Heard: um what kind of voice does your speaking device have?\nTyped: a w w a i a", "reference": "a woman with an irish accent", "prediction": "a woman's voice and it's automatic"}
+{"input": "Heard: um how old is your grandson now\nTyped: h i s m", "reference": "he is seven months", "prediction": "he is six months"}
+{"input": "Heard: how big is your granddaughter these days\nTyped: taller t m n", "reference": "taller than me now", "prediction": "taller than my nephew"}
+{"input": "Heard: um what size does your little boy take in shoes\nTyped: s e n", "reference": "size eight now", "prediction": "size eleven now"}
+{"input": "Heard: How long are you willing to wait for a table by the window?\nTyped: n l t f m p", "reference": "no longer than five minutes please", "prediction": "no let's table for my preference"}
+{"input": "Heard: um which cereal do you want this morning\nTyped: t one w t currants p", "reference": "the one with the currants please", "prediction": "the one with the currants please"}
+{"input": "Heard: what kind of sandwich should i make you\nTyped: h a c o t p", "reference": "ham and cheese on toast please", "prediction": "have a cheese one with pickle"}
+{"input": "Heard: so which jumper are you wearing today\nTyped: t g o o t door", "reference": "the green one over the door", "prediction": "the green one on the door"}
+{"input": "Heard: hi mum um what time should i call you back\nTyped: a h p s", "reference": "around half past six", "prediction": "around half past six"}
+{"input": "Heard: hey gran what time do you want me to ring tomorrow\nTyped: i t m p", "reference": "in the morning please", "prediction": "i think morning please"}
+{"input": "Heard: How long have you been living in this building?\nTyped: n f y", "reference": "nearly five years", "prediction": "no for years"}
+{"input": "Heard: How long does the bus take to the station?\nTyped: u t m o s", "reference": "usually ten minutes or so", "prediction": "usually ten minutes or so"}
+{"input": "Heard: um what time is your appointment tomorrow\nTyped: q t t", "reference": "quarter to ten", "prediction": "quarter to ten"}
+{"input": "Heard: when are you seeing the physio again\nTyped: o friday m a n", "reference": "on friday morning at nine", "prediction": "on friday my appointment starts"}
+{"input": "Heard: um how much bread should i get from the baker\nTyped: h a l", "reference": "half a loaf", "prediction": "half a loaf"}
+{"input": "Heard: so who will be looking after you at home\nTyped: m d a n", "reference": "my daughter and niece", "prediction": "my daughter and nurse"}
+{"input": "Heard: What's wrong? You look uncomfortable.\nTyped: m s i s t", "reference": "my shoulder is stiff today", "prediction": "my side is still tingling"}
+{"input": "Heard: Who is coming to visit tomorrow?\nTyped: m b a h g", "reference": "my brother and his girlfriend", "prediction": "my brother and her grandchild"}
+{"input": "Heard: Who was on the phone just now?\nTyped: t nurse f t m", "reference": "the nurse from the morning", "prediction": "the nurse from the hospital"}
+{"input": "Heard: How many tablets do you need from the chemist?\nTyped: t t p", "reference": "two tablets please", "prediction": "two tablets please"}
+{"input": "Heard: How much sugar should I put in your coffee?\nTyped: o s p", "reference": "one spoon please", "prediction": "one spoon please"}
+{"input": "Heard: so what kind of bread do you want with your soup\nTyped: w b p", "reference": "wholegrain bread please", "prediction": "whole bread please"}
+{"input": "Heard: Where did you put the crayons, sweetheart?\nTyped: i t b d", "reference": "in the bottom drawer", "prediction": "i think box drawer"}
+{"input": "Heard: Where should we sit at the show?\nTyped: n t g", "reference": "next to grandpa", "prediction": "near the grandstand"}
+{"input": "Heard: Where is your water bottle, honey?\nTyped: i m b i t k", "reference": "in my bag in the kitchen", "prediction": "i miss but it's too high"}
+{"input": "Heard: Where do you want the sticker?\nTyped: o t f o m n", "reference": "on the front of my notebook", "prediction": "on the front of my notebook"}
+{"input": "Heard: How far can you walk without stopping?\nTyped: a half a m o s", "reference": "about half a mile or so", "prediction": "about half a mile or so"}
+{"input": "Heard: How old is your son now?\nTyped: h i n", "reference": "he is nine", "prediction": "he is nine"}
+{"input": "Heard: What size bandage do you need for that cut?\nTyped: t m size o p", "reference": "the medium size one please", "prediction": "the medium size one please"}
+{"input": "Heard: What time should I call you back?\nTyped: a s", "reference": "after supper", "prediction": "after supper"}
+{"input": "Heard: Which day are you coming to visit us?\nTyped: s a", "reference": "saturday afternoon", "prediction": "saturday afternoon"}
+{"input": "Heard: um how often do you cook dinner yourself\nTyped: m e n d t w", "reference": "maybe every night during the week", "prediction": "maybe every night during the week"}
+{"input": "Heard: so how often do you eat out these days\nTyped: o o t a m", "reference": "once or twice a month", "prediction": "once or twice a month"}
+{"input": "Heard: so which day would you like your hair washed\nTyped: f m p", "reference": "friday morning please", "prediction": "friday maybe please"}
+{"input": "Heard: what time should i come back with your lunch\nTyped: a q t t", "reference": "a quarter to two", "prediction": "a quarter to ten"}
+{"input": "Heard: What time do you need to be at the station?\nTyped: b q t seven p", "reference": "by quarter to seven please", "prediction": "be quick the seven pm"}
+{"input": "Heard: How long will the meeting run?\nTyped: p h a h", "reference": "probably half an hour", "prediction": "please have an hour"}
+{"input": "Heard: um so where would you like to sit while we wait?\nTyped: n t w p", "reference": "near the window please", "prediction": "near the window please"}
+{"input": "Heard: so where do you want me to leave your flowers?\nTyped: b m b p", "reference": "by my bed please", "prediction": "by my bedroom please"}
+{"input": "Heard: When would you like your bath?\nTyped: a d tonight m", "reference": "after dinner tonight maybe", "prediction": "after dinner tonight maybe"}
+{"input": "Heard: How soon do you want your medication?\nTyped: r n p", "reference": "right now please", "prediction": "right now please"}
+{"input": "Heard: um how long do you think the appointment will take\nTyped: p h a h", "reference": "probably half an hour", "prediction": "please half an hour"}
+{"input": "Heard: so how long are you staying at your sister's\nTyped: u t e o t w", "reference": "until the end of the week", "prediction": "until the end of the weekend"}
+{"input": "Heard: how long does the train to the station take\nTyped: t m o s", "reference": "ten minutes or so", "prediction": "ten minutes or so"}
+{"input": "Heard: um how long has the doctor said you need to rest\nTyped: a few d a l", "reference": "a few days at least", "prediction": "a few days a lot"}
+{"input": "Heard: How much did you pay for that jumper?\nTyped: f p", "reference": "fifteen pounds", "prediction": "five pounds"}
