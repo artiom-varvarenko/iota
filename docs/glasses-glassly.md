@@ -181,6 +181,47 @@ message is one D-Bus call per arm. The 0.25 s lag of the second arm therefore li
 the radio's connection events, or the glasses themselves); a timed test that writes the right arm first
 would tell which.
 
+### Measured 29 Nov, 07:55 to 08:10 (same pair, revision 56, lying in the open case)
+
+Bench, `--bench 10 --modes outline,boxes`, INFO said **panel on** on both arms:
+
+| Mode | New screen, median / slowest | Focus move, median / slowest |
+|---|---|---|
+| outline (default) | 548 / 633 ms | 300 / 439 ms |
+| boxes | 520 / 600 ms | 400 / 560 ms |
+
+So this morning both are about twice last night's panel-off run (202 / 243 and 149 / 152 ms). The hub's
+own `glasses_ms` in a scripted conversation (`demo_drive.py --timing 3`, a hub with the real models, the
+real glasses, a silent play command; the panel reported **off** during this run): 22 values, median 458 ms,
+slowest 838 ms (this morning's file: 527 / 941 ms).
+
+A scratch probe sent the same message to one arm alone, to both at once, and to both with the right arm
+written first (10 each, medians, ms until the arm acknowledged):
+
+| Message | L alone | R alone | both: L / R | both, R written first: R / L |
+|---|---|---|---|---|
+| tiny flush (11 bytes) | 93 | 49 | 42 / 50 | 49 / 35 |
+| focus move, outline path (122 bytes) | 166 | 345 | 144 / 329 | 369 / 146 |
+| full scene (167 bytes) | 210 | 470 | 213 / 450 | 450 / 214 |
+
+The two arms **are** served in parallel: with both written at once each arm takes what it takes alone, and
+writing the right arm first changes nothing. The "second arm finishes later" of last night is one arm being
+slower to draw, not the laptop. Which arm is slow is not fixed: in a second probe a few minutes later (the
+panel had gone off) the left arm took 370 ms for the full scene without its flush and the right 157 ms.
+Each D-Bus write returned within 1 ms.
+
+Writing through the socket BlueZ hands out with AcquireWrite instead of a D-Bus `WriteValue` (same probe,
+run right after): full scene both arms 390 / 410 ms (median / slowest) against 450 / 530 ms, focus move
+269 / 292 against 329 / 369 ms, tiny flush unchanged (53 against 53 ms). One run of ten each, after the
+D-Bus run, with the arm-to-arm swing above being larger than this difference: not enough to change the
+driver on.
+
+Re-measured 08:11 to 08:13 (same pair, lying in the open case and charging), `--bench 10`: with INFO
+**panel off**, outline 503 / 601 ms for a new screen and 320 / 400 ms for a focus move, boxes 479 / 520 and
+380 / 441 ms; right after, with `--force-panel` (panel on), outline 300 / 536 and 180 / 391 ms. So the panel
+being on does not explain the slower morning runs: the same mode swings by more than that from one run to
+the next.
+
 ## Pairing
 
 The firmware asks the host for security level 2 about five seconds after a connection and hangs up when
