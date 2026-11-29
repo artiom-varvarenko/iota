@@ -105,3 +105,17 @@ def test_the_keypress_split_and_the_suggestion_counts_recount_from_the_saved_row
     shown = [len(r["suggestions"]) for r in app["rows"]]
     assert [shown.count(k) for k in (1, 2, 3)] == [96, 39, 63]
     assert sum(r["seconds"] > 1.5 for r in app["rows"]) == 66
+
+
+def test_the_hub_timings_can_be_recounted_from_their_values() -> None:
+    import statistics
+
+    data = json.loads((ROOT / collect_results.HUB_TIMING).read_text(encoding="utf-8"))
+    hub = {e["id"]: e for e in RESULTS["results"] if e["id"].startswith("hub.")}
+    assert len(hub) == 2 * len(collect_results.HUB_KEYS)
+    for part, key, _wording in collect_results.HUB_KEYS:
+        values = data[part]["timing"][key]["values_ms"]
+        name = key.removesuffix("_ms")
+        assert hub[f"hub.{name}.median"]["value"] == statistics.median(values), key
+        assert hub[f"hub.{name}.slowest"]["value"] == max(values), key
+        assert hub[f"hub.{name}.median"]["count"] == f"{len(values)} values", key

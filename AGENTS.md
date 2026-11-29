@@ -99,11 +99,12 @@ Details: [docs/architecture.md](docs/architecture.md).
 | Key presses saved (simulated user) | [`eval/results/keypress_sim_4b-q6k-lora-vulkan_final.md`](eval/results/keypress_sim_4b-q6k-lora-vulkan_final.md) |
 | Answer buttons on the laptop | [`eval/results/buttons_qr-0.8b-tuned-vulkan.md`](eval/results/buttons_qr-0.8b-tuned-vulkan.md), [`buttons_rules.md`](eval/results/buttons_rules.md), [`buttons_qwen3.5-4b.md`](eval/results/buttons_qwen3.5-4b.md) |
 | Model request times | [`eval/results/speed_bench_4b-q6k-lora-vulkan.json`](eval/results/speed_bench_4b-q6k-lora-vulkan.json) |
+| End-to-end timings through the running hub | [`eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md`](eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md) |
 | Train/test overlap | [`eval/results/leakage_initials-expand.json`](eval/results/leakage_initials-expand.json), [`leakage_quick-replies.json`](eval/results/leakage_quick-replies.json) |
 | Earlier runs (2B on the CPU, other sampling settings) | the other files in [`eval/results/`](eval/results/), described in [`eval/README.md`](eval/README.md) |
 
-Numbers that are not in a file (the hub's end-to-end timings from `tools/demo_drive.py --timing`, the
-glasses' drawing times) are marked as such in the README and in docs/EVALUATION.md.
+Numbers that are not in a file (the glasses' drawing times from `tools/glasses_cfw_check.py --bench`) are
+marked as such in the README and in docs/EVALUATION.md.
 
 ## Conventions
 

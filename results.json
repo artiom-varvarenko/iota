@@ -643,6 +643,126 @@
       "wording": "Answer-button test rows whose Heard line also occurs in training",
       "source": "eval/results/leakage_quick-replies.json",
       "field": "test_inputs_in_train"
+    },
+    {
+      "id": "hub.suggest.median",
+      "criterion": "usefulness",
+      "value": 609.0,
+      "unit": "milliseconds",
+      "wording": "Last key press until three suggestions (includes the 80 ms typing pause), scripted conversation through the running hub, 10 runs, median",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.suggest_ms.median_ms",
+      "count": "30 values"
+    },
+    {
+      "id": "hub.suggest.slowest",
+      "criterion": "usefulness",
+      "value": 1071,
+      "unit": "milliseconds",
+      "wording": "Last key press until three suggestions (includes the 80 ms typing pause), scripted conversation through the running hub, 10 runs, slowest",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.suggest_ms.slowest_ms",
+      "count": "30 values"
+    },
+    {
+      "id": "hub.alternatives.median",
+      "criterion": "usefulness",
+      "value": 668.0,
+      "unit": "milliseconds",
+      "wording": "Tap on a word until alternatives, scripted conversation, 10 runs, median",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.alternatives_ms.median_ms",
+      "count": "10 values"
+    },
+    {
+      "id": "hub.alternatives.slowest",
+      "criterion": "usefulness",
+      "value": 772,
+      "unit": "milliseconds",
+      "wording": "Tap on a word until alternatives, scripted conversation, 10 runs, slowest",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.alternatives_ms.slowest_ms",
+      "count": "10 values"
+    },
+    {
+      "id": "hub.buttons.median",
+      "criterion": "usefulness",
+      "value": 168.5,
+      "unit": "milliseconds",
+      "wording": "Heard line until answer buttons, scripted conversation, 10 runs, median",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.buttons_ms.median_ms",
+      "count": "20 values"
+    },
+    {
+      "id": "hub.buttons.slowest",
+      "criterion": "usefulness",
+      "value": 201,
+      "unit": "milliseconds",
+      "wording": "Heard line until answer buttons, scripted conversation, 10 runs, slowest",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.buttons_ms.slowest_ms",
+      "count": "20 values"
+    },
+    {
+      "id": "hub.speak.median",
+      "criterion": "usefulness",
+      "value": 1,
+      "unit": "milliseconds",
+      "wording": "Choice until playback start with the audio prepared (silent play command), scripted conversation, 10 runs, median",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.speak_ms.median_ms",
+      "count": "11 values"
+    },
+    {
+      "id": "hub.speak.slowest",
+      "criterion": "usefulness",
+      "value": 2,
+      "unit": "milliseconds",
+      "wording": "Choice until playback start with the audio prepared (silent play command), scripted conversation, 10 runs, slowest",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.speak_ms.slowest_ms",
+      "count": "11 values"
+    },
+    {
+      "id": "hub.glasses.median",
+      "criterion": "usefulness",
+      "value": 527,
+      "unit": "milliseconds",
+      "wording": "Scene handed to the glasses driver until both arms acknowledged (G1, Glassly firmware, back-to-back steps), scripted conversation, 10 runs, median",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.glasses_ms.median_ms",
+      "count": "71 values"
+    },
+    {
+      "id": "hub.glasses.slowest",
+      "criterion": "usefulness",
+      "value": 941,
+      "unit": "milliseconds",
+      "wording": "Scene handed to the glasses driver until both arms acknowledged (G1, Glassly firmware, back-to-back steps), scripted conversation, 10 runs, slowest",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "conversation.timing.glasses_ms.slowest_ms",
+      "count": "71 values"
+    },
+    {
+      "id": "hub.heard.median",
+      "criterion": "usefulness",
+      "value": 830.0,
+      "unit": "milliseconds",
+      "wording": "End of speech until answer buttons, listener fed a file of synthetic questions at real-time speed (0.5 s silence wait), median",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "listening.timing.heard_ms.median_ms",
+      "count": "16 values"
+    },
+    {
+      "id": "hub.heard.slowest",
+      "criterion": "usefulness",
+      "value": 892,
+      "unit": "milliseconds",
+      "wording": "End of speech until answer buttons, listener fed a file of synthetic questions at real-time speed (0.5 s silence wait), slowest",
+      "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
+      "field": "listening.timing.heard_ms.slowest_ms",
+      "count": "16 values"
     }
   ]
 }
