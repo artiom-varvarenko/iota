@@ -1,0 +1,35 @@
+{
+ "what": "Worked examples for the few-shot untouched baseline (eval/sentence_baselines.py --few-shot), taken from the training file, never from the test set.",
+ "source": {
+  "file": "the round-1 training upload of initials-expand (not in this repo)",
+  "rows": 19907,
+  "sha256": "c24fd7dda694b136b913e2de93f68fda1668c55b2dffe86049d961ff69448563"
+ },
+ "rule": "For each category, the first training row in file order whose answer's first word is not 'i', whose Heard line (other than (nothing)) is not the Heard line of any test row, and whose answer and input are each more than one word away from every test answer and input (eval/leakage_check.py within_one_word).",
+ "examples": [
+  {
+   "category": "a question was heard, letters only, 5 to 7 words",
+   "train_line": 13,
+   "user": "Heard: Which stop do you need to get off at?\nTyped: t n o a t t",
+   "answer": "the next one after the theater"
+  },
+  {
+   "category": "nothing heard (the user starts), letters only",
+   "train_line": 5,
+   "user": "Heard: (nothing)\nTyped: w t i i",
+   "answer": "what time is it"
+  },
+  {
+   "category": "a question was heard, one whole word typed",
+   "train_line": 16,
+   "user": "Heard: Where are you trying to go exactly?\nTyped: i l f t subway s",
+   "answer": "i'm looking for the subway station"
+  },
+  {
+   "category": "a question was heard, letters only, 3 or 4 words",
+   "train_line": 23,
+   "user": "Heard: What size bag do you want?\nTyped: t l o p",
+   "answer": "the large one please"
+  }
+ ]
+}

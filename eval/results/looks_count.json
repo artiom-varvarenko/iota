@@ -1,0 +1,49 @@
+{
+ "sources": [
+  "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json",
+  "eval/results/wordcomplete_baseline.json"
+ ],
+ "rule": {
+  "one_letter": "1 look after typing blind + 1 per correction (strict: 2 per correction)",
+  "word_completion": "at least 1 look per word (a lower bound)"
+ },
+ "overall": {
+  "rows": 198,
+  "one_letter_looks_per_sentence": 1.59,
+  "one_letter_looks_strict_per_sentence": 2.18,
+  "one_letter_looks_median": 1.0,
+  "one_letter_one_look_share": 0.616,
+  "word_completion_looks_per_sentence": 5.65,
+  "word_completion_looks_median": 6.0,
+  "one_letter_presses_per_sentence": 10.96,
+  "word_completion_presses_per_sentence": 11.13,
+  "rows_where_one_letter_needs_fewer_looks": 189,
+  "rows_where_one_letter_needs_more_looks": 2
+ },
+ "other spoke first": {
+  "rows": 137,
+  "one_letter_looks_per_sentence": 1.45,
+  "one_letter_looks_strict_per_sentence": 1.91,
+  "one_letter_looks_median": 1,
+  "one_letter_one_look_share": 0.679,
+  "word_completion_looks_per_sentence": 5.53,
+  "word_completion_looks_median": 6,
+  "one_letter_presses_per_sentence": 9.87,
+  "word_completion_presses_per_sentence": 10.81,
+  "rows_where_one_letter_needs_fewer_looks": 133,
+  "rows_where_one_letter_needs_more_looks": 1
+ },
+ "user starts": {
+  "rows": 61,
+  "one_letter_looks_per_sentence": 1.9,
+  "one_letter_looks_strict_per_sentence": 2.8,
+  "one_letter_looks_median": 2,
+  "one_letter_one_look_share": 0.475,
+  "word_completion_looks_per_sentence": 5.9,
+  "word_completion_looks_median": 6,
+  "one_letter_presses_per_sentence": 13.41,
+  "word_completion_presses_per_sentence": 11.85,
+  "rows_where_one_letter_needs_fewer_looks": 56,
+  "rows_where_one_letter_needs_more_looks": 1
+ }
+}

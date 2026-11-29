@@ -37,14 +37,26 @@ SPEED = "eval/results/speed_bench_4b-q6k-lora-vulkan.json"
 LEAK_SENT = "eval/results/leakage_initials-expand.json"
 LEAK_BTN = "eval/results/leakage_quick-replies.json"
 HUB_TIMING = "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json"
+# One server, the adapter switched off per request (eval/sentence_baselines.py, eval/buttons_score.py).
+BASE_NO_GRAMMAR = "eval/results/sentences_4b-untouched-vulkan_no-grammar.json"
+BASE_GRAMMAR = "eval/results/sentences_4b-untouched-vulkan_app-grammar.json"
+BASE_FEWSHOT = "eval/results/sentences_4b-untouched-vulkan_app-grammar_fewshot4.json"
+BASE_FEWSHOT2 = "eval/results/sentences_4b-untouched-vulkan_app-grammar_fewshot4-set2.json"
+TUNED_APP = "eval/results/sentences_4b-tuned-vulkan_app-grammar.json"
+TUNED_NOTHING = "eval/results/sentences_4b-tuned-vulkan_app-grammar_heard-nothing.json"
+BTN_UNTOUCHED = "eval/results/buttons_qr-0.8b-untouched-vulkan.json"
+PAIRS_TUNED = "eval/results/context_pairs_4b-tuned-vulkan.json"
+PAIRS_UNTOUCHED = "eval/results/context_pairs_4b-untouched-vulkan.json"
+LOOKS = "eval/results/looks_count.json"
 
 
 @dataclass(frozen=True)
 class Spec:
     id: str
-    criterion: str  # "lift", "usefulness" or "leakage"
+    criterion: str  # "lift", "usefulness", "creativity" or "leakage"
     wording: str
-    # "percent", "points" (percentage points), "seconds", "milliseconds", "presses", "characters", "rows"
+    # "percent", "points" (percentage points), "seconds", "milliseconds", "presses", "characters", "rows",
+    # "pairs", "sentences", "looks"
     unit: str
     source: str
     field: str  # where in the source the value comes from, for a human reader
@@ -93,6 +105,32 @@ def rows_without(file: str, key: str, group: str = "scores_without_near_answers"
     def read(data: Any) -> tuple[float, str]:
         node = data[group][file]
         return pct(node[f"{key}_without_near"], node["rows_without_near"])
+
+    return read
+
+
+def sentences(key: str = "exact", rows: str = "rows") -> Callable[[Any], tuple[float, str]]:
+    """Exact share from an eval/sentence_baselines.py result: all rows, or (key, rows) of a subset."""
+
+    def read(data: Any) -> tuple[float, str]:
+        return pct(data["summary"][key], data["summary"][rows])
+
+    return read
+
+
+def sentences_gap(key: str = "exact", rows: str = "rows") -> Callable[[Any, Any], tuple[float, None]]:
+    """Percentage points between two eval/sentence_baselines.py results (source minus also)."""
+
+    def read(a: Any, b: Any) -> tuple[float, None]:
+        sa, sb = a["summary"], b["summary"]
+        return round(100 * sa[key] / sa[rows] - 100 * sb[key] / sb[rows], 1), None
+
+    return read
+
+
+def pairs_count(key: str) -> Callable[[Any], tuple[int, str]]:
+    def read(data: Any) -> tuple[int, str]:
+        return data["summary"][key], f"{data['summary'][key]} of {data['summary']['pairs']}"
 
     return read
 
@@ -290,6 +328,191 @@ SPECS: list[Spec] = [
         SENT_EXPORT,
         "students[6c3bc265]: tuned binary - base binary",
         export_lift("6c3bc265-bcce-4a2b-8a2d-05ba49f9de49"),
+    ),
+    # Lift, sentences, on this laptop: three untouched baselines on the same server, adapter off per request.
+    Spec(
+        "sentences.laptop.qwen3.5-4b.untouched.no-grammar",
+        "lift",
+        "Sentences, untouched 4B on the laptop (same llama.cpp server, adapter switched off per request), "
+        "contract prompt, no grammar, greedy, exact",
+        "percent",
+        BASE_NO_GRAMMAR,
+        "summary.exact / summary.rows",
+        sentences(),
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.untouched.grammar",
+        "lift",
+        "Sentences, untouched 4B on the laptop with the app's grammar and system prompt (adapter off per "
+        "request), greedy, exact",
+        "percent",
+        BASE_GRAMMAR,
+        "summary.exact / summary.rows",
+        sentences(),
+        headline=True,
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.untouched.grammar.fewshot",
+        "lift",
+        "Sentences, untouched 4B with the app's grammar, thinking off and four worked examples from the "
+        "training file in the prompt (eval/fewshot_initials-expand.json), greedy, exact",
+        "percent",
+        BASE_FEWSHOT,
+        "summary.exact / summary.rows",
+        sentences(),
+        headline=True,
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.untouched.grammar.fewshot.set2",
+        "lift",
+        "Sentences, the same few-shot baseline with a second set of four training examples "
+        "(eval/fewshot_initials-expand_set2.json), exact",
+        "percent",
+        BASE_FEWSHOT2,
+        "summary.exact / summary.rows",
+        sentences(),
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.tuned.same-script",
+        "lift",
+        "Sentences, tuned 4B scored by the same script as the untouched baselines "
+        "(eval/sentence_baselines.py, app grammar, greedy), exact",
+        "percent",
+        TUNED_APP,
+        "summary.exact / summary.rows",
+        sentences(),
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.lift.over-grammar",
+        "lift",
+        "Sentences, tuned minus untouched 4B, both with the app's grammar on the laptop",
+        "points",
+        TUNED_APP,
+        "summary: tuned exact % - untouched exact %",
+        sentences_gap(),
+        also=BASE_GRAMMAR,
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.lift.over-fewshot",
+        "lift",
+        "Sentences, tuned minus the stronger untouched baseline (grammar and four worked examples)",
+        "points",
+        TUNED_APP,
+        "summary: tuned exact % - few-shot untouched exact %",
+        sentences_gap(),
+        also=BASE_FEWSHOT,
+    ),
+    # Creativity: what hearing the other person is worth (tuned 4B, heard line kept or replaced by (nothing)).
+    Spec(
+        "sentences.laptop.qwen3.5-4b.tuned.heard-rows",
+        "creativity",
+        "Sentences, tuned 4B, the 137 rows where the other person said something, with the heard line, exact",
+        "percent",
+        TUNED_APP,
+        "summary.exact_rows_with_heard / summary.rows_with_heard",
+        sentences("exact_rows_with_heard", "rows_with_heard"),
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.tuned.heard-rows.heard-removed",
+        "creativity",
+        "Sentences, tuned 4B, the same 137 rows with the heard line replaced by (nothing), exact",
+        "percent",
+        TUNED_NOTHING,
+        "summary.exact_rows_with_heard / summary.rows_with_heard",
+        sentences("exact_rows_with_heard", "rows_with_heard"),
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.tuned.heard-removed",
+        "creativity",
+        "Sentences, tuned 4B, all 198 rows with every heard line replaced by (nothing), exact",
+        "percent",
+        TUNED_NOTHING,
+        "summary.exact / summary.rows",
+        sentences(),
+    ),
+    Spec(
+        "sentences.laptop.qwen3.5-4b.tuned.hearing-worth",
+        "creativity",
+        "Sentences, tuned 4B, rows where something was heard: exact with the heard line minus exact "
+        "without it",
+        "points",
+        TUNED_APP,
+        "summary: exact % on heard rows - the same with (nothing)",
+        sentences_gap("exact_rows_with_heard", "rows_with_heard"),
+        also=TUNED_NOTHING,
+    ),
+    Spec(
+        "pairs.tuned.both-right",
+        "creativity",
+        "Same letters after two different heard lines (30 pairs written by an AI agent for this check): "
+        "tuned 4B exact on both sides",
+        "pairs",
+        PAIRS_TUNED,
+        "summary['both right']",
+        pairs_count("both right"),
+    ),
+    Spec(
+        "pairs.tuned.one-right",
+        "creativity",
+        "Same letters, two heard lines: tuned 4B exact on one side only",
+        "pairs",
+        PAIRS_TUNED,
+        "summary['one right']",
+        pairs_count("one right"),
+    ),
+    Spec(
+        "pairs.tuned.neither",
+        "creativity",
+        "Same letters, two heard lines: tuned 4B exact on neither side",
+        "pairs",
+        PAIRS_TUNED,
+        "summary.neither",
+        pairs_count("neither"),
+    ),
+    Spec(
+        "pairs.tuned.sentences-right",
+        "creativity",
+        "Same letters, two heard lines: wanted sentences the tuned 4B wrote exactly (of 60)",
+        "sentences",
+        PAIRS_TUNED,
+        "summary.sentences_right",
+        field("summary", "sentences_right"),
+    ),
+    Spec(
+        "pairs.untouched.both-right",
+        "creativity",
+        "Same letters, two heard lines: untouched 4B (app grammar) exact on both sides",
+        "pairs",
+        PAIRS_UNTOUCHED,
+        "summary['both right']",
+        pairs_count("both right"),
+    ),
+    Spec(
+        "pairs.untouched.sentences-right",
+        "creativity",
+        "Same letters, two heard lines: wanted sentences the untouched 4B wrote exactly (of 60)",
+        "sentences",
+        PAIRS_UNTOUCHED,
+        "summary.sentences_right",
+        field("summary", "sentences_right"),
+    ),
+    Spec(
+        "leakage.pairs.wanted_in_train",
+        "leakage",
+        "Wanted sentences of the 30 pairs that occur as a training answer",
+        "sentences",
+        PAIRS_TUNED,
+        "leakage.in_train_answers_exactly",
+        field("leakage", "in_train_answers_exactly"),
+    ),
+    Spec(
+        "leakage.pairs.wanted_near_train",
+        "leakage",
+        "Wanted sentences of the 30 pairs within one word of a training answer (short sentences often are)",
+        "sentences",
+        PAIRS_TUNED,
+        "leakage.within_one_word_of_a_train_answer",
+        field("leakage", "within_one_word_of_a_train_answer"),
     ),
     # Lift, sentences, on this laptop.
     Spec(
@@ -534,6 +757,25 @@ SPECS: list[Spec] = [
     ),
     # Lift, answer buttons, on this laptop.
     Spec(
+        "buttons.laptop.qwen3.5-0.8b.untouched",
+        "lift",
+        "Answer buttons, untouched 0.8B on the laptop (same llama.cpp server, adapter switched off per "
+        "request), JSON mode, model alone, exact",
+        "percent",
+        BTN_UNTOUCHED,
+        "tables[quick-replies (adapter scale 0)].exact",
+        table("quick-replies (adapter scale 0"),
+    ),
+    Spec(
+        "buttons.laptop.qwen3.5-0.8b.untouched.with-rules",
+        "lift",
+        "Answer buttons, untouched 0.8B with the built-in rules for its unusable answers, exact",
+        "percent",
+        BTN_UNTOUCHED,
+        "tables[quick-replies, rules where unusable].exact",
+        table("quick-replies, rules"),
+    ),
+    Spec(
         "buttons.laptop.qwen3.5-0.8b.tuned",
         "lift",
         "Answer buttons, tuned 0.8B on the laptop GPU (llama.cpp, JSON mode), model alone, exact",
@@ -654,6 +896,36 @@ SPECS: list[Spec] = [
         KEYS,
         "summary.heard.other spoke first.saved",
         summary("heard", "other spoke first", "saved", 100),
+    ),
+    # Usefulness: looks at the suggestions per sentence (eval/looks_count.py, from the saved simulation rows).
+    Spec(
+        "looks.one-letter",
+        "usefulness",
+        "Looks at the suggestions per sentence with One Letter: one after typing blind, plus one per "
+        "correction (simulated careful user)",
+        "looks",
+        LOOKS,
+        "overall.one_letter_looks_per_sentence",
+        field("overall", "one_letter_looks_per_sentence"),
+    ),
+    Spec(
+        "looks.one-letter.strict",
+        "usefulness",
+        "Looks per sentence with One Letter, counting two per correction (alternatives, then the re-formed "
+        "sentences)",
+        "looks",
+        LOOKS,
+        "overall.one_letter_looks_strict_per_sentence",
+        field("overall", "one_letter_looks_strict_per_sentence"),
+    ),
+    Spec(
+        "looks.word-completion",
+        "usefulness",
+        "Looks per sentence with word completion: at least one per word (a lower bound)",
+        "looks",
+        LOOKS,
+        "overall.word_completion_looks_per_sentence",
+        field("overall", "word_completion_looks_per_sentence"),
     ),
     # A second baseline for the key presses: a word-completion keyboard with three suggestions, no model.
     Spec(

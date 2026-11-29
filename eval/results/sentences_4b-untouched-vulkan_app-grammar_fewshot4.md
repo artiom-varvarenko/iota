@@ -1,0 +1,9 @@
+# Sentences, 4b-untouched-vulkan_app-grammar_fewshot4
+
+| rows | exact | exact % | rows with a heard line | exact there | exact % there | median s |
+|---|---|---|---|---|---|---|
+| 198 | 34 | 17.2 | 137 | 30 | 21.9 | 0.549 |
+
+Setup: server: llama.cpp llama-server (Vulkan), Qwen3.5-4B Q6_K with the tuned adapter loaded; lora_scale: 0.0; adapter: off for every request; grammar: oneletter.llm.build_grammar (the app's); system_prompt: models/initials-expand/job_description.json task_description; decoding: temperature 0, thinking off, max_tokens 40, one request at a time; few_shot: eval/fewshot_initials-expand.json; few_shot_examples: 4; heard: as in the test row; test: models/initials-expand/test.jsonl
+
+Command: python eval/sentence_baselines.py --lora-scale 0 --few-shot eval/fewshot_initials-expand.json --label 4b-untouched-vulkan_app-grammar_fewshot4

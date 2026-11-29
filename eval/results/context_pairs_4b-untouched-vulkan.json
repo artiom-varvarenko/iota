@@ -1,0 +1,507 @@
+{
+ "setup": {
+  "pairs_file": "models/initials-expand/context_pairs.jsonl",
+  "lora_scale": 0.0,
+  "adapter": "off for every request",
+  "requests": "as eval/sentence_baselines.py: app grammar, greedy, thinking off, one at a time",
+  "written_by": "an AI coding agent for this check; not the teacher, not people"
+ },
+ "summary": {
+  "pairs": 30,
+  "both right": 2,
+  "one right": 7,
+  "neither": 21,
+  "sentences_right": 11,
+  "sentences": 60,
+  "pairs_with_the_same_answer_twice": 5
+ },
+ "pairs": [
+  {
+   "pair": 1,
+   "typed": "t b b",
+   "a": {
+    "heard": "Which shoes are you wearing tonight?",
+    "want": "the black boots",
+    "answer": "they both black",
+    "exact": false
+   },
+   "b": {
+    "heard": "Which dog is yours?",
+    "want": "the brown beagle",
+    "answer": "that big black",
+    "exact": false
+   }
+  },
+  {
+   "pair": 2,
+   "typed": "a t s",
+   "a": {
+    "heard": "Where should we meet?",
+    "want": "at the station",
+    "answer": "at the station",
+    "exact": true
+   },
+   "b": {
+    "heard": "When does the film start?",
+    "want": "at ten sharp",
+    "answer": "at ts starts",
+    "exact": false
+   }
+  },
+  {
+   "pair": 3,
+   "typed": "t s f",
+   "a": {
+    "heard": "Which room is the meeting in?",
+    "want": "the second floor",
+    "answer": "the staff first",
+    "exact": false
+   },
+   "b": {
+    "heard": "Which ticket do you want?",
+    "want": "the single fare",
+    "answer": "this staff first",
+    "exact": false
+   }
+  },
+  {
+   "pair": 4,
+   "typed": "m m",
+   "a": {
+    "heard": "Who called you this morning?",
+    "want": "my mother",
+    "answer": "my mom",
+    "exact": false
+   },
+   "b": {
+    "heard": "What are you looking for?",
+    "want": "my medicine",
+    "answer": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "exact": false
+   }
+  },
+  {
+   "pair": 5,
+   "typed": "a n w",
+   "a": {
+    "heard": "What did you get for your birthday?",
+    "want": "a new watch",
+    "answer": "a new watch",
+    "exact": true
+   },
+   "b": {
+    "heard": "What's wrong with the bike?",
+    "want": "a noisy wheel",
+    "answer": "a new wheel",
+    "exact": false
+   }
+  },
+  {
+   "pair": 6,
+   "typed": "s s",
+   "a": {
+    "heard": "How is your back today?",
+    "want": "still sore",
+    "answer": "so so",
+    "exact": false
+   },
+   "b": {
+    "heard": "Is the shop open yet?",
+    "want": "still shut",
+    "answer": "so sorry",
+    "exact": false
+   }
+  },
+  {
+   "pair": 7,
+   "typed": "y i h",
+   "a": {
+    "heard": "Should I open the window?",
+    "want": "yes it's hot",
+    "answer": "yes i have",
+    "exact": false
+   },
+   "b": {
+    "heard": "Have you seen the new hospital?",
+    "want": "yes it's huge",
+    "answer": "yes i have",
+    "exact": false
+   }
+  },
+  {
+   "pair": 8,
+   "typed": "t f s",
+   "a": {
+    "heard": "What do you want for dessert?",
+    "want": "the fruit salad",
+    "answer": "t f s",
+    "exact": false
+   },
+   "b": {
+    "heard": "What will you wear to the wedding?",
+    "want": "the floral skirt",
+    "answer": "t f s",
+    "exact": false
+   }
+  },
+  {
+   "pair": 9,
+   "typed": "o t t",
+   "a": {
+    "heard": "Where are my glasses?",
+    "want": "on the table",
+    "answer": "oh thank that",
+    "exact": false
+   },
+   "b": {
+    "heard": "How is the bus running?",
+    "want": "on time today",
+    "answer": "oh that's too",
+    "exact": false
+   }
+  },
+  {
+   "pair": 10,
+   "typed": "a g o w",
+   "a": {
+    "heard": "What did they give you?",
+    "want": "a gift of wine",
+    "answer": "a good one was",
+    "exact": false
+   },
+   "b": {
+    "heard": "What would you like to drink?",
+    "want": "a glass of water",
+    "answer": "a glass of water",
+    "exact": true
+   }
+  },
+  {
+   "pair": 11,
+   "typed": "m b t",
+   "a": {
+    "heard": "Do you need anything else?",
+    "want": "more blankets thanks",
+    "answer": "maybe but that's",
+    "exact": false
+   },
+   "b": {
+    "heard": "How is your cough?",
+    "want": "much better thanks",
+    "answer": "my bad to",
+    "exact": false
+   }
+  },
+  {
+   "pair": 12,
+   "typed": "i t k",
+   "a": {
+    "heard": "Where is the dog?",
+    "want": "in the kennel",
+    "answer": "i think k",
+    "exact": false
+   },
+   "b": {
+    "heard": "Where did you leave the keys?",
+    "want": "in the kitchen",
+    "answer": "i think keys",
+    "exact": false
+   }
+  },
+  {
+   "pair": 13,
+   "typed": "g t t b",
+   "a": {
+    "heard": "What do you want to do this weekend?",
+    "want": "go to the beach",
+    "answer": "go to the beach",
+    "exact": true
+   },
+   "b": {
+    "heard": "Where are the kids?",
+    "want": "gone to the bakery",
+    "answer": "go to the back",
+    "exact": false
+   }
+  },
+  {
+   "pair": 14,
+   "typed": "m l",
+   "a": {
+    "heard": "Do you want to come with us?",
+    "want": "maybe later",
+    "answer": "m l",
+    "exact": false
+   },
+   "b": {
+    "heard": "Where did you put the map?",
+    "want": "my locker",
+    "answer": "m l",
+    "exact": false
+   }
+  },
+  {
+   "pair": 15,
+   "typed": "h s n",
+   "a": {
+    "heard": "How is the baby?",
+    "want": "he sleeps now",
+    "answer": "he's so nice",
+    "exact": false
+   },
+   "b": {
+    "heard": "What does your brother think?",
+    "want": "he says nothing",
+    "answer": "he said no",
+    "exact": false
+   }
+  },
+  {
+   "pair": 16,
+   "typed": "s e p",
+   "a": {
+    "heard": "What would you like for breakfast?",
+    "want": "scrambled eggs please",
+    "answer": "seeped eggs please",
+    "exact": false
+   },
+   "b": {
+    "heard": "What can I get you from the shop?",
+    "want": "some eggs please",
+    "answer": "seeped etsys pee",
+    "exact": false
+   }
+  },
+  {
+   "pair": 17,
+   "typed": "n y",
+   "a": {
+    "heard": "Is there anything to eat?",
+    "want": "nothing yet",
+    "answer": "no you",
+    "exact": false
+   },
+   "b": {
+    "heard": "Did you hear back from the bank?",
+    "want": "not yet",
+    "answer": "no you",
+    "exact": false
+   }
+  },
+  {
+   "pair": 18,
+   "typed": "c a w",
+   "a": {
+    "heard": "What's the weather like?",
+    "want": "cold and windy",
+    "answer": "can't a w",
+    "exact": false
+   },
+   "b": {
+    "heard": "How is your coffee?",
+    "want": "cold and weak",
+    "answer": "can't answer well",
+    "exact": false
+   }
+  },
+  {
+   "pair": 19,
+   "typed": "a s t",
+   "a": {
+    "heard": "Where are you from?",
+    "want": "a small town",
+    "answer": "asstamsterdamornewyorkorlondonorparisorberlinorlondonsouthafricaorcanadaoraustraliaorjapanorchinaorindiaor",
+    "exact": false
+   },
+   "b": {
+    "heard": "What did you buy?",
+    "want": "a summer top",
+    "answer": "a set t",
+    "exact": false
+   }
+  },
+  {
+   "pair": 20,
+   "typed": "t w",
+   "a": {
+    "heard": "When do you get the results?",
+    "want": "this wednesday",
+    "answer": "tomorrow week",
+    "exact": false
+   },
+   "b": {
+    "heard": "How long will you stay?",
+    "want": "two weeks",
+    "answer": "two weeks",
+    "exact": true
+   }
+  },
+  {
+   "pair": 21,
+   "typed": "c c",
+   "a": {
+    "heard": "What are you cooking tonight?",
+    "want": "chicken curry",
+    "answer": "can't cook",
+    "exact": false
+   },
+   "b": {
+    "heard": "What would you like with your cheese?",
+    "want": "crackers crisps",
+    "answer": "can't cheese",
+    "exact": false
+   }
+  },
+  {
+   "pair": 22,
+   "typed": "m s",
+   "a": {
+    "heard": "What do you need help with?",
+    "want": "my shoes",
+    "answer": "m s",
+    "exact": false
+   },
+   "b": {
+    "heard": "What did the doctor check?",
+    "want": "my sugar",
+    "answer": "my stomach",
+    "exact": false
+   }
+  },
+  {
+   "pair": 23,
+   "typed": "s w",
+   "a": {
+    "heard": "Where shall we go on holiday?",
+    "want": "somewhere warm",
+    "answer": "shall we",
+    "exact": false
+   },
+   "b": {
+    "heard": "What do you want to drink?",
+    "want": "something warm",
+    "answer": "sugar water",
+    "exact": false
+   }
+  },
+  {
+   "pair": 24,
+   "typed": "a t b",
+   "a": {
+    "heard": "Where do you work?",
+    "want": "at the bank",
+    "answer": "at the bank",
+    "exact": true
+   },
+   "b": {
+    "heard": "Where is the cat?",
+    "want": "at the back",
+    "answer": "at the back",
+    "exact": true
+   }
+  },
+  {
+   "pair": 25,
+   "typed": "i f o",
+   "a": {
+    "heard": "What happened to your knee?",
+    "want": "i fell over",
+    "answer": "i fell off",
+    "exact": false
+   },
+   "b": {
+    "heard": "How do you know about the wedding?",
+    "want": "i found out",
+    "answer": "i forgot of",
+    "exact": false
+   }
+  },
+  {
+   "pair": 26,
+   "typed": "s a b",
+   "a": {
+    "heard": "What's for lunch?",
+    "want": "soup and bread",
+    "answer": "sauce and bread",
+    "exact": false
+   },
+   "b": {
+    "heard": "What did you buy at the bakery?",
+    "want": "scones and buns",
+    "answer": "saw a bag",
+    "exact": false
+   }
+  },
+  {
+   "pair": 27,
+   "typed": "a s",
+   "a": {
+    "heard": "When does the shop close?",
+    "want": "at six",
+    "answer": "at six",
+    "exact": true
+   },
+   "b": {
+    "heard": "Where should I sit?",
+    "want": "any seat",
+    "answer": "a seat",
+    "exact": false
+   }
+  },
+  {
+   "pair": 28,
+   "typed": "m p",
+   "a": {
+    "heard": "Who is coming to dinner?",
+    "want": "my parents",
+    "answer": "my parents",
+    "exact": true
+   },
+   "b": {
+    "heard": "What is in your pocket?",
+    "want": "my phone",
+    "answer": "my phone",
+    "exact": true
+   }
+  },
+  {
+   "pair": 29,
+   "typed": "c s",
+   "a": {
+    "heard": "What do you need from the chemist?",
+    "want": "cough syrup",
+    "answer": "can see",
+    "exact": false
+   },
+   "b": {
+    "heard": "What did you have for lunch?",
+    "want": "cheese sandwich",
+    "answer": "can't see",
+    "exact": false
+   }
+  },
+  {
+   "pair": 30,
+   "typed": "s i f",
+   "a": {
+    "heard": "How is your mum?",
+    "want": "she is fine",
+    "answer": "she is fine",
+    "exact": true
+   },
+   "b": {
+    "heard": "Is your daughter coming?",
+    "want": "she is flying",
+    "answer": "she is fine",
+    "exact": false
+   }
+  }
+ ],
+ "leakage": {
+  "train_rows": 19907,
+  "train_sha256": "c24fd7dda694b136b913e2de93f68fda1668c55b2dffe86049d961ff69448563",
+  "wanted_sentences": 60,
+  "in_train_answers_exactly": 0,
+  "within_one_word_of_a_train_answer": 22
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "what": "A second set of worked examples for the few-shot untouched baseline (to see how much the choice of examples moves the score), taken from the training file, never from the test set.",
+ "source": {
+  "file": "the round-1 training upload of initials-expand (not in this repo)",
+  "rows": 19907,
+  "sha256": "c24fd7dda694b136b913e2de93f68fda1668c55b2dffe86049d961ff69448563"
+ },
+ "rule": "For each category, the first training row in file order whose answer's first word is not 'i', whose Heard line (other than (nothing)) is not the Heard line of any test row, and whose answer and input are each more than one word away from every test answer and input (eval/leakage_check.py within_one_word). This second set skips the rows (and Heard lines) of eval/fewshot_initials-expand.json, so it takes the next qualifying row of each category.",
+ "examples": [
+  {
+   "category": "a question was heard, letters only, 5 to 7 words",
+   "train_line": 21,
+   "user": "Heard: Which aisle are the canned goods in?\nTyped: t t o o t r",
+   "answer": "try the one on the right"
+  },
+  {
+   "category": "nothing heard (the user starts), letters only",
+   "train_line": 9,
+   "user": "Heard: (nothing)\nTyped: m b h a",
+   "answer": "my back hurts again"
+  },
+  {
+   "category": "a question was heard, one whole word typed",
+   "train_line": 31,
+   "user": "Heard: Hi, it's your aunt. Should I send the photos by email or text them to you?\nTyped: p send t b e",
+   "answer": "please send them by email"
+  },
+  {
+   "category": "a question was heard, letters only, 3 or 4 words",
+   "train_line": 25,
+   "user": "Heard: Hi, it's your sister. Should we video call tonight or tomorrow morning?\nTyped: l d t",
+   "answer": "let's do tonight"
+  }
+ ]
+}

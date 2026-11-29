@@ -1,0 +1,1413 @@
+{
+ "setup": {
+  "server": "llama.cpp llama-server (Vulkan), Qwen3.5-4B Q6_K with the tuned adapter loaded",
+  "lora_scale": 0.0,
+  "adapter": "off for every request",
+  "grammar": "oneletter.llm.build_grammar (the app's)",
+  "system_prompt": "models/initials-expand/job_description.json task_description",
+  "decoding": "temperature 0, thinking off, max_tokens 40, one request at a time",
+  "few_shot": null,
+  "few_shot_examples": 0,
+  "heard": "as in the test row",
+  "test": "models/initials-expand/test.jsonl"
+ },
+ "summary": {
+  "rows": 198,
+  "exact": 24,
+  "exact_pct": 12.1,
+  "rows_with_heard": 137,
+  "exact_rows_with_heard": 20,
+  "exact_rows_with_heard_pct": 14.6,
+  "rows_nothing_heard": 61,
+  "exact_rows_nothing_heard": 4,
+  "median_seconds": 0.646
+ },
+ "rows": [
+  {
+   "user": "Heard: What kind of music do you like listening to?\nTyped: m f s a j",
+   "heard_in_test": "What kind of music do you like listening to?",
+   "reference": "mostly folk songs and jazz",
+   "answer": "my favorite song and jazz",
+   "exact": false
+  },
+  {
+   "user": "Heard: Did you see anything good on television this week?\nTyped: y a d a t",
+   "heard_in_test": "Did you see anything good on television this week?",
+   "reference": "yes a drama about trains",
+   "answer": "yes a dad at the",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you watching the game or the movie tonight?\nTyped: t m s b",
+   "heard_in_test": "Are you watching the game or the movie tonight?",
+   "reference": "the movie sounds better",
+   "answer": "t m s b",
+   "exact": false
+  },
+  {
+   "user": "Heard: Should we get pizza or burgers for dinner?\nTyped: p sounds g t m",
+   "heard_in_test": "Should we get pizza or burgers for dinner?",
+   "reference": "pizza sounds good to me",
+   "answer": "p sounds good to me",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you want to sit inside or out on the patio?\nTyped: l s o t p",
+   "heard_in_test": "Do you want to sit inside or out on the patio?",
+   "reference": "let's sit on the patio",
+   "answer": "let's sit out the patio",
+   "exact": false
+  },
+  {
+   "user": "Heard: Coffee, tea, or something cold?\nTyped: s cold w b g",
+   "heard_in_test": "Coffee, tea, or something cold?",
+   "reference": "something cold would be great",
+   "answer": "s cold water bottle glass",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you in any pain right now?\nTyped: y m l h a s m",
+   "heard_in_test": "Are you in any pain right now?",
+   "reference": "yes my left hip aches so much",
+   "answer": "yes my legs have a spasm my",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you warm enough under that blanket?\nTyped: y b m f a s c",
+   "heard_in_test": "Are you warm enough under that blanket?",
+   "reference": "yes but my feet are still cold",
+   "answer": "yes but make fire as soon can",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is that position comfortable for you?\nTyped: n p s m o t l",
+   "heard_in_test": "Is that position comfortable for you?",
+   "reference": "no please slide me onto the left",
+   "answer": "no please sit more on the left",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: g m",
+   "heard_in_test": "(nothing)",
+   "reference": "good morning",
+   "answer": "gm meaning",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: i h",
+   "heard_in_test": "(nothing)",
+   "reference": "i'm hungry",
+   "answer": "i hope",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t t t o",
+   "heard_in_test": "(nothing)",
+   "reference": "turn the tv on",
+   "answer": "to to to o",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is this seat taken?\nTyped: n i i n",
+   "heard_in_test": "Is this seat taken?",
+   "reference": "no it is not",
+   "answer": "no i in no",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you getting off at the next stop?\nTyped: n o m",
+   "heard_in_test": "Are you getting off at the next stop?",
+   "reference": "no one more",
+   "answer": "no one more",
+   "exact": true
+  },
+  {
+   "user": "Heard: Did you say the museum is near here?\nTyped: y v c",
+   "heard_in_test": "Did you say the museum is near here?",
+   "reference": "yes very close",
+   "answer": "yes very close",
+   "exact": true
+  },
+  {
+   "user": "Heard: Mom, do you want me to call you tonight or tomorrow morning?\nTyped: p c tonight i",
+   "heard_in_test": "Mom, do you want me to call you tonight or tomorrow morning?",
+   "reference": "please call tonight instead",
+   "answer": "please call tonight i",
+   "exact": false
+  },
+  {
+   "user": "Heard: Should we video chat on Saturday or would Sunday work better for you?\nTyped: s i g f m",
+   "heard_in_test": "Should we video chat on Saturday or would Sunday work better for you?",
+   "reference": "sunday is good for me",
+   "answer": "sigh i'm good for monday",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you prefer tea, coffee, or just water right now?\nTyped: j w f n",
+   "heard_in_test": "Do you prefer tea, coffee, or just water right now?",
+   "reference": "just water for now",
+   "answer": "just water fine now",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: i d n w m",
+   "heard_in_test": "(nothing)",
+   "reference": "i do not want morphine",
+   "answer": "i don't need water m",
+   "exact": false
+  },
+  {
+   "user": "Heard: Nurse Jones will be looking after you tonight.\nTyped: n i i s",
+   "heard_in_test": "Nurse Jones will be looking after you tonight.",
+   "reference": "no it is smith",
+   "answer": "no i is sick",
+   "exact": false
+  },
+  {
+   "user": "Heard: I thought you loved horror movies?\nTyped: t a n m t a a",
+   "heard_in_test": "I thought you loved horror movies?",
+   "reference": "they are not my type at all",
+   "answer": "that's a nice movie taunt ahaa aha",
+   "exact": false
+  },
+  {
+   "user": "Heard: Want to come to the beach with us tomorrow?\nTyped: sorry i c n g o t weekend",
+   "heard_in_test": "Want to come to the beach with us tomorrow?",
+   "reference": "sorry i can not go out this weekend",
+   "answer": "sorry i can'tgo nextweekendpleasecomeinsteadofbeachtomorrowi'mbusywithworkthisweekendbutmaybeanotherdaypleaseletmeknowifyouwanttocomewithusinstead",
+   "exact": false
+  },
+  {
+   "user": "Heard: We are almost out of coffee in the break room.\nTyped: c y b s m w y g o",
+   "heard_in_test": "We are almost out of coffee in the break room.",
+   "reference": "can you buy some more when you go out",
+   "answer": "can you bring some more water yet go out",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: m b h t m",
+   "heard_in_test": "(nothing)",
+   "reference": "my back hurts too much",
+   "answer": "my bad hmmtmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: i need t g t t b",
+   "heard_in_test": "(nothing)",
+   "reference": "i need to go to the bathroom",
+   "answer": "i need to get to the bus",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you think it will rain tomorrow?\nTyped: p n b t s s c",
+   "heard_in_test": "Do you think it will rain tomorrow?",
+   "reference": "probably not but the sky seems cloudy",
+   "answer": "please no big tssue soonstcanssuecanssuecanssuecanssuecanssuecanssuecanssuecanssue",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: s m t m a f",
+   "heard_in_test": "(nothing)",
+   "reference": "send me the meeting agenda first",
+   "answer": "smt mafrsmtmfafrsmtmfafrsmtmfafrsmtmfafrsmtmfafrsmtmfafrsmtmfafrs",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you ready for your bath now?\nTyped: n m b h t m",
+   "heard_in_test": "Are you ready for your bath now?",
+   "reference": "no my back hurts too much",
+   "answer": "no more bath hot time m",
+   "exact": false
+  },
+  {
+   "user": "Heard: I brought you a warm blanket, you must be cold.\nTyped: a t h i f t",
+   "heard_in_test": "I brought you a warm blanket, you must be cold.",
+   "reference": "actually the heat is fine thanks",
+   "answer": "at this height i feel the",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: m a i a n",
+   "heard_in_test": "(nothing)",
+   "reference": "my appointment is at nine",
+   "answer": "may an ian a n",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t d i b",
+   "heard_in_test": "(nothing)",
+   "reference": "the dentist is booked",
+   "answer": "that did it big",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: m b i h t morning",
+   "heard_in_test": "(nothing)",
+   "reference": "my back is hurting this morning",
+   "answer": "my big is hot this morning",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: p t o m b",
+   "heard_in_test": "(nothing)",
+   "reference": "please turn over my blanket",
+   "answer": "potato tombolooka or maybe boom",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y turn m o",
+   "heard_in_test": "(nothing)",
+   "reference": "can you turn me over",
+   "answer": "can you turn me on",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: i a t c i h",
+   "heard_in_test": "(nothing)",
+   "reference": "i am too cold in here",
+   "answer": "i am that chick i have",
+   "exact": false
+  },
+  {
+   "user": "Heard: What is the traffic like on this route?\nTyped: i i q busy a t m",
+   "heard_in_test": "What is the traffic like on this route?",
+   "reference": "it is quite busy at the moment",
+   "answer": "i i'm quite busy at the moment",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y p t v o f m",
+   "heard_in_test": "(nothing)",
+   "reference": "could you put the volume on for me",
+   "answer": "can you put the video on first m",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t d i t s n w",
+   "heard_in_test": "(nothing)",
+   "reference": "the dishes in the sink need washing",
+   "answer": "that'sntwrightnoit'snotrightnoit'snotrightnoit'snotrightnoit'snotrightnoit'snotrightnoit'snotrightnoit'snotright",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you feeling okay today?\nTyped: n i f a l t b t y",
+   "heard_in_test": "Are you feeling okay today?",
+   "reference": "no i feel a little tired but thank you",
+   "answer": "no i feel allrighty like that buty todayy y",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is the pain bothering you right now?\nTyped: y a l b i w soon b a",
+   "heard_in_test": "Is the pain bothering you right now?",
+   "reference": "yes a little but it will soon be alright",
+   "answer": "yes a little bit i will soon be a",
+   "exact": false
+  },
+  {
+   "user": "Heard: How are you feeling in bed tonight?\nTyped: t pillow i t c",
+   "heard_in_test": "How are you feeling in bed tonight?",
+   "reference": "the pillow is too cold",
+   "answer": "take pillow it's too cold",
+   "exact": false
+  },
+  {
+   "user": "Heard: How can I help you at the pharmacy counter?\nTyped: p r m",
+   "heard_in_test": "How can I help you at the pharmacy counter?",
+   "reference": "pain relief medicine",
+   "answer": "please remember my",
+   "exact": false
+  },
+  {
+   "user": "Heard: What kind of bread would you like?\nTyped: w s",
+   "heard_in_test": "What kind of bread would you like?",
+   "reference": "wholemeal sliced",
+   "answer": "what sort",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y h m o t c m",
+   "heard_in_test": "(nothing)",
+   "reference": "can you hear me on this call mum",
+   "answer": "can you help me out today cymon's mom",
+   "exact": false
+  },
+  {
+   "user": "Heard: I finally watched that movie last night.\nTyped: t e w n a g a s",
+   "heard_in_test": "I finally watched that movie last night.",
+   "reference": "the ending was not as good as suggested",
+   "answer": "that's enough watching now asoasgagstheendofthefilmpleasestopitnowiunderstandit'soverforthenighti'mgoingtobednowgoodnightbye",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t w t s a i o n",
+   "heard_in_test": "(nothing)",
+   "reference": "that was the silliest argument in our neighborhood",
+   "answer": "that was the same as i o n",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: w m a t s",
+   "heard_in_test": "(nothing)",
+   "reference": "we meet at three sharp",
+   "answer": "what's my age today so",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: m appointment w f i b",
+   "heard_in_test": "(nothing)",
+   "reference": "my appointment was friday i believe",
+   "answer": "my appointment with fibro is busy",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c w book t next a t",
+   "heard_in_test": "(nothing)",
+   "reference": "can we book the next available time",
+   "answer": "can we book the next at the",
+   "exact": false
+  },
+  {
+   "user": "Heard: Can I turn the light off now?\nTyped: n l i o s i c r",
+   "heard_in_test": "Can I turn the light off now?",
+   "reference": "no leave it on so i can read",
+   "answer": "no let it off so i can rest",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where does it hurt the most right now?\nTyped: m l s a",
+   "heard_in_test": "Where does it hurt the most right now?",
+   "reference": "my left shoulder aches",
+   "answer": "my legs suck ass",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c someone p c m i",
+   "heard_in_test": "(nothing)",
+   "reference": "could someone please call my internist",
+   "answer": "can someone pick can me i",
+   "exact": false
+  },
+  {
+   "user": "Heard: How are you feeling after the operation?\nTyped: t p i m b t",
+   "heard_in_test": "How are you feeling after the operation?",
+   "reference": "the pain is much better today",
+   "answer": "t p i m b t",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you feeling okay today?\nTyped: i a f a b t",
+   "heard_in_test": "Are you feeling okay today?",
+   "reference": "i am feeling a bit tired",
+   "answer": "i am fine and better today",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is something bothering you?\nTyped: i a w a t doctor",
+   "heard_in_test": "Is something bothering you?",
+   "reference": "i am worried about the doctor",
+   "answer": "i am waiting a t doctor",
+   "exact": false
+  },
+  {
+   "user": "Heard: What seems to be the problem today?\nTyped: i h a bad h",
+   "heard_in_test": "What seems to be the problem today?",
+   "reference": "i have a bad headache",
+   "answer": "i have a bad head",
+   "exact": false
+  },
+  {
+   "user": "Heard: How was your night on the ward?\nTyped: i s m o t n",
+   "heard_in_test": "How was your night on the ward?",
+   "reference": "i slept most of the night",
+   "answer": "i saw more on the net",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you feeling okay?\nTyped: n p c t n",
+   "heard_in_test": "Are you feeling okay?",
+   "reference": "no please call the nurse",
+   "answer": "no pain can't take no",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you need anything right now?\nTyped: y p g t d",
+   "heard_in_test": "Do you need anything right now?",
+   "reference": "yes please get the doctor",
+   "answer": "yes please get that done",
+   "exact": false
+  },
+  {
+   "user": "Heard: Can it wait until after lunch?\nTyped: n i f d",
+   "heard_in_test": "Can it wait until after lunch?",
+   "reference": "no i feel dizzy",
+   "answer": "no i find d",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is everything alright in here?\nTyped: n s c m w",
+   "heard_in_test": "Is everything alright in here?",
+   "reference": "no someone call my wife",
+   "answer": "no sense coming my way",
+   "exact": false
+  },
+  {
+   "user": "Heard: We're ordering pizza, any preferences?\nTyped: g m a l o p",
+   "heard_in_test": "We're ordering pizza, any preferences?",
+   "reference": "get me a large one please",
+   "answer": "g m a l o p",
+   "exact": false
+  },
+  {
+   "user": "Heard: What would you like for dinner tonight?\nTyped: m a p s a pizza",
+   "heard_in_test": "What would you like for dinner tonight?",
+   "reference": "maybe a pasta salad and pizza",
+   "answer": "mapsa a pizza sounds amazing pizza",
+   "exact": false
+  },
+  {
+   "user": "Heard: How was your day at the care center?\nTyped: i h a r g t",
+   "heard_in_test": "How was your day at the care center?",
+   "reference": "i had a really good time",
+   "answer": "i had a really good time",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where should we go for our walk this morning?\nTyped: l t t p b t r",
+   "heard_in_test": "Where should we go for our walk this morning?",
+   "reference": "let's take the path by the river",
+   "answer": "let's try to park by the river",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you prefer the morning appointment or the afternoon one?\nTyped: m p i w e",
+   "heard_in_test": "Do you prefer the morning appointment or the afternoon one?",
+   "reference": "morning please i wake early",
+   "answer": "m p i w e",
+   "exact": false
+  },
+  {
+   "user": "Heard: What can I do to make you more comfortable?\nTyped: p t m o m l s",
+   "heard_in_test": "What can I do to make you more comfortable?",
+   "reference": "please turn me on my left side",
+   "answer": "please take more of my love s",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is the room okay for you tonight?\nTyped: t a i f t c i h",
+   "heard_in_test": "Is the room okay for you tonight?",
+   "reference": "the air is far too cold in here",
+   "answer": "that's aight i'm fine tonight ciao i'm home",
+   "exact": false
+  },
+  {
+   "user": "Heard: So what did you think of the movie last night?\nTyped: r g",
+   "heard_in_test": "So what did you think of the movie last night?",
+   "reference": "really good",
+   "answer": "really good",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where are you thinking of going this weekend?\nTyped: t b",
+   "heard_in_test": "Where are you thinking of going this weekend?",
+   "reference": "the beach",
+   "answer": "to be",
+   "exact": false
+  },
+  {
+   "user": "Heard: How was your lunch today?\nTyped: p t",
+   "heard_in_test": "How was your lunch today?",
+   "reference": "pretty tasty",
+   "answer": "p t",
+   "exact": false
+  },
+  {
+   "user": "Heard: What kind of music have you been listening to lately?\nTyped: o p",
+   "heard_in_test": "What kind of music have you been listening to lately?",
+   "reference": "old punk",
+   "answer": "oh pop",
+   "exact": false
+  },
+  {
+   "user": "Heard: You told me the concert starts at eight.\nTyped: a t c s a s",
+   "heard_in_test": "You told me the concert starts at eight.",
+   "reference": "actually the concert starts at seven",
+   "answer": "at that concert starts at six",
+   "exact": false
+  },
+  {
+   "user": "Heard: I heard your favorite team won the match.\nTyped: n t lost t match y",
+   "heard_in_test": "I heard your favorite team won the match.",
+   "reference": "no they lost the match yesterday",
+   "answer": "no team lost the match you",
+   "exact": false
+  },
+  {
+   "user": "Heard: Want to come bowling with us tonight?\nTyped: s i a t tired t",
+   "heard_in_test": "Want to come bowling with us tonight?",
+   "reference": "sorry i am too tired tonight",
+   "answer": "siat i am tired tired t",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y h m g u",
+   "heard_in_test": "(nothing)",
+   "reference": "could you help me get up",
+   "answer": "can you help me go up",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: p p m blanket o t sofa",
+   "heard_in_test": "(nothing)",
+   "reference": "please put my blanket on the sofa",
+   "answer": "please put my blanket on the sofa",
+   "exact": true
+  },
+  {
+   "user": "Heard: Are you feeling okay today?\nTyped: y b a l t",
+   "heard_in_test": "Are you feeling okay today?",
+   "reference": "yes but a little tired",
+   "answer": "yes but alltoughywellnoimnotreallyfeelinggoodtodayijustwanttostayhomeandrestforadaypleaseunderstandimjusttiredandneedtorecovermyenergy",
+   "exact": false
+  },
+  {
+   "user": "Heard: Was the meal good for you?\nTyped: y t s w delicious",
+   "heard_in_test": "Was the meal good for you?",
+   "reference": "yes that soup was delicious",
+   "answer": "yes that's so w delicious",
+   "exact": false
+  },
+  {
+   "user": "Heard: Did you sleep well last night?\nTyped: n i w u again",
+   "heard_in_test": "Did you sleep well last night?",
+   "reference": "no i woke up again",
+   "answer": "no i was up again",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you happy with the new nurse?\nTyped: y s i v k",
+   "heard_in_test": "Are you happy with the new nurse?",
+   "reference": "yes she is very kind",
+   "answer": "yes she is very kind",
+   "exact": true
+  },
+  {
+   "user": "Heard: Did you remember the doctor appointment today?\nTyped: y i a t appointment",
+   "heard_in_test": "Did you remember the doctor appointment today?",
+   "reference": "yes i arranged the appointment",
+   "answer": "yes i am taking appointment",
+   "exact": false
+  },
+  {
+   "user": "Heard: Should we plan the trip for Sunday?\nTyped: n s i b",
+   "heard_in_test": "Should we plan the trip for Sunday?",
+   "reference": "no sunday is busy",
+   "answer": "no sunday is better",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c s t m n p",
+   "heard_in_test": "(nothing)",
+   "reference": "can someone take my notes please",
+   "answer": "can stop the motion now please",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: p send t r a f t",
+   "heard_in_test": "(nothing)",
+   "reference": "please send the report after four today",
+   "answer": "please send the raft away from the",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: h m a y c",
+   "heard_in_test": "(nothing)",
+   "reference": "hi mom are you coming",
+   "answer": "hmayaicn'tcanyouhelpmepleasei'msohungryi'msohungryi'msohungryi'msohungryi'msohungryi'msohung",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y h m n",
+   "heard_in_test": "(nothing)",
+   "reference": "can you hear me now",
+   "answer": "can you help me now",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t v i n w",
+   "heard_in_test": "(nothing)",
+   "reference": "the video is not working",
+   "answer": "tvinw's v is not w",
+   "exact": false
+  },
+  {
+   "user": "Heard: Should we have pasta or rice tonight?\nTyped: p s b f m",
+   "heard_in_test": "Should we have pasta or rice tonight?",
+   "reference": "pasta sounds better for me",
+   "answer": "please serve both for me",
+   "exact": false
+  },
+  {
+   "user": "Heard: Would you rather have coffee, tea, or juice?\nTyped: t w b g f m",
+   "heard_in_test": "Would you rather have coffee, tea, or juice?",
+   "reference": "tea would be good for me",
+   "answer": "tea would be good for me",
+   "exact": true
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t y f h m w t",
+   "heard_in_test": "(nothing)",
+   "reference": "thank you for helping me with that",
+   "answer": "tying your feet hurt me wtf ty",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is everything alright at home?\nTyped: p c m because i a w",
+   "heard_in_test": "Is everything alright at home?",
+   "reference": "please call mum because i am worried",
+   "answer": "please come make because i am worried",
+   "exact": false
+  },
+  {
+   "user": "Heard: How are you feeling today?\nTyped: i f a l b t t",
+   "heard_in_test": "How are you feeling today?",
+   "reference": "i feel a little bit tired today",
+   "answer": "i feel a little better today t",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t g w a o s",
+   "heard_in_test": "(nothing)",
+   "reference": "the game was awesome on saturday",
+   "answer": "that guy wants a osd screen",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: d y w t w t b",
+   "heard_in_test": "(nothing)",
+   "reference": "do you want to watch the band",
+   "answer": "do you want to watch tv b",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: s w s tired f t b",
+   "heard_in_test": "(nothing)",
+   "reference": "she was so tired from the beach",
+   "answer": "so we should tired feel that bad",
+   "exact": false
+  },
+  {
+   "user": "Heard: Would you like me to take the highway?\nTyped: p d n t t r",
+   "heard_in_test": "Would you like me to take the highway?",
+   "reference": "please do not take that road",
+   "answer": "please don't need to take road",
+   "exact": false
+  },
+  {
+   "user": "Heard: Would you like toast or porridge this morning?\nTyped: t p",
+   "heard_in_test": "Would you like toast or porridge this morning?",
+   "reference": "toast please",
+   "answer": "toast please",
+   "exact": true
+  },
+  {
+   "user": "Heard: Shall we do your bath now or after breakfast?\nTyped: a b",
+   "heard_in_test": "Shall we do your bath now or after breakfast?",
+   "reference": "after breakfast",
+   "answer": "after breakfast",
+   "exact": true
+  },
+  {
+   "user": "Heard: Do you want the blue shirt or the green one today?\nTyped: t g o",
+   "heard_in_test": "Do you want the blue shirt or the green one today?",
+   "reference": "the green one",
+   "answer": "take green one",
+   "exact": false
+  },
+  {
+   "user": "Heard: Would you rather sit in the chair or stay in bed for a while?\nTyped: s i t c",
+   "heard_in_test": "Would you rather sit in the chair or stay in bed for a while?",
+   "reference": "sit in the chair",
+   "answer": "sit in the chair",
+   "exact": true
+  },
+  {
+   "user": "Heard: Your cousin finally got a new job in Berlin.\nTyped: t s l a r g o",
+   "heard_in_test": "Your cousin finally got a new job in Berlin.",
+   "reference": "that sounds like a really great opportunity",
+   "answer": "that's so large and richly good or",
+   "exact": false
+  },
+  {
+   "user": "Heard: Should I schedule the meeting for nine tomorrow?\nTyped: n t e s e",
+   "heard_in_test": "Should I schedule the meeting for nine tomorrow?",
+   "reference": "no the email says eleven",
+   "answer": "no thanks esequejoesesquejoesquejoesquejoesquejoesquejoesquejoesquejoesquejoesquejoesquejoesquejoes",
+   "exact": false
+  },
+  {
+   "user": "Heard: The client call is with Mr. Johnson, right?\nTyped: n i i m j",
+   "heard_in_test": "The client call is with Mr. Johnson, right?",
+   "reference": "no it is ms jones",
+   "answer": "no i'm in meeting j",
+   "exact": false
+  },
+  {
+   "user": "Heard: I made you a sandwich with ham.\nTyped: n t d s n m",
+   "heard_in_test": "I made you a sandwich with ham.",
+   "reference": "no the doctor said no meat",
+   "answer": "no thanks don't send now more",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: p d n t o t t",
+   "heard_in_test": "(nothing)",
+   "reference": "please do not turn on the tv",
+   "answer": "please don't not toot on the toilet",
+   "exact": false
+  },
+  {
+   "user": "Heard: Your brother is coming at six, right?\nTyped: n h i coming a eight",
+   "heard_in_test": "Your brother is coming at six, right?",
+   "reference": "no he is coming at eight",
+   "answer": "no he is coming at eight",
+   "exact": true
+  },
+  {
+   "user": "Heard: Want me to close the curtains for you?\nTyped: n k t o p",
+   "heard_in_test": "Want me to close the curtains for you?",
+   "reference": "no keep them open please",
+   "answer": "no keep to open please",
+   "exact": false
+  },
+  {
+   "user": "Heard: Would you like coffee or tea?\nTyped: j t w t t",
+   "heard_in_test": "Would you like coffee or tea?",
+   "reference": "just the white tea thanks",
+   "answer": "j t w t t",
+   "exact": false
+  },
+  {
+   "user": "Heard: Should I bring you still water or sparkling?\nTyped: s w w b l",
+   "heard_in_test": "Should I bring you still water or sparkling?",
+   "reference": "still water would be lovely",
+   "answer": "still water would be less",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y b m a c w t s",
+   "heard_in_test": "(nothing)",
+   "reference": "can you bring me a coffee with two sugars",
+   "answer": "can you buy me a cup with tea sugar",
+   "exact": false
+  },
+  {
+   "user": "Heard: What did you do at work today?\nTyped: i f a b p t m",
+   "heard_in_test": "What did you do at work today?",
+   "reference": "i finished a big project this morning",
+   "answer": "i found a bug put them m",
+   "exact": false
+  },
+  {
+   "user": "Heard: How are you feeling after the surgery?\nTyped: t p i s g m better",
+   "heard_in_test": "How are you feeling after the surgery?",
+   "reference": "the pain is slowly getting much better",
+   "answer": "t p i s g m better",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where did you put the remote control?\nTyped: i t i i o t t",
+   "heard_in_test": "Where did you put the remote control?",
+   "reference": "i think it is on the table",
+   "answer": "i think it is on the table",
+   "exact": true
+  },
+  {
+   "user": "Heard: Time for your bath now, shall we get you undressed?\nTyped: w a m",
+   "heard_in_test": "Time for your bath now, shall we get you undressed?",
+   "reference": "wait a minute",
+   "answer": "what am meaning",
+   "exact": false
+  },
+  {
+   "user": "Heard: Which shirt do you want to wear today?\nTyped: t b o",
+   "heard_in_test": "Which shirt do you want to wear today?",
+   "reference": "the blue one",
+   "answer": "t blue one",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you need anything before I leave?\nTyped: c m b",
+   "heard_in_test": "Do you need anything before I leave?",
+   "reference": "close my blinds",
+   "answer": "can me buy",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: thank y s m",
+   "heard_in_test": "(nothing)",
+   "reference": "thank you so much",
+   "answer": "thank you so much",
+   "exact": true
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: i m h",
+   "heard_in_test": "(nothing)",
+   "reference": "i miss him",
+   "answer": "imhmhmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: l y t",
+   "heard_in_test": "(nothing)",
+   "reference": "love you too",
+   "answer": "let you try",
+   "exact": false
+  },
+  {
+   "user": "Heard: Would you like to sit upstairs or downstairs on the bus?\nTyped: d p i f s u",
+   "heard_in_test": "Would you like to sit upstairs or downstairs on the bus?",
+   "reference": "downstairs please i feel sick upstairs",
+   "answer": "do please ifsuatdowrdownsueonthebusnothiingpleaseiwouldliketositupstairsordownstairsonthebuspleaseiwouldliketositupstairs",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you want the taxi to take the highway or the local roads?\nTyped: t highway i a i a hurry",
+   "heard_in_test": "Do you want the taxi to take the highway or the local roads?",
+   "reference": "the highway i am in a hurry",
+   "answer": "take highway i am in a hurry",
+   "exact": false
+  },
+  {
+   "user": "Heard: The doctor says your blood pressure is much better today.\nTyped: t i g",
+   "heard_in_test": "The doctor says your blood pressure is much better today.",
+   "reference": "that is great",
+   "answer": "that is good",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t h s",
+   "heard_in_test": "(nothing)",
+   "reference": "this hospital stinks",
+   "answer": "that's how she",
+   "exact": false
+  },
+  {
+   "user": "Heard: We can move your physiotherapy session to the morning if you prefer.\nTyped: s g",
+   "heard_in_test": "We can move your physiotherapy session to the morning if you prefer.",
+   "reference": "sounds good",
+   "answer": "so good",
+   "exact": false
+  },
+  {
+   "user": "Heard: How are you feeling today?\nTyped: i f a l b",
+   "heard_in_test": "How are you feeling today?",
+   "reference": "i feel a lot better",
+   "answer": "i feel allbalancedlybadlybadlybadlybadlybadlybadlybadlybadlybadlybadlybadlybadlybadlybadlybadlybadlybadlybad",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: p close t door f m",
+   "heard_in_test": "(nothing)",
+   "reference": "please close the door for me",
+   "answer": "please close the door for me",
+   "exact": true
+  },
+  {
+   "user": "Heard: Are you worried about the appointment?\nTyped: y i a n a b",
+   "heard_in_test": "Are you worried about the appointment?",
+   "reference": "yes i am nervous a bit",
+   "answer": "yes i am not afraid but",
+   "exact": false
+  },
+  {
+   "user": "Heard: This queue is moving so slowly today.\nTyped: t s i always r",
+   "heard_in_test": "This queue is moving so slowly today.",
+   "reference": "this store is always ridiculous",
+   "answer": "this system is always right",
+   "exact": false
+  },
+  {
+   "user": "Heard: These strawberries are on sale, two boxes for five dollars.\nTyped: t p h g b",
+   "heard_in_test": "These strawberries are on sale, two boxes for five dollars.",
+   "reference": "the price has gotten better",
+   "answer": "they probably have good boxes",
+   "exact": false
+  },
+  {
+   "user": "Heard: What kind of music do you like?\nTyped: m o c a j",
+   "heard_in_test": "What kind of music do you like?",
+   "reference": "mostly old classical and jazz",
+   "answer": "moca's okayjacksjacksjacksjacksjacksjacksjacksjacksjacksjacksjacksjacksjacksjacksjacksjacksjacksjacks",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: i h a d a tomorrow",
+   "heard_in_test": "(nothing)",
+   "reference": "i have a doctor appointment tomorrow",
+   "answer": "i had a dream about tomorrow",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t m s a t o c",
+   "heard_in_test": "(nothing)",
+   "reference": "the meeting starts at two o clock",
+   "answer": "tomato's my soup's a toco's or can't",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c i g s p f t",
+   "heard_in_test": "(nothing)",
+   "reference": "could i get sleeping pills for tonight",
+   "answer": "can i get some pizza for tonight",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: d y h a s b o b",
+   "heard_in_test": "(nothing)",
+   "reference": "do you have any small bags of bread",
+   "answer": "do you have a shop bob or bob",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y h m w m h",
+   "heard_in_test": "(nothing)",
+   "reference": "could you help me wash my hair",
+   "answer": "can you help me with my homework",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: i n a blanket right n",
+   "heard_in_test": "(nothing)",
+   "reference": "i need a blanket right now",
+   "answer": "i need a blanket right now",
+   "exact": true
+  },
+  {
+   "user": "Heard: The printer is jammed again, any ideas?\nTyped: t c t m a r i",
+   "heard_in_test": "The printer is jammed again, any ideas?",
+   "reference": "try clearing the memory and restarting it",
+   "answer": "try cutting the margin and rip it",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you coming to the party on Saturday?\nTyped: y b t",
+   "heard_in_test": "Are you coming to the party on Saturday?",
+   "reference": "yes bring tony",
+   "answer": "yes but to",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: p m s",
+   "heard_in_test": "(nothing)",
+   "reference": "pass my sunglasses",
+   "answer": "please make sense",
+   "exact": false
+  },
+  {
+   "user": "Heard: We're picking a movie, any preferences?\nTyped: c s a",
+   "heard_in_test": "We're picking a movie, any preferences?",
+   "reference": "choose something action",
+   "answer": "can see a",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: d y h s b o c",
+   "heard_in_test": "(nothing)",
+   "reference": "do you have small bags of carrots",
+   "answer": "do you have some bread or cookies",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y t m w t t a",
+   "heard_in_test": "(nothing)",
+   "reference": "could you tell me where the tills are",
+   "answer": "can you tell me what time that a",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: e m p t m w s i n",
+   "heard_in_test": "(nothing)",
+   "reference": "excuse me please tell me which stop is next",
+   "answer": "empt mysin'ntoysin'nottoysin'nottoysin'nottoysin'nottoysin'nottoysin'nottoysin'",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: w s t f a t p",
+   "heard_in_test": "(nothing)",
+   "reference": "we should totally film a tiktok prank",
+   "answer": "what's so that's fat and that's pretty",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: d a w t o s d",
+   "heard_in_test": "(nothing)",
+   "reference": "does anyone want to order some dumplings",
+   "answer": "do a word to one side d",
+   "exact": false
+  },
+  {
+   "user": "Heard: I brought you a warm blanket, is that better?\nTyped: n i a t hot",
+   "heard_in_test": "I brought you a warm blanket, is that better?",
+   "reference": "no i am too hot",
+   "answer": "no it's a t hot",
+   "exact": false
+  },
+  {
+   "user": "Heard: You went to the toilet an hour ago, so you're fine.\nTyped: n i need t g",
+   "heard_in_test": "You went to the toilet an hour ago, so you're fine.",
+   "reference": "no i need to go",
+   "answer": "no i need to go",
+   "exact": true
+  },
+  {
+   "user": "Heard: Hi grandma, it's me, I just got home from work.\nTyped: how w y d",
+   "heard_in_test": "Hi grandma, it's me, I just got home from work.",
+   "reference": "how was your day",
+   "answer": "how was your day",
+   "exact": true
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y h m a",
+   "heard_in_test": "(nothing)",
+   "reference": "can you hear me aunt",
+   "answer": "can you help me a",
+   "exact": false
+  },
+  {
+   "user": "Heard: Good afternoon, are you ready to order?\nTyped: w i t s o t d",
+   "heard_in_test": "Good afternoon, are you ready to order?",
+   "reference": "what is the soup of the day",
+   "answer": "what is that said on the door",
+   "exact": false
+  },
+  {
+   "user": "Heard: Here's your coffee, anything else for you?\nTyped: h m i t s o l c",
+   "heard_in_test": "Here's your coffee, anything else for you?",
+   "reference": "how much is the slice of lemon cake",
+   "answer": "hi mrs it's the same old life c",
+   "exact": false
+  },
+  {
+   "user": "Heard: Would you like some more soup?\nTyped: n thank y i h enough",
+   "heard_in_test": "Would you like some more soup?",
+   "reference": "no thank you i had enough",
+   "answer": "no thank you i have enough",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: t y s m f y h",
+   "heard_in_test": "(nothing)",
+   "reference": "thank you so much for your help",
+   "answer": "tyson's your son's mom's friend's yeah h",
+   "exact": false
+  },
+  {
+   "user": "Heard: You said the appointment was on Tuesday, right?\nTyped: n i said i w o w",
+   "heard_in_test": "You said the appointment was on Tuesday, right?",
+   "reference": "no i said it was on wednesday",
+   "answer": "no i said i would owe work",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y t m o",
+   "heard_in_test": "(nothing)",
+   "reference": "could you turn me over",
+   "answer": "can you type moe of",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: i a feeling t c h",
+   "heard_in_test": "(nothing)",
+   "reference": "i am feeling too cold here",
+   "answer": "i am feeling that chills hey",
+   "exact": false
+  },
+  {
+   "user": "Heard: Did you want to pay with card?\nTyped: n i o p w c",
+   "heard_in_test": "Did you want to pay with card?",
+   "reference": "no i only pay with cash",
+   "answer": "no i opwncd p w c",
+   "exact": false
+  },
+  {
+   "user": "Heard: Want to come to the party tonight?\nTyped: n t i a t t s",
+   "heard_in_test": "Want to come to the party tonight?",
+   "reference": "not tonight i am too tired sorry",
+   "answer": "no thanks i am tired tonight so",
+   "exact": false
+  },
+  {
+   "user": "Heard: I heard you moved to Chicago last year.\nTyped: n i s l i boston",
+   "heard_in_test": "I heard you moved to Chicago last year.",
+   "reference": "no i still live in boston",
+   "answer": "no i still live in boston",
+   "exact": true
+  },
+  {
+   "user": "Heard: Are you feeling okay this morning?\nTyped: y b m l s a a l",
+   "heard_in_test": "Are you feeling okay this morning?",
+   "reference": "yes but my legs still ache a little",
+   "answer": "yes but my legs still ache a lot",
+   "exact": false
+  },
+  {
+   "user": "Heard: Would you like me to help you wash now?\nTyped: n i h a s a",
+   "heard_in_test": "Would you like me to help you wash now?",
+   "reference": "no i had a shower already",
+   "answer": "no i have a shower already",
+   "exact": false
+  },
+  {
+   "user": "Heard: Should we video call tonight or tomorrow morning?\nTyped: tonight w s b t t",
+   "heard_in_test": "Should we video call tonight or tomorrow morning?",
+   "reference": "tonight would suit better than tomorrow",
+   "answer": "tonight we should both talk to",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you want me to bring pizza or pasta on Saturday?\nTyped: p s b t m f o",
+   "heard_in_test": "Do you want me to bring pizza or pasta on Saturday?",
+   "reference": "pizza sounds better to me for once",
+   "answer": "please send both to me for one",
+   "exact": false
+  },
+  {
+   "user": "Heard: The appointment is at ten tomorrow, right?\nTyped: n i i a n",
+   "heard_in_test": "The appointment is at ten tomorrow, right?",
+   "reference": "no it is at noon",
+   "answer": "no i i am not",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you free on friday evening?\nTyped: s b t d",
+   "heard_in_test": "Are you free on friday evening?",
+   "reference": "sorry busy that day",
+   "answer": "so busy today dont",
+   "exact": false
+  },
+  {
+   "user": "Heard: The printer is acting up again, any ideas?\nTyped: c y r t printer again",
+   "heard_in_test": "The printer is acting up again, any ideas?",
+   "reference": "can you restart the printer again",
+   "answer": "can you restart the printer again",
+   "exact": true
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: p s t r t m f",
+   "heard_in_test": "(nothing)",
+   "reference": "please send the report to mark first",
+   "answer": "please stop that right this moment for",
+   "exact": false
+  },
+  {
+   "user": "Heard: We're ordering lunch for the meeting, what do you want?\nTyped: get m a chicken s p",
+   "heard_in_test": "We're ordering lunch for the meeting, what do you want?",
+   "reference": "get me a chicken sandwich please",
+   "answer": "get me a chicken sandwich please",
+   "exact": true
+  },
+  {
+   "user": "Heard: Is this seat taken?\nTyped: n i a g o a t s",
+   "heard_in_test": "Is this seat taken?",
+   "reference": "no i am getting off at the station",
+   "answer": "no i am going out at this seat",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you know which bus goes to the airport?\nTyped: y t f o i t r o",
+   "heard_in_test": "Do you know which bus goes to the airport?",
+   "reference": "yes the forty one is the right one",
+   "answer": "yes that fits our itinerary to roanoke or",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is the museum far from here?\nTyped: y i t a f m t w",
+   "heard_in_test": "Is the museum far from here?",
+   "reference": "yes it takes about fifteen minutes to walk",
+   "answer": "yes it's too a far m to w",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you tired of me being here?\nTyped: n i l c",
+   "heard_in_test": "Are you tired of me being here?",
+   "reference": "no i love company",
+   "answer": "no i like c",
+   "exact": false
+  },
+  {
+   "user": "Heard: Was the food good tonight?\nTyped: y v d",
+   "heard_in_test": "Was the food good tonight?",
+   "reference": "yes very delicious",
+   "answer": "yes very delicious",
+   "exact": true
+  },
+  {
+   "user": "Heard: Is the pain in your back or your stomach?\nTyped: t p i i m s n b",
+   "heard_in_test": "Is the pain in your back or your stomach?",
+   "reference": "the pain is in my side not back",
+   "answer": "t p i i m s n b",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you want to lie on your side or sit up?\nTyped: p h m s u i a v tired",
+   "heard_in_test": "Do you want to lie on your side or sit up?",
+   "reference": "please help me sit up i am very tired",
+   "answer": "please help me sit up i am very tired",
+   "exact": true
+  },
+  {
+   "user": "Heard: Do you need the toilet now or in a while?\nTyped: i n t g n p c q",
+   "heard_in_test": "Do you need the toilet now or in a while?",
+   "reference": "i need to go now please come quickly",
+   "answer": "i need to go now please can't q",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: thank y f h m s m",
+   "heard_in_test": "(nothing)",
+   "reference": "thank you for helping me so much",
+   "answer": "thank you for helping me speak my",
+   "exact": false
+  },
+  {
+   "user": "Heard: I made soup for lunch, is that okay?\nTyped: t s wonderful b p l kale",
+   "heard_in_test": "I made soup for lunch, is that okay?",
+   "reference": "that sounds wonderful but please less kale",
+   "answer": "that's so wonderful but please let kale",
+   "exact": false
+  },
+  {
+   "user": "Heard: You seem quiet, is something bothering you?\nTyped: i a w a m d",
+   "heard_in_test": "You seem quiet, is something bothering you?",
+   "reference": "i am worried about my doctor",
+   "answer": "i am worried about my dad",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you want the bed raised or lowered?\nTyped: p r i u m l h",
+   "heard_in_test": "Do you want the bed raised or lowered?",
+   "reference": "please raise it up my legs hurt",
+   "answer": "please raise it up more lowly high",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is the pain sharp or dull today?\nTyped: i i m d t a a",
+   "heard_in_test": "Is the pain sharp or dull today?",
+   "reference": "it is more dull today and aching",
+   "answer": "i i'mdtaa'spainisharpordulltodayi'mdtaa'spainisharpordulltodayi'mdtaa'spainisharpordulltodayi'md",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you need the toilet now or later?\nTyped: i n t g n c y h m",
+   "heard_in_test": "Do you need the toilet now or later?",
+   "reference": "i need to go now can you help me",
+   "answer": "i need to go now can you help me",
+   "exact": true
+  },
+  {
+   "user": "Heard: I finally watched that movie last night.\nTyped: w d y t o i",
+   "heard_in_test": "I finally watched that movie last night.",
+   "reference": "what did you think of it",
+   "answer": "why did you tell on it",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: d y w t g t t b tomorrow",
+   "heard_in_test": "(nothing)",
+   "reference": "do you want to go to the beach tomorrow",
+   "answer": "do you want to get to tomorrow by tomorrow",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is there anything you need before I go?\nTyped: i n t g t t b n p",
+   "heard_in_test": "Is there anything you need before I go?",
+   "reference": "i need to go to the bathroom now please",
+   "answer": "i need to get to the bank now please",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you too hot or too cold?\nTyped: i a a l b c",
+   "heard_in_test": "Are you too hot or too cold?",
+   "reference": "i am a little bit cold",
+   "answer": "i am allergic like bees cold",
+   "exact": false
+  },
+  {
+   "user": "Heard: Is the pain in your head or your stomach?\nTyped: t p i i m s",
+   "heard_in_test": "Is the pain in your head or your stomach?",
+   "reference": "the pain is in my stomach",
+   "answer": "t p i i m s",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you need the toilet now or in a bit?\nTyped: i n t g r n",
+   "heard_in_test": "Do you need the toilet now or in a bit?",
+   "reference": "i need to go right now",
+   "answer": "i need to go right now",
+   "exact": true
+  },
+  {
+   "user": "Heard: Would you like fries with that?\nTyped: n t y i w a salad",
+   "heard_in_test": "Would you like fries with that?",
+   "reference": "no thank you i want a salad",
+   "answer": "no thanksi'dwannahaveasaladinsteadpleasei'dlikeasaladinsteadpleasei'dlikeasaladinsteadpleasei'dlikeasaladinsteadpleasei'dlikeas",
+   "exact": false
+  },
+  {
+   "user": "Heard: That will be twelve dollars, is that right?\nTyped: a i o t s d",
+   "heard_in_test": "That will be twelve dollars, is that right?",
+   "reference": "actually i ordered the soup dish",
+   "answer": "a i o t s d",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you need to use the toilet?\nTyped: y n q",
+   "heard_in_test": "Do you need to use the toilet?",
+   "reference": "yes now quickly",
+   "answer": "yes now quick",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you warm enough in here?\nTyped: n t c",
+   "heard_in_test": "Are you warm enough in here?",
+   "reference": "no too cold",
+   "answer": "no thank c",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: h t",
+   "heard_in_test": "(nothing)",
+   "reference": "hello there",
+   "answer": "hi there",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: g m r",
+   "heard_in_test": "(nothing)",
+   "reference": "good morning rachel",
+   "answer": "gmr my r",
+   "exact": false
+  },
+  {
+   "user": "Heard: (nothing)\nTyped: c y h m g t b",
+   "heard_in_test": "(nothing)",
+   "reference": "could you help me get to bed",
+   "answer": "can you help me get the book",
+   "exact": false
+  },
+  {
+   "user": "Heard: Are you feeling any better today?\nTyped: a l b t y",
+   "heard_in_test": "Are you feeling any better today?",
+   "reference": "a little better than yesterday",
+   "answer": "a little better today yes",
+   "exact": false
+  },
+  {
+   "user": "Heard: Can you swallow the pills okay?\nTyped: y b w water",
+   "heard_in_test": "Can you swallow the pills okay?",
+   "reference": "yes but with water",
+   "answer": "yes by water water",
+   "exact": false
+  }
+ ]
+}

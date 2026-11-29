@@ -155,3 +155,21 @@ training answer, 15 of them under the same Typed line, and 38 test inputs are th
 (56 Heard lines for the answer buttons). Without the 72 rows the tuned 4B scores 45.2% greedy (57 of 126),
 42.1% in the platform's predictions and 51.6% among the app's suggestions; without the 15, 53.0% greedy (97
 of 183). Every count and the row numbers are in the result files.
+
+## Untouched baselines, hearing, minimal pairs and looks (29 Nov 2026)
+
+```sh
+uv run python eval/sentence_baselines.py --lora-scale 0 --label 4b-untouched-vulkan_app-grammar   # adapter off per request
+uv run python eval/sentence_baselines.py --lora-scale 0 --few-shot eval/fewshot_initials-expand.json --label ...
+uv run python eval/sentence_baselines.py --heard-nothing --label 4b-tuned-vulkan_app-grammar_heard-nothing
+uv run python eval/context_check.py --label 4b-tuned-vulkan          # the 30 pairs in models/initials-expand/context_pairs.jsonl
+uv run python eval/buttons_score.py --base-url http://127.0.0.1:8082/v1 --model quick-replies --lora-scale 0 --label qr-0.8b-untouched-vulkan
+uv run python eval/looks_count.py                                    # no model: looks per sentence from the saved rows
+```
+
+`sentence_baselines.py` asks one row at a time with the contract prompt, the app's grammar
+(`oneletter.llm.build_grammar`, off with `--no-grammar`), greedy decoding and thinking off; `--lora-scale 0`
+sends llama.cpp's per-request adapter field, so the running server answers as the untouched base model.
+`--few-shot` puts training rows before the test row as earlier turns. Results: `results/sentences_<label>.*`,
+`results/context_pairs_<label>.*`, `results/looks_count.*`. See docs/EVALUATION.md, "Three untouched
+baselines".

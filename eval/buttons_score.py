@@ -70,7 +70,10 @@ async def ask_model(
     args: argparse.Namespace, heards: list[str]
 ) -> tuple[list[Buttons | None], list[str], list[float]]:
     system = json.loads(Path(args.contract).read_text(encoding="utf-8"))["task_description"]
-    extra = {"reasoning_effort": "none"} if args.ollama else None
+    extra: dict = {"reasoning_effort": "none"} if args.ollama else {}
+    if args.lora_scale is not None:
+        # llama.cpp's per-request adapter scale; 0 answers as the untouched base model on the same server
+        extra["lora"] = [{"id": 0, "scale": args.lora_scale}]
     model = LlamaServer(args.base_url, args.model, timeout=args.timeout, extra=extra)
     sem = asyncio.Semaphore(args.concurrency)
     raw: list[str] = [""] * len(heards)
@@ -109,6 +112,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="send reasoning_effort=none (Ollama ignores the llama.cpp switch)",
     )
+    p.add_argument(
+        "--lora-scale",
+        type=float,
+        default=None,
+        help='send "lora": [{"id": 0, "scale": S}] (llama.cpp); 0 switches the tuned adapter off per request',
+    )
     p.add_argument("--timeout", type=float, default=60.0)
     p.add_argument("--concurrency", type=int, default=1)
     p.add_argument("--limit", type=int)
@@ -125,7 +134,8 @@ def main(argv: list[str] | None = None) -> int:
     }
     if args.base_url and args.model:
         got, raw, secs = asyncio.run(ask_model(args, heards))
-        tables.append(table(f"{args.model} (untuned, JSON mode)", got, want))
+        what = "untuned" if args.lora_scale is None else f"adapter scale {args.lora_scale:g}"
+        tables.append(table(f"{args.model} ({what}, JSON mode)", got, want))
         fallback = [g if g is not None else rule_buttons(h) for g, h in zip(got, heards, strict=True)]
         tables.append(table(f"{args.model}, rules where unusable (what the app does)", fallback, want))
         detail["model"] = {
@@ -133,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
             "model": args.model,
             "median_seconds": statistics.median(secs),
             "concurrency": args.concurrency,
+            "lora_scale": args.lora_scale,
             "rows": [
                 {"heard": h, "want": w.__dict__, "raw": r, "seconds": round(s, 3)}
                 for h, w, r, s in zip(heards, want, raw, secs, strict=True)
