@@ -5,7 +5,7 @@ A guide for any coding or reviewing agent that opens this repository. Humans: th
 
 ## What this is
 
-One Letter is a communication aid for people who cannot speak. The user types only the first letter of
+Iota is a communication aid for people who cannot speak. The user types only the first letter of
 each word on a phone page; a tuned Qwen3.5-4B on the laptop GPU, given what the other person just said
 (transcribed on the laptop), writes the sentence, and the laptop speaks it once the user picks it. A tuned
 Qwen3.5-0.8B turns questions into one-tap answer buttons. Even Realities G1 glasses show the options and a
@@ -130,4 +130,5 @@ marked as such in the README and in docs/EVALUATION.md.
 - **Only measured numbers.** A number in the docs must come from a file under `models/` or
   `eval/results/`; after changing a result file, run `uv run python eval/collect_results.py`.
 - Python: `from __future__ import annotations`, type hints, standard-library `logging`, no prints in
-  library code. The app name is the constant `APP_NAME` in `oneletter/__init__.py`.
+  library code. The app name ("Iota") is the constant `APP_NAME` in `oneletter/__init__.py`; the package keeps
+  the working title's name, `oneletter`: do not rename it.

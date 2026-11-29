@@ -718,7 +718,7 @@
       "criterion": "usefulness",
       "value": 1.59,
       "unit": "looks",
-      "wording": "Looks at the suggestions per sentence with One Letter: one after typing blind, plus one per correction (simulated careful user)",
+      "wording": "Looks at the suggestions per sentence with Iota: one after typing blind, plus one per correction (simulated careful user)",
       "source": "eval/results/looks_count.json",
       "field": "overall.one_letter_looks_per_sentence"
     },
@@ -727,7 +727,7 @@
       "criterion": "usefulness",
       "value": 2.18,
       "unit": "looks",
-      "wording": "Looks per sentence with One Letter, counting two per correction (alternatives, then the re-formed sentences)",
+      "wording": "Looks per sentence with Iota, counting two per correction (alternatives, then the re-formed sentences)",
       "source": "eval/results/looks_count.json",
       "field": "overall.one_letter_looks_strict_per_sentence"
     },

@@ -1,4 +1,4 @@
-"""One Letter."""
+"""Iota."""
 
-APP_NAME = "One Letter"
+APP_NAME = "Iota"
 __version__ = "0.1.0"

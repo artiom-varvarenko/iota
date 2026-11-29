@@ -217,7 +217,7 @@ class World:
         async def ws(request: web.Request) -> web.WebSocketResponse:
             sock = web.WebSocketResponse()
             await sock.prepare(request)
-            await sock.send_str(json.dumps({"type": "hello", "app": "One Letter"}))
+            await sock.send_str(json.dumps({"type": "hello", "app": "Iota"}))
             await sock.send_str(json.dumps({"type": "state", "state": self.state}))
             async for msg in sock:
                 self.ws_frames_in.append(msg.data)

@@ -1,4 +1,4 @@
-"""Shared fixtures for the One Letter tests."""
+"""Shared fixtures for the Iota tests."""
 
 from __future__ import annotations
 
