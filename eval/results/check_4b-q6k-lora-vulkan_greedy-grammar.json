@@ -1,0 +1,1205 @@
+{
+  "summary": {
+    "rows": 198,
+    "grammar": true,
+    "exact_vs_reference": 105,
+    "platform_rows": 198,
+    "platform_exact_vs_reference": 102,
+    "agree_with_platform": 163,
+    "alone_seconds_median": 0.239,
+    "alone_seconds_mean": 0.243,
+    "parallel": 8,
+    "parallel_seconds_per_request_median": 2.494,
+    "parallel_seconds_wall": 2.596
+  },
+  "rows": [
+    {
+      "user": "Heard: What kind of music do you like listening to?\nTyped: m f s a j",
+      "reference": "mostly folk songs and jazz",
+      "local": "mostly folk songs and jazz",
+      "platform": "mostly folk songs and jazz"
+    },
+    {
+      "user": "Heard: Did you see anything good on television this week?\nTyped: y a d a t",
+      "reference": "yes a drama about trains",
+      "local": "yes a documentary about tigers",
+      "platform": "yes a documentary about turtles"
+    },
+    {
+      "user": "Heard: Are you watching the game or the movie tonight?\nTyped: t m s b",
+      "reference": "the movie sounds better",
+      "local": "the movie sounds better",
+      "platform": "the movie sounds better"
+    },
+    {
+      "user": "Heard: Should we get pizza or burgers for dinner?\nTyped: p sounds g t m",
+      "reference": "pizza sounds good to me",
+      "local": "pizza sounds good to me",
+      "platform": "pizza sounds good to me"
+    },
+    {
+      "user": "Heard: Do you want to sit inside or out on the patio?\nTyped: l s o t p",
+      "reference": "let's sit on the patio",
+      "local": "let's sit on the patio",
+      "platform": "let's sit on the patio"
+    },
+    {
+      "user": "Heard: Coffee, tea, or something cold?\nTyped: s cold w b g",
+      "reference": "something cold would be great",
+      "local": "something cold would be great",
+      "platform": "something cold would be great"
+    },
+    {
+      "user": "Heard: Are you in any pain right now?\nTyped: y m l h a s m",
+      "reference": "yes my left hip aches so much",
+      "local": "yes my left hip aches so much",
+      "platform": "yes my left hip aches so much"
+    },
+    {
+      "user": "Heard: Are you warm enough under that blanket?\nTyped: y b m f a s c",
+      "reference": "yes but my feet are still cold",
+      "local": "yes but my feet are still cold",
+      "platform": "yes but my feet are still cold"
+    },
+    {
+      "user": "Heard: Is that position comfortable for you?\nTyped: n p s m o t l",
+      "reference": "no please slide me onto the left",
+      "local": "no please shift me onto the left",
+      "platform": "no please shift me onto the left"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: g m",
+      "reference": "good morning",
+      "local": "get moving",
+      "platform": "get moving"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: i h",
+      "reference": "i'm hungry",
+      "local": "i'm hungry",
+      "platform": "i'm hungry"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t t t o",
+      "reference": "turn the tv on",
+      "local": "turn the television on",
+      "platform": "turn the television on"
+    },
+    {
+      "user": "Heard: Is this seat taken?\nTyped: n i i n",
+      "reference": "no it is not",
+      "local": "no it is not",
+      "platform": "no it is not"
+    },
+    {
+      "user": "Heard: Are you getting off at the next stop?\nTyped: n o m",
+      "reference": "no one more",
+      "local": "no one more",
+      "platform": "no one more"
+    },
+    {
+      "user": "Heard: Did you say the museum is near here?\nTyped: y v c",
+      "reference": "yes very close",
+      "local": "yes very close",
+      "platform": "yes very close"
+    },
+    {
+      "user": "Heard: Mom, do you want me to call you tonight or tomorrow morning?\nTyped: p c tonight i",
+      "reference": "please call tonight instead",
+      "local": "please call tonight instead",
+      "platform": "please call tonight instead"
+    },
+    {
+      "user": "Heard: Should we video chat on Saturday or would Sunday work better for you?\nTyped: s i g f m",
+      "reference": "sunday is good for me",
+      "local": "saturday is good for me",
+      "platform": "saturday is good for me"
+    },
+    {
+      "user": "Heard: Do you prefer tea, coffee, or just water right now?\nTyped: j w f n",
+      "reference": "just water for now",
+      "local": "just water for now",
+      "platform": "just water for now"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: i d n w m",
+      "reference": "i do not want morphine",
+      "local": "i do not want milk",
+      "platform": "i do not want milk"
+    },
+    {
+      "user": "Heard: Nurse Jones will be looking after you tonight.\nTyped: n i i s",
+      "reference": "no it is smith",
+      "local": "no it is sarah",
+      "platform": "no it is dr"
+    },
+    {
+      "user": "Heard: I thought you loved horror movies?\nTyped: t a n m t a a",
+      "reference": "they are not my type at all",
+      "local": "that's a nice mistake they are awful",
+      "platform": "that's a nice mistake they are awful"
+    },
+    {
+      "user": "Heard: Want to come to the beach with us tomorrow?\nTyped: sorry i c n g o t weekend",
+      "reference": "sorry i can not go out this weekend",
+      "local": "sorry i can not go on the weekend",
+      "platform": "sorry i can not go on the weekend"
+    },
+    {
+      "user": "Heard: We are almost out of coffee in the break room.\nTyped: c y b s m w y g o",
+      "reference": "can you buy some more when you go out",
+      "local": "can you buy some more when you go out",
+      "platform": "can you buy some more when you go out"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: m b h t m",
+      "reference": "my back hurts too much",
+      "local": "my back hurts this morning",
+      "platform": "my back hurts this morning"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: i need t g t t b",
+      "reference": "i need to go to the bathroom",
+      "local": "i need to go to the bathroom",
+      "platform": "i need to go to the bathroom"
+    },
+    {
+      "user": "Heard: Do you think it will rain tomorrow?\nTyped: p n b t s s c",
+      "reference": "probably not but the sky seems cloudy",
+      "local": "probably not but the sky seems cloudy",
+      "platform": "probably not but the sky looks cloudy"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: s m t m a f",
+      "reference": "send me the meeting agenda first",
+      "local": "send me the meeting agenda first",
+      "platform": "send me the meeting agenda first"
+    },
+    {
+      "user": "Heard: Are you ready for your bath now?\nTyped: n m b h t m",
+      "reference": "no my back hurts too much",
+      "local": "no my bath has to move",
+      "platform": "no my bath has to wait"
+    },
+    {
+      "user": "Heard: I brought you a warm blanket, you must be cold.\nTyped: a t h i f t",
+      "reference": "actually the heat is fine thanks",
+      "local": "actually the house is fine today",
+      "platform": "actually the heating is fine today"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: m a i a n",
+      "reference": "my appointment is at nine",
+      "local": "my arm is aching now",
+      "platform": "my arm is aching now"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t d i b",
+      "reference": "the dentist is booked",
+      "local": "the door is broken",
+      "platform": "the door is broken"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: m b i h t morning",
+      "reference": "my back is hurting this morning",
+      "local": "my back is hurting this morning",
+      "platform": "my back is hurting this morning"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: p t o m b",
+      "reference": "please turn over my blanket",
+      "local": "put this over my blanket",
+      "platform": "please turn off my blanket"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y turn m o",
+      "reference": "can you turn me over",
+      "local": "can you turn me over",
+      "platform": "can you turn me over"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: i a t c i h",
+      "reference": "i am too cold in here",
+      "local": "i am too cold in here",
+      "platform": "i am too cold in here"
+    },
+    {
+      "user": "Heard: What is the traffic like on this route?\nTyped: i i q busy a t m",
+      "reference": "it is quite busy at the moment",
+      "local": "it is quite busy at this moment",
+      "platform": "it is quite busy at this moment"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y p t v o f m",
+      "reference": "could you put the volume on for me",
+      "local": "can you put the volume on for me",
+      "platform": "can you put the volume on for me"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t d i t s n w",
+      "reference": "the dishes in the sink need washing",
+      "local": "the dinner is too salty no wine",
+      "platform": "the dinner is toast soup no wine"
+    },
+    {
+      "user": "Heard: Are you feeling okay today?\nTyped: n i f a l t b t y",
+      "reference": "no i feel a little tired but thank you",
+      "local": "no i feel a little tired but thank you",
+      "platform": "no i feel a little tired but thank you"
+    },
+    {
+      "user": "Heard: Is the pain bothering you right now?\nTyped: y a l b i w soon b a",
+      "reference": "yes a little but it will soon be alright",
+      "local": "yes a little but it will soon be alright",
+      "platform": "yes a little but it will soon be gone"
+    },
+    {
+      "user": "Heard: How are you feeling in bed tonight?\nTyped: t pillow i t c",
+      "reference": "the pillow is too cold",
+      "local": "the pillow is too cold",
+      "platform": "the pillow is too cold"
+    },
+    {
+      "user": "Heard: How can I help you at the pharmacy counter?\nTyped: p r m",
+      "reference": "pain relief medicine",
+      "local": "please refill medicine",
+      "platform": "please refill medicine"
+    },
+    {
+      "user": "Heard: What kind of bread would you like?\nTyped: w s",
+      "reference": "wholemeal sliced",
+      "local": "whole sourdough",
+      "platform": "whole sourdough"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y h m o t c m",
+      "reference": "can you hear me on this call mum",
+      "local": "can you hear me on the call mate",
+      "platform": "can you help me out the car door"
+    },
+    {
+      "user": "Heard: I finally watched that movie last night.\nTyped: t e w n a g a s",
+      "reference": "the ending was not as good as suggested",
+      "local": "the ending was not as good as suggested",
+      "platform": "the ending was not as good as expected"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t w t s a i o n",
+      "reference": "that was the silliest argument in our neighborhood",
+      "local": "the weather turned sunny and i ordered nuts",
+      "platform": "the weather turned sunny and i went out napping"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: w m a t s",
+      "reference": "we meet at three sharp",
+      "local": "we meet at the studio",
+      "platform": "we meet at the studio"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: m appointment w f i b",
+      "reference": "my appointment was friday i believe",
+      "local": "my appointment was for i'm bored",
+      "platform": "my appointment was for one hour but"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c w book t next a t",
+      "reference": "can we book the next available time",
+      "local": "can we book the next available table",
+      "platform": "can we book the next available table"
+    },
+    {
+      "user": "Heard: Can I turn the light off now?\nTyped: n l i o s i c r",
+      "reference": "no leave it on so i can read",
+      "local": "no light is on still i can't reach",
+      "platform": "no light is still on i can't reach"
+    },
+    {
+      "user": "Heard: Where does it hurt the most right now?\nTyped: m l s a",
+      "reference": "my left shoulder aches",
+      "local": "my lower stomach aches",
+      "platform": "my lower stomach aches"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c someone p c m i",
+      "reference": "could someone please call my internist",
+      "local": "can someone please check my iv",
+      "platform": "can someone please check my iv"
+    },
+    {
+      "user": "Heard: How are you feeling after the operation?\nTyped: t p i m b t",
+      "reference": "the pain is much better today",
+      "local": "the pain is much better today",
+      "platform": "the pain is much better today"
+    },
+    {
+      "user": "Heard: Are you feeling okay today?\nTyped: i a f a b t",
+      "reference": "i am feeling a bit tired",
+      "local": "i am feeling a bit tired",
+      "platform": "i am feeling a bit tired"
+    },
+    {
+      "user": "Heard: Is something bothering you?\nTyped: i a w a t doctor",
+      "reference": "i am worried about the doctor",
+      "local": "i am worried about the doctor",
+      "platform": "i am worried about the doctor"
+    },
+    {
+      "user": "Heard: What seems to be the problem today?\nTyped: i h a bad h",
+      "reference": "i have a bad headache",
+      "local": "i have a bad headache",
+      "platform": "i have a bad headache"
+    },
+    {
+      "user": "Heard: How was your night on the ward?\nTyped: i s m o t n",
+      "reference": "i slept most of the night",
+      "local": "i slept most of the night",
+      "platform": "i slept most of the night"
+    },
+    {
+      "user": "Heard: Are you feeling okay?\nTyped: n p c t n",
+      "reference": "no please call the nurse",
+      "local": "no please call the nurse",
+      "platform": "no please call the nurse"
+    },
+    {
+      "user": "Heard: Do you need anything right now?\nTyped: y p g t d",
+      "reference": "yes please get the doctor",
+      "local": "yes please get the doctor",
+      "platform": "yes please get the doctor"
+    },
+    {
+      "user": "Heard: Can it wait until after lunch?\nTyped: n i f d",
+      "reference": "no i feel dizzy",
+      "local": "no i feel dizzy",
+      "platform": "no i feel dizzy"
+    },
+    {
+      "user": "Heard: Is everything alright in here?\nTyped: n s c m w",
+      "reference": "no someone call my wife",
+      "local": "no someone call my wife",
+      "platform": "no someone call my wife"
+    },
+    {
+      "user": "Heard: We're ordering pizza, any preferences?\nTyped: g m a l o p",
+      "reference": "get me a large one please",
+      "local": "get me a large one please",
+      "platform": "get me a large one please"
+    },
+    {
+      "user": "Heard: What would you like for dinner tonight?\nTyped: m a p s a pizza",
+      "reference": "maybe a pasta salad and pizza",
+      "local": "maybe a pasta salad and pizza",
+      "platform": "maybe a pasta salad and pizza"
+    },
+    {
+      "user": "Heard: How was your day at the care center?\nTyped: i h a r g t",
+      "reference": "i had a really good time",
+      "local": "i had a really good time",
+      "platform": "i had a really good time"
+    },
+    {
+      "user": "Heard: Where should we go for our walk this morning?\nTyped: l t t p b t r",
+      "reference": "let's take the path by the river",
+      "local": "let's take the path by the river",
+      "platform": "let's take the path by the river"
+    },
+    {
+      "user": "Heard: Do you prefer the morning appointment or the afternoon one?\nTyped: m p i w e",
+      "reference": "morning please i wake early",
+      "local": "morning please it's way easier",
+      "platform": "morning please i want early"
+    },
+    {
+      "user": "Heard: What can I do to make you more comfortable?\nTyped: p t m o m l s",
+      "reference": "please turn me on my left side",
+      "local": "please turn me onto my left side",
+      "platform": "please turn me onto my left side"
+    },
+    {
+      "user": "Heard: Is the room okay for you tonight?\nTyped: t a i f t c i h",
+      "reference": "the air is far too cold in here",
+      "local": "the air is far too cold in here",
+      "platform": "the air is far too cold in here"
+    },
+    {
+      "user": "Heard: So what did you think of the movie last night?\nTyped: r g",
+      "reference": "really good",
+      "local": "really good",
+      "platform": "really good"
+    },
+    {
+      "user": "Heard: Where are you thinking of going this weekend?\nTyped: t b",
+      "reference": "the beach",
+      "local": "the beach",
+      "platform": "the beach"
+    },
+    {
+      "user": "Heard: How was your lunch today?\nTyped: p t",
+      "reference": "pretty tasty",
+      "local": "pretty tasty",
+      "platform": "pretty tasty"
+    },
+    {
+      "user": "Heard: What kind of music have you been listening to lately?\nTyped: o p",
+      "reference": "old punk",
+      "local": "old pop",
+      "platform": "old piano"
+    },
+    {
+      "user": "Heard: You told me the concert starts at eight.\nTyped: a t c s a s",
+      "reference": "actually the concert starts at seven",
+      "local": "actually the concert starts at seven",
+      "platform": "actually the concert starts at seven"
+    },
+    {
+      "user": "Heard: I heard your favorite team won the match.\nTyped: n t lost t match y",
+      "reference": "no they lost the match yesterday",
+      "local": "no they lost the match yesterday",
+      "platform": "no they lost the match yesterday"
+    },
+    {
+      "user": "Heard: Want to come bowling with us tonight?\nTyped: s i a t tired t",
+      "reference": "sorry i am too tired tonight",
+      "local": "sorry i am too tired tonight",
+      "platform": "sorry i am too tired tonight"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y h m g u",
+      "reference": "could you help me get up",
+      "local": "can you help me get up",
+      "platform": "can you help me get up"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: p p m blanket o t sofa",
+      "reference": "please put my blanket on the sofa",
+      "local": "please put my blanket over the sofa",
+      "platform": "please put my blanket over the sofa"
+    },
+    {
+      "user": "Heard: Are you feeling okay today?\nTyped: y b a l t",
+      "reference": "yes but a little tired",
+      "local": "yes but a little tired",
+      "platform": "yes but a little tired"
+    },
+    {
+      "user": "Heard: Was the meal good for you?\nTyped: y t s w delicious",
+      "reference": "yes that soup was delicious",
+      "local": "yes the soup was delicious",
+      "platform": "yes the soup was delicious"
+    },
+    {
+      "user": "Heard: Did you sleep well last night?\nTyped: n i w u again",
+      "reference": "no i woke up again",
+      "local": "no i woke up again",
+      "platform": "no i woke up again"
+    },
+    {
+      "user": "Heard: Are you happy with the new nurse?\nTyped: y s i v k",
+      "reference": "yes she is very kind",
+      "local": "yes she is very kind",
+      "platform": "yes she is very kind"
+    },
+    {
+      "user": "Heard: Did you remember the doctor appointment today?\nTyped: y i a t appointment",
+      "reference": "yes i arranged the appointment",
+      "local": "yes i am there appointment",
+      "platform": "yes i am there appointment"
+    },
+    {
+      "user": "Heard: Should we plan the trip for Sunday?\nTyped: n s i b",
+      "reference": "no sunday is busy",
+      "local": "no sunday is busy",
+      "platform": "no sunday is busy"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c s t m n p",
+      "reference": "can someone take my notes please",
+      "local": "can someone turn my nurse pump",
+      "platform": "can someone take my notes please"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: p send t r a f t",
+      "reference": "please send the report after four today",
+      "local": "please send the report and fill the",
+      "platform": "please send the report and finish the"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: h m a y c",
+      "reference": "hi mom are you coming",
+      "local": "hi mum are you calling",
+      "platform": "hi mum are you calling"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y h m n",
+      "reference": "can you hear me now",
+      "local": "can you hear me now",
+      "platform": "can you hear me now"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t v i n w",
+      "reference": "the video is not working",
+      "local": "the video is not working",
+      "platform": "the video is not working"
+    },
+    {
+      "user": "Heard: Should we have pasta or rice tonight?\nTyped: p s b f m",
+      "reference": "pasta sounds better for me",
+      "local": "pasta sounds better for me",
+      "platform": "pasta sounds better for me"
+    },
+    {
+      "user": "Heard: Would you rather have coffee, tea, or juice?\nTyped: t w b g f m",
+      "reference": "tea would be good for me",
+      "local": "tea would be good for me",
+      "platform": "tea would be good for me"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t y f h m w t",
+      "reference": "thank you for helping me with that",
+      "local": "thank you for helping me with this",
+      "platform": "thank you for helping me with this"
+    },
+    {
+      "user": "Heard: Is everything alright at home?\nTyped: p c m because i a w",
+      "reference": "please call mum because i am worried",
+      "local": "please call my because i am worried",
+      "platform": "please call my brother i am worried"
+    },
+    {
+      "user": "Heard: How are you feeling today?\nTyped: i f a l b t t",
+      "reference": "i feel a little bit tired today",
+      "local": "i feel a little better than tuesday",
+      "platform": "i feel a little better than tuesday"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t g w a o s",
+      "reference": "the game was awesome on saturday",
+      "local": "the game was awful on sunday",
+      "platform": "the game was over so soon"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: d y w t w t b",
+      "reference": "do you want to watch the band",
+      "local": "do you want to watch the basketball",
+      "platform": "do you want to watch the baseball"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: s w s tired f t b",
+      "reference": "she was so tired from the beach",
+      "local": "someone was so tired for the bus",
+      "platform": "someone was so tired for the bus"
+    },
+    {
+      "user": "Heard: Would you like me to take the highway?\nTyped: p d n t t r",
+      "reference": "please do not take that road",
+      "local": "please do not take the route",
+      "platform": "please do not take the route"
+    },
+    {
+      "user": "Heard: Would you like toast or porridge this morning?\nTyped: t p",
+      "reference": "toast please",
+      "local": "toast please",
+      "platform": "toast please"
+    },
+    {
+      "user": "Heard: Shall we do your bath now or after breakfast?\nTyped: a b",
+      "reference": "after breakfast",
+      "local": "after breakfast",
+      "platform": "after breakfast"
+    },
+    {
+      "user": "Heard: Do you want the blue shirt or the green one today?\nTyped: t g o",
+      "reference": "the green one",
+      "local": "the green one",
+      "platform": "the green one"
+    },
+    {
+      "user": "Heard: Would you rather sit in the chair or stay in bed for a while?\nTyped: s i t c",
+      "reference": "sit in the chair",
+      "local": "sit in the chair",
+      "platform": "sit in the chair"
+    },
+    {
+      "user": "Heard: Your cousin finally got a new job in Berlin.\nTyped: t s l a r g o",
+      "reference": "that sounds like a really great opportunity",
+      "local": "that sounds like a real growth opportunity",
+      "platform": "that sounds like a real growth opportunity"
+    },
+    {
+      "user": "Heard: Should I schedule the meeting for nine tomorrow?\nTyped: n t e s e",
+      "reference": "no the email says eleven",
+      "local": "nine too early start early",
+      "platform": "nine too early start early"
+    },
+    {
+      "user": "Heard: The client call is with Mr. Johnson, right?\nTyped: n i i m j",
+      "reference": "no it is ms jones",
+      "local": "no it is mr jones",
+      "platform": "no it is mary johnson"
+    },
+    {
+      "user": "Heard: I made you a sandwich with ham.\nTyped: n t d s n m",
+      "reference": "no the doctor said no meat",
+      "local": "no this does so not meat",
+      "platform": "no this does not need mustard"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: p d n t o t t",
+      "reference": "please do not turn on the tv",
+      "local": "please do not turn on the tv",
+      "platform": "please do not turn on the tv"
+    },
+    {
+      "user": "Heard: Your brother is coming at six, right?\nTyped: n h i coming a eight",
+      "reference": "no he is coming at eight",
+      "local": "no he is coming at eight",
+      "platform": "no he is coming at eight"
+    },
+    {
+      "user": "Heard: Want me to close the curtains for you?\nTyped: n k t o p",
+      "reference": "no keep them open please",
+      "local": "no keep them open please",
+      "platform": "no keep them open please"
+    },
+    {
+      "user": "Heard: Would you like coffee or tea?\nTyped: j t w t t",
+      "reference": "just the white tea thanks",
+      "local": "just tea with two tomatoes",
+      "platform": "just tea with two tomatoes"
+    },
+    {
+      "user": "Heard: Should I bring you still water or sparkling?\nTyped: s w w b l",
+      "reference": "still water would be lovely",
+      "local": "still water would be lovely",
+      "platform": "still water would be lovely"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y b m a c w t s",
+      "reference": "can you bring me a coffee with two sugars",
+      "local": "could you bring me another coffee with two sugars",
+      "platform": "could you bring me another coffee with two sugars"
+    },
+    {
+      "user": "Heard: What did you do at work today?\nTyped: i f a b p t m",
+      "reference": "i finished a big project this morning",
+      "local": "i finished a big project this morning",
+      "platform": "i finished a big project this morning"
+    },
+    {
+      "user": "Heard: How are you feeling after the surgery?\nTyped: t p i s g m better",
+      "reference": "the pain is slowly getting much better",
+      "local": "the pain is so good much better",
+      "platform": "the pain is so much better"
+    },
+    {
+      "user": "Heard: Where did you put the remote control?\nTyped: i t i i o t t",
+      "reference": "i think it is on the table",
+      "local": "i think it is on the table",
+      "platform": "i think it is on the table"
+    },
+    {
+      "user": "Heard: Time for your bath now, shall we get you undressed?\nTyped: w a m",
+      "reference": "wait a minute",
+      "local": "wait a moment",
+      "platform": "wait a moment"
+    },
+    {
+      "user": "Heard: Which shirt do you want to wear today?\nTyped: t b o",
+      "reference": "the blue one",
+      "local": "the blue one",
+      "platform": "the blue one"
+    },
+    {
+      "user": "Heard: Do you need anything before I leave?\nTyped: c m b",
+      "reference": "close my blinds",
+      "local": "close my blinds",
+      "platform": "close my blinds"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: thank y s m",
+      "reference": "thank you so much",
+      "local": "thank you so much",
+      "platform": "thank you so much"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: i m h",
+      "reference": "i miss him",
+      "local": "i miss home",
+      "platform": "i miss home"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: l y t",
+      "reference": "love you too",
+      "local": "love you too",
+      "platform": "love you both"
+    },
+    {
+      "user": "Heard: Would you like to sit upstairs or downstairs on the bus?\nTyped: d p i f s u",
+      "reference": "downstairs please i feel sick upstairs",
+      "local": "down please i feel safer upstairs",
+      "platform": "down please i feel safer upstairs"
+    },
+    {
+      "user": "Heard: Do you want the taxi to take the highway or the local roads?\nTyped: t highway i a i a hurry",
+      "reference": "the highway i am in a hurry",
+      "local": "the highway i am in a hurry",
+      "platform": "the highway i am in a hurry"
+    },
+    {
+      "user": "Heard: The doctor says your blood pressure is much better today.\nTyped: t i g",
+      "reference": "that is great",
+      "local": "that is good",
+      "platform": "that is good"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t h s",
+      "reference": "this hospital stinks",
+      "local": "the hair smells",
+      "platform": "the hair smells"
+    },
+    {
+      "user": "Heard: We can move your physiotherapy session to the morning if you prefer.\nTyped: s g",
+      "reference": "sounds good",
+      "local": "sounds good",
+      "platform": "sounds good"
+    },
+    {
+      "user": "Heard: How are you feeling today?\nTyped: i f a l b",
+      "reference": "i feel a lot better",
+      "local": "i feel a little better",
+      "platform": "i feel a little better"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: p close t door f m",
+      "reference": "please close the door for me",
+      "local": "please close the door for me",
+      "platform": "please close the door for me"
+    },
+    {
+      "user": "Heard: Are you worried about the appointment?\nTyped: y i a n a b",
+      "reference": "yes i am nervous a bit",
+      "local": "yes i am nervous about bleeding",
+      "platform": "yes i am nervous about bleeding"
+    },
+    {
+      "user": "Heard: This queue is moving so slowly today.\nTyped: t s i always r",
+      "reference": "this store is always ridiculous",
+      "local": "the service is always rude",
+      "platform": "the service is always rude"
+    },
+    {
+      "user": "Heard: These strawberries are on sale, two boxes for five dollars.\nTyped: t p h g b",
+      "reference": "the price has gotten better",
+      "local": "that price has got better",
+      "platform": "that sounds pretty happy bargains"
+    },
+    {
+      "user": "Heard: What kind of music do you like?\nTyped: m o c a j",
+      "reference": "mostly old classical and jazz",
+      "local": "mostly old classical and jazz",
+      "platform": "mostly old classical and jazz"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: i h a d a tomorrow",
+      "reference": "i have a doctor appointment tomorrow",
+      "local": "i have a dentist appointment tomorrow",
+      "platform": "i have a dentist appointment tomorrow"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t m s a t o c",
+      "reference": "the meeting starts at two o clock",
+      "local": "this movie starts at ten o'clock crazy",
+      "platform": "this movie starts at ten o'clock crazy"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c i g s p f t",
+      "reference": "could i get sleeping pills for tonight",
+      "local": "could i get some painkillers for the",
+      "platform": "could i get some painkillers for tonight"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: d y h a s b o b",
+      "reference": "do you have any small bags of bread",
+      "local": "do you have a smaller bag of bread",
+      "platform": "do you have a smaller bag of bread"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y h m w m h",
+      "reference": "could you help me wash my hair",
+      "local": "can you help me with my homework",
+      "platform": "can you help me wash my hands"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: i n a blanket right n",
+      "reference": "i need a blanket right now",
+      "local": "i need a blanket right now",
+      "platform": "i need a blanket right now"
+    },
+    {
+      "user": "Heard: The printer is jammed again, any ideas?\nTyped: t c t m a r i",
+      "reference": "try clearing the memory and restarting it",
+      "local": "try clearing the machine and restart it",
+      "platform": "try checking the paper and toner first"
+    },
+    {
+      "user": "Heard: Are you coming to the party on Saturday?\nTyped: y b t",
+      "reference": "yes bring tony",
+      "local": "yes but tired",
+      "platform": "yes but tired"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: p m s",
+      "reference": "pass my sunglasses",
+      "local": "pass me salt",
+      "platform": "pass me salt"
+    },
+    {
+      "user": "Heard: We're picking a movie, any preferences?\nTyped: c s a",
+      "reference": "choose something action",
+      "local": "comedy sounds amazing",
+      "platform": "comedy sounds amazing"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: d y h s b o c",
+      "reference": "do you have small bags of carrots",
+      "local": "do you have small bags of coffee",
+      "platform": "do you have small bags of coffee"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y t m w t t a",
+      "reference": "could you tell me where the tills are",
+      "local": "could you tell me where the taxi area",
+      "platform": "could you tell me where the taxi stand"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: e m p t m w s i n",
+      "reference": "excuse me please tell me which stop is next",
+      "local": "excuse me please to move with speed i need",
+      "platform": "excuse me please to where stop is next"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: w s t f a t p",
+      "reference": "we should totally film a tiktok prank",
+      "local": "we should totally fish at the park",
+      "platform": "we should totally fish at the park"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: d a w t o s d",
+      "reference": "does anyone want to order some dumplings",
+      "local": "do any windows tend on side doors",
+      "platform": "do any windows need to be opened"
+    },
+    {
+      "user": "Heard: I brought you a warm blanket, is that better?\nTyped: n i a t hot",
+      "reference": "no i am too hot",
+      "local": "no i am too hot",
+      "platform": "no i am too hot"
+    },
+    {
+      "user": "Heard: You went to the toilet an hour ago, so you're fine.\nTyped: n i need t g",
+      "reference": "no i need to go",
+      "local": "no i need to go",
+      "platform": "no i need to go"
+    },
+    {
+      "user": "Heard: Hi grandma, it's me, I just got home from work.\nTyped: how w y d",
+      "reference": "how was your day",
+      "local": "how was your day",
+      "platform": "how was your day"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y h m a",
+      "reference": "can you hear me aunt",
+      "local": "can you hear me aunt",
+      "platform": "can you hear me aunt"
+    },
+    {
+      "user": "Heard: Good afternoon, are you ready to order?\nTyped: w i t s o t d",
+      "reference": "what is the soup of the day",
+      "local": "what is the soup of the day",
+      "platform": "what is the soup of the day"
+    },
+    {
+      "user": "Heard: Here's your coffee, anything else for you?\nTyped: h m i t s o l c",
+      "reference": "how much is the slice of lemon cake",
+      "local": "how much is this strong one like coffee",
+      "platform": "how much is this cup of latte coffee"
+    },
+    {
+      "user": "Heard: Would you like some more soup?\nTyped: n thank y i h enough",
+      "reference": "no thank you i had enough",
+      "local": "no thank you i have enough",
+      "platform": "no thank you i have enough"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: t y s m f y h",
+      "reference": "thank you so much for your help",
+      "local": "thank you so much for your help",
+      "platform": "thank you so much for your help"
+    },
+    {
+      "user": "Heard: You said the appointment was on Tuesday, right?\nTyped: n i said i w o w",
+      "reference": "no i said it was on wednesday",
+      "local": "no i said it was on wednesday",
+      "platform": "no i said it was on wednesday"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y t m o",
+      "reference": "could you turn me over",
+      "local": "can you turn me over",
+      "platform": "can you turn me over"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: i a feeling t c h",
+      "reference": "i am feeling too cold here",
+      "local": "i am feeling too cold here",
+      "platform": "i am feeling too cold here"
+    },
+    {
+      "user": "Heard: Did you want to pay with card?\nTyped: n i o p w c",
+      "reference": "no i only pay with cash",
+      "local": "no i only pay with cash",
+      "platform": "no i only pay with cash"
+    },
+    {
+      "user": "Heard: Want to come to the party tonight?\nTyped: n t i a t t s",
+      "reference": "not tonight i am too tired sorry",
+      "local": "not tonight i am too tired sorry",
+      "platform": "not tonight i am too tired sorry"
+    },
+    {
+      "user": "Heard: I heard you moved to Chicago last year.\nTyped: n i s l i boston",
+      "reference": "no i still live in boston",
+      "local": "no i stayed last i boston",
+      "platform": "no i stayed last i boston"
+    },
+    {
+      "user": "Heard: Are you feeling okay this morning?\nTyped: y b m l s a a l",
+      "reference": "yes but my legs still ache a little",
+      "local": "yes but my legs still ache a little",
+      "platform": "yes but my legs still ache a little"
+    },
+    {
+      "user": "Heard: Would you like me to help you wash now?\nTyped: n i h a s a",
+      "reference": "no i had a shower already",
+      "local": "no i had a shower already",
+      "platform": "no i had a shower already"
+    },
+    {
+      "user": "Heard: Should we video call tonight or tomorrow morning?\nTyped: tonight w s b t t",
+      "reference": "tonight would suit better than tomorrow",
+      "local": "tonight would suit better than tomorrow",
+      "platform": "tonight would be better than tomorrow"
+    },
+    {
+      "user": "Heard: Do you want me to bring pizza or pasta on Saturday?\nTyped: p s b t m f o",
+      "reference": "pizza sounds better to me for once",
+      "local": "pizza sounds better to me for once",
+      "platform": "pizza sounds better to me for once"
+    },
+    {
+      "user": "Heard: The appointment is at ten tomorrow, right?\nTyped: n i i a n",
+      "reference": "no it is at noon",
+      "local": "no it is at nine",
+      "platform": "no it is at nine"
+    },
+    {
+      "user": "Heard: Are you free on friday evening?\nTyped: s b t d",
+      "reference": "sorry busy that day",
+      "local": "sorry but too dirty",
+      "platform": "yes but till dinner"
+    },
+    {
+      "user": "Heard: The printer is acting up again, any ideas?\nTyped: c y r t printer again",
+      "reference": "can you restart the printer again",
+      "local": "can you restart the printer again",
+      "platform": "can you restart the printer again"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: p s t r t m f",
+      "reference": "please send the report to mark first",
+      "local": "please send the report to my friend",
+      "platform": "please send the report to my friend"
+    },
+    {
+      "user": "Heard: We're ordering lunch for the meeting, what do you want?\nTyped: get m a chicken s p",
+      "reference": "get me a chicken sandwich please",
+      "local": "get me a chicken sandwich please",
+      "platform": "get me a chicken sandwich please"
+    },
+    {
+      "user": "Heard: Is this seat taken?\nTyped: n i a g o a t s",
+      "reference": "no i am getting off at the station",
+      "local": "no i am getting off at the station",
+      "platform": "no i am getting off at the station"
+    },
+    {
+      "user": "Heard: Do you know which bus goes to the airport?\nTyped: y t f o i t r o",
+      "reference": "yes the forty one is the right one",
+      "local": "yes the forty one is the right one",
+      "platform": "yes the forty one is the right one"
+    },
+    {
+      "user": "Heard: Is the museum far from here?\nTyped: y i t a f m t w",
+      "reference": "yes it takes about fifteen minutes to walk",
+      "local": "yes it takes about fifteen minutes to walk",
+      "platform": "yes it takes about fifteen minutes to walk"
+    },
+    {
+      "user": "Heard: Are you tired of me being here?\nTyped: n i l c",
+      "reference": "no i love company",
+      "local": "no i love company",
+      "platform": "no i love company"
+    },
+    {
+      "user": "Heard: Was the food good tonight?\nTyped: y v d",
+      "reference": "yes very delicious",
+      "local": "yes very delicious",
+      "platform": "yes very delicious"
+    },
+    {
+      "user": "Heard: Is the pain in your back or your stomach?\nTyped: t p i i m s n b",
+      "reference": "the pain is in my side not back",
+      "local": "the pain is in my stomach not back",
+      "platform": "the pain is in my stomach not back"
+    },
+    {
+      "user": "Heard: Do you want to lie on your side or sit up?\nTyped: p h m s u i a v tired",
+      "reference": "please help me sit up i am very tired",
+      "local": "please help me sit up i am very tired",
+      "platform": "please help me sit up i am very tired"
+    },
+    {
+      "user": "Heard: Do you need the toilet now or in a while?\nTyped: i n t g n p c q",
+      "reference": "i need to go now please come quickly",
+      "local": "i need to go now please come quickly",
+      "platform": "i need to go now please come quickly"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: thank y f h m s m",
+      "reference": "thank you for helping me so much",
+      "local": "thank you for helping me so much",
+      "platform": "thank you for helping me so much"
+    },
+    {
+      "user": "Heard: I made soup for lunch, is that okay?\nTyped: t s wonderful b p l kale",
+      "reference": "that sounds wonderful but please less kale",
+      "local": "that sounds wonderful but please leave kale",
+      "platform": "that sounds wonderful but please leave kale"
+    },
+    {
+      "user": "Heard: You seem quiet, is something bothering you?\nTyped: i a w a m d",
+      "reference": "i am worried about my doctor",
+      "local": "i am worried about my daughter",
+      "platform": "i am worried about my daughter"
+    },
+    {
+      "user": "Heard: Do you want the bed raised or lowered?\nTyped: p r i u m l h",
+      "reference": "please raise it up my legs hurt",
+      "local": "please raise it up my left hip",
+      "platform": "please raise it up my left hip"
+    },
+    {
+      "user": "Heard: Is the pain sharp or dull today?\nTyped: i i m d t a a",
+      "reference": "it is more dull today and aching",
+      "local": "it is more dull today and achy",
+      "platform": "it is more dull today and achy"
+    },
+    {
+      "user": "Heard: Do you need the toilet now or later?\nTyped: i n t g n c y h m",
+      "reference": "i need to go now can you help me",
+      "local": "i need to go now can you help me",
+      "platform": "i need to go now can you help me"
+    },
+    {
+      "user": "Heard: I finally watched that movie last night.\nTyped: w d y t o i",
+      "reference": "what did you think of it",
+      "local": "what did you think of it",
+      "platform": "what did you think of it"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: d y w t g t t b tomorrow",
+      "reference": "do you want to go to the beach tomorrow",
+      "local": "do you want to go to the beach tomorrow",
+      "platform": "do you want to go to the beach tomorrow"
+    },
+    {
+      "user": "Heard: Is there anything you need before I go?\nTyped: i n t g t t b n p",
+      "reference": "i need to go to the bathroom now please",
+      "local": "i need to go to the bathroom now please",
+      "platform": "i need to go to the bathroom now please"
+    },
+    {
+      "user": "Heard: Are you too hot or too cold?\nTyped: i a a l b c",
+      "reference": "i am a little bit cold",
+      "local": "i am a little bit cold",
+      "platform": "i am a little bit cold"
+    },
+    {
+      "user": "Heard: Is the pain in your head or your stomach?\nTyped: t p i i m s",
+      "reference": "the pain is in my stomach",
+      "local": "the pain is in my stomach",
+      "platform": "the pain is in my stomach"
+    },
+    {
+      "user": "Heard: Do you need the toilet now or in a bit?\nTyped: i n t g r n",
+      "reference": "i need to go right now",
+      "local": "i need to go right now",
+      "platform": "i need to go right now"
+    },
+    {
+      "user": "Heard: Would you like fries with that?\nTyped: n t y i w a salad",
+      "reference": "no thank you i want a salad",
+      "local": "no thank you i want a salad",
+      "platform": "no thank you i want a salad"
+    },
+    {
+      "user": "Heard: That will be twelve dollars, is that right?\nTyped: a i o t s d",
+      "reference": "actually i ordered the soup dish",
+      "local": "actually i ordered the soup dinner",
+      "platform": "actually i ordered the soup dinner"
+    },
+    {
+      "user": "Heard: Do you need to use the toilet?\nTyped: y n q",
+      "reference": "yes now quickly",
+      "local": "yes not quickly",
+      "platform": "yes not quickly"
+    },
+    {
+      "user": "Heard: Are you warm enough in here?\nTyped: n t c",
+      "reference": "no too cold",
+      "local": "no too cold",
+      "platform": "no too cold"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: h t",
+      "reference": "hello there",
+      "local": "hi there",
+      "platform": "hi there"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: g m r",
+      "reference": "good morning rachel",
+      "local": "give me room",
+      "platform": "give me room"
+    },
+    {
+      "user": "Heard: (nothing)\nTyped: c y h m g t b",
+      "reference": "could you help me get to bed",
+      "local": "can you help me get to bed",
+      "platform": "could you help me get to bed"
+    },
+    {
+      "user": "Heard: Are you feeling any better today?\nTyped: a l b t y",
+      "reference": "a little better than yesterday",
+      "local": "a little bit tired yet",
+      "platform": "a little bit tired yet"
+    },
+    {
+      "user": "Heard: Can you swallow the pills okay?\nTyped: y b w water",
+      "reference": "yes but with water",
+      "local": "yes but with water",
+      "platform": "yes but with water"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "test_rows": 346,
+  "train_rows": 4000,
+  "test_answers_in_train": 288,
+  "test_inputs_in_train": 0,
+  "test_pairs_in_train": 0,
+  "shared_input_examples": [],
+  "test": "models/quick-replies/test.jsonl",
+  "test_sha256": "f68159dd09873ad166543ce5bf379a9be53fc573ba94c9f07138bf0d26689bde",
+  "train_sha256": "ef1131b57c12638c36744c75d2b49b761c007b7f950326a37f07f3525c2bc0bf"
+}

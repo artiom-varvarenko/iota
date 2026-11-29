@@ -5,8 +5,8 @@
   {
    "name": "built-in rules",
    "rows": 346,
-   "kind_right": 336,
-   "exact": 287,
+   "kind_right": 337,
+   "exact": 288,
    "unusable": 0,
    "per_kind": {
     "yes_no": [
@@ -16,8 +16,8 @@
     ],
     "choice": [
      112,
-     104,
-     55
+     105,
+     56
     ],
     "open": [
      96,

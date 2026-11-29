@@ -1,0 +1,56 @@
+{
+  "test_rows": 198,
+  "train_rows": 19907,
+  "test_answers_in_train": 0,
+  "test_inputs_in_train": 6,
+  "test_pairs_in_train": 0,
+  "shared_input_examples": [
+    {
+      "input": "Heard: (nothing)\nTyped: m b h t m",
+      "test_answer": "my back hurts too much",
+      "train_answers": [
+        "my back hurts this morning"
+      ]
+    },
+    {
+      "input": "Heard: (nothing)\nTyped: c y p t v o f m",
+      "test_answer": "could you put the volume on for me",
+      "train_answers": [
+        "can you put the volume on for me"
+      ]
+    },
+    {
+      "input": "Heard: (nothing)\nTyped: c y h m g u",
+      "test_answer": "could you help me get up",
+      "train_answers": [
+        "can you help me get up"
+      ]
+    },
+    {
+      "input": "Heard: How are you feeling today?\nTyped: i f a l b",
+      "test_answer": "i feel a lot better",
+      "train_answers": [
+        "i feel a little better"
+      ]
+    },
+    {
+      "input": "Heard: (nothing)\nTyped: d y h a s b o b",
+      "test_answer": "do you have any small bags of bread",
+      "train_answers": [
+        "do you have a smaller bag of bread"
+      ]
+    },
+    {
+      "input": "Heard: (nothing)\nTyped: c y h m w m h",
+      "test_answer": "could you help me wash my hair",
+      "train_answers": [
+        "can you help me wash my hair",
+        "can you help me with my homework",
+        "could you help me wash my hands"
+      ]
+    }
+  ],
+  "test": "models/initials-expand/test.jsonl",
+  "test_sha256": "d91c5b021256972957f27f985cdbb70716f2f7bf6e64c2ca9f4d9b6d36960dc0",
+  "train_sha256": "c24fd7dda694b136b913e2de93f68fda1668c55b2dffe86049d961ff69448563"
+}
