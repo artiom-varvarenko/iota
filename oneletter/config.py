@@ -68,21 +68,6 @@ class TtsConfig:
 
 
 @dataclass
-class GlassesConfig:
-    driver: str = "sim"
-    width: int = 38
-    lines: int = 5
-    channel: str = ""  # G1 pair to use: the number in G1_<channel>_L_...; empty = the only pair in range
-    force_panel: bool = False  # g1cfw: draw even when the glasses are not worn
-    head: bool = False  # g1cfw: head gestures as nav directions
-
-
-@dataclass
-class RemoteConfig:
-    evdev_name: str = ""
-
-
-@dataclass
 class TranslateConfig:
     """Live translation (docs/translation.md). Off unless `other` names the other person's language."""
 
@@ -99,6 +84,21 @@ class TranslateConfig:
 
 
 @dataclass
+class GlassesConfig:
+    driver: str = "sim"
+    width: int = 38
+    lines: int = 5
+    channel: str = ""  # G1 pair to use: the number in G1_<channel>_L_...; empty = the only pair in range
+    force_panel: bool = False  # g1cfw: draw even when the glasses are not worn
+    head: bool = False  # g1cfw: head gestures as nav directions
+
+
+@dataclass
+class RemoteConfig:
+    evdev_name: str = ""
+
+
+@dataclass
 class Config:
     hub: HubConfig = field(default_factory=HubConfig)
     store: StoreConfig = field(default_factory=StoreConfig)
@@ -106,9 +106,9 @@ class Config:
     buttons: ButtonsConfig = field(default_factory=ButtonsConfig)
     stt: SttConfig = field(default_factory=SttConfig)
     tts: TtsConfig = field(default_factory=TtsConfig)
+    translate: TranslateConfig = field(default_factory=TranslateConfig)
     glasses: GlassesConfig = field(default_factory=GlassesConfig)
     remote: RemoteConfig = field(default_factory=RemoteConfig)
-    translate: TranslateConfig = field(default_factory=TranslateConfig)
 
 
 _CHOICES: dict[tuple[str, str], tuple[str, ...]] = {

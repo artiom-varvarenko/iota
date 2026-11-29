@@ -171,10 +171,10 @@ function tidy(raw) {
         }
       : null,
     focus: f ? { row: str(f.row), index: Number(f.index) } : null,
+    translation: s.translation && typeof s.translation === 'object' ? s.translation : null,
     speaking: typeof s.speaking === 'string' && s.speaking ? s.speaking : null,
     glasses: s.glasses && typeof s.glasses === 'object' ? s.glasses : {},
     services: s.services && typeof s.services === 'object' ? s.services : {},
-    translation: s.translation && typeof s.translation === 'object' ? s.translation : null,
   };
 }
 

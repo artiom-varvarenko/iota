@@ -144,15 +144,15 @@ class State:
     services: dict = field(default_factory=_services_default)
     # Measured delays of the last round of each kind, in milliseconds (int or None); the hub writes them.
     timing: dict = field(default_factory=_timing_default)
+    # Live translation (oneletter/translate.py), None when it is off. When on: {"lang": "de", "name":
+    # "German", "heard": {English text: the other person's own words}, "said": {English text: what was
+    # spoken}}. The English text is what every other field holds; these maps add the other language.
+    translation: dict | None = None
     # The version at which `heard` last changed. Answer buttons belong to what was heard, so typing must not
     # make them stale; only a newer `heard` does. Not sent to the pages.
     heard_version: int = 0
     # When the last direct pick (`pad`) was made, in the reducer's `now`; guards against repeats. Not sent.
     pad_at: float = float("-inf")
-    # Live translation (oneletter/translate.py), None when it is off. When on: {"lang": "de", "name":
-    # "German", "heard": {English text: the other person's own words}, "said": {English text: what was
-    # spoken}}. The English text is what every other field holds; these maps add the other language.
-    translation: dict | None = None
 
 
 def new_state() -> State:
@@ -680,6 +680,11 @@ def spoken(  # noqa: ARG001
     state.heard_version = state.version
 
 
+def done_speaking(state: State) -> None:
+    """Called when the voice has finished."""
+    state.speaking = None
+
+
 TRANSLATION_KEEP = MAX_HISTORY  # entries kept in each translation map
 
 
@@ -705,8 +710,3 @@ def set_said(state: State, english: str, spoken: str | None) -> bool:
         return False
     _remember(state.translation.setdefault("said", {}), english, spoken)
     return True
-
-
-def done_speaking(state: State) -> None:
-    """Called when the voice has finished."""
-    state.speaking = None
