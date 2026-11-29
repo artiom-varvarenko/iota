@@ -145,6 +145,23 @@ async def test_translator_caches_and_asks_once_for_the_same_text() -> None:
     assert llm.kwargs[0]["temperature"] == 0.0 and llm.kwargs[0]["max_tokens"] <= 100
 
 
+async def test_a_translation_nobody_waits_for_is_cancelled() -> None:
+    llm = ScriptedLLM({"Yes.": "Ja."}, delay=0.5)
+    tr = translate.Translator(llm, "de")
+    alone = asyncio.ensure_future(tr.translate("Yes."))
+    await asyncio.sleep(0.05)
+    running = tr._running["Yes."]  # noqa: SLF001
+    alone.cancel()
+    await asyncio.sleep(0.01)
+    assert running.cancelled()  # the options it was prepared for are gone: the model server is freed
+
+    first = asyncio.ensure_future(tr.translate("Yes."))
+    second = asyncio.ensure_future(tr.translate("Yes."))
+    await asyncio.sleep(0.05)
+    first.cancel()
+    assert await second == "Ja."  # someone still waits: it goes on
+
+
 async def test_translator_failure_is_none_and_not_kept() -> None:
     llm = ScriptedLLM({}, fail=True)
     tr = translate.Translator(llm, "de")

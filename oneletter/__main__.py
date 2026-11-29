@@ -355,6 +355,15 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
 
     app.on_startup.append(start_watch)
     app.on_cleanup.append(stop_watch)
+    if translated:
+
+        async def stop_translation(app: web.Application) -> None:
+            close = getattr(getattr(getattr(speaker, "translator", None), "llm", None), "close", None)
+            if close is not None:
+                with contextlib.suppress(Exception):
+                    await close()
+
+        app.on_cleanup.append(stop_translation)
     return app, store, phone, stage
 
 

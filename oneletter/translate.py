@@ -101,6 +101,7 @@ class Translator:
         self.timeout = timeout
         self._done: OrderedDict[str, str | None] = OrderedDict()
         self._running: dict[str, asyncio.Future] = {}
+        self._waiting: dict[str, int] = {}  # callers awaiting each running translation
 
     def cached(self, english: str) -> tuple[bool, str | None]:
         if english in self._done:
@@ -116,8 +117,23 @@ class Translator:
         if running is None:
             running = asyncio.ensure_future(self._ask(english))
             self._running[english] = running
-            running.add_done_callback(lambda _f, e=english: self._running.pop(e, None))
-        return await asyncio.shield(running)
+            self._waiting[english] = 0
+            running.add_done_callback(lambda _f, e=english: self._forget(e))
+        self._waiting[english] = self._waiting.get(english, 0) + 1
+        try:
+            return await asyncio.shield(running)
+        except asyncio.CancelledError:
+            # Nobody else wants it (the options it was prepared for are gone): free the model server.
+            if self._waiting.get(english, 0) <= 1 and not running.done():
+                running.cancel()
+            raise
+        finally:
+            if english in self._waiting:
+                self._waiting[english] -= 1
+
+    def _forget(self, english: str) -> None:
+        self._running.pop(english, None)
+        self._waiting.pop(english, None)
 
     async def _ask(self, english: str) -> str | None:
         try:
