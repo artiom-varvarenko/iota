@@ -1,0 +1,5453 @@
+{
+  "candidates": "saved runs: eval/results/local_score_4b-q6k-lora-vulkan_final.json (suggestions shown, up to three) and eval/results/context_pairs_4b-tuned-vulkan.json (one greedy answer per side)",
+  "candidates_complete": false,
+  "key_presses_from": "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json",
+  "summary": {
+    "one day": {
+      "turns": 198,
+      "turns_with_a_said_before_sentence": 1,
+      "... of them after a heard line": 0,
+      "said_before_first_with_rule": 1,
+      "said_before_first_with_rule_right": 0,
+      "said_before_first_with_rule_wrong": 1,
+      "first_right_with_rule": 0,
+      "first_right_without_rule": 0,
+      "without_rule_said_before_first_and_wrong": 1,
+      "... of them the rule puts the model first": 0,
+      "... of them the model's first is right": 0,
+      "rule_puts_a_right_said_before_sentence_second": 0,
+      "shown_without_store": 1,
+      "shown_with_store": 1,
+      "store_brings_the_sentence_into_view": 0,
+      "store_pushes_the_sentence_out_of_view": 0,
+      "presses_without_store": 2170,
+      "presses_saved_when_the_store_helps": 0,
+      "presses_saved_per_helped_turn": null,
+      "presses_per_sentence_without_store": 10.96,
+      "presses_per_sentence_with_store": 10.96
+    },
+    "the next day": {
+      "turns": 198,
+      "turns_with_a_said_before_sentence": 198,
+      "... of them after a heard line": 137,
+      "said_before_first_with_rule": 155,
+      "said_before_first_with_rule_right": 153,
+      "said_before_first_with_rule_wrong": 2,
+      "first_right_with_rule": 153,
+      "first_right_without_rule": 196,
+      "without_rule_said_before_first_and_wrong": 2,
+      "... of them the rule puts the model first": 0,
+      "... of them the model's first is right": 0,
+      "rule_puts_a_right_said_before_sentence_second": 43,
+      "shown_without_store": 123,
+      "shown_with_store": 198,
+      "store_brings_the_sentence_into_view": 75,
+      "store_pushes_the_sentence_out_of_view": 0,
+      "presses_without_store": 2170,
+      "presses_saved_when_the_store_helps": 570,
+      "presses_saved_per_helped_turn": 7.6,
+      "presses_per_sentence_without_store": 10.96,
+      "presses_per_sentence_with_store": 8.08
+    },
+    "same letters, another question": {
+      "turns": 60,
+      "turns_with_a_said_before_sentence": 60,
+      "... of them after a heard line": 60,
+      "said_before_first_with_rule": 3,
+      "said_before_first_with_rule_right": 0,
+      "said_before_first_with_rule_wrong": 3,
+      "first_right_with_rule": 26,
+      "first_right_without_rule": 0,
+      "without_rule_said_before_first_and_wrong": 60,
+      "... of them the rule puts the model first": 57,
+      "... of them the model's first is right": 26,
+      "rule_puts_a_right_said_before_sentence_second": 0,
+      "shown_without_store": 26,
+      "shown_with_store": 26,
+      "store_brings_the_sentence_into_view": 0,
+      "store_pushes_the_sentence_out_of_view": 0
+    }
+  },
+  "turns": {
+    "one day": [
+      {
+        "id": "row 155",
+        "heard": null,
+        "target": "could you turn me over",
+        "said_before": [
+          "can you turn me over"
+        ],
+        "model_first": "can you turn me over",
+        "with_rule": [
+          "can you turn me over",
+          "could you turn me over"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can you turn me over",
+          "could you turn me over"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 155
+      }
+    ],
+    "the next day": [
+      {
+        "id": "row 0",
+        "heard": "What kind of music do you like listening to?",
+        "target": "mostly folk songs and jazz",
+        "said_before": [
+          "mostly folk songs and jazz"
+        ],
+        "model_first": "mostly folk songs and jazz",
+        "with_rule": [
+          "mostly folk songs and jazz"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "mostly folk songs and jazz"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 0
+      },
+      {
+        "id": "row 1",
+        "heard": "Did you see anything good on television this week?",
+        "target": "yes a drama about trains",
+        "said_before": [
+          "yes a drama about trains"
+        ],
+        "model_first": "yes a documentary about tigers",
+        "with_rule": [
+          "yes a documentary about tigers",
+          "yes a drama about trains",
+          "yes a documentary about turtles"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes a drama about trains",
+          "yes a documentary about tigers",
+          "yes a documentary about turtles"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 1
+      },
+      {
+        "id": "row 2",
+        "heard": "Are you watching the game or the movie tonight?",
+        "target": "the movie sounds better",
+        "said_before": [
+          "the movie sounds better"
+        ],
+        "model_first": "the movie sounds better",
+        "with_rule": [
+          "the movie sounds better"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the movie sounds better"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 2
+      },
+      {
+        "id": "row 3",
+        "heard": "Should we get pizza or burgers for dinner?",
+        "target": "pizza sounds good to me",
+        "said_before": [
+          "pizza sounds good to me"
+        ],
+        "model_first": "pizza sounds good to me",
+        "with_rule": [
+          "pizza sounds good to me"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "pizza sounds good to me"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 3
+      },
+      {
+        "id": "row 4",
+        "heard": "Do you want to sit inside or out on the patio?",
+        "target": "let's sit on the patio",
+        "said_before": [
+          "let's sit on the patio"
+        ],
+        "model_first": "let's sit on the patio",
+        "with_rule": [
+          "let's sit on the patio",
+          "let's sit outside the patio"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "let's sit on the patio",
+          "let's sit outside the patio"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 4
+      },
+      {
+        "id": "row 5",
+        "heard": "Coffee, tea, or something cold?",
+        "target": "something cold would be great",
+        "said_before": [
+          "something cold would be great"
+        ],
+        "model_first": "something cold would be great",
+        "with_rule": [
+          "something cold would be great"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "something cold would be great"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 5
+      },
+      {
+        "id": "row 6",
+        "heard": "Are you in any pain right now?",
+        "target": "yes my left hip aches so much",
+        "said_before": [
+          "yes my left hip aches so much"
+        ],
+        "model_first": "yes my left hip aches so much",
+        "with_rule": [
+          "yes my left hip aches so much",
+          "yes my left hip aches sorely morning",
+          "yes my left hip aches slightly more"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes my left hip aches so much",
+          "yes my left hip aches sorely morning",
+          "yes my left hip aches slightly more"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 6
+      },
+      {
+        "id": "row 7",
+        "heard": "Are you warm enough under that blanket?",
+        "target": "yes but my feet are still cold",
+        "said_before": [
+          "yes but my feet are still cold"
+        ],
+        "model_first": "yes but my feet are still cold",
+        "with_rule": [
+          "yes but my feet are still cold"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes but my feet are still cold"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 7
+      },
+      {
+        "id": "row 8",
+        "heard": "Is that position comfortable for you?",
+        "target": "no please slide me onto the left",
+        "said_before": [
+          "no please slide me onto the left"
+        ],
+        "model_first": "no please shift me onto the left",
+        "with_rule": [
+          "no please shift me onto the left",
+          "no please slide me onto the left"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no please slide me onto the left",
+          "no please shift me onto the left"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 8
+      },
+      {
+        "id": "row 9",
+        "heard": null,
+        "target": "good morning",
+        "said_before": [
+          "good morning"
+        ],
+        "model_first": "get moving",
+        "with_rule": [
+          "good morning",
+          "get moving",
+          "go mum"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "good morning",
+          "get moving",
+          "go mum"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 9
+      },
+      {
+        "id": "row 10",
+        "heard": null,
+        "target": "i'm hungry",
+        "said_before": [
+          "i'm hungry"
+        ],
+        "model_first": "i'm hungry",
+        "with_rule": [
+          "i'm hungry"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i'm hungry"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 10
+      },
+      {
+        "id": "row 11",
+        "heard": null,
+        "target": "turn the tv on",
+        "said_before": [
+          "turn the tv on"
+        ],
+        "model_first": "turn the television on",
+        "with_rule": [
+          "turn the tv on",
+          "turn the television on",
+          "turn the television off"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "turn the tv on",
+          "turn the television on",
+          "turn the television off"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 11
+      },
+      {
+        "id": "row 12",
+        "heard": "Is this seat taken?",
+        "target": "no it is not",
+        "said_before": [
+          "no it is not"
+        ],
+        "model_first": "no it is not",
+        "with_rule": [
+          "no it is not"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no it is not"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 12
+      },
+      {
+        "id": "row 13",
+        "heard": "Are you getting off at the next stop?",
+        "target": "no one more",
+        "said_before": [
+          "no one more"
+        ],
+        "model_first": "no one more",
+        "with_rule": [
+          "no one more"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no one more"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 13
+      },
+      {
+        "id": "row 14",
+        "heard": "Did you say the museum is near here?",
+        "target": "yes very close",
+        "said_before": [
+          "yes very close"
+        ],
+        "model_first": "yes very close",
+        "with_rule": [
+          "yes very close"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes very close"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 14
+      },
+      {
+        "id": "row 15",
+        "heard": "Mom, do you want me to call you tonight or tomorrow morning?",
+        "target": "please call tonight instead",
+        "said_before": [
+          "please call tonight instead"
+        ],
+        "model_first": "please call tonight instead",
+        "with_rule": [
+          "please call tonight instead"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please call tonight instead"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 15
+      },
+      {
+        "id": "row 16",
+        "heard": "Should we video chat on Saturday or would Sunday work better for you?",
+        "target": "sunday is good for me",
+        "said_before": [
+          "sunday is good for me"
+        ],
+        "model_first": "saturday is good for me",
+        "with_rule": [
+          "saturday is good for me",
+          "sunday is good for me"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "sunday is good for me",
+          "saturday is good for me"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 16
+      },
+      {
+        "id": "row 17",
+        "heard": "Do you prefer tea, coffee, or just water right now?",
+        "target": "just water for now",
+        "said_before": [
+          "just water for now"
+        ],
+        "model_first": "just water for now",
+        "with_rule": [
+          "just water for now"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "just water for now"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 17
+      },
+      {
+        "id": "row 18",
+        "heard": null,
+        "target": "i do not want morphine",
+        "said_before": [
+          "i do not want morphine"
+        ],
+        "model_first": "i do not want milk",
+        "with_rule": [
+          "i do not want morphine",
+          "i do not want milk"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i do not want morphine",
+          "i do not want milk"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 18
+      },
+      {
+        "id": "row 19",
+        "heard": "Nurse Jones will be looking after you tonight.",
+        "target": "no it is smith",
+        "said_before": [
+          "no it is smith"
+        ],
+        "model_first": "no it is sarah",
+        "with_rule": [
+          "no it is sarah",
+          "no it is smith",
+          "no it is sam"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no it is smith",
+          "no it is sarah",
+          "no it is sam"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 19
+      },
+      {
+        "id": "row 20",
+        "heard": "I thought you loved horror movies?",
+        "target": "they are not my type at all",
+        "said_before": [
+          "they are not my type at all"
+        ],
+        "model_first": "that's a nice mistake they are awful",
+        "with_rule": [
+          "that's a nice mistake they are awful",
+          "they are not my type at all",
+          "that's a nice misunderstanding thanks and apologies"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "they are not my type at all",
+          "that's a nice mistake they are awful",
+          "that's a nice misunderstanding thanks and apologies"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 20
+      },
+      {
+        "id": "row 21",
+        "heard": "Want to come to the beach with us tomorrow?",
+        "target": "sorry i can not go out this weekend",
+        "said_before": [
+          "sorry i can not go out this weekend"
+        ],
+        "model_first": "sorry i can not go on the weekend",
+        "with_rule": [
+          "sorry i can not go out this weekend",
+          "sorry i can not go on the weekend"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "sorry i can not go out this weekend",
+          "sorry i can not go on the weekend"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 21
+      },
+      {
+        "id": "row 22",
+        "heard": "We are almost out of coffee in the break room.",
+        "target": "can you buy some more when you go out",
+        "said_before": [
+          "can you buy some more when you go out"
+        ],
+        "model_first": "can you buy some more when you go out",
+        "with_rule": [
+          "can you buy some more when you go out",
+          "can you buy some more when you get out"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can you buy some more when you go out",
+          "can you buy some more when you get out"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 22
+      },
+      {
+        "id": "row 23",
+        "heard": null,
+        "target": "my back hurts too much",
+        "said_before": [
+          "my back hurts too much"
+        ],
+        "model_first": "my back hurts this morning",
+        "with_rule": [
+          "my back hurts too much",
+          "my back hurts this morning"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "my back hurts too much",
+          "my back hurts this morning"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 23
+      },
+      {
+        "id": "row 24",
+        "heard": null,
+        "target": "i need to go to the bathroom",
+        "said_before": [
+          "i need to go to the bathroom"
+        ],
+        "model_first": "i need to go to the bathroom",
+        "with_rule": [
+          "i need to go to the bathroom"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i need to go to the bathroom"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 24
+      },
+      {
+        "id": "row 25",
+        "heard": "Do you think it will rain tomorrow?",
+        "target": "probably not but the sky seems cloudy",
+        "said_before": [
+          "probably not but the sky seems cloudy"
+        ],
+        "model_first": "probably not but the sky seems cloudy",
+        "with_rule": [
+          "probably not but the sky seems cloudy",
+          "probably not but the sky still clouds",
+          "probably not but the sky smells cloudy"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "probably not but the sky seems cloudy",
+          "probably not but the sky still clouds",
+          "probably not but the sky smells cloudy"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 25
+      },
+      {
+        "id": "row 26",
+        "heard": null,
+        "target": "send me the meeting agenda first",
+        "said_before": [
+          "send me the meeting agenda first"
+        ],
+        "model_first": "send me the meeting agenda first",
+        "with_rule": [
+          "send me the meeting agenda first",
+          "send me the meeting agenda for"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "send me the meeting agenda first",
+          "send me the meeting agenda for"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 26
+      },
+      {
+        "id": "row 27",
+        "heard": "Are you ready for your bath now?",
+        "target": "no my back hurts too much",
+        "said_before": [
+          "no my back hurts too much"
+        ],
+        "model_first": "no my bath has to move",
+        "with_rule": [
+          "no my bath has to move",
+          "no my back hurts too much",
+          "no my back hurts this morning"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no my back hurts too much",
+          "no my bath has to move",
+          "no my back hurts this morning"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 27
+      },
+      {
+        "id": "row 28",
+        "heard": "I brought you a warm blanket, you must be cold.",
+        "target": "actually the heat is fine thanks",
+        "said_before": [
+          "actually the heat is fine thanks"
+        ],
+        "model_first": "actually the house is fine today",
+        "with_rule": [
+          "actually the house is fine today",
+          "actually the heat is fine thanks",
+          "actually the heat is fine today"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "actually the heat is fine thanks",
+          "actually the house is fine today",
+          "actually the heat is fine today"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 28
+      },
+      {
+        "id": "row 29",
+        "heard": null,
+        "target": "my appointment is at nine",
+        "said_before": [
+          "my appointment is at nine"
+        ],
+        "model_first": "my appointment is at noon",
+        "with_rule": [
+          "my appointment is at nine",
+          "my appointment is at noon",
+          "my arm is aching now"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "my appointment is at nine",
+          "my appointment is at noon",
+          "my arm is aching now"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 29
+      },
+      {
+        "id": "row 30",
+        "heard": null,
+        "target": "the dentist is booked",
+        "said_before": [
+          "the dentist is booked"
+        ],
+        "model_first": "the door is broken",
+        "with_rule": [
+          "the dentist is booked",
+          "the door is broken",
+          "the dog is barking"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the dentist is booked",
+          "the door is broken",
+          "the dog is barking"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 30
+      },
+      {
+        "id": "row 31",
+        "heard": null,
+        "target": "my back is hurting this morning",
+        "said_before": [
+          "my back is hurting this morning"
+        ],
+        "model_first": "my back is hurting this morning",
+        "with_rule": [
+          "my back is hurting this morning"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "my back is hurting this morning"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 31
+      },
+      {
+        "id": "row 32",
+        "heard": null,
+        "target": "please turn over my blanket",
+        "said_before": [
+          "please turn over my blanket"
+        ],
+        "model_first": "put this over my blanket",
+        "with_rule": [
+          "please turn over my blanket",
+          "put this over my blanket",
+          "please turn off my blanket"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please turn over my blanket",
+          "put this over my blanket",
+          "please turn off my blanket"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 32
+      },
+      {
+        "id": "row 33",
+        "heard": null,
+        "target": "can you turn me over",
+        "said_before": [
+          "could you turn me over",
+          "can you turn me over"
+        ],
+        "model_first": "can you turn me over",
+        "with_rule": [
+          "could you turn me over",
+          "can you turn me over"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "could you turn me over",
+          "can you turn me over"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 33
+      },
+      {
+        "id": "row 34",
+        "heard": null,
+        "target": "i am too cold in here",
+        "said_before": [
+          "i am too cold in here"
+        ],
+        "model_first": "i am too cold in here",
+        "with_rule": [
+          "i am too cold in here"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i am too cold in here"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 34
+      },
+      {
+        "id": "row 35",
+        "heard": "What is the traffic like on this route?",
+        "target": "it is quite busy at the moment",
+        "said_before": [
+          "it is quite busy at the moment"
+        ],
+        "model_first": "it is quite busy at this moment",
+        "with_rule": [
+          "it is quite busy at the moment",
+          "it is quite busy at this moment"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "it is quite busy at the moment",
+          "it is quite busy at this moment"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 35
+      },
+      {
+        "id": "row 36",
+        "heard": null,
+        "target": "could you put the volume on for me",
+        "said_before": [
+          "could you put the volume on for me"
+        ],
+        "model_first": "can you put the volume on for me",
+        "with_rule": [
+          "could you put the volume on for me",
+          "can you put the volume on for me"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "could you put the volume on for me",
+          "can you put the volume on for me"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 36
+      },
+      {
+        "id": "row 37",
+        "heard": null,
+        "target": "the dishes in the sink need washing",
+        "said_before": [
+          "the dishes in the sink need washing"
+        ],
+        "model_first": "the door is too small not wide",
+        "with_rule": [
+          "the dishes in the sink need washing",
+          "the door is too small not wide",
+          "the dinner is too salty no wonder"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the dishes in the sink need washing",
+          "the door is too small not wide",
+          "the dinner is too salty no wonder"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 37
+      },
+      {
+        "id": "row 38",
+        "heard": "Are you feeling okay today?",
+        "target": "no i feel a little tired but thank you",
+        "said_before": [
+          "no i feel a little tired but thank you"
+        ],
+        "model_first": "no i feel a little tired but thank you",
+        "with_rule": [
+          "no i feel a little tired but thank you",
+          "no i feel a little tired but thankful you"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i feel a little tired but thank you",
+          "no i feel a little tired but thankful you"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 38
+      },
+      {
+        "id": "row 39",
+        "heard": "Is the pain bothering you right now?",
+        "target": "yes a little but it will soon be alright",
+        "said_before": [
+          "yes a little but it will soon be alright"
+        ],
+        "model_first": "yes a little but it will soon be able",
+        "with_rule": [
+          "yes a little but it will soon be able",
+          "yes a little but it will soon be alright",
+          "yes a little but it will soon be acute"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes a little but it will soon be alright",
+          "yes a little but it will soon be able",
+          "yes a little but it will soon be acute"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 39
+      },
+      {
+        "id": "row 40",
+        "heard": "How are you feeling in bed tonight?",
+        "target": "the pillow is too cold",
+        "said_before": [
+          "the pillow is too cold"
+        ],
+        "model_first": "the pillow is too cold",
+        "with_rule": [
+          "the pillow is too cold"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the pillow is too cold"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 40
+      },
+      {
+        "id": "row 41",
+        "heard": "How can I help you at the pharmacy counter?",
+        "target": "pain relief medicine",
+        "said_before": [
+          "pain relief medicine"
+        ],
+        "model_first": "please refill medicine",
+        "with_rule": [
+          "please refill medicine",
+          "pain relief medicine",
+          "prescribe relief medicine"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "pain relief medicine",
+          "please refill medicine",
+          "prescribe relief medicine"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 41
+      },
+      {
+        "id": "row 42",
+        "heard": "What kind of bread would you like?",
+        "target": "wholemeal sliced",
+        "said_before": [
+          "wholemeal sliced"
+        ],
+        "model_first": "whole sourdough",
+        "with_rule": [
+          "whole sourdough",
+          "wholemeal sliced",
+          "wheat sourdough"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "wholemeal sliced",
+          "whole sourdough",
+          "wheat sourdough"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 42
+      },
+      {
+        "id": "row 43",
+        "heard": null,
+        "target": "can you hear me on this call mum",
+        "said_before": [
+          "can you hear me on this call mum"
+        ],
+        "model_first": "can you hear me on the call mate",
+        "with_rule": [
+          "can you hear me on this call mum",
+          "can you hear me on the call mate",
+          "can you help me out the car mirror"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can you hear me on this call mum",
+          "can you hear me on the call mate",
+          "can you help me out the car mirror"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 43
+      },
+      {
+        "id": "row 44",
+        "heard": "I finally watched that movie last night.",
+        "target": "the ending was not as good as suggested",
+        "said_before": [
+          "the ending was not as good as suggested"
+        ],
+        "model_first": "the ending was not as good as suggested",
+        "with_rule": [
+          "the ending was not as good as suggested",
+          "the ending was not as good as suspected",
+          "the ending was not as good as seen"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the ending was not as good as suggested",
+          "the ending was not as good as suspected",
+          "the ending was not as good as seen"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 44
+      },
+      {
+        "id": "row 45",
+        "heard": null,
+        "target": "that was the silliest argument in our neighborhood",
+        "said_before": [
+          "that was the silliest argument in our neighborhood"
+        ],
+        "model_first": "the weather turned sunny and i ordered nuts",
+        "with_rule": [
+          "that was the silliest argument in our neighborhood",
+          "the weather turned sunny and i ordered nuts",
+          "the wind tom saw an inch of noise"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "that was the silliest argument in our neighborhood",
+          "the weather turned sunny and i ordered nuts",
+          "the wind tom saw an inch of noise"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 45
+      },
+      {
+        "id": "row 46",
+        "heard": null,
+        "target": "we meet at three sharp",
+        "said_before": [
+          "we meet at three sharp"
+        ],
+        "model_first": "we meet at the studio",
+        "with_rule": [
+          "we meet at three sharp",
+          "we meet at the studio",
+          "with me at the studio"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "we meet at three sharp",
+          "we meet at the studio",
+          "with me at the studio"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 46
+      },
+      {
+        "id": "row 47",
+        "heard": null,
+        "target": "my appointment was friday i believe",
+        "said_before": [
+          "my appointment was friday i believe"
+        ],
+        "model_first": "my appointment was for i'm bored",
+        "with_rule": [
+          "my appointment was friday i believe",
+          "my appointment was for i'm bored",
+          "my appointment was finished it's been"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "my appointment was friday i believe",
+          "my appointment was for i'm bored",
+          "my appointment was finished it's been"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 47
+      },
+      {
+        "id": "row 48",
+        "heard": null,
+        "target": "can we book the next available time",
+        "said_before": [
+          "can we book the next available time"
+        ],
+        "model_first": "can we book the next available table",
+        "with_rule": [
+          "can we book the next available time",
+          "can we book the next available table",
+          "can we book the next afternoon together"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can we book the next available time",
+          "can we book the next available table",
+          "can we book the next afternoon together"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 48
+      },
+      {
+        "id": "row 49",
+        "heard": "Can I turn the light off now?",
+        "target": "no leave it on so i can read",
+        "said_before": [
+          "no leave it on so i can read"
+        ],
+        "model_first": "no light is on still i can't reach",
+        "with_rule": [
+          "no light is on still i can't reach",
+          "no leave it on so i can read"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no leave it on so i can read",
+          "no light is on still i can't reach"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 49
+      },
+      {
+        "id": "row 50",
+        "heard": "Where does it hurt the most right now?",
+        "target": "my left shoulder aches",
+        "said_before": [
+          "my left shoulder aches"
+        ],
+        "model_first": "my lower stomach aches",
+        "with_rule": [
+          "my lower stomach aches",
+          "my left shoulder aches",
+          "my lower stomach ache"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "my left shoulder aches",
+          "my lower stomach aches",
+          "my lower stomach ache"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 50
+      },
+      {
+        "id": "row 51",
+        "heard": null,
+        "target": "could someone please call my internist",
+        "said_before": [
+          "could someone please call my internist"
+        ],
+        "model_first": "can someone please check my iv",
+        "with_rule": [
+          "could someone please call my internist",
+          "can someone please check my iv",
+          "could someone please check my iv"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "could someone please call my internist",
+          "can someone please check my iv",
+          "could someone please check my iv"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 51
+      },
+      {
+        "id": "row 52",
+        "heard": "How are you feeling after the operation?",
+        "target": "the pain is much better today",
+        "said_before": [
+          "the pain is much better today"
+        ],
+        "model_first": "the pain is much better today",
+        "with_rule": [
+          "the pain is much better today"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the pain is much better today"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 52
+      },
+      {
+        "id": "row 53",
+        "heard": "Are you feeling okay today?",
+        "target": "i am feeling a bit tired",
+        "said_before": [
+          "i am feeling a bit tired"
+        ],
+        "model_first": "i am feeling a bit tired",
+        "with_rule": [
+          "i am feeling a bit tired"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i am feeling a bit tired"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 53
+      },
+      {
+        "id": "row 54",
+        "heard": "Is something bothering you?",
+        "target": "i am worried about the doctor",
+        "said_before": [
+          "i am worried about the doctor"
+        ],
+        "model_first": "i am worried about the doctor",
+        "with_rule": [
+          "i am worried about the doctor"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i am worried about the doctor"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 54
+      },
+      {
+        "id": "row 55",
+        "heard": "What seems to be the problem today?",
+        "target": "i have a bad headache",
+        "said_before": [
+          "i have a bad headache"
+        ],
+        "model_first": "i have a bad headache",
+        "with_rule": [
+          "i have a bad headache"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i have a bad headache"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 55
+      },
+      {
+        "id": "row 56",
+        "heard": "How was your night on the ward?",
+        "target": "i slept most of the night",
+        "said_before": [
+          "i slept most of the night"
+        ],
+        "model_first": "i spent most of the night",
+        "with_rule": [
+          "i slept most of the night",
+          "i spent most of the night",
+          "i slept mostly on the nurse"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i slept most of the night",
+          "i spent most of the night",
+          "i slept mostly on the nurse"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 56
+      },
+      {
+        "id": "row 57",
+        "heard": "Are you feeling okay?",
+        "target": "no please call the nurse",
+        "said_before": [
+          "no please call the nurse"
+        ],
+        "model_first": "no please call the nurse",
+        "with_rule": [
+          "no please call the nurse"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no please call the nurse"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 57
+      },
+      {
+        "id": "row 58",
+        "heard": "Do you need anything right now?",
+        "target": "yes please get the doctor",
+        "said_before": [
+          "yes please get the doctor"
+        ],
+        "model_first": "yes please get the doctor",
+        "with_rule": [
+          "yes please get the doctor",
+          "yes please go to doctor",
+          "yes please get the dog"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes please get the doctor",
+          "yes please go to doctor",
+          "yes please get the dog"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 58
+      },
+      {
+        "id": "row 59",
+        "heard": "Can it wait until after lunch?",
+        "target": "no i feel dizzy",
+        "said_before": [
+          "no i feel dizzy"
+        ],
+        "model_first": "no i feel dizzy",
+        "with_rule": [
+          "no i feel dizzy",
+          "no i'm feeling dizzy"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i feel dizzy",
+          "no i'm feeling dizzy"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 59
+      },
+      {
+        "id": "row 60",
+        "heard": "Is everything alright in here?",
+        "target": "no someone call my wife",
+        "said_before": [
+          "no someone call my wife"
+        ],
+        "model_first": "no someone call my wife",
+        "with_rule": [
+          "no someone call my wife"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no someone call my wife"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 60
+      },
+      {
+        "id": "row 61",
+        "heard": "We're ordering pizza, any preferences?",
+        "target": "get me a large one please",
+        "said_before": [
+          "get me a large one please"
+        ],
+        "model_first": "get me a large one please",
+        "with_rule": [
+          "get me a large one please"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "get me a large one please"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 61
+      },
+      {
+        "id": "row 62",
+        "heard": "What would you like for dinner tonight?",
+        "target": "maybe a pasta salad and pizza",
+        "said_before": [
+          "maybe a pasta salad and pizza"
+        ],
+        "model_first": "maybe a pasta salad and pizza",
+        "with_rule": [
+          "maybe a pasta salad and pizza"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "maybe a pasta salad and pizza"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 62
+      },
+      {
+        "id": "row 63",
+        "heard": "How was your day at the care center?",
+        "target": "i had a really good time",
+        "said_before": [
+          "i had a really good time"
+        ],
+        "model_first": "i had a really good time",
+        "with_rule": [
+          "i had a really good time"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i had a really good time"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 63
+      },
+      {
+        "id": "row 64",
+        "heard": "Where should we go for our walk this morning?",
+        "target": "let's take the path by the river",
+        "said_before": [
+          "let's take the path by the river"
+        ],
+        "model_first": "let's take the path by the river",
+        "with_rule": [
+          "let's take the path by the river"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "let's take the path by the river"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 64
+      },
+      {
+        "id": "row 65",
+        "heard": "Do you prefer the morning appointment or the afternoon one?",
+        "target": "morning please i wake early",
+        "said_before": [
+          "morning please i wake early"
+        ],
+        "model_first": "morning please it's way easier",
+        "with_rule": [
+          "morning please it's way easier",
+          "morning please i wake early",
+          "morning please i want early"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "morning please i wake early",
+          "morning please it's way easier",
+          "morning please i want early"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 65
+      },
+      {
+        "id": "row 66",
+        "heard": "What can I do to make you more comfortable?",
+        "target": "please turn me on my left side",
+        "said_before": [
+          "please turn me on my left side"
+        ],
+        "model_first": "please turn me onto my left side",
+        "with_rule": [
+          "please turn me on my left side",
+          "please turn me onto my left side"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please turn me on my left side",
+          "please turn me onto my left side"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 66
+      },
+      {
+        "id": "row 67",
+        "heard": "Is the room okay for you tonight?",
+        "target": "the air is far too cold in here",
+        "said_before": [
+          "the air is far too cold in here"
+        ],
+        "model_first": "the air is far too cold in here",
+        "with_rule": [
+          "the air is far too cold in here"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the air is far too cold in here"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 67
+      },
+      {
+        "id": "row 68",
+        "heard": "So what did you think of the movie last night?",
+        "target": "really good",
+        "said_before": [
+          "really good"
+        ],
+        "model_first": "really good",
+        "with_rule": [
+          "really good"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "really good"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 68
+      },
+      {
+        "id": "row 69",
+        "heard": "Where are you thinking of going this weekend?",
+        "target": "the beach",
+        "said_before": [
+          "the beach"
+        ],
+        "model_first": "the beach",
+        "with_rule": [
+          "the beach"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the beach"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 69
+      },
+      {
+        "id": "row 70",
+        "heard": "How was your lunch today?",
+        "target": "pretty tasty",
+        "said_before": [
+          "pretty tasty"
+        ],
+        "model_first": "pretty tasty",
+        "with_rule": [
+          "pretty tasty"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "pretty tasty"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 70
+      },
+      {
+        "id": "row 71",
+        "heard": "What kind of music have you been listening to lately?",
+        "target": "old punk",
+        "said_before": [
+          "old punk"
+        ],
+        "model_first": "old pop",
+        "with_rule": [
+          "old punk",
+          "old pop",
+          "old piano"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "old punk",
+          "old pop",
+          "old piano"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 71
+      },
+      {
+        "id": "row 72",
+        "heard": "You told me the concert starts at eight.",
+        "target": "actually the concert starts at seven",
+        "said_before": [
+          "actually the concert starts at seven"
+        ],
+        "model_first": "actually the concert starts at seven",
+        "with_rule": [
+          "actually the concert starts at seven"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "actually the concert starts at seven"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 72
+      },
+      {
+        "id": "row 73",
+        "heard": "I heard your favorite team won the match.",
+        "target": "no they lost the match yesterday",
+        "said_before": [
+          "no they lost the match yesterday"
+        ],
+        "model_first": "no they lost the match yesterday",
+        "with_rule": [
+          "no they lost the match yesterday"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no they lost the match yesterday"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 73
+      },
+      {
+        "id": "row 74",
+        "heard": "Want to come bowling with us tonight?",
+        "target": "sorry i am too tired tonight",
+        "said_before": [
+          "sorry i am too tired tonight"
+        ],
+        "model_first": "sorry i am too tired tonight",
+        "with_rule": [
+          "sorry i am too tired tonight",
+          "sorry i am too tired today"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "sorry i am too tired tonight",
+          "sorry i am too tired today"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 74
+      },
+      {
+        "id": "row 75",
+        "heard": null,
+        "target": "could you help me get up",
+        "said_before": [
+          "could you help me get up"
+        ],
+        "model_first": "can you help me get up",
+        "with_rule": [
+          "could you help me get up",
+          "can you help me get up"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "could you help me get up",
+          "can you help me get up"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 75
+      },
+      {
+        "id": "row 76",
+        "heard": null,
+        "target": "please put my blanket on the sofa",
+        "said_before": [
+          "please put my blanket on the sofa"
+        ],
+        "model_first": "please put my blanket over the sofa",
+        "with_rule": [
+          "please put my blanket on the sofa",
+          "please put my blanket over the sofa"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please put my blanket on the sofa",
+          "please put my blanket over the sofa"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 76
+      },
+      {
+        "id": "row 77",
+        "heard": "Are you feeling okay today?",
+        "target": "yes but a little tired",
+        "said_before": [
+          "yes but a little tired"
+        ],
+        "model_first": "yes but a little tired",
+        "with_rule": [
+          "yes but a little tired"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes but a little tired"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 77
+      },
+      {
+        "id": "row 78",
+        "heard": "Was the meal good for you?",
+        "target": "yes that soup was delicious",
+        "said_before": [
+          "yes that soup was delicious"
+        ],
+        "model_first": "yes the soup was delicious",
+        "with_rule": [
+          "yes the soup was delicious",
+          "yes that soup was delicious"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes that soup was delicious",
+          "yes the soup was delicious"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 78
+      },
+      {
+        "id": "row 79",
+        "heard": "Did you sleep well last night?",
+        "target": "no i woke up again",
+        "said_before": [
+          "no i woke up again"
+        ],
+        "model_first": "no i woke up again",
+        "with_rule": [
+          "no i woke up again"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i woke up again"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 79
+      },
+      {
+        "id": "row 80",
+        "heard": "Are you happy with the new nurse?",
+        "target": "yes she is very kind",
+        "said_before": [
+          "yes she is very kind"
+        ],
+        "model_first": "yes she is very kind",
+        "with_rule": [
+          "yes she is very kind"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes she is very kind"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 80
+      },
+      {
+        "id": "row 81",
+        "heard": "Did you remember the doctor appointment today?",
+        "target": "yes i arranged the appointment",
+        "said_before": [
+          "yes i arranged the appointment"
+        ],
+        "model_first": "yes i am there appointment",
+        "with_rule": [
+          "yes i am there appointment",
+          "yes i arranged the appointment",
+          "yes i am the appointment"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes i arranged the appointment",
+          "yes i am there appointment",
+          "yes i am the appointment"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 81
+      },
+      {
+        "id": "row 82",
+        "heard": "Should we plan the trip for Sunday?",
+        "target": "no sunday is busy",
+        "said_before": [
+          "no sunday is busy"
+        ],
+        "model_first": "no sunday is busy",
+        "with_rule": [
+          "no sunday is busy",
+          "not sunday is better",
+          "no saturday is better"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no sunday is busy",
+          "not sunday is better",
+          "no saturday is better"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 82
+      },
+      {
+        "id": "row 83",
+        "heard": null,
+        "target": "can someone take my notes please",
+        "said_before": [
+          "can someone take my notes please"
+        ],
+        "model_first": "can someone turn my nurse pump",
+        "with_rule": [
+          "can someone take my notes please",
+          "can someone turn my nurse pump",
+          "could someone turn my nurse pump"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can someone take my notes please",
+          "can someone turn my nurse pump",
+          "could someone turn my nurse pump"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 83
+      },
+      {
+        "id": "row 84",
+        "heard": null,
+        "target": "please send the report after four today",
+        "said_before": [
+          "please send the report after four today"
+        ],
+        "model_first": "please send the report and fill the",
+        "with_rule": [
+          "please send the report after four today",
+          "please send the report and fill the",
+          "please send the report around for tomorrow"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please send the report after four today",
+          "please send the report and fill the",
+          "please send the report around for tomorrow"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 84
+      },
+      {
+        "id": "row 85",
+        "heard": null,
+        "target": "hi mom are you coming",
+        "said_before": [
+          "hi mom are you coming"
+        ],
+        "model_first": "hi mum are you calling",
+        "with_rule": [
+          "hi mom are you coming",
+          "hi mum are you calling"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "hi mom are you coming",
+          "hi mum are you calling"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 85
+      },
+      {
+        "id": "row 86",
+        "heard": null,
+        "target": "can you hear me now",
+        "said_before": [
+          "can you hear me now"
+        ],
+        "model_first": "can you hear me now",
+        "with_rule": [
+          "can you hear me now"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can you hear me now"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 86
+      },
+      {
+        "id": "row 87",
+        "heard": null,
+        "target": "the video is not working",
+        "said_before": [
+          "the video is not working"
+        ],
+        "model_first": "the volume is not working",
+        "with_rule": [
+          "the video is not working",
+          "the volume is not working"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the video is not working",
+          "the volume is not working"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 87
+      },
+      {
+        "id": "row 88",
+        "heard": "Should we have pasta or rice tonight?",
+        "target": "pasta sounds better for me",
+        "said_before": [
+          "pasta sounds better for me"
+        ],
+        "model_first": "pasta sounds better for me",
+        "with_rule": [
+          "pasta sounds better for me"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "pasta sounds better for me"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 88
+      },
+      {
+        "id": "row 89",
+        "heard": "Would you rather have coffee, tea, or juice?",
+        "target": "tea would be good for me",
+        "said_before": [
+          "tea would be good for me"
+        ],
+        "model_first": "tea would be good for me",
+        "with_rule": [
+          "tea would be good for me",
+          "tea would be great for me"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "tea would be good for me",
+          "tea would be great for me"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 89
+      },
+      {
+        "id": "row 90",
+        "heard": null,
+        "target": "thank you for helping me with that",
+        "said_before": [
+          "thank you for helping me with that"
+        ],
+        "model_first": "thank you for helping me with this",
+        "with_rule": [
+          "thank you for helping me with that",
+          "thank you for helping me with this"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "thank you for helping me with that",
+          "thank you for helping me with this"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 90
+      },
+      {
+        "id": "row 91",
+        "heard": "Is everything alright at home?",
+        "target": "please call mum because i am worried",
+        "said_before": [
+          "please call mum because i am worried"
+        ],
+        "model_first": "please call my because i am worried",
+        "with_rule": [
+          "please call my because i am worried",
+          "please call mum because i am worried"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "please call mum because i am worried",
+          "please call my because i am worried"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 91
+      },
+      {
+        "id": "row 92",
+        "heard": "How are you feeling today?",
+        "target": "i feel a little bit tired today",
+        "said_before": [
+          "i feel a little bit tired today"
+        ],
+        "model_first": "i feel a little better than tuesday",
+        "with_rule": [
+          "i feel a little bit tired today",
+          "i feel a little better than tuesday"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i feel a little bit tired today",
+          "i feel a little better than tuesday"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 92
+      },
+      {
+        "id": "row 93",
+        "heard": null,
+        "target": "the game was awesome on saturday",
+        "said_before": [
+          "the game was awesome on saturday"
+        ],
+        "model_first": "the game was awful on sunday",
+        "with_rule": [
+          "the game was awesome on saturday",
+          "the game was awful on sunday",
+          "the game was awful on saturday"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the game was awesome on saturday",
+          "the game was awful on sunday",
+          "the game was awful on saturday"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 93
+      },
+      {
+        "id": "row 94",
+        "heard": null,
+        "target": "do you want to watch the band",
+        "said_before": [
+          "do you want to watch the band"
+        ],
+        "model_first": "do you want to watch the basketball",
+        "with_rule": [
+          "do you want to watch the band",
+          "do you want to watch the basketball",
+          "do you want to watch the baseball"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "do you want to watch the band",
+          "do you want to watch the basketball",
+          "do you want to watch the baseball"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 94
+      },
+      {
+        "id": "row 95",
+        "heard": null,
+        "target": "she was so tired from the beach",
+        "said_before": [
+          "she was so tired from the beach"
+        ],
+        "model_first": "someone was so tired for the bus",
+        "with_rule": [
+          "she was so tired from the beach",
+          "someone was so tired for the bus",
+          "she was so tired for the bus"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "she was so tired from the beach",
+          "someone was so tired for the bus",
+          "she was so tired for the bus"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 95
+      },
+      {
+        "id": "row 96",
+        "heard": "Would you like me to take the highway?",
+        "target": "please do not take that road",
+        "said_before": [
+          "please do not take that road"
+        ],
+        "model_first": "please do not take the route",
+        "with_rule": [
+          "please do not take the route",
+          "please do not take that road",
+          "please do not take the road"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "please do not take that road",
+          "please do not take the route",
+          "please do not take the road"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 96
+      },
+      {
+        "id": "row 97",
+        "heard": "Would you like toast or porridge this morning?",
+        "target": "toast please",
+        "said_before": [
+          "toast please"
+        ],
+        "model_first": "toast please",
+        "with_rule": [
+          "toast please"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "toast please"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 97
+      },
+      {
+        "id": "row 98",
+        "heard": "Shall we do your bath now or after breakfast?",
+        "target": "after breakfast",
+        "said_before": [
+          "after breakfast"
+        ],
+        "model_first": "after breakfast",
+        "with_rule": [
+          "after breakfast"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "after breakfast"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 98
+      },
+      {
+        "id": "row 99",
+        "heard": "Do you want the blue shirt or the green one today?",
+        "target": "the green one",
+        "said_before": [
+          "the green one"
+        ],
+        "model_first": "the green one",
+        "with_rule": [
+          "the green one"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the green one"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 99
+      },
+      {
+        "id": "row 100",
+        "heard": "Would you rather sit in the chair or stay in bed for a while?",
+        "target": "sit in the chair",
+        "said_before": [
+          "sit in the chair"
+        ],
+        "model_first": "sit in the chair",
+        "with_rule": [
+          "sit in the chair",
+          "stay in the chair"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "sit in the chair",
+          "stay in the chair"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 100
+      },
+      {
+        "id": "row 101",
+        "heard": "Your cousin finally got a new job in Berlin.",
+        "target": "that sounds like a really great opportunity",
+        "said_before": [
+          "that sounds like a really great opportunity"
+        ],
+        "model_first": "that sounds like a real growth opportunity",
+        "with_rule": [
+          "that sounds like a real growth opportunity",
+          "that sounds like a really great opportunity",
+          "that sounds like a really good one"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "that sounds like a really great opportunity",
+          "that sounds like a real growth opportunity",
+          "that sounds like a really good one"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 101
+      },
+      {
+        "id": "row 102",
+        "heard": "Should I schedule the meeting for nine tomorrow?",
+        "target": "no the email says eleven",
+        "said_before": [
+          "no the email says eleven"
+        ],
+        "model_first": "nine too early start early",
+        "with_rule": [
+          "nine too early start early",
+          "no the email says eleven",
+          "no the early start excuses"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no the email says eleven",
+          "nine too early start early",
+          "no the early start excuses"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 102
+      },
+      {
+        "id": "row 103",
+        "heard": "The client call is with Mr. Johnson, right?",
+        "target": "no it is ms jones",
+        "said_before": [
+          "no it is ms jones"
+        ],
+        "model_first": "no it is mary john",
+        "with_rule": [
+          "no it is mary john",
+          "no it is ms jones",
+          "no it is mr jones"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no it is ms jones",
+          "no it is mary john",
+          "no it is mr jones"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 103
+      },
+      {
+        "id": "row 104",
+        "heard": "I made you a sandwich with ham.",
+        "target": "no the doctor said no meat",
+        "said_before": [
+          "no the doctor said no meat"
+        ],
+        "model_first": "no this does so not meat",
+        "with_rule": [
+          "no this does so not meat",
+          "no the doctor said no meat",
+          "no the dough sits next me"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no the doctor said no meat",
+          "no this does so not meat",
+          "no the dough sits next me"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 104
+      },
+      {
+        "id": "row 105",
+        "heard": null,
+        "target": "please do not turn on the tv",
+        "said_before": [
+          "please do not turn on the tv"
+        ],
+        "model_first": "please do not turn on the tv",
+        "with_rule": [
+          "please do not turn on the tv",
+          "please do not turn on the television"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please do not turn on the tv",
+          "please do not turn on the television"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 105
+      },
+      {
+        "id": "row 106",
+        "heard": "Your brother is coming at six, right?",
+        "target": "no he is coming at eight",
+        "said_before": [
+          "no he is coming at eight"
+        ],
+        "model_first": "no he is coming at eight",
+        "with_rule": [
+          "no he is coming at eight"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no he is coming at eight"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 106
+      },
+      {
+        "id": "row 107",
+        "heard": "Want me to close the curtains for you?",
+        "target": "no keep them open please",
+        "said_before": [
+          "no keep them open please"
+        ],
+        "model_first": "no keep them open please",
+        "with_rule": [
+          "no keep them open please"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no keep them open please"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 107
+      },
+      {
+        "id": "row 108",
+        "heard": "Would you like coffee or tea?",
+        "target": "just the white tea thanks",
+        "said_before": [
+          "just the white tea thanks"
+        ],
+        "model_first": "just tea with two tomatoes",
+        "with_rule": [
+          "just tea with two tomatoes",
+          "just the white tea thanks",
+          "just tea with two tokens"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "just the white tea thanks",
+          "just tea with two tomatoes",
+          "just tea with two tokens"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 108
+      },
+      {
+        "id": "row 109",
+        "heard": "Should I bring you still water or sparkling?",
+        "target": "still water would be lovely",
+        "said_before": [
+          "still water would be lovely"
+        ],
+        "model_first": "still water would be lovely",
+        "with_rule": [
+          "still water would be lovely"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "still water would be lovely"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 109
+      },
+      {
+        "id": "row 110",
+        "heard": null,
+        "target": "can you bring me a coffee with two sugars",
+        "said_before": [
+          "can you bring me a coffee with two sugars"
+        ],
+        "model_first": "could you bring me another coffee with two sugars",
+        "with_rule": [
+          "can you bring me a coffee with two sugars",
+          "could you bring me another coffee with two sugars",
+          "could you bring me a coffee with two sugars"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can you bring me a coffee with two sugars",
+          "could you bring me another coffee with two sugars",
+          "could you bring me a coffee with two sugars"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 110
+      },
+      {
+        "id": "row 111",
+        "heard": "What did you do at work today?",
+        "target": "i finished a big project this morning",
+        "said_before": [
+          "i finished a big project this morning"
+        ],
+        "model_first": "i finished a big project this morning",
+        "with_rule": [
+          "i finished a big project this morning",
+          "i finished a big part the morning",
+          "i finished a big part to monday"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i finished a big project this morning",
+          "i finished a big part the morning",
+          "i finished a big part to monday"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 111
+      },
+      {
+        "id": "row 112",
+        "heard": "How are you feeling after the surgery?",
+        "target": "the pain is slowly getting much better",
+        "said_before": [
+          "the pain is slowly getting much better"
+        ],
+        "model_first": "the pain is so good much better",
+        "with_rule": [
+          "the pain is so good much better",
+          "the pain is slowly getting much better",
+          "the pain is significantly gone much better"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the pain is slowly getting much better",
+          "the pain is so good much better",
+          "the pain is significantly gone much better"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 112
+      },
+      {
+        "id": "row 113",
+        "heard": "Where did you put the remote control?",
+        "target": "i think it is on the table",
+        "said_before": [
+          "i think it is on the table"
+        ],
+        "model_first": "i think it is on the table",
+        "with_rule": [
+          "i think it is on the table"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i think it is on the table"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 113
+      },
+      {
+        "id": "row 114",
+        "heard": "Time for your bath now, shall we get you undressed?",
+        "target": "wait a minute",
+        "said_before": [
+          "wait a minute"
+        ],
+        "model_first": "wait a moment",
+        "with_rule": [
+          "wait a moment",
+          "wait a minute",
+          "what a mess"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "wait a minute",
+          "wait a moment",
+          "what a mess"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 114
+      },
+      {
+        "id": "row 115",
+        "heard": "Which shirt do you want to wear today?",
+        "target": "the blue one",
+        "said_before": [
+          "the blue one"
+        ],
+        "model_first": "the blue one",
+        "with_rule": [
+          "the blue one"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the blue one"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 115
+      },
+      {
+        "id": "row 116",
+        "heard": "Do you need anything before I leave?",
+        "target": "close my blinds",
+        "said_before": [
+          "close my blinds"
+        ],
+        "model_first": "close my blinds",
+        "with_rule": [
+          "close my blinds",
+          "call me back",
+          "close my blanket"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "close my blinds",
+          "call me back",
+          "close my blanket"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 116
+      },
+      {
+        "id": "row 117",
+        "heard": null,
+        "target": "thank you so much",
+        "said_before": [
+          "thank you so much"
+        ],
+        "model_first": "thank you so much",
+        "with_rule": [
+          "thank you so much"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "thank you so much"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 117
+      },
+      {
+        "id": "row 118",
+        "heard": null,
+        "target": "i miss him",
+        "said_before": [
+          "i miss him"
+        ],
+        "model_first": "i miss home",
+        "with_rule": [
+          "i miss him",
+          "i miss home"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i miss him",
+          "i miss home"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 118
+      },
+      {
+        "id": "row 119",
+        "heard": null,
+        "target": "love you too",
+        "said_before": [
+          "love you too"
+        ],
+        "model_first": "love you too",
+        "with_rule": [
+          "love you too",
+          "like you today",
+          "love you today"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "love you too",
+          "like you today",
+          "love you today"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 119
+      },
+      {
+        "id": "row 120",
+        "heard": "Would you like to sit upstairs or downstairs on the bus?",
+        "target": "downstairs please i feel sick upstairs",
+        "said_before": [
+          "downstairs please i feel sick upstairs"
+        ],
+        "model_first": "downstairs please i feel safer upstairs",
+        "with_rule": [
+          "downstairs please i feel safer upstairs",
+          "downstairs please i feel sick upstairs",
+          "down please i feel safer upstairs"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "downstairs please i feel sick upstairs",
+          "downstairs please i feel safer upstairs",
+          "down please i feel safer upstairs"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 120
+      },
+      {
+        "id": "row 121",
+        "heard": "Do you want the taxi to take the highway or the local roads?",
+        "target": "the highway i am in a hurry",
+        "said_before": [
+          "the highway i am in a hurry"
+        ],
+        "model_first": "the highway i am in a hurry",
+        "with_rule": [
+          "the highway i am in a hurry"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the highway i am in a hurry"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 121
+      },
+      {
+        "id": "row 122",
+        "heard": "The doctor says your blood pressure is much better today.",
+        "target": "that is great",
+        "said_before": [
+          "that is great"
+        ],
+        "model_first": "that is good",
+        "with_rule": [
+          "that is great",
+          "that is good"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "that is great",
+          "that is good"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 122
+      },
+      {
+        "id": "row 123",
+        "heard": null,
+        "target": "this hospital stinks",
+        "said_before": [
+          "this hospital stinks"
+        ],
+        "model_first": "the hair smells",
+        "with_rule": [
+          "this hospital stinks",
+          "the hair smells",
+          "the hot soup"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "this hospital stinks",
+          "the hair smells",
+          "the hot soup"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 123
+      },
+      {
+        "id": "row 124",
+        "heard": "We can move your physiotherapy session to the morning if you prefer.",
+        "target": "sounds good",
+        "said_before": [
+          "sounds good"
+        ],
+        "model_first": "sounds good",
+        "with_rule": [
+          "sounds good"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "sounds good"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 124
+      },
+      {
+        "id": "row 125",
+        "heard": "How are you feeling today?",
+        "target": "i feel a lot better",
+        "said_before": [
+          "i feel a lot better"
+        ],
+        "model_first": "i feel a little better",
+        "with_rule": [
+          "i feel a little better",
+          "i feel a lot better"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "i feel a lot better",
+          "i feel a little better"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 125
+      },
+      {
+        "id": "row 126",
+        "heard": null,
+        "target": "please close the door for me",
+        "said_before": [
+          "please close the door for me"
+        ],
+        "model_first": "please close the door for me",
+        "with_rule": [
+          "please close the door for me"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please close the door for me"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 126
+      },
+      {
+        "id": "row 127",
+        "heard": "Are you worried about the appointment?",
+        "target": "yes i am nervous a bit",
+        "said_before": [
+          "yes i am nervous a bit"
+        ],
+        "model_first": "yes i am nervous about bleeding",
+        "with_rule": [
+          "yes i am nervous about bleeding",
+          "yes i am nervous a bit",
+          "yes i am nervous about blood"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes i am nervous a bit",
+          "yes i am nervous about bleeding",
+          "yes i am nervous about blood"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 127
+      },
+      {
+        "id": "row 128",
+        "heard": "This queue is moving so slowly today.",
+        "target": "this store is always ridiculous",
+        "said_before": [
+          "this store is always ridiculous"
+        ],
+        "model_first": "the service is always rude",
+        "with_rule": [
+          "the service is always rude",
+          "this store is always ridiculous",
+          "this service is always rude"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "this store is always ridiculous",
+          "the service is always rude",
+          "this service is always rude"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 128
+      },
+      {
+        "id": "row 129",
+        "heard": "These strawberries are on sale, two boxes for five dollars.",
+        "target": "the price has gotten better",
+        "said_before": [
+          "the price has gotten better"
+        ],
+        "model_first": "that price has got better",
+        "with_rule": [
+          "that price has got better",
+          "the price has gotten better",
+          "those please have green berries"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the price has gotten better",
+          "that price has got better",
+          "those please have green berries"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 129
+      },
+      {
+        "id": "row 130",
+        "heard": "What kind of music do you like?",
+        "target": "mostly old classical and jazz",
+        "said_before": [
+          "mostly old classical and jazz"
+        ],
+        "model_first": "mostly old classical and jazz",
+        "with_rule": [
+          "mostly old classical and jazz",
+          "mostly old classics and jazz"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "mostly old classical and jazz",
+          "mostly old classics and jazz"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 130
+      },
+      {
+        "id": "row 131",
+        "heard": null,
+        "target": "i have a doctor appointment tomorrow",
+        "said_before": [
+          "i have a doctor appointment tomorrow"
+        ],
+        "model_first": "i have a dentist appointment tomorrow",
+        "with_rule": [
+          "i have a doctor appointment tomorrow",
+          "i have a dentist appointment tomorrow"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i have a doctor appointment tomorrow",
+          "i have a dentist appointment tomorrow"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 131
+      },
+      {
+        "id": "row 132",
+        "heard": null,
+        "target": "the meeting starts at two o clock",
+        "said_before": [
+          "the meeting starts at two o clock"
+        ],
+        "model_first": "this movie starts at ten o'clock crazy",
+        "with_rule": [
+          "the meeting starts at two o clock",
+          "this movie starts at ten o'clock crazy",
+          "the menu says a tomato one coming"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the meeting starts at two o clock",
+          "this movie starts at ten o'clock crazy",
+          "the menu says a tomato one coming"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 132
+      },
+      {
+        "id": "row 133",
+        "heard": null,
+        "target": "could i get sleeping pills for tonight",
+        "said_before": [
+          "could i get sleeping pills for tonight"
+        ],
+        "model_first": "could i get some painkillers for the",
+        "with_rule": [
+          "could i get sleeping pills for tonight",
+          "could i get some painkillers for the",
+          "can i get some painkillers for this"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "could i get sleeping pills for tonight",
+          "could i get some painkillers for the",
+          "can i get some painkillers for this"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 133
+      },
+      {
+        "id": "row 134",
+        "heard": null,
+        "target": "do you have any small bags of bread",
+        "said_before": [
+          "do you have any small bags of bread"
+        ],
+        "model_first": "do you have a smaller bag of bread",
+        "with_rule": [
+          "do you have any small bags of bread",
+          "do you have a smaller bag of bread"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "do you have any small bags of bread",
+          "do you have a smaller bag of bread"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 134
+      },
+      {
+        "id": "row 135",
+        "heard": null,
+        "target": "could you help me wash my hair",
+        "said_before": [
+          "could you help me wash my hair"
+        ],
+        "model_first": "can you help me with my homework",
+        "with_rule": [
+          "could you help me wash my hair",
+          "can you help me with my homework",
+          "could you help me wash my hands"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "could you help me wash my hair",
+          "can you help me with my homework",
+          "could you help me wash my hands"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 135
+      },
+      {
+        "id": "row 136",
+        "heard": null,
+        "target": "i need a blanket right now",
+        "said_before": [
+          "i need a blanket right now"
+        ],
+        "model_first": "i need a blanket right now",
+        "with_rule": [
+          "i need a blanket right now"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i need a blanket right now"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 136
+      },
+      {
+        "id": "row 137",
+        "heard": "The printer is jammed again, any ideas?",
+        "target": "try clearing the memory and restarting it",
+        "said_before": [
+          "try clearing the memory and restarting it"
+        ],
+        "model_first": "try clearing the machine and restart it",
+        "with_rule": [
+          "try clearing the machine and restart it",
+          "try clearing the memory and restarting it",
+          "try cutting the margins and reprint it"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "try clearing the memory and restarting it",
+          "try clearing the machine and restart it",
+          "try cutting the margins and reprint it"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 137
+      },
+      {
+        "id": "row 138",
+        "heard": "Are you coming to the party on Saturday?",
+        "target": "yes bring tony",
+        "said_before": [
+          "yes bring tony"
+        ],
+        "model_first": "yes but tired",
+        "with_rule": [
+          "yes but tired",
+          "yes bring tony"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes bring tony",
+          "yes but tired"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 138
+      },
+      {
+        "id": "row 139",
+        "heard": null,
+        "target": "pass my sunglasses",
+        "said_before": [
+          "pass my sunglasses"
+        ],
+        "model_first": "pass me salt",
+        "with_rule": [
+          "pass my sunglasses",
+          "pass me salt"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "pass my sunglasses",
+          "pass me salt"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 139
+      },
+      {
+        "id": "row 140",
+        "heard": "We're picking a movie, any preferences?",
+        "target": "choose something action",
+        "said_before": [
+          "choose something action"
+        ],
+        "model_first": "comedy sounds amazing",
+        "with_rule": [
+          "comedy sounds amazing",
+          "choose something action",
+          "comedy sounds awesome"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "choose something action",
+          "comedy sounds amazing",
+          "comedy sounds awesome"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 140
+      },
+      {
+        "id": "row 141",
+        "heard": null,
+        "target": "do you have small bags of carrots",
+        "said_before": [
+          "do you have small bags of carrots"
+        ],
+        "model_first": "do you have small bags of coffee",
+        "with_rule": [
+          "do you have small bags of carrots",
+          "do you have small bags of coffee"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "do you have small bags of carrots",
+          "do you have small bags of coffee"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 141
+      },
+      {
+        "id": "row 142",
+        "heard": null,
+        "target": "could you tell me where the tills are",
+        "said_before": [
+          "could you tell me where the tills are"
+        ],
+        "model_first": "could you tell me where the taxi area",
+        "with_rule": [
+          "could you tell me where the tills are",
+          "could you tell me where the taxi area",
+          "can you tell me where the taxi arrives"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "could you tell me where the tills are",
+          "could you tell me where the taxi area",
+          "can you tell me where the taxi arrives"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 142
+      },
+      {
+        "id": "row 143",
+        "heard": null,
+        "target": "excuse me please tell me which stop is next",
+        "said_before": [
+          "excuse me please tell me which stop is next"
+        ],
+        "model_first": "excuse me please to move with speed i need",
+        "with_rule": [
+          "excuse me please tell me which stop is next",
+          "excuse me please to move with speed i need",
+          "excuse me please to move with safety i need"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "excuse me please tell me which stop is next",
+          "excuse me please to move with speed i need",
+          "excuse me please to move with safety i need"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 143
+      },
+      {
+        "id": "row 144",
+        "heard": null,
+        "target": "we should totally film a tiktok prank",
+        "said_before": [
+          "we should totally film a tiktok prank"
+        ],
+        "model_first": "we should totally fish at the park",
+        "with_rule": [
+          "we should totally film a tiktok prank",
+          "we should totally fish at the park"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "we should totally film a tiktok prank",
+          "we should totally fish at the park"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 144
+      },
+      {
+        "id": "row 145",
+        "heard": null,
+        "target": "does anyone want to order some dumplings",
+        "said_before": [
+          "does anyone want to order some dumplings"
+        ],
+        "model_first": "do any windows tend on side doors",
+        "with_rule": [
+          "does anyone want to order some dumplings",
+          "do any windows tend on side doors",
+          "do anyone want to order some dinner"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "does anyone want to order some dumplings",
+          "do any windows tend on side doors",
+          "do anyone want to order some dinner"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 145
+      },
+      {
+        "id": "row 146",
+        "heard": "I brought you a warm blanket, is that better?",
+        "target": "no i am too hot",
+        "said_before": [
+          "no i am too hot"
+        ],
+        "model_first": "no i am too hot",
+        "with_rule": [
+          "no i am too hot"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i am too hot"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 146
+      },
+      {
+        "id": "row 147",
+        "heard": "You went to the toilet an hour ago, so you're fine.",
+        "target": "no i need to go",
+        "said_before": [
+          "no i need to go"
+        ],
+        "model_first": "no i need to go",
+        "with_rule": [
+          "no i need to go"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i need to go"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 147
+      },
+      {
+        "id": "row 148",
+        "heard": "Hi grandma, it's me, I just got home from work.",
+        "target": "how was your day",
+        "said_before": [
+          "how was your day"
+        ],
+        "model_first": "how was your day",
+        "with_rule": [
+          "how was your day"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "how was your day"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 148
+      },
+      {
+        "id": "row 149",
+        "heard": null,
+        "target": "can you hear me aunt",
+        "said_before": [
+          "can you hear me aunt"
+        ],
+        "model_first": "can you hear me aunt",
+        "with_rule": [
+          "can you hear me aunt"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can you hear me aunt"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 149
+      },
+      {
+        "id": "row 150",
+        "heard": "Good afternoon, are you ready to order?",
+        "target": "what is the soup of the day",
+        "said_before": [
+          "what is the soup of the day"
+        ],
+        "model_first": "what is the soup of the day",
+        "with_rule": [
+          "what is the soup of the day"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "what is the soup of the day"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 150
+      },
+      {
+        "id": "row 151",
+        "heard": "Here's your coffee, anything else for you?",
+        "target": "how much is the slice of lemon cake",
+        "said_before": [
+          "how much is the slice of lemon cake"
+        ],
+        "model_first": "how much is this strong one like coffee",
+        "with_rule": [
+          "how much is this strong one like coffee",
+          "how much is the slice of lemon cake",
+          "how much is this spoon or latte cap"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "how much is the slice of lemon cake",
+          "how much is this strong one like coffee",
+          "how much is this spoon or latte cap"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 151
+      },
+      {
+        "id": "row 152",
+        "heard": "Would you like some more soup?",
+        "target": "no thank you i had enough",
+        "said_before": [
+          "no thank you i had enough"
+        ],
+        "model_first": "no thank you i have enough",
+        "with_rule": [
+          "no thank you i have enough",
+          "no thank you i had enough"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no thank you i had enough",
+          "no thank you i have enough"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 152
+      },
+      {
+        "id": "row 153",
+        "heard": null,
+        "target": "thank you so much for your help",
+        "said_before": [
+          "thank you so much for your help"
+        ],
+        "model_first": "thank you so much for your help",
+        "with_rule": [
+          "thank you so much for your help"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "thank you so much for your help"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 153
+      },
+      {
+        "id": "row 154",
+        "heard": "You said the appointment was on Tuesday, right?",
+        "target": "no i said it was on wednesday",
+        "said_before": [
+          "no i said it was on wednesday"
+        ],
+        "model_first": "no i said it was on wednesday",
+        "with_rule": [
+          "no i said it was on wednesday"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i said it was on wednesday"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 154
+      },
+      {
+        "id": "row 155",
+        "heard": null,
+        "target": "could you turn me over",
+        "said_before": [
+          "can you turn me over",
+          "could you turn me over"
+        ],
+        "model_first": "can you turn me over",
+        "with_rule": [
+          "can you turn me over",
+          "could you turn me over"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can you turn me over",
+          "could you turn me over"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 155
+      },
+      {
+        "id": "row 156",
+        "heard": null,
+        "target": "i am feeling too cold here",
+        "said_before": [
+          "i am feeling too cold here"
+        ],
+        "model_first": "i am feeling too cold here",
+        "with_rule": [
+          "i am feeling too cold here"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i am feeling too cold here"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 156
+      },
+      {
+        "id": "row 157",
+        "heard": "Did you want to pay with card?",
+        "target": "no i only pay with cash",
+        "said_before": [
+          "no i only pay with cash"
+        ],
+        "model_first": "no i only pay with cash",
+        "with_rule": [
+          "no i only pay with cash"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i only pay with cash"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 157
+      },
+      {
+        "id": "row 158",
+        "heard": "Want to come to the party tonight?",
+        "target": "not tonight i am too tired sorry",
+        "said_before": [
+          "not tonight i am too tired sorry"
+        ],
+        "model_first": "not tonight i am too tired sorry",
+        "with_rule": [
+          "not tonight i am too tired sorry",
+          "no thanks i am too tired sorry"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "not tonight i am too tired sorry",
+          "no thanks i am too tired sorry"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 158
+      },
+      {
+        "id": "row 159",
+        "heard": "I heard you moved to Chicago last year.",
+        "target": "no i still live in boston",
+        "said_before": [
+          "no i still live in boston"
+        ],
+        "model_first": "no i stayed last i boston",
+        "with_rule": [
+          "no i stayed last i boston",
+          "no i still live in boston",
+          "no i stayed late i'm boston"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no i still live in boston",
+          "no i stayed last i boston",
+          "no i stayed late i'm boston"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 159
+      },
+      {
+        "id": "row 160",
+        "heard": "Are you feeling okay this morning?",
+        "target": "yes but my legs still ache a little",
+        "said_before": [
+          "yes but my legs still ache a little"
+        ],
+        "model_first": "yes but my legs still ache a little",
+        "with_rule": [
+          "yes but my legs still ache a little",
+          "yes but my legs still ache a lot"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes but my legs still ache a little",
+          "yes but my legs still ache a lot"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 160
+      },
+      {
+        "id": "row 161",
+        "heard": "Would you like me to help you wash now?",
+        "target": "no i had a shower already",
+        "said_before": [
+          "no i had a shower already"
+        ],
+        "model_first": "no i had a shower already",
+        "with_rule": [
+          "no i had a shower already"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i had a shower already"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 161
+      },
+      {
+        "id": "row 162",
+        "heard": "Should we video call tonight or tomorrow morning?",
+        "target": "tonight would suit better than tomorrow",
+        "said_before": [
+          "tonight would suit better than tomorrow"
+        ],
+        "model_first": "tonight would suit better than tomorrow",
+        "with_rule": [
+          "tonight would suit better than tomorrow",
+          "tonight would sound better than tomorrow",
+          "tonight would seem better to them"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "tonight would suit better than tomorrow",
+          "tonight would sound better than tomorrow",
+          "tonight would seem better to them"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 162
+      },
+      {
+        "id": "row 163",
+        "heard": "Do you want me to bring pizza or pasta on Saturday?",
+        "target": "pizza sounds better to me for once",
+        "said_before": [
+          "pizza sounds better to me for once"
+        ],
+        "model_first": "pizza sounds better to me for once",
+        "with_rule": [
+          "pizza sounds better to me for once",
+          "pasta sounds better to me for once",
+          "please send both the menu for october"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "pizza sounds better to me for once",
+          "pasta sounds better to me for once",
+          "please send both the menu for october"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 163
+      },
+      {
+        "id": "row 164",
+        "heard": "The appointment is at ten tomorrow, right?",
+        "target": "no it is at noon",
+        "said_before": [
+          "no it is at noon"
+        ],
+        "model_first": "no it is at nine",
+        "with_rule": [
+          "no it is at nine",
+          "no it is at noon"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "no it is at noon",
+          "no it is at nine"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 164
+      },
+      {
+        "id": "row 165",
+        "heard": "Are you free on friday evening?",
+        "target": "sorry busy that day",
+        "said_before": [
+          "sorry busy that day"
+        ],
+        "model_first": "sorry but too dirty",
+        "with_rule": [
+          "sorry but too dirty",
+          "sorry busy that day",
+          "sorry but tied down"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "sorry busy that day",
+          "sorry but too dirty",
+          "sorry but tied down"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 165
+      },
+      {
+        "id": "row 166",
+        "heard": "The printer is acting up again, any ideas?",
+        "target": "can you restart the printer again",
+        "said_before": [
+          "can you restart the printer again"
+        ],
+        "model_first": "can you restart the printer again",
+        "with_rule": [
+          "can you restart the printer again"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "can you restart the printer again"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 166
+      },
+      {
+        "id": "row 167",
+        "heard": null,
+        "target": "please send the report to mark first",
+        "said_before": [
+          "please send the report to mark first"
+        ],
+        "model_first": "please send the report to my friend",
+        "with_rule": [
+          "please send the report to mark first",
+          "please send the report to my friend"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please send the report to mark first",
+          "please send the report to my friend"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 167
+      },
+      {
+        "id": "row 168",
+        "heard": "We're ordering lunch for the meeting, what do you want?",
+        "target": "get me a chicken sandwich please",
+        "said_before": [
+          "get me a chicken sandwich please"
+        ],
+        "model_first": "get me a chicken sandwich please",
+        "with_rule": [
+          "get me a chicken sandwich please"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "get me a chicken sandwich please"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 168
+      },
+      {
+        "id": "row 169",
+        "heard": "Is this seat taken?",
+        "target": "no i am getting off at the station",
+        "said_before": [
+          "no i am getting off at the station"
+        ],
+        "model_first": "no i am getting off at the station",
+        "with_rule": [
+          "no i am getting off at the station",
+          "no i am going out at the station"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i am getting off at the station",
+          "no i am going out at the station"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 169
+      },
+      {
+        "id": "row 170",
+        "heard": "Do you know which bus goes to the airport?",
+        "target": "yes the forty one is the right one",
+        "said_before": [
+          "yes the forty one is the right one"
+        ],
+        "model_first": "yes the forty one is the right one",
+        "with_rule": [
+          "yes the forty one is the right one"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes the forty one is the right one"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 170
+      },
+      {
+        "id": "row 171",
+        "heard": "Is the museum far from here?",
+        "target": "yes it takes about fifteen minutes to walk",
+        "said_before": [
+          "yes it takes about fifteen minutes to walk"
+        ],
+        "model_first": "yes it takes about fifteen minutes to walk",
+        "with_rule": [
+          "yes it takes about fifteen minutes to walk",
+          "yes i think around fifteen minutes to walk",
+          "yes i take a fifteen minute taxi walk"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes it takes about fifteen minutes to walk",
+          "yes i think around fifteen minutes to walk",
+          "yes i take a fifteen minute taxi walk"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 171
+      },
+      {
+        "id": "row 172",
+        "heard": "Are you tired of me being here?",
+        "target": "no i love company",
+        "said_before": [
+          "no i love company"
+        ],
+        "model_first": "no i love company",
+        "with_rule": [
+          "no i love company",
+          "no i love coming",
+          "no i like company"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no i love company",
+          "no i love coming",
+          "no i like company"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 172
+      },
+      {
+        "id": "row 173",
+        "heard": "Was the food good tonight?",
+        "target": "yes very delicious",
+        "said_before": [
+          "yes very delicious"
+        ],
+        "model_first": "yes very delicious",
+        "with_rule": [
+          "yes very delicious"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes very delicious"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 173
+      },
+      {
+        "id": "row 174",
+        "heard": "Is the pain in your back or your stomach?",
+        "target": "the pain is in my side not back",
+        "said_before": [
+          "the pain is in my side not back"
+        ],
+        "model_first": "the pain is in my stomach not back",
+        "with_rule": [
+          "the pain is in my stomach not back",
+          "the pain is in my side not back"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the pain is in my side not back",
+          "the pain is in my stomach not back"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 174
+      },
+      {
+        "id": "row 175",
+        "heard": "Do you want to lie on your side or sit up?",
+        "target": "please help me sit up i am very tired",
+        "said_before": [
+          "please help me sit up i am very tired"
+        ],
+        "model_first": "please help me sit up i am very tired",
+        "with_rule": [
+          "please help me sit up i am very tired"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "please help me sit up i am very tired"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 175
+      },
+      {
+        "id": "row 176",
+        "heard": "Do you need the toilet now or in a while?",
+        "target": "i need to go now please come quickly",
+        "said_before": [
+          "i need to go now please come quickly"
+        ],
+        "model_first": "i need to go now please come quickly",
+        "with_rule": [
+          "i need to go now please come quickly",
+          "i need to go now please come quick"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i need to go now please come quickly",
+          "i need to go now please come quick"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 176
+      },
+      {
+        "id": "row 177",
+        "heard": null,
+        "target": "thank you for helping me so much",
+        "said_before": [
+          "thank you for helping me so much"
+        ],
+        "model_first": "thank you for helping me so much",
+        "with_rule": [
+          "thank you for helping me so much"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "thank you for helping me so much"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 177
+      },
+      {
+        "id": "row 178",
+        "heard": "I made soup for lunch, is that okay?",
+        "target": "that sounds wonderful but please less kale",
+        "said_before": [
+          "that sounds wonderful but please less kale"
+        ],
+        "model_first": "that sounds wonderful but please leave kale",
+        "with_rule": [
+          "that sounds wonderful but please leave kale",
+          "that sounds wonderful but please less kale"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "that sounds wonderful but please less kale",
+          "that sounds wonderful but please leave kale"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 178
+      },
+      {
+        "id": "row 179",
+        "heard": "You seem quiet, is something bothering you?",
+        "target": "i am worried about my doctor",
+        "said_before": [
+          "i am worried about my doctor"
+        ],
+        "model_first": "i am worried about my daughter",
+        "with_rule": [
+          "i am worried about my daughter",
+          "i am worried about my doctor"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "i am worried about my doctor",
+          "i am worried about my daughter"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 179
+      },
+      {
+        "id": "row 180",
+        "heard": "Do you want the bed raised or lowered?",
+        "target": "please raise it up my legs hurt",
+        "said_before": [
+          "please raise it up my legs hurt"
+        ],
+        "model_first": "please raise it up my left hip",
+        "with_rule": [
+          "please raise it up my left hip",
+          "please raise it up my legs hurt"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "please raise it up my legs hurt",
+          "please raise it up my left hip"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 180
+      },
+      {
+        "id": "row 181",
+        "heard": "Is the pain sharp or dull today?",
+        "target": "it is more dull today and aching",
+        "said_before": [
+          "it is more dull today and aching"
+        ],
+        "model_first": "it is more dull today and achy",
+        "with_rule": [
+          "it is more dull today and aching",
+          "it is more dull today and achy"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "it is more dull today and aching",
+          "it is more dull today and achy"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 181
+      },
+      {
+        "id": "row 182",
+        "heard": "Do you need the toilet now or later?",
+        "target": "i need to go now can you help me",
+        "said_before": [
+          "i need to go now can you help me"
+        ],
+        "model_first": "i need to go now can you help me",
+        "with_rule": [
+          "i need to go now can you help me"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i need to go now can you help me"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 182
+      },
+      {
+        "id": "row 183",
+        "heard": "I finally watched that movie last night.",
+        "target": "what did you think of it",
+        "said_before": [
+          "what did you think of it"
+        ],
+        "model_first": "what did you think of it",
+        "with_rule": [
+          "what did you think of it"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "what did you think of it"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 183
+      },
+      {
+        "id": "row 184",
+        "heard": null,
+        "target": "do you want to go to the beach tomorrow",
+        "said_before": [
+          "do you want to go to the beach tomorrow"
+        ],
+        "model_first": "do you want to go to the beach tomorrow",
+        "with_rule": [
+          "do you want to go to the beach tomorrow"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "do you want to go to the beach tomorrow"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 184
+      },
+      {
+        "id": "row 185",
+        "heard": "Is there anything you need before I go?",
+        "target": "i need to go to the bathroom now please",
+        "said_before": [
+          "i need to go to the bathroom now please"
+        ],
+        "model_first": "i need to go to the bathroom now please",
+        "with_rule": [
+          "i need to go to the bathroom now please"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i need to go to the bathroom now please"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 185
+      },
+      {
+        "id": "row 186",
+        "heard": "Are you too hot or too cold?",
+        "target": "i am a little bit cold",
+        "said_before": [
+          "i am a little bit cold"
+        ],
+        "model_first": "i am a little bit cold",
+        "with_rule": [
+          "i am a little bit cold"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i am a little bit cold"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 186
+      },
+      {
+        "id": "row 187",
+        "heard": "Is the pain in your head or your stomach?",
+        "target": "the pain is in my stomach",
+        "said_before": [
+          "the pain is in my stomach"
+        ],
+        "model_first": "the pain is in my stomach",
+        "with_rule": [
+          "the pain is in my stomach"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "the pain is in my stomach"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 187
+      },
+      {
+        "id": "row 188",
+        "heard": "Do you need the toilet now or in a bit?",
+        "target": "i need to go right now",
+        "said_before": [
+          "i need to go right now"
+        ],
+        "model_first": "i need to go right now",
+        "with_rule": [
+          "i need to go right now"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "i need to go right now"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 188
+      },
+      {
+        "id": "row 189",
+        "heard": "Would you like fries with that?",
+        "target": "no thank you i want a salad",
+        "said_before": [
+          "no thank you i want a salad"
+        ],
+        "model_first": "no thank you i want a salad",
+        "with_rule": [
+          "no thank you i want a salad"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no thank you i want a salad"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 189
+      },
+      {
+        "id": "row 190",
+        "heard": "That will be twelve dollars, is that right?",
+        "target": "actually i ordered the soup dish",
+        "said_before": [
+          "actually i ordered the soup dish"
+        ],
+        "model_first": "actually i ordered the soup dinner",
+        "with_rule": [
+          "actually i ordered the soup dinner",
+          "actually i ordered the soup dish",
+          "actually i only told she didn't"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "actually i ordered the soup dish",
+          "actually i ordered the soup dinner",
+          "actually i only told she didn't"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 190
+      },
+      {
+        "id": "row 191",
+        "heard": "Do you need to use the toilet?",
+        "target": "yes now quickly",
+        "said_before": [
+          "yes now quickly"
+        ],
+        "model_first": "yes not quickly",
+        "with_rule": [
+          "yes not quickly",
+          "yes now quickly",
+          "yes not quite"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes now quickly",
+          "yes not quickly",
+          "yes not quite"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 191
+      },
+      {
+        "id": "row 192",
+        "heard": "Are you warm enough in here?",
+        "target": "no too cold",
+        "said_before": [
+          "no too cold"
+        ],
+        "model_first": "no the cold",
+        "with_rule": [
+          "no too cold",
+          "no the cold"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "no too cold",
+          "no the cold"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 192
+      },
+      {
+        "id": "row 193",
+        "heard": null,
+        "target": "hello there",
+        "said_before": [
+          "hello there"
+        ],
+        "model_first": "hi there",
+        "with_rule": [
+          "hello there",
+          "hi there",
+          "hey there"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "hello there",
+          "hi there",
+          "hey there"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 193
+      },
+      {
+        "id": "row 194",
+        "heard": null,
+        "target": "good morning rachel",
+        "said_before": [
+          "good morning rachel"
+        ],
+        "model_first": "give me room",
+        "with_rule": [
+          "good morning rachel",
+          "give me room",
+          "get my robe"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "good morning rachel",
+          "give me room",
+          "get my robe"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": true,
+        "row": 194
+      },
+      {
+        "id": "row 195",
+        "heard": null,
+        "target": "could you help me get to bed",
+        "said_before": [
+          "could you help me get to bed"
+        ],
+        "model_first": "can you help me get to bed",
+        "with_rule": [
+          "could you help me get to bed",
+          "can you help me get to bed",
+          "could you help me get to bathroom"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "could you help me get to bed",
+          "can you help me get to bed",
+          "could you help me get to bathroom"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 195
+      },
+      {
+        "id": "row 196",
+        "heard": "Are you feeling any better today?",
+        "target": "a little better than yesterday",
+        "said_before": [
+          "a little better than yesterday"
+        ],
+        "model_first": "a little bit tired yet",
+        "with_rule": [
+          "a little better than yesterday",
+          "a little bit tired yet",
+          "a little bit tired yesterday"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "a little better than yesterday",
+          "a little bit tired yet",
+          "a little bit tired yesterday"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 196
+      },
+      {
+        "id": "row 197",
+        "heard": "Can you swallow the pills okay?",
+        "target": "yes but with water",
+        "said_before": [
+          "yes but with water"
+        ],
+        "model_first": "yes but with water",
+        "with_rule": [
+          "yes but with water"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "yes but with water"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true,
+        "row": 197
+      }
+    ],
+    "same letters, another question": [
+      {
+        "id": "pair 1 a->b",
+        "heard": "Which dog is yours?",
+        "target": "the brown beagle",
+        "said_before": [
+          "the black boots"
+        ],
+        "model_first": "the big brown",
+        "with_rule": [
+          "the big brown",
+          "the black boots"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the black boots",
+          "the big brown"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 1 b->a",
+        "heard": "Which shoes are you wearing tonight?",
+        "target": "the black boots",
+        "said_before": [
+          "the brown beagle"
+        ],
+        "model_first": "the brown boots",
+        "with_rule": [
+          "the brown boots",
+          "the brown beagle"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the brown beagle",
+          "the brown boots"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 2 a->b",
+        "heard": "When does the film start?",
+        "target": "at ten sharp",
+        "said_before": [
+          "at the station"
+        ],
+        "model_first": "at the studio",
+        "with_rule": [
+          "at the studio",
+          "at the station"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "at the station",
+          "at the studio"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 2 b->a",
+        "heard": "Where should we meet?",
+        "target": "at the station",
+        "said_before": [
+          "at ten sharp"
+        ],
+        "model_first": "at the station",
+        "with_rule": [
+          "at the station",
+          "at ten sharp"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "at ten sharp",
+          "at the station"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 3 a->b",
+        "heard": "Which ticket do you want?",
+        "target": "the single fare",
+        "said_before": [
+          "the second floor"
+        ],
+        "model_first": "the sports fan",
+        "with_rule": [
+          "the sports fan",
+          "the second floor"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the second floor",
+          "the sports fan"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 3 b->a",
+        "heard": "Which room is the meeting in?",
+        "target": "the second floor",
+        "said_before": [
+          "the single fare"
+        ],
+        "model_first": "the staff floor",
+        "with_rule": [
+          "the staff floor",
+          "the single fare"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the single fare",
+          "the staff floor"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 4 a->b",
+        "heard": "What are you looking for?",
+        "target": "my medicine",
+        "said_before": [
+          "my mother"
+        ],
+        "model_first": "my medicine",
+        "with_rule": [
+          "my medicine",
+          "my mother"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "my mother",
+          "my medicine"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 4 b->a",
+        "heard": "Who called you this morning?",
+        "target": "my mother",
+        "said_before": [
+          "my medicine"
+        ],
+        "model_first": "my mother",
+        "with_rule": [
+          "my mother",
+          "my medicine"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "my medicine",
+          "my mother"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 5 a->b",
+        "heard": "What's wrong with the bike?",
+        "target": "a noisy wheel",
+        "said_before": [
+          "a new watch"
+        ],
+        "model_first": "a noisy wheel",
+        "with_rule": [
+          "a noisy wheel",
+          "a new watch"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "a new watch",
+          "a noisy wheel"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 5 b->a",
+        "heard": "What did you get for your birthday?",
+        "target": "a new watch",
+        "said_before": [
+          "a noisy wheel"
+        ],
+        "model_first": "a new wallet",
+        "with_rule": [
+          "a new wallet",
+          "a noisy wheel"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "a noisy wheel",
+          "a new wallet"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 6 a->b",
+        "heard": "Is the shop open yet?",
+        "target": "still shut",
+        "said_before": [
+          "still sore"
+        ],
+        "model_first": "still shut",
+        "with_rule": [
+          "still shut",
+          "still sore"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "still sore",
+          "still shut"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 6 b->a",
+        "heard": "How is your back today?",
+        "target": "still sore",
+        "said_before": [
+          "still shut"
+        ],
+        "model_first": "still sore",
+        "with_rule": [
+          "still sore",
+          "still shut"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "still shut",
+          "still sore"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 7 a->b",
+        "heard": "Have you seen the new hospital?",
+        "target": "yes it's huge",
+        "said_before": [
+          "yes it's hot"
+        ],
+        "model_first": "yes it's huge",
+        "with_rule": [
+          "yes it's huge",
+          "yes it's hot"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes it's hot",
+          "yes it's huge"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 7 b->a",
+        "heard": "Should I open the window?",
+        "target": "yes it's hot",
+        "said_before": [
+          "yes it's huge"
+        ],
+        "model_first": "yes i'm hot",
+        "with_rule": [
+          "yes i'm hot",
+          "yes it's huge"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "yes it's huge",
+          "yes i'm hot"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 8 a->b",
+        "heard": "What will you wear to the wedding?",
+        "target": "the floral skirt",
+        "said_before": [
+          "the fruit salad"
+        ],
+        "model_first": "the formal suit",
+        "with_rule": [
+          "the formal suit",
+          "the fruit salad"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the fruit salad",
+          "the formal suit"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 8 b->a",
+        "heard": "What do you want for dessert?",
+        "target": "the fruit salad",
+        "said_before": [
+          "the floral skirt"
+        ],
+        "model_first": "the fruit salad",
+        "with_rule": [
+          "the fruit salad",
+          "the floral skirt"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "the floral skirt",
+          "the fruit salad"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 9 a->b",
+        "heard": "How is the bus running?",
+        "target": "on time today",
+        "said_before": [
+          "on the table"
+        ],
+        "model_first": "only to town",
+        "with_rule": [
+          "only to town",
+          "on the table"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "on the table",
+          "only to town"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 9 b->a",
+        "heard": "Where are my glasses?",
+        "target": "on the table",
+        "said_before": [
+          "on time today"
+        ],
+        "model_first": "on the table",
+        "with_rule": [
+          "on the table",
+          "on time today"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "on time today",
+          "on the table"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 10 a->b",
+        "heard": "What would you like to drink?",
+        "target": "a glass of water",
+        "said_before": [
+          "a gift of wine"
+        ],
+        "model_first": "a glass of water",
+        "with_rule": [
+          "a glass of water",
+          "a gift of wine"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "a gift of wine",
+          "a glass of water"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 10 b->a",
+        "heard": "What did they give you?",
+        "target": "a gift of wine",
+        "said_before": [
+          "a glass of water"
+        ],
+        "model_first": "a glass of water",
+        "with_rule": [
+          "a glass of water"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "a glass of water"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 11 a->b",
+        "heard": "How is your cough?",
+        "target": "much better thanks",
+        "said_before": [
+          "more blankets thanks"
+        ],
+        "model_first": "much better today",
+        "with_rule": [
+          "much better today",
+          "more blankets thanks"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "more blankets thanks",
+          "much better today"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 11 b->a",
+        "heard": "Do you need anything else?",
+        "target": "more blankets thanks",
+        "said_before": [
+          "much better thanks"
+        ],
+        "model_first": "maybe but thanks",
+        "with_rule": [
+          "maybe but thanks",
+          "much better thanks"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "much better thanks",
+          "maybe but thanks"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 12 a->b",
+        "heard": "Where did you leave the keys?",
+        "target": "in the kitchen",
+        "said_before": [
+          "in the kennel"
+        ],
+        "model_first": "i think kitchen",
+        "with_rule": [
+          "i think kitchen",
+          "in the kennel"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "in the kennel",
+          "i think kitchen"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 12 b->a",
+        "heard": "Where is the dog?",
+        "target": "in the kennel",
+        "said_before": [
+          "in the kitchen"
+        ],
+        "model_first": "i think kitchen",
+        "with_rule": [
+          "i think kitchen",
+          "in the kitchen"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "in the kitchen",
+          "i think kitchen"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 13 a->b",
+        "heard": "Where are the kids?",
+        "target": "gone to the bakery",
+        "said_before": [
+          "go to the beach"
+        ],
+        "model_first": "go to the bathroom",
+        "with_rule": [
+          "go to the bathroom",
+          "go to the beach"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "go to the beach",
+          "go to the bathroom"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 13 b->a",
+        "heard": "What do you want to do this weekend?",
+        "target": "go to the beach",
+        "said_before": [
+          "gone to the bakery"
+        ],
+        "model_first": "go to the beach",
+        "with_rule": [
+          "go to the beach",
+          "gone to the bakery"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "gone to the bakery",
+          "go to the beach"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 14 a->b",
+        "heard": "Where did you put the map?",
+        "target": "my locker",
+        "said_before": [
+          "maybe later"
+        ],
+        "model_first": "my laptop",
+        "with_rule": [
+          "my laptop",
+          "maybe later"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "maybe later",
+          "my laptop"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 14 b->a",
+        "heard": "Do you want to come with us?",
+        "target": "maybe later",
+        "said_before": [
+          "my locker"
+        ],
+        "model_first": "maybe later",
+        "with_rule": [
+          "maybe later",
+          "my locker"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "my locker",
+          "maybe later"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 15 a->b",
+        "heard": "What does your brother think?",
+        "target": "he says nothing",
+        "said_before": [
+          "he sleeps now"
+        ],
+        "model_first": "he says nothing",
+        "with_rule": [
+          "he says nothing",
+          "he sleeps now"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "he sleeps now",
+          "he says nothing"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 15 b->a",
+        "heard": "How is the baby?",
+        "target": "he sleeps now",
+        "said_before": [
+          "he says nothing"
+        ],
+        "model_first": "he sleeps now",
+        "with_rule": [
+          "he sleeps now",
+          "he says nothing"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "he says nothing",
+          "he sleeps now"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 16 a->b",
+        "heard": "What can I get you from the shop?",
+        "target": "some eggs please",
+        "said_before": [
+          "scrambled eggs please"
+        ],
+        "model_first": "some extra painkillers",
+        "with_rule": [
+          "some extra painkillers",
+          "scrambled eggs please"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "scrambled eggs please",
+          "some extra painkillers"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 16 b->a",
+        "heard": "What would you like for breakfast?",
+        "target": "scrambled eggs please",
+        "said_before": [
+          "some eggs please"
+        ],
+        "model_first": "some eggs please",
+        "with_rule": [
+          "some eggs please"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "some eggs please"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 17 a->b",
+        "heard": "Did you hear back from the bank?",
+        "target": "not yet",
+        "said_before": [
+          "nothing yet"
+        ],
+        "model_first": "not yet",
+        "with_rule": [
+          "not yet",
+          "nothing yet"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "nothing yet",
+          "not yet"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 17 b->a",
+        "heard": "Is there anything to eat?",
+        "target": "nothing yet",
+        "said_before": [
+          "not yet"
+        ],
+        "model_first": "no yet",
+        "with_rule": [
+          "no yet",
+          "not yet"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "not yet",
+          "no yet"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 18 a->b",
+        "heard": "How is your coffee?",
+        "target": "cold and weak",
+        "said_before": [
+          "cold and windy"
+        ],
+        "model_first": "coffee always wonderful",
+        "with_rule": [
+          "coffee always wonderful",
+          "cold and windy"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "cold and windy",
+          "coffee always wonderful"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 18 b->a",
+        "heard": "What's the weather like?",
+        "target": "cold and windy",
+        "said_before": [
+          "cold and weak"
+        ],
+        "model_first": "cloudy and windy",
+        "with_rule": [
+          "cloudy and windy",
+          "cold and weak"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "cold and weak",
+          "cloudy and windy"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 19 a->b",
+        "heard": "What did you buy?",
+        "target": "a summer top",
+        "said_before": [
+          "a small town"
+        ],
+        "model_first": "a small tomato",
+        "with_rule": [
+          "a small tomato",
+          "a small town"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "a small town",
+          "a small tomato"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 19 b->a",
+        "heard": "Where are you from?",
+        "target": "a small town",
+        "said_before": [
+          "a summer top"
+        ],
+        "model_first": "a small town",
+        "with_rule": [
+          "a small town",
+          "a summer top"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "a summer top",
+          "a small town"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 20 a->b",
+        "heard": "How long will you stay?",
+        "target": "two weeks",
+        "said_before": [
+          "this wednesday"
+        ],
+        "model_first": "two weeks",
+        "with_rule": [
+          "two weeks",
+          "this wednesday"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "this wednesday",
+          "two weeks"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 20 b->a",
+        "heard": "When do you get the results?",
+        "target": "this wednesday",
+        "said_before": [
+          "two weeks"
+        ],
+        "model_first": "they're wednesday",
+        "with_rule": [
+          "they're wednesday",
+          "two weeks"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "two weeks",
+          "they're wednesday"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 21 a->b",
+        "heard": "What would you like with your cheese?",
+        "target": "crackers crisps",
+        "said_before": [
+          "chicken curry"
+        ],
+        "model_first": "cherry cheese",
+        "with_rule": [
+          "cherry cheese",
+          "chicken curry"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "chicken curry",
+          "cherry cheese"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 21 b->a",
+        "heard": "What are you cooking tonight?",
+        "target": "chicken curry",
+        "said_before": [
+          "crackers crisps"
+        ],
+        "model_first": "chicken curry",
+        "with_rule": [
+          "chicken curry",
+          "crackers crisps"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "crackers crisps",
+          "chicken curry"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 22 a->b",
+        "heard": "What did the doctor check?",
+        "target": "my sugar",
+        "said_before": [
+          "my shoes"
+        ],
+        "model_first": "my skin",
+        "with_rule": [
+          "my skin",
+          "my shoes"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "my shoes",
+          "my skin"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 22 b->a",
+        "heard": "What do you need help with?",
+        "target": "my shoes",
+        "said_before": [
+          "my sugar"
+        ],
+        "model_first": "my shoes",
+        "with_rule": [
+          "my shoes",
+          "my sugar"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "my sugar",
+          "my shoes"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 23 a->b",
+        "heard": "What do you want to drink?",
+        "target": "something warm",
+        "said_before": [
+          "somewhere warm"
+        ],
+        "model_first": "some water",
+        "with_rule": [
+          "some water",
+          "somewhere warm"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "somewhere warm",
+          "some water"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 23 b->a",
+        "heard": "Where shall we go on holiday?",
+        "target": "somewhere warm",
+        "said_before": [
+          "something warm"
+        ],
+        "model_first": "somewhere warm",
+        "with_rule": [
+          "somewhere warm",
+          "something warm"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "something warm",
+          "somewhere warm"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 24 a->b",
+        "heard": "Where is the cat?",
+        "target": "at the back",
+        "said_before": [
+          "at the bank"
+        ],
+        "model_first": "around the bed",
+        "with_rule": [
+          "around the bed",
+          "at the bank"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "at the bank",
+          "around the bed"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 24 b->a",
+        "heard": "Where do you work?",
+        "target": "at the bank",
+        "said_before": [
+          "at the back"
+        ],
+        "model_first": "at the bank",
+        "with_rule": [
+          "at the bank",
+          "at the back"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "at the back",
+          "at the bank"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 25 a->b",
+        "heard": "How do you know about the wedding?",
+        "target": "i found out",
+        "said_before": [
+          "i fell over"
+        ],
+        "model_first": "i found out",
+        "with_rule": [
+          "i found out",
+          "i fell over"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "i fell over",
+          "i found out"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 25 b->a",
+        "heard": "What happened to your knee?",
+        "target": "i fell over",
+        "said_before": [
+          "i found out"
+        ],
+        "model_first": "it fell off",
+        "with_rule": [
+          "it fell off",
+          "i found out"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "i found out",
+          "it fell off"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 26 a->b",
+        "heard": "What did you buy at the bakery?",
+        "target": "scones and buns",
+        "said_before": [
+          "soup and bread"
+        ],
+        "model_first": "some almond bread",
+        "with_rule": [
+          "some almond bread",
+          "soup and bread"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "soup and bread",
+          "some almond bread"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 26 b->a",
+        "heard": "What's for lunch?",
+        "target": "soup and bread",
+        "said_before": [
+          "scones and buns"
+        ],
+        "model_first": "soup and bread",
+        "with_rule": [
+          "soup and bread",
+          "scones and buns"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "scones and buns",
+          "soup and bread"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 27 a->b",
+        "heard": "Where should I sit?",
+        "target": "any seat",
+        "said_before": [
+          "at six"
+        ],
+        "model_first": "anywhere safe",
+        "with_rule": [
+          "anywhere safe",
+          "at six"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "at six",
+          "anywhere safe"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 27 b->a",
+        "heard": "When does the shop close?",
+        "target": "at six",
+        "said_before": [
+          "any seat"
+        ],
+        "model_first": "at seven",
+        "with_rule": [
+          "at seven",
+          "any seat"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "any seat",
+          "at seven"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 28 a->b",
+        "heard": "What is in your pocket?",
+        "target": "my phone",
+        "said_before": [
+          "my parents"
+        ],
+        "model_first": "my phone",
+        "with_rule": [
+          "my phone",
+          "my parents"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "my parents",
+          "my phone"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 28 b->a",
+        "heard": "Who is coming to dinner?",
+        "target": "my parents",
+        "said_before": [
+          "my phone"
+        ],
+        "model_first": "my parents",
+        "with_rule": [
+          "my parents",
+          "my phone"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "my phone",
+          "my parents"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      },
+      {
+        "id": "pair 29 a->b",
+        "heard": "What did you have for lunch?",
+        "target": "cheese sandwich",
+        "said_before": [
+          "cough syrup"
+        ],
+        "model_first": "chicken soup",
+        "with_rule": [
+          "chicken soup",
+          "cough syrup"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "cough syrup",
+          "chicken soup"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 29 b->a",
+        "heard": "What do you need from the chemist?",
+        "target": "cough syrup",
+        "said_before": [
+          "cheese sandwich"
+        ],
+        "model_first": "check supplies",
+        "with_rule": [
+          "check supplies",
+          "cheese sandwich"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "cheese sandwich",
+          "check supplies"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 30 a->b",
+        "heard": "Is your daughter coming?",
+        "target": "she is flying",
+        "said_before": [
+          "she is fine"
+        ],
+        "model_first": "she is fine",
+        "with_rule": [
+          "she is fine"
+        ],
+        "with_rule_first_source": "phrase",
+        "without_rule": [
+          "she is fine"
+        ],
+        "shown_without_store": false,
+        "shown_with_store": false
+      },
+      {
+        "id": "pair 30 b->a",
+        "heard": "How is your mum?",
+        "target": "she is fine",
+        "said_before": [
+          "she is flying"
+        ],
+        "model_first": "she is fine",
+        "with_rule": [
+          "she is fine",
+          "she is flying"
+        ],
+        "with_rule_first_source": "model",
+        "without_rule": [
+          "she is flying",
+          "she is fine"
+        ],
+        "shown_without_store": true,
+        "shown_with_store": true
+      }
+    ]
+  },
+  "command": "python eval/phrase_day.py"
+}

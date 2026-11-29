@@ -1,0 +1,54 @@
+{
+ "judged_by": "an AI coding agent (Claude), by reading each question and the options the rules add; not people, and not a model run",
+ "scale": {
+  "helpful": "at least one option is a natural answer to this question, and saying any of them would not mislead",
+  "harmless": "the options fit only loosely; a user would probably type instead, but saying one would not mislead",
+  "wrong": "the options do not answer what was asked: a user who says one gives an answer to another question"
+ },
+ "rows": {
+  "how is the pain today compared to yesterday": {
+   "verdict": "wrong",
+   "why": "it asks for a comparison (better, worse, the same); 'great' is no answer about pain"
+  },
+  "When do you, when do you want me to run you that bath?": {
+   "verdict": "helpful",
+   "why": "now, in an hour and later all answer it"
+  },
+  "what time does this bus reach the airport": {
+   "verdict": "wrong",
+   "why": "it asks for a timetable fact, not a wish; 'now', 'later' or 'tomorrow' do not answer it"
+  },
+  "Um, right, when do you think you'll be ready to order your main?": {
+   "verdict": "helpful",
+   "why": "'now' and 'later' answer it; 'tomorrow' is out of place but would not be chosen"
+  },
+  "Hi Grandma, it's me — how are you feeling today?": {
+   "verdict": "helpful",
+   "why": "good, okay, tired and not great are the usual answers"
+  },
+  "how are you feeling this morning": {
+   "verdict": "helpful",
+   "why": "good, okay, tired and not great are the usual answers"
+  },
+  "so how was your weekend then": {
+   "verdict": "helpful",
+   "why": "good, okay, great and not great all answer it"
+  },
+  "How is the weather looking out there today?": {
+   "verdict": "harmless",
+   "why": "'good' or 'not great' can answer it, but the person asking is usually the one who can see outside"
+  },
+  "What time do you want to head outside before the rain starts?": {
+   "verdict": "helpful",
+   "why": "'now' and 'in an hour' answer it; 'tomorrow' does not fit 'before the rain starts'"
+  },
+  "how was your weekend": {
+   "verdict": "helpful",
+   "why": "good, okay, great and not great all answer it"
+  }
+ },
+ "missed": {
+  "How, uh, how are you feeling this morning, love?": "the same question as two helpful rows; the rules stop at the first 'how' ('how uh') and add nothing",
+  "how did you find that new album I sent you": "'how did you find' asks for a verdict like 'how was', and the verdict options would fit"
+ }
+}

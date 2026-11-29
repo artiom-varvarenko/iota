@@ -81,6 +81,26 @@ uv run python eval/buttons_score.py --base-url http://127.0.0.1:8082/v1 --model 
 Results: `results/buttons_<label>.json` (every row with the raw
 answer and its time) and `.md` (the table).
 
+`buttons_scale_check.py` (no model) takes a saved run's raw answers and applies the app's whole path: the
+model, the rules where its answer is unusable, then the scale rules (`oneletter.engine.scale_buttons`) on an
+`open` answer. It recounts the model's contract score (unchanged by the scale rules) and lists every row
+where scale options are added, with a judgement from `buttons_scale_judgements.json` (written by an AI agent
+who read each row; the script fails when a listed row has none). Results: `results/buttons_scale_<label>.*`.
+
+```bash
+uv run python eval/buttons_scale_check.py
+uv run python eval/buttons_scale_check.py --run eval/results/buttons_<label>.json --label <label>
+```
+
+## Own sentences first (`phrase_day.py`)
+
+Replays the 198 test rows as a day with a real phrase store filling up, then the same day again, and the 30
+minimal pairs with the other side's sentence stored, through the engine's own `_compose`, with and without
+the heard-line rule. With no model it uses the saved suggestions (`results/local_score_4b-q6k-lora-vulkan_final.json`)
+and the pairs' saved greedy answers; `--ask --base-url http://127.0.0.1:8083/v1` asks the tuned 4B for the
+full ranked lists first and saves them as `results/phrase_day_candidates_<label>.json`. Key presses come from
+the saved key-press simulation. Results: `results/phrase_day_<label>.*`.
+
 ## Speed of one round (`speed_bench.py`) and how the samples are asked for
 
 ```bash

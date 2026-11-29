@@ -1,0 +1,205 @@
+{
+ "test": "models/quick-replies/test.jsonl",
+ "run": "eval/results/buttons_qr-0.8b-tuned-vulkan.json",
+ "rows": 346,
+ "open_rows": 96,
+ "model_alone_exact": 327,
+ "with_rules_exact": 328,
+ "app_equal_to_label": 318,
+ "scale_rows": 10,
+ "scale_rows_on_open_labels": 10,
+ "scale_rows_on_other_labels": 0,
+ "verdicts": {
+  "helpful": 7,
+  "harmless": 1,
+  "wrong": 2
+ },
+ "judged_by": "an AI coding agent (Claude), by reading each question and the options the rules add; not people, and not a model run",
+ "verdict_scale": {
+  "helpful": "at least one option is a natural answer to this question, and saying any of them would not mislead",
+  "harmless": "the options fit only loosely; a user would probably type instead, but saying one would not mislead",
+  "wrong": "the options do not answer what was asked: a user who says one gives an answer to another question"
+ },
+ "listed": [
+  {
+   "index": 11,
+   "heard": "how is the pain today compared to yesterday",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "good",
+    "okay",
+    "great",
+    "not great"
+   ],
+   "verdict": "wrong",
+   "why": "it asks for a comparison (better, worse, the same); 'great' is no answer about pain"
+  },
+  {
+   "index": 21,
+   "heard": "When do you, when do you want me to run you that bath?",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "in an hour",
+    "now",
+    "later",
+    "tomorrow"
+   ],
+   "verdict": "helpful",
+   "why": "now, in an hour and later all answer it"
+  },
+  {
+   "index": 109,
+   "heard": "what time does this bus reach the airport",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "in an hour",
+    "now",
+    "later",
+    "tomorrow"
+   ],
+   "verdict": "wrong",
+   "why": "it asks for a timetable fact, not a wish; 'now', 'later' or 'tomorrow' do not answer it"
+  },
+  {
+   "index": 171,
+   "heard": "Um, right, when do you think you'll be ready to order your main?",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "in an hour",
+    "now",
+    "later",
+    "tomorrow"
+   ],
+   "verdict": "helpful",
+   "why": "'now' and 'later' answer it; 'tomorrow' is out of place but would not be chosen"
+  },
+  {
+   "index": 222,
+   "heard": "Hi Grandma, it's me — how are you feeling today?",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "good",
+    "okay",
+    "great",
+    "tired",
+    "not great"
+   ],
+   "verdict": "helpful",
+   "why": "good, okay, tired and not great are the usual answers"
+  },
+  {
+   "index": 233,
+   "heard": "how are you feeling this morning",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "good",
+    "okay",
+    "great",
+    "tired",
+    "not great"
+   ],
+   "verdict": "helpful",
+   "why": "good, okay, tired and not great are the usual answers"
+  },
+  {
+   "index": 260,
+   "heard": "so how was your weekend then",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "good",
+    "okay",
+    "great",
+    "not great"
+   ],
+   "verdict": "helpful",
+   "why": "good, okay, great and not great all answer it"
+  },
+  {
+   "index": 302,
+   "heard": "How is the weather looking out there today?",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "good",
+    "okay",
+    "great",
+    "not great"
+   ],
+   "verdict": "harmless",
+   "why": "'good' or 'not great' can answer it, but the person asking is usually the one who can see outside"
+  },
+  {
+   "index": 304,
+   "heard": "What time do you want to head outside before the rain starts?",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "in an hour",
+    "now",
+    "later",
+    "tomorrow"
+   ],
+   "verdict": "helpful",
+   "why": "'now' and 'in an hour' answer it; 'tomorrow' does not fit 'before the rain starts'"
+  },
+  {
+   "index": 344,
+   "heard": "how was your weekend",
+   "label": {
+    "kind": "open",
+    "options": []
+   },
+   "model_said": "open",
+   "options_added": [
+    "good",
+    "okay",
+    "great",
+    "not great"
+   ],
+   "verdict": "helpful",
+   "why": "good, okay, great and not great all answer it"
+  }
+ ],
+ "rules_only_scale_rows": 10,
+ "rules_only_same_rows": true,
+ "judgements_not_used": [],
+ "missed_by_the_rules": {
+  "How, uh, how are you feeling this morning, love?": "the same question as two helpful rows; the rules stop at the first 'how' ('how uh') and add nothing",
+  "how did you find that new album I sent you": "'how did you find' asks for a verdict like 'how was', and the verdict options would fit"
+ },
+ "command": "python eval/buttons_scale_check.py"
+}

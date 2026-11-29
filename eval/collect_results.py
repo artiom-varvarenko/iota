@@ -48,6 +48,8 @@ BTN_UNTOUCHED = "eval/results/buttons_qr-0.8b-untouched-vulkan.json"
 PAIRS_TUNED = "eval/results/context_pairs_4b-tuned-vulkan.json"
 PAIRS_UNTOUCHED = "eval/results/context_pairs_4b-untouched-vulkan.json"
 LOOKS = "eval/results/looks_count.json"
+BTN_SCALE = "eval/results/buttons_scale_qr-0.8b-tuned-vulkan.json"
+PHRASE_DAY = "eval/results/phrase_day_saved.json"
 
 
 @dataclass(frozen=True)
@@ -814,6 +816,42 @@ SPECS: list[Spec] = [
         "tables[qwen3.5:4b (untuned, JSON mode)].exact",
         table("qwen3.5:4b (untuned"),
     ),
+    # What the app adds on top of the model since the five-way merge: options from rules (kind "scale") for
+    # some questions the model calls open (eval/buttons_scale_check.py, from the saved answers, no model).
+    Spec(
+        "buttons.laptop.scale.open_rows_with_options",
+        "lift",
+        "Answer buttons: test rows labelled open where the app now adds options from rules (kind scale) "
+        "after the tuned 0.8B said open; the model's own score is unchanged, and the rules add options to no "
+        "row labelled yes_no or choice",
+        "rows",
+        BTN_SCALE,
+        "scale_rows_on_open_labels, of open_rows",
+        lambda d: (d["scale_rows_on_open_labels"], f"{d['scale_rows_on_open_labels']} of {d['open_rows']}"),
+    ),
+    Spec(
+        "buttons.laptop.scale.app_equal_to_label",
+        "lift",
+        "Answer buttons: rows where what the app shows (tuned 0.8B, rules where unusable, scale options on "
+        "top) equals the test label exactly",
+        "rows",
+        BTN_SCALE,
+        "app_equal_to_label, of rows",
+        lambda d: (d["app_equal_to_label"], f"{d['app_equal_to_label']} of {d['rows']}"),
+    ),
+    *(
+        Spec(
+            f"buttons.laptop.scale.judged_{verdict}",
+            "lift",
+            f"Answer buttons: of the open rows with scale options added, those judged {verdict} for their "
+            "question (judged by an AI coding agent reading each row, not by people; not a measurement)",
+            "rows",
+            BTN_SCALE,
+            f"verdicts.{verdict}, of scale_rows",
+            (lambda v: lambda d: (d["verdicts"][v], f"{d['verdicts'][v]} of {d['scale_rows']}"))(verdict),
+        )
+        for verdict in ("helpful", "harmless", "wrong")
+    ),
     # Usefulness: key presses, from the simulated careful user, tuned 4B with the app's settings.
     Spec(
         "keys.presses_per_sentence",
@@ -926,6 +964,100 @@ SPECS: list[Spec] = [
         LOOKS,
         "overall.word_completion_looks_per_sentence",
         field("overall", "word_completion_looks_per_sentence"),
+    ),
+    # Usefulness: own sentences first, measured (eval/phrase_day.py: the test rows replayed with the phrase
+    # store filling up, the engine's own _compose, with and without the heard-line rule).
+    *(
+        Spec(
+            f"phrase_day.{slug}",
+            "usefulness",
+            wording,
+            "rows",
+            PHRASE_DAY,
+            f"summary[{replay}].{key}, of {of}",
+            (
+                lambda r, k, o: (
+                    lambda d: (
+                        d["summary"][r][k],
+                        f"{d['summary'][r][k]} of {d['summary'][r][o]}",
+                    )
+                )
+            )(replay, key, of),
+        )
+        for slug, replay, key, of, wording in (
+            (
+                "one_day.turns_with_a_said_before_sentence",
+                "one day",
+                "turns_with_a_said_before_sentence",
+                "turns",
+                "One day of the 198 test turns in order, the store filling up: turns where a sentence said "
+                "earlier that day fits the letters",
+            ),
+            (
+                "pairs.without_rule.said_before_first_and_wrong",
+                "same letters, another question",
+                "without_rule_said_before_first_and_wrong",
+                "turns",
+                "Same letters after another question (the 30 minimal pairs, both orders): turns where, "
+                "without the heard-line rule, the sentence said before would be first and wrong",
+            ),
+            (
+                "pairs.with_rule.said_before_first",
+                "same letters, another question",
+                "said_before_first_with_rule",
+                "turns",
+                "The same turns with the rule (the app): the sentence said before still first (all wrong); "
+                "from saved greedy answers, a lower bound",
+            ),
+            (
+                "pairs.with_rule.first_right",
+                "same letters, another question",
+                "first_right_with_rule",
+                "turns",
+                "The same turns with the rule: first suggestion right (the model's own guess)",
+            ),
+            (
+                "next_day.said_before_first",
+                "the next day",
+                "said_before_first_with_rule",
+                "turns",
+                "The next day (the same 198 turns again, the store holding the first day), with the rule: "
+                "a sentence said before takes first place",
+            ),
+            (
+                "next_day.said_before_first_right",
+                "the next day",
+                "said_before_first_with_rule_right",
+                "said_before_first_with_rule",
+                "... and it is the sentence the user wants",
+            ),
+            (
+                "next_day.rule_moves_right_sentence_second",
+                "the next day",
+                "rule_puts_a_right_said_before_sentence_second",
+                "... of them after a heard line",
+                "The next day: turns after a heard line where the rule puts the model's guess first and the "
+                "right sentence said before second (the rule's cost; from the saved top three, an upper "
+                "bound)",
+            ),
+            (
+                "next_day.store_brings_sentence_into_view",
+                "the next day",
+                "store_brings_the_sentence_into_view",
+                "turns",
+                "The next day: turns where the store brings the wanted sentence into the three shown",
+            ),
+        )
+    ),
+    Spec(
+        "phrase_day.next_day.presses_per_sentence_with_store",
+        "usefulness",
+        "Key presses per sentence on the next day with the store (the saved simulation's presses, the "
+        "typing plus one tap where the store shows the sentence the model did not)",
+        "presses",
+        PHRASE_DAY,
+        "summary[the next day].presses_per_sentence_with_store",
+        lambda d: (d["summary"]["the next day"]["presses_per_sentence_with_store"], None),
     ),
     # A second baseline for the key presses: a word-completion keyboard with three suggestions, no model.
     Spec(
