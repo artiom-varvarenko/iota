@@ -3,7 +3,7 @@
 // spoken except from a "Say" button, an answer button or a quick reply.
 // phone.html?demo=1 runs a built-in sample conversation locally, with no hub.
 
-import { bindKeys, connect, el, isLetter } from './shared.js';
+import { bindKeys, connect, el, fiveWay, isLetter, padSlots } from './shared.js';
 
 const APP_NAME = 'One Letter';
 const SLOTS = 3;
@@ -136,6 +136,13 @@ const upperFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const str = (x) => (typeof x === 'string' ? x : '');
 
+// The pad key of each option comes from the hub; a hub (or the demo) that sends none gets the same rule.
+function tidyButtons(b) {
+  const options = arr(b.options).filter((o) => typeof o === 'string');
+  const pad = arr(b.pad).filter((k) => typeof k === 'string');
+  return { kind: str(b.kind), options, pad: pad.length === options.length ? pad : padSlots(options.length) };
+}
+
 // Accept only the shape of section 5; anything missing gets a calm default instead of a broken page.
 function tidy(raw) {
   const s = raw && typeof raw === 'object' ? raw : {};
@@ -145,7 +152,7 @@ function tidy(raw) {
   return {
     heard: s.heard && typeof s.heard.text === 'string' ? { text: s.heard.text } : null,
     listening: s.listening === true,
-    buttons: b ? { kind: str(b.kind), options: arr(b.options).filter((o) => typeof o === 'string') } : null,
+    buttons: b ? tidyButtons(b) : null,
     typed: arr(s.typed).filter((t) => typeof t === 'string'),
     suggestions: arr(s.suggestions)
       .filter((g) => g && Array.isArray(g.words))
@@ -265,6 +272,8 @@ function renderAnswer() {
         el('span', { class: 'speaking-text' }, state.speaking),
       ),
     );
+  } else if (fiveWay(state)) {
+    nodes.push(renderPad(b));
   } else if (b && b.kind !== 'open' && b.options.length) {
     const row = el('div', { class: 'answers' + (b.options.length > 3 ? ' answers-many' : '') });
     b.options.forEach((option, i) => {
@@ -291,6 +300,37 @@ function renderAnswer() {
     nodes.push(hint('One letter per word: "i w l a c o t p" is "I would like a cup of tea please".'));
   }
   box.replaceChildren(...nodes);
+}
+
+const PAD_KEY = { ok: 'OK', left: '\u25C0', right: '\u25B6', up: '\u25B2', down: '\u25BC' };
+
+// Five large targets laid out like the remote's direction pad: the first, most likely answer in the centre
+// (OK), the others left, right, up and down. A tap, or that key on the remote, says it.
+function renderPad(b) {
+  const slots = b.pad.length === b.options.length ? b.pad : padSlots(b.options.length);
+  const pad = el('div', {
+    class: 'pad' + (slots.includes('up') ? ' has-up' : '') + (slots.includes('down') ? ' has-down' : '') + (b.kind === 'scale' ? ' has-note' : ''),
+    role: 'group',
+    'aria-label': 'Answers: OK, left, right, up, down on the remote',
+  });
+  b.options.forEach((option, i) => {
+    const slot = slots[i];
+    pad.appendChild(
+      el(
+        'button',
+        {
+          type: 'button',
+          class: 'answer-btn pad-' + slot + (b.kind === 'yes_no' ? ' answer-' + (i === 0 ? 'yes' : 'no') : '') + (focused('buttons', i) ? ' focus' : ''),
+          onclick: () => sendSpeaking({ type: 'button', index: i }),
+        },
+        el('span', { class: 'pad-key', 'aria-hidden': 'true' }, PAD_KEY[slot] || ''),
+        upperFirst(option),
+      ),
+    );
+  });
+  // These come from built-in rules, not from the tuned answer-buttons model: say so.
+  if (b.kind === 'scale') pad.appendChild(el('p', { class: 'pad-note' }, 'Likely answers from built-in rules'));
+  return pad;
 }
 
 function wordLabels(s) {
@@ -631,9 +671,10 @@ function matches(tokens, words) {
 const DEMO_SCRIPT = [
   { heard: 'Would you like something to drink? Tea or coffee?', buttons: { kind: 'choice', options: ['tea', 'coffee'] } },
   { heard: 'Do you want milk in it?', buttons: { kind: 'yes_no', options: ['yes', 'no'] } },
-  { heard: 'How are you feeling today?', buttons: { kind: 'open', options: [] } },
+  { heard: 'How many spoons of sugar would you like?', buttons: { kind: 'scale', options: ['one', 'none', 'two', 'three', 'four'] } },
+  { heard: 'How are you feeling today?', buttons: { kind: 'scale', options: ['good', 'okay', 'great', 'tired', 'not great'] } },
   { heard: 'Shall I open the window?', buttons: { kind: 'yes_no', options: ['yes', 'no'] } },
-  { heard: 'What time should I pick you up tomorrow?', buttons: { kind: 'open', options: [] } },
+  { heard: 'What would you like for dinner?', buttons: { kind: 'open', options: [] } },
 ];
 
 const DEMO_SENTENCES = [
@@ -941,6 +982,15 @@ function demoTransport(onHello, onState, onStatus) {
       }
       case 'nav':
         return nav(a.dir);
+      case 'pad': {
+        // As the hub does: on the five-way answers the key says the option in that position (an empty
+        // position does nothing); anywhere else it is nav.
+        if (!fiveWay(st)) return nav(a.dir);
+        const at = padSlots(st.buttons.options.length).indexOf(a.dir);
+        if (at < 0) return [];
+        st.focus = { row: 'buttons', index: at };
+        return reduce({ type: 'button', index: at });
+      }
       case 'listen':
         st.listening = a.on === true;
         return [];

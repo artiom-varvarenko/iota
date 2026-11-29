@@ -204,6 +204,22 @@ h2 {
   border-width: 3px;
 }
 
+/* The five-way answers, laid out like the remote's direction pad; the centre one is the most likely. */
+.buttons.pad {
+  display: grid; gap: var(--gap);
+  grid-template-columns: 1fr 1.25fr 1fr;
+  grid-template-areas: "left ok right";
+}
+.buttons.pad.has-up { grid-template-areas: "note up ." "left ok right"; }
+.buttons.pad.has-up.has-down { grid-template-areas: "note up ." "left ok right" ". down ."; }
+.buttons.pad:not(.has-up) { grid-template-areas: "left ok right" "note note note"; }
+.buttons.pad .answer { position: relative; border-radius: 14px; padding: 0 0.6em; min-height: 58px; font-size: 1.35em; }
+.buttons.pad .pad-ok { font-size: 1.55em; border-width: 4px; }
+.pad-ok { grid-area: ok; } .pad-left { grid-area: left; } .pad-right { grid-area: right; }
+.pad-up { grid-area: up; } .pad-down { grid-area: down; }
+.pad-key { position: absolute; top: 4px; left: 9px; font-size: 0.45em; color: var(--muted); letter-spacing: 0.05em; }
+.pad-note { grid-area: note; margin: 0; align-self: center; color: var(--muted); font-size: 0.85em; }
+
 .sugg-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #sugg-title.busy::after { content: "  working"; color: var(--accent); animation: blink 1s steps(2) infinite; }
 

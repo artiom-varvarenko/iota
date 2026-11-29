@@ -223,3 +223,43 @@ out.fetchCalls = fetchCalls;
 def test_is_letter_tells_letters_from_locked_words(tmp_path: Path) -> None:
     out = run(tmp_path, "out.r = ['i', 'I', 'A', 'a', 'we', '', null].map((t) => shared.isLetter(t));")
     assert out["r"] == [True, False, False, True, False, False, False]
+
+
+def test_bind_keys_sends_pad_for_the_five_keys_and_nav_for_back_and_repeats(tmp_path: Path) -> None:
+    out = run(
+        tmp_path,
+        """
+const got = [];
+shared.bindKeys((action) => got.push([action.type, action.dir]));
+for (const [key, repeat] of [['ArrowUp', false], ['Enter', false], ['Backspace', false], ['ArrowLeft', true],
+                             ['Enter', true]]) {
+  const ev = new Event('keydown', { cancelable: true });
+  ev.key = key;
+  ev.repeat = repeat;
+  window.dispatchEvent(ev);
+}
+out.got = got;
+""",
+    )
+    # A held key repeats as nav only (it moves, it never answers); a held OK sends nothing more.
+    assert out["got"] == [["pad", "up"], ["pad", "ok"], ["nav", "back"], ["nav", "left"]]
+
+
+def test_pad_slots_and_five_way_match_the_reducer(tmp_path: Path) -> None:
+    out = run(
+        tmp_path,
+        """
+out.slots = [0, 1, 2, 3, 5, 6].map((n) => shared.padSlots(n));
+const b = { kind: 'scale', options: ['one', 'none', 'two', 'three', 'four'] };
+out.five = [
+  shared.fiveWay({ buttons: b, typed: [], alternatives: null, focus: { row: 'buttons', index: 0 } }),
+  shared.fiveWay({ buttons: b, typed: ['t'], alternatives: null, focus: null }),
+  shared.fiveWay({ buttons: b, typed: [], alternatives: null, focus: { row: 'quick', index: 0 } }),
+  shared.fiveWay({ buttons: { kind: 'open', options: [] }, typed: [], alternatives: null, focus: null }),
+];
+""",
+    )
+    from oneletter.state import pad_slots
+
+    assert out["slots"] == [pad_slots(n) for n in (0, 1, 2, 3, 5, 6)]
+    assert out["five"] == [True, False, False, False]

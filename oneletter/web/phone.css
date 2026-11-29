@@ -175,6 +175,34 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .answer-yes { border-color: rgba(52, 199, 123, 0.6); background: rgba(52, 199, 123, 0.12); }
 .answer-no { border-color: rgba(255, 107, 107, 0.55); background: rgba(255, 107, 107, 0.1); }
 
+/* The five-way answers: the remote's direction pad, the most likely answer in the centre. Shown only while
+   nothing is typed, so the suggestion cards (empty then) give up their room. */
+.answer:has(.pad) { height: auto; }
+.app:has(.answer .pad) .cards { min-height: 0; flex: 0 1 auto; }
+.pad {
+  display: grid; width: 100%; gap: var(--gap);
+  grid-template-columns: 1fr 1.2fr 1fr;
+  grid-template-areas: "left ok right";
+}
+.pad.has-up { grid-template-areas: ". up ." "left ok right"; }
+.pad.has-up.has-down { grid-template-areas: ". up ." "left ok right" ". down ."; }
+.pad.has-note { grid-template-areas: "left ok right" "note note note"; }
+.pad.has-note.has-up { grid-template-areas: ". up ." "left ok right" "note note note"; }
+.pad.has-note.has-up.has-down { grid-template-areas: "note up ." "left ok right" ". down ."; }
+.pad .answer-btn { position: relative; min-width: 0; min-height: 56px; font-size: 18px; padding: 4px 8px; }
+.pad .pad-ok { border-width: 3px; font-size: 21px; min-height: 64px; }
+.pad-ok { grid-area: ok; } .pad-left { grid-area: left; } .pad-right { grid-area: right; }
+.pad-up { grid-area: up; } .pad-down { grid-area: down; }
+.pad-key {
+  position: absolute; top: 3px; left: 7px;
+  font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em;
+}
+.pad-note {
+  grid-area: note; margin: 0; align-self: center;
+  color: var(--faint); font-size: 12px; line-height: 1.2;
+}
+.pad.has-up.has-down .pad-note { align-self: start; }
+
 .hint {
   margin: 0; align-self: center;
   color: var(--muted); font-size: 15px; line-height: 1.35;

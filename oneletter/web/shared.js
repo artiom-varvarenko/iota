@@ -187,9 +187,28 @@ const NAV_KEYS = {
   Escape: 'back',
 };
 
-// Hardware keys (a Bluetooth remote such as the Flipper Zero shows up as a keyboard) become nav actions.
-// Keys typed into a text field are left alone. send also gets the key event, so a page can tell Space from
-// Enter. Returns a function that removes the listener.
+// The five keys of a direction pad, in the order answer options take them (oneletter/state.py PAD): the
+// first, most likely option in the centre (OK), then left, right, up, down. Two options take the centre and
+// the right, so they still read in order. More than five do not fit: [] (the pages show a plain row).
+export const PAD = ['ok', 'left', 'right', 'up', 'down'];
+export function padSlots(n) {
+  if (!(n > 0 && n <= PAD.length)) return [];
+  return n === 2 ? ['ok', 'right'] : PAD.slice(0, n);
+}
+
+// As state.five_way: the answers are on screen as a pad and a pad key picks one directly.
+export function fiveWay(s) {
+  const b = s && s.buttons;
+  if (!b || b.kind === 'open' || !Array.isArray(b.options) || !padSlots(b.options.length).length) return false;
+  if ((s.typed && s.typed.length) || s.alternatives) return false;
+  return !s.focus || s.focus.row === 'buttons';
+}
+
+// Hardware keys (a Bluetooth remote such as the Flipper Zero shows up as a keyboard) become actions: the
+// arrows and OK are `pad` (on the five-way answers the hub says the option in that position at once,
+// anywhere else it is the same as `nav`), Backspace and Escape are `nav` back. A key held down repeats as
+// `nav` only, so holding a key never answers. Keys typed into a text field are left alone. send also gets
+// the key event, so a page can tell Space from Enter. Returns a function that removes the listener.
 export function bindKeys(send) {
   // A Flipper Zero Back press sends Backspace (already a nav back) and then the consumer key AC Back, which
   // the browser treats as history back and would leave the page. Swallow it, and keep one history entry
@@ -208,7 +227,7 @@ export function bindKeys(send) {
     e.preventDefault();
     // Holding OK or back must not repeat: one press is one choice.
     if (e.repeat && (dir === 'ok' || dir === 'back')) return;
-    send({ type: 'nav', dir }, e);
+    send(dir === 'back' || e.repeat ? { type: 'nav', dir } : { type: 'pad', dir }, e);
   };
   window.addEventListener('keydown', onKey);
   return () => window.removeEventListener('keydown', onKey);
