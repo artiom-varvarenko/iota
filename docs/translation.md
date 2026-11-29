@@ -92,8 +92,8 @@ Cost to the suggestions, same server, ten rows
 ([`eval/results/translate_overlap_4b-vulkan.md`](../eval/results/translate_overlap_4b-vulkan.md)): the tuned
 sentence request took 1.621 s alone and 3.26 s when sent 10 ms after a translation request (medians); the
 sentences were the same in all 10 rows. Both runs were made while the server was also serving the running
-app, whose load was not controlled (the same request alone measured 0.211 s earlier, in
-`eval/results/speed_bench_4b-q6k-lora-vulkan.json`), so these times are for that moment only. They say that
+app, whose load was not controlled (a whole round of seven tuned sentences took 0.611 s, median, in the
+earlier `eval/results/speed_bench_4b-q6k-lora-vulkan.json`), so these times are for that moment only. They say that
 translations prepared ahead do slow the suggestions down.
 
 ## Not measured
