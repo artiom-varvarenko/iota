@@ -67,6 +67,43 @@ STOP_TIMEOUT = 6.0
 FORGET_AFTER = 4
 RETRY_DELAY = 0.2
 MAX_RETRIES = 3
+# A stale bond: the laptop's record of one arm no longer matches the arm's, so the link comes up and is
+# dropped at the security step (BlueZ: "le-connection-abort-by-local"). Seen once: one arm timed out on
+# every connect while the other was fine, and worked again only after the record was removed and the
+# driver paired afresh. The driver now does that itself, at most once per arm every REPAIR_EVERY seconds.
+STALE_AFTER = 3  # failed connects in a row on a bonded arm, while the other arm is ready
+REPAIR_EVERY = 300.0
+UNPAIR_TIMEOUT = 10.0
+STALE_TEXT = ("le-connection-abort-by-local",)
+
+
+def bonded(device: Any) -> bool | None:
+    """Whether BlueZ holds a bond with this device (its Bonded or Paired property); None when unknown."""
+    details = getattr(device, "details", None)
+    props = details.get("props") if isinstance(details, dict) else None
+    if not isinstance(props, dict) or not ("Bonded" in props or "Paired" in props):
+        return None
+    return bool(props.get("Bonded") or props.get("Paired"))
+
+
+def says_stale(error: BaseException) -> bool:
+    """True when the error text is BlueZ's sign of a bond the arm no longer accepts."""
+    text = " ".join(str(part) for part in (error, getattr(error, "dbus_error_details", None) or "")).lower()
+    return any(marker in text for marker in STALE_TEXT)
+
+
+async def unpair(device: Any) -> None:
+    """Remove the laptop's record of this arm (bleak's unpair: BlueZ RemoveDevice; no connection needed).
+    The next connection then pairs afresh (`secure`). A record that is already gone counts as removed."""
+    from bleak import BleakClient
+
+    client = BleakClient(device)
+    try:
+        await asyncio.wait_for(client.unpair(), UNPAIR_TIMEOUT)
+    except Exception as e:
+        if type(e).__name__ == "BleakDeviceNotFoundError":
+            return
+        raise
 
 
 class Asleep(ConnectionError):
@@ -314,6 +351,8 @@ class _Arm:
     streaming_imu: bool = False
     state: str = "idle"
     failures: int = 0  # failed sessions in a row; after FORGET_AFTER this arm's address is scanned again
+    connect_failures: int = 0  # sessions in a row that failed before the arm answered PING
+    repaired_at: float | None = None  # when this arm's stale bond was last removed (time.monotonic)
     refused: int = 0  # refused scenes in a row; each is retried once after RETRY_DELAY, up to MAX_RETRIES
 
 
@@ -452,10 +491,55 @@ class G1Cfw:
             where = f" on channel {self.channel}" if self.channel else ""
             raise ConnectionError(f"{what} found{where}")
 
+    def _forget_address(self, side: str) -> None:
+        """Scan again for this arm only; the other arm keeps its own address."""
+        if self._pair is None:
+            return
+        self._pair.pop(side, None)
+        if not any(k in self._pair for k in ("L", "R")):
+            self._pair = None
+
+    def _stale_reason(self, arm: _Arm, device: Any, error: BaseException) -> str | None:
+        """Why this arm's bond looks stale after a failed connect, or None. At most once per REPAIR_EVERY."""
+        now = time.monotonic()
+        if arm.repaired_at is not None and now - arm.repaired_at < REPAIR_EVERY:
+            return None
+        if says_stale(error):
+            return "BlueZ: le-connection-abort-by-local"
+        other = self._arms["R" if arm.side == "L" else "L"]
+        if (
+            arm.connect_failures >= STALE_AFTER
+            and other.state == "ready"
+            and other.link is not None
+            and bonded(device) is True
+        ):
+            return f"{arm.connect_failures} failed connects in a row while {other.side} is fine"
+        return None
+
+    async def _repair(self, arm: _Arm, device: Any, reason: str) -> bool:
+        """Remove the laptop's record of this arm so the next connect pairs afresh. One log line."""
+        arm.repaired_at = time.monotonic()
+        arm.connect_failures = 0
+        arm.failures = 0
+        self._forget_address(arm.side)  # the record and its address are gone: find the arm by a new scan
+        try:
+            await unpair(device)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # noqa: BLE001 - log and go on retrying as before
+            log.warning("glasses %s: pairing looks stale (%s) but the laptop's record could not be removed"
+                        " (%s: %s)", arm.side, reason, type(e).__name__, e)  # fmt: skip
+            return False
+        log.warning("glasses %s: pairing looked stale (%s); removed the laptop's record for this arm, pairing"
+                    " afresh", arm.side, reason)  # fmt: skip
+        return True
+
     async def _run_arm(self, arm: _Arm) -> None:
         backoff = BACKOFF_START
         while not self._stopping:
             started = time.monotonic()
+            device: Any = None
+            stale: str | None = None
             try:
                 self._set_state(arm, "searching")
                 device = await self._locate(arm.side)
@@ -463,21 +547,26 @@ class G1Cfw:
             except asyncio.CancelledError:
                 raise
             except Asleep:
+                arm.connect_failures = 0  # the link and the pairing held; only the command channel is silent
                 self._set_state(arm, "asleep", "no reply: take the glasses out of the case or open the lid")
             except Exception as e:  # the radio in a crowded hall: log, back off, try again
+                failed_connecting = arm.state == "connecting"  # before PING answered (pairing included)
                 self._set_state(arm, "disconnected", type(e).__name__ + (f": {e}" if str(e) else ""))
                 arm.failures += 1
+                if failed_connecting:
+                    arm.connect_failures += 1
+                    stale = self._stale_reason(arm, device, e)
                 if arm.failures >= FORGET_AFTER and self._pair is not None:
                     # Rescan for this arm only: its address may be stale. The other arm keeps its own.
-                    self._pair.pop(arm.side, None)
-                    if not any(k in self._pair for k in ("L", "R")):
-                        self._pair = None
+                    self._forget_address(arm.side)
                     arm.failures = 0
             finally:
                 arm.link = None
                 arm.streaming_imu = False
             if self._stopping:
                 break
+            if stale is not None and device is not None and await self._repair(arm, device, stale):
+                backoff = BACKOFF_START  # pair afresh at once
             if time.monotonic() - started > 30:
                 backoff = BACKOFF_START
             await asyncio.sleep(backoff)
@@ -499,6 +588,7 @@ class G1Cfw:
             paired = await link.prepare()
             identity = await link.ping()
             arm.failures = 0
+            arm.connect_failures = 0
             info = await link.request(p.info())
             details = p.parse_info(info.body) if info.ok else None
             log.info("glasses %s: %s, pairing %.2f s, packet %d bytes, panel %s", arm.side, identity, paired,
