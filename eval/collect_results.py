@@ -23,6 +23,10 @@ OUT = ROOT / "results.json"
 
 SENT_SCORES = "models/initials-expand/scores.json"
 BTN_SCORES = "models/quick-replies/scores.json"
+SENT_EXPORT = "models/initials-expand/platform/metrics.json"
+BTN_EXPORT = "models/quick-replies/platform/metrics.json"
+SENT_DATA = "models/initials-expand/data_provenance.json"
+WORDCOMPLETE = "eval/results/wordcomplete_baseline.json"
 SENT_CHECK = "eval/results/check_4b-q6k-lora-vulkan_greedy-grammar.json"
 SENT_APP = "eval/results/local_score_4b-q6k-lora-vulkan_final.json"
 KEYS = "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json"
@@ -42,8 +46,9 @@ class Spec:
     unit: str  # "percent", "points" (percentage points), "seconds", "presses", "characters", "rows"
     source: str
     field: str  # where in the source the value comes from, for a human reader
-    read: Callable[[Any], tuple[float | int, str | None]]  # -> (value, "n of m" or None)
+    read: Callable[..., tuple[float | int, str | None]]  # -> (value, "n of m" or None)
     headline: bool = False  # also stated in the README summary and docs/EVALUATION.md
+    also: str | None = None  # a second source file; `read` then gets both (a difference of two files)
 
 
 def pct(n: int, d: int) -> tuple[float, str]:
@@ -60,13 +65,38 @@ def student(name: str, key: str, epochs: int | None = None) -> Callable[[Any], t
     return read
 
 
-def lift(name: str, epochs: int | None = None) -> Callable[[Any], tuple[float, None]]:
-    def read(data: Any) -> tuple[float, None]:
-        tuned, _ = student(name, "tuned", epochs)(data)
-        untouched, _ = student(name, "untouched", epochs)(data)
-        return round(tuned - untouched, 1), None
+SENT_ROWS, BTN_ROWS = 198, 346
+
+
+def export(platform_id: str, which: str, rows: int) -> Callable[[Any], tuple[float, str]]:
+    """A score from the platform's own export: `which` is "base" (untouched) or "tuned"."""
+
+    def read(data: Any) -> tuple[float, str]:
+        s = next(s for s in data["students"] if s["platform_id"] == platform_id)
+        return pct(round(s[f"{which}_model_performance"]["binary"] * rows), rows)
 
     return read
+
+
+def export_lift(platform_id: str) -> Callable[[Any], tuple[float, None]]:
+    def read(data: Any) -> tuple[float, None]:
+        s = next(s for s in data["students"] if s["platform_id"] == platform_id)
+        tuned, base = s["tuned_model_performance"]["binary"], s["base_model_performance"]["binary"]
+        return round(100 * (tuned - base), 1), None
+
+    return read
+
+
+def rows_without(file: str, key: str, group: str = "scores_without_near_answers") -> Callable:
+    def read(data: Any) -> tuple[float, str]:
+        node = data[group][file]
+        return pct(node[f"{key}_without_near"], node["rows_without_near"])
+
+    return read
+
+
+def _exact(data: Any, name_start: str) -> int:
+    return next(t for t in data["tables"] if t["name"].startswith(name_start))["exact"]
 
 
 def table(name_start: str) -> Callable[[Any], tuple[float, str]]:
@@ -77,12 +107,16 @@ def table(name_start: str) -> Callable[[Any], tuple[float, str]]:
     return read
 
 
+# Shares of rows, so they can also be given as "n of m".
+COUNTED = ("exact1", "exact3", "first_look", "corrected", "corrected_taps_only", "corrected_with_typed_word")
+
+
 def summary(group: str, name: str, key: str, scale: float = 1.0, digits: int = 1) -> Callable:
     def read(data: Any) -> tuple[float, str | None]:
         node = data["summary"]["overall"] if group == "overall" else data["summary"][group][name]
         value = node[key] * scale
         count = None
-        if scale == 100 and key in ("exact1", "exact3", "first_look"):
+        if scale == 100 and key in COUNTED:
             count = f"{round(node[key] * node['rows'])} of {node['rows']}"
         return round(value, digits), count
 
@@ -103,21 +137,23 @@ SPECS: list[Spec] = [
     Spec(
         "sentences.platform.qwen3.5-4b.untouched",
         "lift",
-        "Sentences, untouched Qwen3.5-4B, exact on the first guess (platform)",
+        "Sentences, untouched Qwen3.5-4B, exact on the first guess (platform, no grammar; the platform "
+        "publishes the score of the untouched model but not its per-row answers)",
         "percent",
-        SENT_SCORES,
-        "students[Qwen3.5-4B].untouched",
-        student("Qwen3.5-4B", "untouched"),
+        SENT_EXPORT,
+        "students[6c3bc265].base_model_performance.binary",
+        export("6c3bc265-bcce-4a2b-8a2d-05ba49f9de49", "base", SENT_ROWS),
         headline=True,
     ),
     Spec(
         "sentences.platform.qwen3.5-4b.tuned",
         "lift",
-        "Sentences, tuned Qwen3.5-4B (the app's model), exact on the first guess (platform)",
+        "Sentences, tuned Qwen3.5-4B (the app's model), exact on the first guess (platform; per-row answers "
+        "in models/initials-expand/platform/predictions_tuned-qwen3.5-4b_6c3bc265.jsonl)",
         "percent",
-        SENT_SCORES,
-        "students[Qwen3.5-4B].tuned",
-        student("Qwen3.5-4B", "tuned"),
+        SENT_EXPORT,
+        "students[6c3bc265].tuned_model_performance.binary",
+        export("6c3bc265-bcce-4a2b-8a2d-05ba49f9de49", "tuned", SENT_ROWS),
         headline=True,
     ),
     Spec(
@@ -186,11 +222,12 @@ SPECS: list[Spec] = [
     Spec(
         "sentences.platform.qwen3.5-4b.lift",
         "lift",
-        "Sentences, tuned minus untouched Qwen3.5-4B (platform)",
+        "Sentences, tuned minus untouched Qwen3.5-4B (platform; the untouched model without the app's "
+        "grammar, the tuned one too)",
         "points",
-        SENT_SCORES,
-        "students[Qwen3.5-4B].tuned - .untouched",
-        lift("Qwen3.5-4B"),
+        SENT_EXPORT,
+        "students[6c3bc265]: tuned binary - base binary",
+        export_lift("6c3bc265-bcce-4a2b-8a2d-05ba49f9de49"),
     ),
     # Lift, sentences, on this laptop.
     Spec(
@@ -217,51 +254,176 @@ SPECS: list[Spec] = [
     Spec(
         "sentences.laptop.qwen3.5-4b.tuned.app.exact1",
         "lift",
-        "Sentences, tuned 4B through the app's suggestion engine, exact first suggestion",
+        "Sentences, tuned 4B through the app's suggestion engine, exact first suggestion (what the app shows "
+        "first; time limits raised to 20 s)",
         "percent",
         SENT_APP,
         "summary.overall.exact1",
         summary("overall", "", "exact1", 100),
+        headline=True,
     ),
     Spec(
         "sentences.laptop.qwen3.5-4b.tuned.app.exact3",
         "usefulness",
-        "Sentences, tuned 4B through the app's suggestion engine, exact sentence among the three shown",
+        "Sentences, tuned 4B through the app's suggestion engine, exact sentence among the suggestions shown "
+        "(up to three; time limits raised to 20 s, so an upper bound for the app's 1.5 s limit)",
         "percent",
         SENT_APP,
         "summary.overall.exact3",
         summary("overall", "", "exact3", 100),
         headline=True,
     ),
+    Spec(
+        "sentences.laptop.app.rows_with_one_suggestion",
+        "usefulness",
+        "Rows where the engine showed only one suggestion (the samples agreed, even after the fill request)",
+        "rows",
+        SENT_APP,
+        "summary.overall.shown.1",
+        field("summary", "overall", "shown", "1"),
+    ),
+    Spec(
+        "sentences.laptop.app.rows_with_two_suggestions",
+        "usefulness",
+        "Rows where the engine showed two suggestions",
+        "rows",
+        SENT_APP,
+        "summary.overall.shown.2",
+        field("summary", "overall", "shown", "2"),
+    ),
+    Spec(
+        "sentences.laptop.app.rows_with_three_suggestions",
+        "usefulness",
+        "Rows where the engine showed three suggestions",
+        "rows",
+        SENT_APP,
+        "summary.overall.shown.3",
+        field("summary", "overall", "shown", "3"),
+    ),
+    Spec(
+        "sentences.laptop.app.rows_over_app_budget",
+        "usefulness",
+        "Rows whose whole round (with the fill request) took longer than the app's limit of 1.5 s",
+        "rows",
+        SENT_APP,
+        "summary.overall.rows_over_app_budget",
+        field("summary", "overall", "rows_over_app_budget"),
+    ),
+    Spec(
+        "sentences.laptop.app.exact3_hits_below_first_in_slow_rows",
+        "usefulness",
+        "Exact@3 hits in the second or third place of a row that took longer than 1.5 s (the app might "
+        "not have shown them in time)",
+        "rows",
+        SENT_APP,
+        "summary.overall.exact3_hits_below_first_in_rows_over_app_budget",
+        field("summary", "overall", "exact3_hits_below_first_in_rows_over_app_budget"),
+    ),
+    Spec(
+        "sentences.laptop.median_first_list_seconds",
+        "usefulness",
+        "Median time to the first list of suggestions in the app-path run (concurrency 1)",
+        "seconds",
+        SENT_APP,
+        "summary.overall.median_first_seconds",
+        field("summary", "overall", "median_first_seconds", digits=3),
+    ),
+    Spec(
+        "sentences.laptop.median_round_seconds",
+        "usefulness",
+        "Median time to the full round, with the fill request where it was sent, in the app-path run",
+        "seconds",
+        SENT_APP,
+        "summary.overall.median_seconds",
+        field("summary", "overall", "median_seconds", digits=3),
+    ),
+    # The same scores without the test rows that are near copies of a training answer.
+    Spec(
+        "sentences.laptop.greedy.without_near_duplicates",
+        "lift",
+        "Sentences, tuned 4B on the laptop, greedy, on the test rows whose answer is not within one word "
+        "of a training answer",
+        "percent",
+        LEAK_SENT,
+        "scores_without_near_answers[check file].local_exact_without_near / rows_without_near",
+        rows_without(SENT_CHECK, "local_exact"),
+    ),
+    Spec(
+        "sentences.platform.tuned.without_near_duplicates",
+        "lift",
+        "Sentences, the platform's predictions of the tuned 4B, on the same rows without near copies",
+        "percent",
+        LEAK_SENT,
+        "scores_without_near_answers[check file].platform_exact_without_near / rows_without_near",
+        rows_without(SENT_CHECK, "platform_exact"),
+    ),
+    Spec(
+        "sentences.laptop.app.exact3.without_near_duplicates",
+        "usefulness",
+        "Sentences, tuned 4B through the app's engine, exact among the suggestions shown, "
+        "without near copies",
+        "percent",
+        LEAK_SENT,
+        "scores_without_near_answers[local_score file].exact3_without_near / rows_without_near",
+        rows_without(SENT_APP, "exact3"),
+    ),
+    Spec(
+        "sentences.laptop.greedy.without_same_typed_near_duplicates",
+        "lift",
+        "Sentences, tuned 4B on the laptop, greedy, without the test rows that are within one word of a "
+        "training answer under the same Typed line",
+        "percent",
+        LEAK_SENT,
+        "scores_without_same_typed_near_answers[check file].local_exact_without_near / rows_without_near",
+        rows_without(SENT_CHECK, "local_exact", "scores_without_same_typed_near_answers"),
+    ),
     # Lift, answer buttons, on the platform (346 reviewed rows, exact JSON answer).
     Spec(
         "buttons.platform.qwen3.5-0.8b.untouched",
         "lift",
-        "Answer buttons, untouched Qwen3.5-0.8B, exact JSON answer (platform)",
+        "Answer buttons, untouched Qwen3.5-0.8B, exact JSON answer (platform; score only, "
+        "no per-row answers)",
         "percent",
-        BTN_SCORES,
-        "students[Qwen3.5-0.8B, 3 epochs].untouched",
-        student("Qwen3.5-0.8B", "untouched", 3),
+        BTN_EXPORT,
+        "students[fae7eb3c].base_model_performance.binary",
+        export("fae7eb3c-3846-40b2-8643-3ab4e49533c5", "base", BTN_ROWS),
         headline=True,
     ),
     Spec(
         "buttons.platform.qwen3.5-0.8b.tuned",
         "lift",
-        "Answer buttons, tuned Qwen3.5-0.8B, 3 epochs (the app's model), exact JSON answer (platform)",
+        "Answer buttons, tuned Qwen3.5-0.8B, 3 epochs (the app's model), exact JSON answer (platform; "
+        "per-row answers in models/quick-replies/platform/predictions_tuned-qwen3.5-0.8b-e3_fae7eb3c.jsonl)",
         "percent",
-        BTN_SCORES,
-        "students[Qwen3.5-0.8B, 3 epochs].tuned",
-        student("Qwen3.5-0.8B", "tuned", 3),
+        BTN_EXPORT,
+        "students[fae7eb3c].tuned_model_performance.binary",
+        export("fae7eb3c-3846-40b2-8643-3ab4e49533c5", "tuned", BTN_ROWS),
         headline=True,
     ),
     Spec(
         "buttons.platform.qwen3.5-0.8b.lift",
         "lift",
-        "Answer buttons, tuned minus untouched Qwen3.5-0.8B, 3 epochs (platform)",
+        "Answer buttons, tuned minus untouched Qwen3.5-0.8B, 3 epochs (platform's definition of lift; the "
+        "untouched model often fails the JSON format)",
         "points",
-        BTN_SCORES,
-        "students[Qwen3.5-0.8B, 3 epochs].tuned - .untouched",
-        lift("Qwen3.5-0.8B", 3),
+        BTN_EXPORT,
+        "students[fae7eb3c]: tuned binary - base binary",
+        export_lift("fae7eb3c-3846-40b2-8643-3ab4e49533c5"),
+    ),
+    Spec(
+        "buttons.laptop.gain_over_rules",
+        "lift",
+        "Answer buttons: what the tuned 0.8B adds over the app's own fallback, the built-in rules alone "
+        "(tuned 0.8B with the rules for its unusable answers minus the rules alone, both on the laptop; the "
+        "rules were tuned on this test set, so the gain is if anything understated)",
+        "points",
+        BTN_LAPTOP,
+        "tables[tuned 0.8B, rules where unusable].exact - (also) tables[built-in rules].exact, of 346",
+        lambda d, r: (
+            round(100 * (_exact(d, "tuned 0.8B, rules") - _exact(r, "built-in rules")) / BTN_ROWS, 1),
+            f"{_exact(d, 'tuned 0.8B, rules') - _exact(r, 'built-in rules')} of {BTN_ROWS} rows",
+        ),
+        also=BTN_RULES,
     ),
     Spec(
         "buttons.platform.qwen3.5-0.8b-e5.tuned",
@@ -389,11 +551,29 @@ SPECS: list[Spec] = [
     Spec(
         "keys.corrected",
         "usefulness",
-        "Sentences reached by tapping a wrong word and picking another",
+        "Sentences reached by correcting words (by taps only or with a word typed in full)",
         "percent",
         KEYS,
         "summary.overall.corrected",
         summary("overall", "", "corrected", 100),
+    ),
+    Spec(
+        "keys.corrected_taps_only",
+        "usefulness",
+        "Sentences fixed by tapping wrong words and picking alternatives only, no word typed in full",
+        "percent",
+        KEYS,
+        "summary.overall.corrected_taps_only",
+        summary("overall", "", "corrected_taps_only", 100),
+    ),
+    Spec(
+        "keys.corrected_with_typed_word",
+        "usefulness",
+        "Sentences that needed at least one word typed in full during the correction",
+        "percent",
+        KEYS,
+        "summary.overall.corrected_with_typed_word",
+        summary("overall", "", "corrected_with_typed_word", 100),
     ),
     Spec(
         "keys.typed_in_full",
@@ -413,6 +593,62 @@ SPECS: list[Spec] = [
         "summary.heard.other spoke first.saved",
         summary("heard", "other spoke first", "saved", 100),
     ),
+    # A second baseline for the key presses: a word-completion keyboard with three suggestions, no model.
+    Spec(
+        "keys.wordcomplete.presses_per_sentence",
+        "usefulness",
+        "Key presses per sentence with word completion (three suggestions, bigram counts of the training "
+        "answers, no model, the heard sentence not used)",
+        "presses",
+        WORDCOMPLETE,
+        "summary.overall.presses_per_sentence",
+        summary("overall", "", "presses_per_sentence"),
+    ),
+    Spec(
+        "keys.wordcomplete.saved",
+        "usefulness",
+        "Key presses saved by that word-completion keyboard against typing in full",
+        "percent",
+        WORDCOMPLETE,
+        "summary.overall.saved",
+        summary("overall", "", "saved", 100),
+    ),
+    Spec(
+        "keys.wordcomplete.other_spoke_first.presses_per_sentence",
+        "usefulness",
+        "Key presses per sentence with word completion when the other person spoke first",
+        "presses",
+        WORDCOMPLETE,
+        "summary.heard.other spoke first.presses_per_sentence",
+        summary("heard", "other spoke first", "presses_per_sentence"),
+    ),
+    Spec(
+        "keys.other_spoke_first.presses_per_sentence",
+        "usefulness",
+        "Key presses per sentence with the tuned 4B when the other person spoke first",
+        "presses",
+        KEYS,
+        "summary.heard.other spoke first.presses_per_sentence",
+        summary("heard", "other spoke first", "presses_per_sentence"),
+    ),
+    Spec(
+        "keys.user_starts.presses_per_sentence",
+        "usefulness",
+        "Key presses per sentence with the tuned 4B when the user speaks first (nothing heard)",
+        "presses",
+        KEYS,
+        "summary.heard.user starts.presses_per_sentence",
+        summary("heard", "user starts", "presses_per_sentence"),
+    ),
+    Spec(
+        "keys.wordcomplete.user_starts.presses_per_sentence",
+        "usefulness",
+        "Key presses per sentence with word completion when the user speaks first",
+        "presses",
+        WORDCOMPLETE,
+        "summary.heard.user starts.presses_per_sentence",
+        summary("heard", "user starts", "presses_per_sentence"),
+    ),
     # Usefulness: measured model delays on the laptop GPU.
     Spec(
         "speed.suggestion_round",
@@ -422,6 +658,16 @@ SPECS: list[Spec] = [
         SPEED,
         "greedy+n6.median_s",
         field("greedy+n6", "median_s"),
+    ),
+    Spec(
+        "speed.suggestion_round.with_fill",
+        "usefulness",
+        "One round of suggestions plus the fill request (sent when fewer than three different sentences came "
+        "back), median of 24",
+        "seconds",
+        SPEED,
+        "greedy+n6+fill3.median_s",
+        field("greedy+n6+fill3", "median_s"),
     ),
     Spec(
         "speed.suggestion_round.separate",
@@ -480,6 +726,62 @@ SPECS: list[Spec] = [
         field("test_pairs_in_train"),
     ),
     Spec(
+        "leakage.sentences.near_answers_in_train",
+        "leakage",
+        "Sentence test rows whose answer is within one word (replaced, added or dropped) of a "
+        "training answer",
+        "rows",
+        LEAK_SENT,
+        "near_answers_in_train",
+        field("near_answers_in_train"),
+    ),
+    Spec(
+        "leakage.sentences.near_answers_same_typed_in_train",
+        "leakage",
+        "Sentence test rows within one word of a training answer that has the same Typed line",
+        "rows",
+        LEAK_SENT,
+        "near_answers_same_typed_in_train",
+        field("near_answers_same_typed_in_train"),
+    ),
+    Spec(
+        "leakage.buttons.near_inputs_in_train",
+        "leakage",
+        "Answer-button test rows whose Heard line is within one word of a training Heard line",
+        "rows",
+        LEAK_BTN,
+        "near_inputs_in_train",
+        field("near_inputs_in_train"),
+    ),
+    # Where the data came from.
+    Spec(
+        "data.sentences.training_rows",
+        "data",
+        "Training rows of the sentence model, written by fix_rows.py from the teacher's generated rows",
+        "rows",
+        SENT_DATA,
+        "train.rows_written",
+        field("train", "rows_written"),
+    ),
+    Spec(
+        "data.sentences.generated_rows",
+        "data",
+        "Rows the teacher generated for training (six generation runs) before fix_rows.py",
+        "rows",
+        SENT_DATA,
+        "train.generated_rows",
+        field("train", "generated_rows"),
+    ),
+    Spec(
+        "data.sentences.test_rows_read",
+        "data",
+        "Generated test rows read by hand (after fix_rows.py); 198 were kept",
+        "rows",
+        SENT_DATA,
+        "test.after_fix_rows",
+        field("test", "after_fix_rows"),
+    ),
+    Spec(
         "leakage.buttons.test_inputs_in_train",
         "leakage",
         "Answer-button test rows whose Heard line also occurs in training",
@@ -495,9 +797,13 @@ def collect(root: Path = ROOT) -> dict[str, Any]:
     cache: dict[str, Any] = {}
     results = []
     for spec in SPECS:
-        if spec.source not in cache:
-            cache[spec.source] = json.loads((root / spec.source).read_text(encoding="utf-8"))
-        value, count = spec.read(cache[spec.source])
+        for source in (spec.source, spec.also):
+            if source is not None and source not in cache:
+                cache[source] = json.loads((root / source).read_text(encoding="utf-8"))
+        if spec.also is None:
+            value, count = spec.read(cache[spec.source])
+        else:
+            value, count = spec.read(cache[spec.source], cache[spec.also])
         entry: dict[str, Any] = {
             "id": spec.id,
             "criterion": spec.criterion,
@@ -507,6 +813,8 @@ def collect(root: Path = ROOT) -> dict[str, Any]:
             "source": spec.source,
             "field": spec.field,
         }
+        if spec.also:
+            entry["also_source"] = spec.also
         if count:
             entry["count"] = count
         if spec.headline:

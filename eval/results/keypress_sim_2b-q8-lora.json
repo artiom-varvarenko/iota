@@ -18,8 +18,11 @@
       "saved_mean": 0.5746791918901957,
       "first_look": 0.5505050505050505,
       "corrected": 0.4393939393939394,
+      "corrected_taps_only": 0.21717171717171718,
+      "corrected_with_typed_word": 0.2222222222222222,
       "typed_in_full": 0.010101010101010102,
-      "corrections_per_sentence": 0.6717171717171717
+      "corrections_per_sentence": 0.6717171717171717,
+      "typed_words_per_sentence": 0.2676767676767677
     },
     "heard": {
       "other spoke first": {
@@ -30,8 +33,11 @@
         "saved_mean": 0.589313918860643,
         "first_look": 0.583941605839416,
         "corrected": 0.40145985401459855,
+        "corrected_taps_only": 0.24817518248175183,
+        "corrected_with_typed_word": 0.15328467153284672,
         "typed_in_full": 0.014598540145985401,
-        "corrections_per_sentence": 0.5620437956204379
+        "corrections_per_sentence": 0.5620437956204379,
+        "typed_words_per_sentence": 0.17518248175182483
       },
       "user starts": {
         "rows": 61,
@@ -41,8 +47,11 @@
         "saved_mean": 0.5418110345959123,
         "first_look": 0.47540983606557374,
         "corrected": 0.5245901639344263,
+        "corrected_taps_only": 0.14754098360655737,
+        "corrected_with_typed_word": 0.3770491803278688,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.9180327868852459
+        "corrections_per_sentence": 0.9180327868852459,
+        "typed_words_per_sentence": 0.47540983606557374
       }
     },
     "typed": {
@@ -54,8 +63,11 @@
         "saved_mean": 0.6003754990098675,
         "first_look": 0.5033557046979866,
         "corrected": 0.48322147651006714,
+        "corrected_taps_only": 0.2348993288590604,
+        "corrected_with_typed_word": 0.2483221476510067,
         "typed_in_full": 0.013422818791946308,
-        "corrections_per_sentence": 0.7449664429530202
+        "corrections_per_sentence": 0.7449664429530202,
+        "typed_words_per_sentence": 0.3087248322147651
       },
       "with whole words": {
         "rows": 49,
@@ -65,8 +77,11 @@
         "saved_mean": 0.4965414416691529,
         "first_look": 0.6938775510204082,
         "corrected": 0.30612244897959184,
+        "corrected_taps_only": 0.16326530612244897,
+        "corrected_with_typed_word": 0.14285714285714285,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.4489795918367347
+        "corrections_per_sentence": 0.4489795918367347,
+        "typed_words_per_sentence": 0.14285714285714285
       }
     },
     "length": {
@@ -78,8 +93,11 @@
         "saved_mean": 0.5170910315715957,
         "first_look": 0.5333333333333333,
         "corrected": 0.4666666666666667,
+        "corrected_taps_only": 0.2222222222222222,
+        "corrected_with_typed_word": 0.24444444444444444,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.6666666666666666
+        "corrections_per_sentence": 0.6666666666666666,
+        "typed_words_per_sentence": 0.3111111111111111
       },
       "5-6 words": {
         "rows": 85,
@@ -89,8 +107,11 @@
         "saved_mean": 0.5753152690664753,
         "first_look": 0.6470588235294118,
         "corrected": 0.32941176470588235,
+        "corrected_taps_only": 0.18823529411764706,
+        "corrected_with_typed_word": 0.1411764705882353,
         "typed_in_full": 0.023529411764705882,
-        "corrections_per_sentence": 0.49411764705882355
+        "corrections_per_sentence": 0.49411764705882355,
+        "typed_words_per_sentence": 0.15294117647058825
       },
       "7-9 words": {
         "rows": 68,
@@ -100,8 +121,11 @@
         "saved_mean": 0.6119939073953901,
         "first_look": 0.4411764705882353,
         "corrected": 0.5588235294117647,
+        "corrected_taps_only": 0.25,
+        "corrected_with_typed_word": 0.3088235294117647,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.8970588235294118
+        "corrections_per_sentence": 0.8970588235294118,
+        "typed_words_per_sentence": 0.38235294117647056
       }
     }
   },
@@ -5990,5 +6014,6 @@
       "error": null,
       "saved": 0.5
     }
-  ]
+  ],
+  "run_at": "2026-11-29 00:03 CET"
 }

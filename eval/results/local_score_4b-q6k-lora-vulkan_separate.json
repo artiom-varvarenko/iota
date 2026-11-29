@@ -19,7 +19,18 @@
       "no_suggestion": 0,
       "median_seconds": 1.1720000000000002,
       "median_first_seconds": 1.1720000000000002,
-      "filled_rows": 0
+      "filled_rows": 0,
+      "shown": {
+        "0": 0,
+        "1": 109,
+        "2": 41,
+        "3": 48
+      },
+      "mean_shown": 1.6919191919191918,
+      "app_budget_seconds": 1.5,
+      "rows_over_app_budget": 8,
+      "first_list_over_app_budget": 8,
+      "exact3_hits_below_first_in_rows_over_app_budget": 0
     },
     "heard": {
       "other spoke first": {
@@ -29,7 +40,18 @@
         "no_suggestion": 0,
         "median_seconds": 1.165,
         "median_first_seconds": 1.165,
-        "filled_rows": 0
+        "filled_rows": 0,
+        "shown": {
+          "0": 0,
+          "1": 83,
+          "2": 27,
+          "3": 27
+        },
+        "mean_shown": 1.5912408759124088,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 5,
+        "first_list_over_app_budget": 5,
+        "exact3_hits_below_first_in_rows_over_app_budget": 0
       },
       "user starts": {
         "rows": 61,
@@ -38,7 +60,18 @@
         "no_suggestion": 0,
         "median_seconds": 1.185,
         "median_first_seconds": 1.185,
-        "filled_rows": 0
+        "filled_rows": 0,
+        "shown": {
+          "0": 0,
+          "1": 26,
+          "2": 14,
+          "3": 21
+        },
+        "mean_shown": 1.9180327868852458,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 3,
+        "first_list_over_app_budget": 3,
+        "exact3_hits_below_first_in_rows_over_app_budget": 0
       }
     },
     "typed": {
@@ -49,7 +82,18 @@
         "no_suggestion": 0,
         "median_seconds": 1.165,
         "median_first_seconds": 1.165,
-        "filled_rows": 0
+        "filled_rows": 0,
+        "shown": {
+          "0": 0,
+          "1": 71,
+          "2": 35,
+          "3": 43
+        },
+        "mean_shown": 1.8120805369127517,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 6,
+        "first_list_over_app_budget": 6,
+        "exact3_hits_below_first_in_rows_over_app_budget": 0
       },
       "with whole words": {
         "rows": 49,
@@ -58,7 +102,18 @@
         "no_suggestion": 0,
         "median_seconds": 1.175,
         "median_first_seconds": 1.175,
-        "filled_rows": 0
+        "filled_rows": 0,
+        "shown": {
+          "0": 0,
+          "1": 38,
+          "2": 6,
+          "3": 5
+        },
+        "mean_shown": 1.3265306122448979,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 2,
+        "first_list_over_app_budget": 2,
+        "exact3_hits_below_first_in_rows_over_app_budget": 0
       }
     },
     "length": {
@@ -69,7 +124,18 @@
         "no_suggestion": 0,
         "median_seconds": 0.983,
         "median_first_seconds": 0.983,
-        "filled_rows": 0
+        "filled_rows": 0,
+        "shown": {
+          "0": 0,
+          "1": 22,
+          "2": 9,
+          "3": 14
+        },
+        "mean_shown": 1.8222222222222222,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 0,
+        "first_list_over_app_budget": 0,
+        "exact3_hits_below_first_in_rows_over_app_budget": 0
       },
       "5-6 words": {
         "rows": 85,
@@ -78,7 +144,18 @@
         "no_suggestion": 0,
         "median_seconds": 1.153,
         "median_first_seconds": 1.153,
-        "filled_rows": 0
+        "filled_rows": 0,
+        "shown": {
+          "0": 0,
+          "1": 51,
+          "2": 15,
+          "3": 19
+        },
+        "mean_shown": 1.6235294117647059,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 2,
+        "first_list_over_app_budget": 2,
+        "exact3_hits_below_first_in_rows_over_app_budget": 0
       },
       "7-9 words": {
         "rows": 68,
@@ -87,7 +164,18 @@
         "no_suggestion": 0,
         "median_seconds": 1.302,
         "median_first_seconds": 1.302,
-        "filled_rows": 0
+        "filled_rows": 0,
+        "shown": {
+          "0": 0,
+          "1": 36,
+          "2": 17,
+          "3": 15
+        },
+        "mean_shown": 1.6911764705882353,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 6,
+        "first_list_over_app_budget": 6,
+        "exact3_hits_below_first_in_rows_over_app_budget": 0
       }
     }
   },
@@ -2605,5 +2693,6 @@
       "first_seconds": 1.067,
       "error": null
     }
-  ]
+  ],
+  "run_at": "2026-11-29 01:16 CET"
 }

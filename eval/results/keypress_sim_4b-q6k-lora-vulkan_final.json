@@ -20,8 +20,11 @@
       "saved_mean": 0.5787200459515122,
       "first_look": 0.6161616161616161,
       "corrected": 0.3838383838383838,
+      "corrected_taps_only": 0.17676767676767677,
+      "corrected_with_typed_word": 0.20707070707070707,
       "typed_in_full": 0.0,
-      "corrections_per_sentence": 0.5909090909090909
+      "corrections_per_sentence": 0.5909090909090909,
+      "typed_words_per_sentence": 0.25757575757575757
     },
     "heard": {
       "other spoke first": {
@@ -32,8 +35,11 @@
         "saved_mean": 0.6048327495443879,
         "first_look": 0.6788321167883211,
         "corrected": 0.32116788321167883,
+        "corrected_taps_only": 0.18248175182481752,
+        "corrected_with_typed_word": 0.1386861313868613,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.45255474452554745
+        "corrections_per_sentence": 0.45255474452554745,
+        "typed_words_per_sentence": 0.1678832116788321
       },
       "user starts": {
         "rows": 61,
@@ -43,8 +49,11 @@
         "saved_mean": 0.5200734821445617,
         "first_look": 0.47540983606557374,
         "corrected": 0.5245901639344263,
+        "corrected_taps_only": 0.16393442622950818,
+        "corrected_with_typed_word": 0.36065573770491804,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.9016393442622951
+        "corrections_per_sentence": 0.9016393442622951,
+        "typed_words_per_sentence": 0.45901639344262296
       }
     },
     "typed": {
@@ -56,8 +65,11 @@
         "saved_mean": 0.6139139184373079,
         "first_look": 0.5973154362416108,
         "corrected": 0.40268456375838924,
+        "corrected_taps_only": 0.19463087248322147,
+        "corrected_with_typed_word": 0.2080536912751678,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.6308724832214765
+        "corrections_per_sentence": 0.6308724832214765,
+        "typed_words_per_sentence": 0.2684563758389262
       },
       "with whole words": {
         "rows": 49,
@@ -67,8 +79,11 @@
         "saved_mean": 0.4717019439028682,
         "first_look": 0.673469387755102,
         "corrected": 0.32653061224489793,
+        "corrected_taps_only": 0.12244897959183673,
+        "corrected_with_typed_word": 0.20408163265306123,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.46938775510204084
+        "corrections_per_sentence": 0.46938775510204084,
+        "typed_words_per_sentence": 0.22448979591836735
       }
     },
     "length": {
@@ -80,8 +95,11 @@
         "saved_mean": 0.5487016761530304,
         "first_look": 0.6666666666666666,
         "corrected": 0.3333333333333333,
+        "corrected_taps_only": 0.17777777777777778,
+        "corrected_with_typed_word": 0.15555555555555556,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.5111111111111111
+        "corrections_per_sentence": 0.5111111111111111,
+        "typed_words_per_sentence": 0.2222222222222222
       },
       "5-6 words": {
         "rows": 85,
@@ -91,8 +109,11 @@
         "saved_mean": 0.5740664158390658,
         "first_look": 0.6470588235294118,
         "corrected": 0.35294117647058826,
+        "corrected_taps_only": 0.18823529411764706,
+        "corrected_with_typed_word": 0.16470588235294117,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.5411764705882353
+        "corrections_per_sentence": 0.5411764705882353,
+        "typed_words_per_sentence": 0.18823529411764706
       },
       "7-9 words": {
         "rows": 68,
@@ -102,8 +123,11 @@
         "saved_mean": 0.6044021812528302,
         "first_look": 0.5441176470588235,
         "corrected": 0.45588235294117646,
+        "corrected_taps_only": 0.16176470588235295,
+        "corrected_with_typed_word": 0.29411764705882354,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.7058823529411765
+        "corrections_per_sentence": 0.7058823529411765,
+        "typed_words_per_sentence": 0.36764705882352944
       }
     }
   },
@@ -5832,5 +5856,6 @@
       "error": null,
       "saved": 0.5
     }
-  ]
+  ],
+  "run_at": "2026-11-29 01:47 CET"
 }

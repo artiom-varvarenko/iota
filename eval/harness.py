@@ -129,6 +129,9 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
                         help="how the samples are asked for (default: the engine's)")  # fmt: skip
     parser.add_argument("--fill", action="store_true",
                         help="let the engine fill empty slots with one more request (`early`)")  # fmt: skip
+    parser.add_argument("--app-budget", action="store_true",
+                        help="keep the app's own time limits (config timeout, 1.5 s per suggestion round,"
+                             " 2 s for alternatives) instead of raising them to --timeout")  # fmt: skip
     parser.add_argument("--label", default=None, help="name for the result files (default: from the model)")
     parser.add_argument("-v", "--verbose", action="store_true")
 
@@ -206,9 +209,11 @@ async def build(args: argparse.Namespace) -> Setup:
     from oneletter.phrases import PhraseStore
 
     cfg = config.load(args.config)
+    app_budget = bool(getattr(args, "app_budget", False))
     if args.base_url:
         cfg.sentence.base_url = args.base_url
-    cfg.sentence.timeout = args.timeout
+    if not app_budget:
+        cfg.sentence.timeout = args.timeout
     if args.samples is not None:
         cfg.sentence.samples = args.samples
     contract = load_contract(args.contract or cfg.sentence.contract)
@@ -225,8 +230,10 @@ async def build(args: argparse.Namespace) -> Setup:
     engine = engine_mod.SuggestionEngine(sentence, None, store, cfg, contract, None)
     if getattr(args, "sampling", None):
         engine.sampling = args.sampling
-    # A batch run queues requests on one server, so the app's per-round limits would cut rows short.
-    if hasattr(engine, "suggest_budget"):
+    # A batch run queues requests on one server, so the app's per-round limits would cut rows short; the
+    # default raises them to --timeout. With --app-budget they stay as the app has them, so the numbers say
+    # what a user sees within the app's time limits (run it with --concurrency 1).
+    if hasattr(engine, "suggest_budget") and not app_budget:
         engine.suggest_budget = cfg.sentence.timeout
         engine.alt_budget = cfg.sentence.timeout
     closers: list[Callable[[], Any]] = [store.close]
@@ -241,6 +248,9 @@ async def build(args: argparse.Namespace) -> Setup:
         "sampling": getattr(engine, "sampling", None),
         "fill": bool(getattr(args, "fill", False)),
         "phrase_store": "empty",
+        "app_budget": app_budget,
+        "suggest_budget": getattr(engine, "suggest_budget", None),
+        "alt_budget": getattr(engine, "alt_budget", None),
     }
     return Setup(engine=engine, model=model, settings=settings, closers=closers)
 
@@ -273,14 +283,40 @@ def write_results(name: str, label: str, payload: dict, markdown: str, out_dir: 
     return out_dir / stem
 
 
-def header(title: str, setup: Setup, test: str, n_rows: int) -> list[str]:
+def now() -> str:
+    return time.strftime("%Y-%m-%d %H:%M %Z")
+
+
+def saved_run_at(md: Path) -> str | None:
+    """The "Run at" line of a saved report, so that recomputing a summary keeps the time of the run."""
+    if not md.is_file():
+        return None
+    for line in md.read_text(encoding="utf-8").splitlines():
+        if line.startswith("- Run at: "):
+            return line[len("- Run at: ") :].strip()
+    return None
+
+
+def write_saved(path: Path, payload: dict, markdown: str) -> Path:
+    """Rewrite a saved result (.json and its .md) in place, after its summary was recomputed."""
+    stem = harness_stem(repo_path(str(path)))
+    stem.with_suffix(".json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    stem.with_suffix(".md").write_text(markdown, encoding="utf-8")
+    return stem
+
+
+def harness_stem(path: Path) -> Path:
+    return path.with_suffix("") if path.suffix == ".json" else path
+
+
+def header(title: str, setup: Setup, test: str, n_rows: int, run_at: str | None = None) -> list[str]:
     return [
         f"# {title}",
         "",
         f"- Model: `{setup.model}`",
         f"- Test set: `{Path(test).name}`, {n_rows} rows",
         f"- Settings: {', '.join(f'{k} {v}' for k, v in setup.settings.items())}",
-        f"- Run at: {time.strftime('%Y-%m-%d %H:%M %Z')}",
+        f"- Run at: {run_at or now()}",
         "",
     ]
 

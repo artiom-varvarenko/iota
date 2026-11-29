@@ -20,8 +20,11 @@
       "saved_mean": 0.5660431685744377,
       "first_look": 0.56,
       "corrected": 0.44,
+      "corrected_taps_only": 0.2,
+      "corrected_with_typed_word": 0.24,
       "typed_in_full": 0.0,
-      "corrections_per_sentence": 0.64
+      "corrections_per_sentence": 0.64,
+      "typed_words_per_sentence": 0.3
     },
     "heard": {
       "other spoke first": {
@@ -32,8 +35,11 @@
         "saved_mean": 0.5803939331794451,
         "first_look": 0.6,
         "corrected": 0.4,
+        "corrected_taps_only": 0.23333333333333334,
+        "corrected_with_typed_word": 0.16666666666666666,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.5333333333333333
+        "corrections_per_sentence": 0.5333333333333333,
+        "typed_words_per_sentence": 0.2
       },
       "user starts": {
         "rows": 20,
@@ -43,8 +49,11 @@
         "saved_mean": 0.5445170216669267,
         "first_look": 0.5,
         "corrected": 0.5,
+        "corrected_taps_only": 0.15,
+        "corrected_with_typed_word": 0.35,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.8
+        "corrections_per_sentence": 0.8,
+        "typed_words_per_sentence": 0.45
       }
     },
     "typed": {
@@ -56,8 +65,11 @@
         "saved_mean": 0.5779361576588952,
         "first_look": 0.5263157894736842,
         "corrected": 0.47368421052631576,
+        "corrected_taps_only": 0.21052631578947367,
+        "corrected_with_typed_word": 0.2631578947368421,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.7368421052631579
+        "corrections_per_sentence": 0.7368421052631579,
+        "typed_words_per_sentence": 0.34210526315789475
       },
       "with whole words": {
         "rows": 12,
@@ -67,8 +79,11 @@
         "saved_mean": 0.528382036473656,
         "first_look": 0.6666666666666666,
         "corrected": 0.3333333333333333,
+        "corrected_taps_only": 0.16666666666666666,
+        "corrected_with_typed_word": 0.16666666666666666,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.3333333333333333
+        "corrections_per_sentence": 0.3333333333333333,
+        "typed_words_per_sentence": 0.16666666666666666
       }
     },
     "length": {
@@ -80,8 +95,11 @@
         "saved_mean": 0.5267748354704876,
         "first_look": 0.6153846153846154,
         "corrected": 0.38461538461538464,
+        "corrected_taps_only": 0.23076923076923078,
+        "corrected_with_typed_word": 0.15384615384615385,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.5384615384615384
+        "corrections_per_sentence": 0.5384615384615384,
+        "typed_words_per_sentence": 0.23076923076923078
       },
       "5-6 words": {
         "rows": 19,
@@ -91,8 +109,11 @@
         "saved_mean": 0.5596098406413897,
         "first_look": 0.5263157894736842,
         "corrected": 0.47368421052631576,
+        "corrected_taps_only": 0.21052631578947367,
+        "corrected_with_typed_word": 0.2631578947368421,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.631578947368421
+        "corrections_per_sentence": 0.631578947368421,
+        "typed_words_per_sentence": 0.2631578947368421
       },
       "7-9 words": {
         "rows": 18,
@@ -102,8 +123,11 @@
         "saved_mean": 0.6011943664121745,
         "first_look": 0.5555555555555556,
         "corrected": 0.4444444444444444,
+        "corrected_taps_only": 0.16666666666666666,
+        "corrected_with_typed_word": 0.2777777777777778,
         "typed_in_full": 0.0,
-        "corrections_per_sentence": 0.7222222222222222
+        "corrections_per_sentence": 0.7222222222222222,
+        "typed_words_per_sentence": 0.3888888888888889
       }
     }
   },
@@ -1578,5 +1602,6 @@
       "error": null,
       "saved": 0.5357
     }
-  ]
+  ],
+  "run_at": "2026-11-29 01:28 CET"
 }

@@ -1,0 +1,1863 @@
+{
+  "baseline": "word completion, three suggestions; bigram, then unigram counts of the training answers",
+  "test": "test.jsonl",
+  "train_sentences": 10224,
+  "train_sha256": "c24fd7dda694b136b913e2de93f68fda1668c55b2dffe86049d961ff69448563",
+  "vocabulary": 2702,
+  "summary": {
+    "overall": {
+      "rows": 198,
+      "presses_per_sentence": 11.131313131313131,
+      "full_chars_per_sentence": 26.247474747474747,
+      "saved": 0.5759091783721377,
+      "saved_mean": 0.5722147038947141,
+      "words_tapped": 0.9749552772808586
+    },
+    "heard": {
+      "other spoke first": {
+        "rows": 137,
+        "presses_per_sentence": 10.81021897810219,
+        "full_chars_per_sentence": 25.452554744525546,
+        "saved": 0.5752796099799254,
+        "saved_mean": 0.5711823924053979,
+        "words_tapped": 0.9762532981530343
+      },
+      "user starts": {
+        "rows": 61,
+        "presses_per_sentence": 11.852459016393443,
+        "full_chars_per_sentence": 28.0327868852459,
+        "saved": 0.5771929824561404,
+        "saved_mean": 0.5745331739608831,
+        "words_tapped": 0.9722222222222222
+      }
+    },
+    "typed": {
+      "letters only": {
+        "rows": 149,
+        "presses_per_sentence": 10.832214765100671,
+        "full_chars_per_sentence": 25.328859060402685,
+        "saved": 0.5723370429252782,
+        "saved_mean": 0.5670896840521717,
+        "words_tapped": 0.9731379731379731
+      },
+      "with whole words": {
+        "rows": 49,
+        "presses_per_sentence": 12.040816326530612,
+        "full_chars_per_sentence": 29.040816326530614,
+        "saved": 0.5853829936753339,
+        "saved_mean": 0.5877989479057103,
+        "words_tapped": 0.979933110367893
+      }
+    },
+    "length": {
+      "2-4 words": {
+        "rows": 45,
+        "presses_per_sentence": 7.155555555555556,
+        "full_chars_per_sentence": 15.2,
+        "saved": 0.5292397660818713,
+        "saved_mean": 0.5229173630542515,
+        "words_tapped": 0.9642857142857143
+      },
+      "5-6 words": {
+        "rows": 85,
+        "presses_per_sentence": 10.070588235294117,
+        "full_chars_per_sentence": 25.75294117647059,
+        "saved": 0.6089538602101416,
+        "saved_mean": 0.607315676418106,
+        "words_tapped": 0.9829059829059829
+      },
+      "7-9 words": {
+        "rows": 68,
+        "presses_per_sentence": 15.088235294117647,
+        "full_chars_per_sentence": 34.1764705882353,
+        "saved": 0.5585197934595525,
+        "saved_mean": 0.5609617285025451,
+        "words_tapped": 0.9705882352941176
+      }
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "reference": "mostly folk songs and jazz",
+      "presses": 11,
+      "full_chars": 26,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.5769
+    },
+    {
+      "index": 1,
+      "reference": "yes a drama about trains",
+      "presses": 14,
+      "full_chars": 24,
+      "tapped_words": 4,
+      "typed_words": 1,
+      "saved": 0.4167
+    },
+    {
+      "index": 2,
+      "reference": "the movie sounds better",
+      "presses": 8,
+      "full_chars": 23,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.6522
+    },
+    {
+      "index": 3,
+      "reference": "pizza sounds good to me",
+      "presses": 8,
+      "full_chars": 23,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6522
+    },
+    {
+      "index": 4,
+      "reference": "let's sit on the patio",
+      "presses": 11,
+      "full_chars": 22,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.5
+    },
+    {
+      "index": 5,
+      "reference": "something cold would be great",
+      "presses": 10,
+      "full_chars": 29,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6552
+    },
+    {
+      "index": 6,
+      "reference": "yes my left hip aches so much",
+      "presses": 12,
+      "full_chars": 29,
+      "tapped_words": 6,
+      "typed_words": 1,
+      "saved": 0.5862
+    },
+    {
+      "index": 7,
+      "reference": "yes but my feet are still cold",
+      "presses": 11,
+      "full_chars": 30,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6333
+    },
+    {
+      "index": 8,
+      "reference": "no please slide me onto the left",
+      "presses": 16,
+      "full_chars": 32,
+      "tapped_words": 6,
+      "typed_words": 1,
+      "saved": 0.5
+    },
+    {
+      "index": 9,
+      "reference": "good morning",
+      "presses": 5,
+      "full_chars": 12,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.5833
+    },
+    {
+      "index": 10,
+      "reference": "i'm hungry",
+      "presses": 4,
+      "full_chars": 10,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.6
+    },
+    {
+      "index": 11,
+      "reference": "turn the tv on",
+      "presses": 8,
+      "full_chars": 14,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.4286
+    },
+    {
+      "index": 12,
+      "reference": "no it is not",
+      "presses": 5,
+      "full_chars": 12,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.5833
+    },
+    {
+      "index": 13,
+      "reference": "no one more",
+      "presses": 5,
+      "full_chars": 11,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.5455
+    },
+    {
+      "index": 14,
+      "reference": "yes very close",
+      "presses": 7,
+      "full_chars": 14,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.5
+    },
+    {
+      "index": 15,
+      "reference": "please call tonight instead",
+      "presses": 11,
+      "full_chars": 27,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.5926
+    },
+    {
+      "index": 16,
+      "reference": "sunday is good for me",
+      "presses": 8,
+      "full_chars": 21,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.619
+    },
+    {
+      "index": 17,
+      "reference": "just water for now",
+      "presses": 7,
+      "full_chars": 18,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.6111
+    },
+    {
+      "index": 18,
+      "reference": "i do not want morphine",
+      "presses": 8,
+      "full_chars": 22,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6364
+    },
+    {
+      "index": 19,
+      "reference": "no it is smith",
+      "presses": 9,
+      "full_chars": 14,
+      "tapped_words": 3,
+      "typed_words": 1,
+      "saved": 0.3571
+    },
+    {
+      "index": 20,
+      "reference": "they are not my type at all",
+      "presses": 17,
+      "full_chars": 27,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.3704
+    },
+    {
+      "index": 21,
+      "reference": "sorry i can not go out this weekend",
+      "presses": 15,
+      "full_chars": 35,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.5714
+    },
+    {
+      "index": 22,
+      "reference": "can you buy some more when you go out",
+      "presses": 15,
+      "full_chars": 37,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.5946
+    },
+    {
+      "index": 23,
+      "reference": "my back hurts too much",
+      "presses": 7,
+      "full_chars": 22,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6818
+    },
+    {
+      "index": 24,
+      "reference": "i need to go to the bathroom",
+      "presses": 8,
+      "full_chars": 28,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.7143
+    },
+    {
+      "index": 25,
+      "reference": "probably not but the sky seems cloudy",
+      "presses": 21,
+      "full_chars": 37,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.4324
+    },
+    {
+      "index": 26,
+      "reference": "send me the meeting agenda first",
+      "presses": 11,
+      "full_chars": 32,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6562
+    },
+    {
+      "index": 27,
+      "reference": "no my back hurts too much",
+      "presses": 7,
+      "full_chars": 25,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.72
+    },
+    {
+      "index": 28,
+      "reference": "actually the heat is fine thanks",
+      "presses": 11,
+      "full_chars": 32,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6562
+    },
+    {
+      "index": 29,
+      "reference": "my appointment is at nine",
+      "presses": 10,
+      "full_chars": 25,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6
+    },
+    {
+      "index": 30,
+      "reference": "the dentist is booked",
+      "presses": 11,
+      "full_chars": 21,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.4762
+    },
+    {
+      "index": 31,
+      "reference": "my back is hurting this morning",
+      "presses": 10,
+      "full_chars": 31,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6774
+    },
+    {
+      "index": 32,
+      "reference": "please turn over my blanket",
+      "presses": 10,
+      "full_chars": 27,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6296
+    },
+    {
+      "index": 33,
+      "reference": "can you turn me over",
+      "presses": 7,
+      "full_chars": 20,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.65
+    },
+    {
+      "index": 34,
+      "reference": "i am too cold in here",
+      "presses": 7,
+      "full_chars": 21,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 35,
+      "reference": "it is quite busy at the moment",
+      "presses": 15,
+      "full_chars": 30,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5
+    },
+    {
+      "index": 36,
+      "reference": "could you put the volume on for me",
+      "presses": 11,
+      "full_chars": 34,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.6765
+    },
+    {
+      "index": 37,
+      "reference": "the dishes in the sink need washing",
+      "presses": 17,
+      "full_chars": 35,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5143
+    },
+    {
+      "index": 38,
+      "reference": "no i feel a little tired but thank you",
+      "presses": 14,
+      "full_chars": 38,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.6316
+    },
+    {
+      "index": 39,
+      "reference": "yes a little but it will soon be alright",
+      "presses": 21,
+      "full_chars": 40,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.475
+    },
+    {
+      "index": 40,
+      "reference": "the pillow is too cold",
+      "presses": 8,
+      "full_chars": 22,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6364
+    },
+    {
+      "index": 41,
+      "reference": "pain relief medicine",
+      "presses": 9,
+      "full_chars": 20,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.55
+    },
+    {
+      "index": 42,
+      "reference": "wholemeal sliced",
+      "presses": 9,
+      "full_chars": 16,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.4375
+    },
+    {
+      "index": 43,
+      "reference": "can you hear me on this call mum",
+      "presses": 17,
+      "full_chars": 32,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.4688
+    },
+    {
+      "index": 44,
+      "reference": "the ending was not as good as suggested",
+      "presses": 23,
+      "full_chars": 39,
+      "tapped_words": 7,
+      "typed_words": 1,
+      "saved": 0.4103
+    },
+    {
+      "index": 45,
+      "reference": "that was the silliest argument in our neighborhood",
+      "presses": 34,
+      "full_chars": 50,
+      "tapped_words": 6,
+      "typed_words": 2,
+      "saved": 0.32
+    },
+    {
+      "index": 46,
+      "reference": "we meet at three sharp",
+      "presses": 13,
+      "full_chars": 22,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.4091
+    },
+    {
+      "index": 47,
+      "reference": "my appointment was friday i believe",
+      "presses": 15,
+      "full_chars": 35,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5714
+    },
+    {
+      "index": 48,
+      "reference": "can we book the next available time",
+      "presses": 21,
+      "full_chars": 35,
+      "tapped_words": 6,
+      "typed_words": 1,
+      "saved": 0.4
+    },
+    {
+      "index": 49,
+      "reference": "no leave it on so i can read",
+      "presses": 15,
+      "full_chars": 28,
+      "tapped_words": 7,
+      "typed_words": 1,
+      "saved": 0.4643
+    },
+    {
+      "index": 50,
+      "reference": "my left shoulder aches",
+      "presses": 8,
+      "full_chars": 22,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.6364
+    },
+    {
+      "index": 51,
+      "reference": "could someone please call my internist",
+      "presses": 17,
+      "full_chars": 38,
+      "tapped_words": 5,
+      "typed_words": 1,
+      "saved": 0.5526
+    },
+    {
+      "index": 52,
+      "reference": "the pain is much better today",
+      "presses": 9,
+      "full_chars": 29,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6897
+    },
+    {
+      "index": 53,
+      "reference": "i am feeling a bit tired",
+      "presses": 7,
+      "full_chars": 24,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.7083
+    },
+    {
+      "index": 54,
+      "reference": "i am worried about the doctor",
+      "presses": 7,
+      "full_chars": 29,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.7586
+    },
+    {
+      "index": 55,
+      "reference": "i have a bad headache",
+      "presses": 7,
+      "full_chars": 21,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 56,
+      "reference": "i slept most of the night",
+      "presses": 13,
+      "full_chars": 25,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.48
+    },
+    {
+      "index": 57,
+      "reference": "no please call the nurse",
+      "presses": 8,
+      "full_chars": 24,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 58,
+      "reference": "yes please get the doctor",
+      "presses": 8,
+      "full_chars": 25,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.68
+    },
+    {
+      "index": 59,
+      "reference": "no i feel dizzy",
+      "presses": 6,
+      "full_chars": 15,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.6
+    },
+    {
+      "index": 60,
+      "reference": "no someone call my wife",
+      "presses": 10,
+      "full_chars": 23,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.5652
+    },
+    {
+      "index": 61,
+      "reference": "get me a large one please",
+      "presses": 8,
+      "full_chars": 25,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.68
+    },
+    {
+      "index": 62,
+      "reference": "maybe a pasta salad and pizza",
+      "presses": 15,
+      "full_chars": 29,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.4828
+    },
+    {
+      "index": 63,
+      "reference": "i had a really good time",
+      "presses": 9,
+      "full_chars": 24,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.625
+    },
+    {
+      "index": 64,
+      "reference": "let's take the path by the river",
+      "presses": 13,
+      "full_chars": 32,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5938
+    },
+    {
+      "index": 65,
+      "reference": "morning please i wake early",
+      "presses": 10,
+      "full_chars": 27,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6296
+    },
+    {
+      "index": 66,
+      "reference": "please turn me on my left side",
+      "presses": 10,
+      "full_chars": 30,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 67,
+      "reference": "the air is far too cold in here",
+      "presses": 15,
+      "full_chars": 31,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.5161
+    },
+    {
+      "index": 68,
+      "reference": "really good",
+      "presses": 4,
+      "full_chars": 11,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.6364
+    },
+    {
+      "index": 69,
+      "reference": "the beach",
+      "presses": 5,
+      "full_chars": 9,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.4444
+    },
+    {
+      "index": 70,
+      "reference": "pretty tasty",
+      "presses": 7,
+      "full_chars": 12,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.4167
+    },
+    {
+      "index": 71,
+      "reference": "old punk",
+      "presses": 7,
+      "full_chars": 8,
+      "tapped_words": 1,
+      "typed_words": 1,
+      "saved": 0.125
+    },
+    {
+      "index": 72,
+      "reference": "actually the concert starts at seven",
+      "presses": 15,
+      "full_chars": 36,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5833
+    },
+    {
+      "index": 73,
+      "reference": "no they lost the match yesterday",
+      "presses": 15,
+      "full_chars": 32,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5312
+    },
+    {
+      "index": 74,
+      "reference": "sorry i am too tired tonight",
+      "presses": 11,
+      "full_chars": 28,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6071
+    },
+    {
+      "index": 75,
+      "reference": "could you help me get up",
+      "presses": 10,
+      "full_chars": 24,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5833
+    },
+    {
+      "index": 76,
+      "reference": "please put my blanket on the sofa",
+      "presses": 12,
+      "full_chars": 33,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6364
+    },
+    {
+      "index": 77,
+      "reference": "yes but a little tired",
+      "presses": 7,
+      "full_chars": 22,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6818
+    },
+    {
+      "index": 78,
+      "reference": "yes that soup was delicious",
+      "presses": 10,
+      "full_chars": 27,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6296
+    },
+    {
+      "index": 79,
+      "reference": "no i woke up again",
+      "presses": 9,
+      "full_chars": 18,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.5
+    },
+    {
+      "index": 80,
+      "reference": "yes she is very kind",
+      "presses": 9,
+      "full_chars": 20,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.55
+    },
+    {
+      "index": 81,
+      "reference": "yes i arranged the appointment",
+      "presses": 15,
+      "full_chars": 30,
+      "tapped_words": 4,
+      "typed_words": 1,
+      "saved": 0.5
+    },
+    {
+      "index": 82,
+      "reference": "no sunday is busy",
+      "presses": 10,
+      "full_chars": 17,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.4118
+    },
+    {
+      "index": 83,
+      "reference": "can someone take my notes please",
+      "presses": 11,
+      "full_chars": 32,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6562
+    },
+    {
+      "index": 84,
+      "reference": "please send the report after four today",
+      "presses": 15,
+      "full_chars": 39,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6154
+    },
+    {
+      "index": 85,
+      "reference": "hi mom are you coming",
+      "presses": 11,
+      "full_chars": 21,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.4762
+    },
+    {
+      "index": 86,
+      "reference": "can you hear me now",
+      "presses": 7,
+      "full_chars": 19,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6316
+    },
+    {
+      "index": 87,
+      "reference": "the video is not working",
+      "presses": 8,
+      "full_chars": 24,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 88,
+      "reference": "pasta sounds better for me",
+      "presses": 6,
+      "full_chars": 26,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.7692
+    },
+    {
+      "index": 89,
+      "reference": "tea would be good for me",
+      "presses": 10,
+      "full_chars": 24,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5833
+    },
+    {
+      "index": 90,
+      "reference": "thank you for helping me with that",
+      "presses": 14,
+      "full_chars": 34,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5882
+    },
+    {
+      "index": 91,
+      "reference": "please call mum because i am worried",
+      "presses": 17,
+      "full_chars": 36,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5278
+    },
+    {
+      "index": 92,
+      "reference": "i feel a little bit tired today",
+      "presses": 8,
+      "full_chars": 31,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.7419
+    },
+    {
+      "index": 93,
+      "reference": "the game was awesome on saturday",
+      "presses": 13,
+      "full_chars": 32,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5938
+    },
+    {
+      "index": 94,
+      "reference": "do you want to watch the band",
+      "presses": 13,
+      "full_chars": 29,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5517
+    },
+    {
+      "index": 95,
+      "reference": "she was so tired from the beach",
+      "presses": 16,
+      "full_chars": 31,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.4839
+    },
+    {
+      "index": 96,
+      "reference": "please do not take that road",
+      "presses": 14,
+      "full_chars": 28,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5
+    },
+    {
+      "index": 97,
+      "reference": "toast please",
+      "presses": 4,
+      "full_chars": 12,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 98,
+      "reference": "after breakfast",
+      "presses": 4,
+      "full_chars": 15,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.7333
+    },
+    {
+      "index": 99,
+      "reference": "the green one",
+      "presses": 5,
+      "full_chars": 13,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.6154
+    },
+    {
+      "index": 100,
+      "reference": "sit in the chair",
+      "presses": 7,
+      "full_chars": 16,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.5625
+    },
+    {
+      "index": 101,
+      "reference": "that sounds like a really great opportunity",
+      "presses": 21,
+      "full_chars": 43,
+      "tapped_words": 6,
+      "typed_words": 1,
+      "saved": 0.5116
+    },
+    {
+      "index": 102,
+      "reference": "no the email says eleven",
+      "presses": 12,
+      "full_chars": 24,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.5
+    },
+    {
+      "index": 103,
+      "reference": "no it is ms jones",
+      "presses": 12,
+      "full_chars": 17,
+      "tapped_words": 3,
+      "typed_words": 2,
+      "saved": 0.2941
+    },
+    {
+      "index": 104,
+      "reference": "no the doctor said no meat",
+      "presses": 11,
+      "full_chars": 26,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5769
+    },
+    {
+      "index": 105,
+      "reference": "please do not turn on the tv",
+      "presses": 12,
+      "full_chars": 28,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5714
+    },
+    {
+      "index": 106,
+      "reference": "no he is coming at eight",
+      "presses": 11,
+      "full_chars": 24,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5417
+    },
+    {
+      "index": 107,
+      "reference": "no keep them open please",
+      "presses": 7,
+      "full_chars": 24,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.7083
+    },
+    {
+      "index": 108,
+      "reference": "just the white tea thanks",
+      "presses": 11,
+      "full_chars": 25,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.56
+    },
+    {
+      "index": 109,
+      "reference": "still water would be lovely",
+      "presses": 9,
+      "full_chars": 27,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 110,
+      "reference": "can you bring me a coffee with two sugars",
+      "presses": 13,
+      "full_chars": 41,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.6829
+    },
+    {
+      "index": 111,
+      "reference": "i finished a big project this morning",
+      "presses": 15,
+      "full_chars": 37,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5946
+    },
+    {
+      "index": 112,
+      "reference": "the pain is slowly getting much better",
+      "presses": 18,
+      "full_chars": 38,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5263
+    },
+    {
+      "index": 113,
+      "reference": "i think it is on the table",
+      "presses": 10,
+      "full_chars": 26,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6154
+    },
+    {
+      "index": 114,
+      "reference": "wait a minute",
+      "presses": 5,
+      "full_chars": 13,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.6154
+    },
+    {
+      "index": 115,
+      "reference": "the blue one",
+      "presses": 5,
+      "full_chars": 12,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.5833
+    },
+    {
+      "index": 116,
+      "reference": "close my blinds",
+      "presses": 9,
+      "full_chars": 15,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.4
+    },
+    {
+      "index": 117,
+      "reference": "thank you so much",
+      "presses": 8,
+      "full_chars": 17,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.5294
+    },
+    {
+      "index": 118,
+      "reference": "i miss him",
+      "presses": 6,
+      "full_chars": 10,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.4
+    },
+    {
+      "index": 119,
+      "reference": "love you too",
+      "presses": 7,
+      "full_chars": 12,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.4167
+    },
+    {
+      "index": 120,
+      "reference": "downstairs please i feel sick upstairs",
+      "presses": 20,
+      "full_chars": 38,
+      "tapped_words": 5,
+      "typed_words": 1,
+      "saved": 0.4737
+    },
+    {
+      "index": 121,
+      "reference": "the highway i am in a hurry",
+      "presses": 13,
+      "full_chars": 27,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5185
+    },
+    {
+      "index": 122,
+      "reference": "that is great",
+      "presses": 6,
+      "full_chars": 13,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.5385
+    },
+    {
+      "index": 123,
+      "reference": "this hospital stinks",
+      "presses": 10,
+      "full_chars": 20,
+      "tapped_words": 2,
+      "typed_words": 1,
+      "saved": 0.5
+    },
+    {
+      "index": 124,
+      "reference": "sounds good",
+      "presses": 5,
+      "full_chars": 11,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.5455
+    },
+    {
+      "index": 125,
+      "reference": "i feel a lot better",
+      "presses": 7,
+      "full_chars": 19,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6316
+    },
+    {
+      "index": 126,
+      "reference": "please close the door for me",
+      "presses": 10,
+      "full_chars": 28,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6429
+    },
+    {
+      "index": 127,
+      "reference": "yes i am nervous a bit",
+      "presses": 9,
+      "full_chars": 22,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5909
+    },
+    {
+      "index": 128,
+      "reference": "this store is always ridiculous",
+      "presses": 19,
+      "full_chars": 31,
+      "tapped_words": 4,
+      "typed_words": 1,
+      "saved": 0.3871
+    },
+    {
+      "index": 129,
+      "reference": "the price has gotten better",
+      "presses": 11,
+      "full_chars": 27,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.5926
+    },
+    {
+      "index": 130,
+      "reference": "mostly old classical and jazz",
+      "presses": 11,
+      "full_chars": 29,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6207
+    },
+    {
+      "index": 131,
+      "reference": "i have a doctor appointment tomorrow",
+      "presses": 8,
+      "full_chars": 36,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.7778
+    },
+    {
+      "index": 132,
+      "reference": "the meeting starts at two o clock",
+      "presses": 11,
+      "full_chars": 33,
+      "tapped_words": 6,
+      "typed_words": 1,
+      "saved": 0.6667
+    },
+    {
+      "index": 133,
+      "reference": "could i get sleeping pills for tonight",
+      "presses": 14,
+      "full_chars": 38,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6316
+    },
+    {
+      "index": 134,
+      "reference": "do you have any small bags of bread",
+      "presses": 13,
+      "full_chars": 35,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.6286
+    },
+    {
+      "index": 135,
+      "reference": "could you help me wash my hair",
+      "presses": 11,
+      "full_chars": 30,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6333
+    },
+    {
+      "index": 136,
+      "reference": "i need a blanket right now",
+      "presses": 8,
+      "full_chars": 26,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6923
+    },
+    {
+      "index": 137,
+      "reference": "try clearing the memory and restarting it",
+      "presses": 28,
+      "full_chars": 41,
+      "tapped_words": 5,
+      "typed_words": 2,
+      "saved": 0.3171
+    },
+    {
+      "index": 138,
+      "reference": "yes bring tony",
+      "presses": 8,
+      "full_chars": 14,
+      "tapped_words": 2,
+      "typed_words": 1,
+      "saved": 0.4286
+    },
+    {
+      "index": 139,
+      "reference": "pass my sunglasses",
+      "presses": 8,
+      "full_chars": 18,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.5556
+    },
+    {
+      "index": 140,
+      "reference": "choose something action",
+      "presses": 12,
+      "full_chars": 23,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.4783
+    },
+    {
+      "index": 141,
+      "reference": "do you have small bags of carrots",
+      "presses": 14,
+      "full_chars": 33,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5758
+    },
+    {
+      "index": 142,
+      "reference": "could you tell me where the tills are",
+      "presses": 19,
+      "full_chars": 37,
+      "tapped_words": 7,
+      "typed_words": 1,
+      "saved": 0.4865
+    },
+    {
+      "index": 143,
+      "reference": "excuse me please tell me which stop is next",
+      "presses": 19,
+      "full_chars": 43,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.5581
+    },
+    {
+      "index": 144,
+      "reference": "we should totally film a tiktok prank",
+      "presses": 23,
+      "full_chars": 37,
+      "tapped_words": 5,
+      "typed_words": 2,
+      "saved": 0.3784
+    },
+    {
+      "index": 145,
+      "reference": "does anyone want to order some dumplings",
+      "presses": 18,
+      "full_chars": 40,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.55
+    },
+    {
+      "index": 146,
+      "reference": "no i am too hot",
+      "presses": 5,
+      "full_chars": 15,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 147,
+      "reference": "no i need to go",
+      "presses": 5,
+      "full_chars": 15,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 148,
+      "reference": "how was your day",
+      "presses": 7,
+      "full_chars": 16,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.5625
+    },
+    {
+      "index": 149,
+      "reference": "can you hear me aunt",
+      "presses": 8,
+      "full_chars": 20,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6
+    },
+    {
+      "index": 150,
+      "reference": "what is the soup of the day",
+      "presses": 12,
+      "full_chars": 27,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5556
+    },
+    {
+      "index": 151,
+      "reference": "how much is the slice of lemon cake",
+      "presses": 19,
+      "full_chars": 35,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.4571
+    },
+    {
+      "index": 152,
+      "reference": "no thank you i had enough",
+      "presses": 10,
+      "full_chars": 25,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6
+    },
+    {
+      "index": 153,
+      "reference": "thank you so much for your help",
+      "presses": 13,
+      "full_chars": 31,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5806
+    },
+    {
+      "index": 154,
+      "reference": "no i said it was on wednesday",
+      "presses": 10,
+      "full_chars": 29,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6552
+    },
+    {
+      "index": 155,
+      "reference": "could you turn me over",
+      "presses": 8,
+      "full_chars": 22,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.6364
+    },
+    {
+      "index": 156,
+      "reference": "i am feeling too cold here",
+      "presses": 9,
+      "full_chars": 26,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6538
+    },
+    {
+      "index": 157,
+      "reference": "no i only pay with cash",
+      "presses": 9,
+      "full_chars": 23,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6087
+    },
+    {
+      "index": 158,
+      "reference": "not tonight i am too tired sorry",
+      "presses": 13,
+      "full_chars": 32,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5938
+    },
+    {
+      "index": 159,
+      "reference": "no i still live in boston",
+      "presses": 15,
+      "full_chars": 25,
+      "tapped_words": 5,
+      "typed_words": 1,
+      "saved": 0.4
+    },
+    {
+      "index": 160,
+      "reference": "yes but my legs still ache a little",
+      "presses": 14,
+      "full_chars": 35,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.6
+    },
+    {
+      "index": 161,
+      "reference": "no i had a shower already",
+      "presses": 10,
+      "full_chars": 25,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6
+    },
+    {
+      "index": 162,
+      "reference": "tonight would suit better than tomorrow",
+      "presses": 15,
+      "full_chars": 39,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6154
+    },
+    {
+      "index": 163,
+      "reference": "pizza sounds better to me for once",
+      "presses": 13,
+      "full_chars": 34,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6176
+    },
+    {
+      "index": 164,
+      "reference": "no it is at noon",
+      "presses": 8,
+      "full_chars": 16,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.5
+    },
+    {
+      "index": 165,
+      "reference": "sorry busy that day",
+      "presses": 10,
+      "full_chars": 19,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.4737
+    },
+    {
+      "index": 166,
+      "reference": "can you restart the printer again",
+      "presses": 13,
+      "full_chars": 33,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6061
+    },
+    {
+      "index": 167,
+      "reference": "please send the report to mark first",
+      "presses": 14,
+      "full_chars": 36,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.6111
+    },
+    {
+      "index": 168,
+      "reference": "get me a chicken sandwich please",
+      "presses": 9,
+      "full_chars": 32,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.7188
+    },
+    {
+      "index": 169,
+      "reference": "no i am getting off at the station",
+      "presses": 12,
+      "full_chars": 34,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.6471
+    },
+    {
+      "index": 170,
+      "reference": "yes the forty one is the right one",
+      "presses": 14,
+      "full_chars": 34,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.5882
+    },
+    {
+      "index": 171,
+      "reference": "yes it takes about fifteen minutes to walk",
+      "presses": 17,
+      "full_chars": 42,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.5952
+    },
+    {
+      "index": 172,
+      "reference": "no i love company",
+      "presses": 9,
+      "full_chars": 17,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.4706
+    },
+    {
+      "index": 173,
+      "reference": "yes very delicious",
+      "presses": 6,
+      "full_chars": 18,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 174,
+      "reference": "the pain is in my side not back",
+      "presses": 15,
+      "full_chars": 31,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.5161
+    },
+    {
+      "index": 175,
+      "reference": "please help me sit up i am very tired",
+      "presses": 15,
+      "full_chars": 37,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.5946
+    },
+    {
+      "index": 176,
+      "reference": "i need to go now please come quickly",
+      "presses": 12,
+      "full_chars": 36,
+      "tapped_words": 8,
+      "typed_words": 0,
+      "saved": 0.6667
+    },
+    {
+      "index": 177,
+      "reference": "thank you for helping me so much",
+      "presses": 14,
+      "full_chars": 32,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5625
+    },
+    {
+      "index": 178,
+      "reference": "that sounds wonderful but please less kale",
+      "presses": 17,
+      "full_chars": 42,
+      "tapped_words": 6,
+      "typed_words": 1,
+      "saved": 0.5952
+    },
+    {
+      "index": 179,
+      "reference": "i am worried about my doctor",
+      "presses": 9,
+      "full_chars": 28,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6786
+    },
+    {
+      "index": 180,
+      "reference": "please raise it up my legs hurt",
+      "presses": 14,
+      "full_chars": 31,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5484
+    },
+    {
+      "index": 181,
+      "reference": "it is more dull today and aching",
+      "presses": 18,
+      "full_chars": 32,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.4375
+    },
+    {
+      "index": 182,
+      "reference": "i need to go now can you help me",
+      "presses": 11,
+      "full_chars": 32,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.6562
+    },
+    {
+      "index": 183,
+      "reference": "what did you think of it",
+      "presses": 11,
+      "full_chars": 24,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.5417
+    },
+    {
+      "index": 184,
+      "reference": "do you want to go to the beach tomorrow",
+      "presses": 16,
+      "full_chars": 39,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.5897
+    },
+    {
+      "index": 185,
+      "reference": "i need to go to the bathroom now please",
+      "presses": 11,
+      "full_chars": 39,
+      "tapped_words": 9,
+      "typed_words": 0,
+      "saved": 0.7179
+    },
+    {
+      "index": 186,
+      "reference": "i am a little bit cold",
+      "presses": 6,
+      "full_chars": 22,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.7273
+    },
+    {
+      "index": 187,
+      "reference": "the pain is in my stomach",
+      "presses": 10,
+      "full_chars": 25,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6
+    },
+    {
+      "index": 188,
+      "reference": "i need to go right now",
+      "presses": 7,
+      "full_chars": 22,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6818
+    },
+    {
+      "index": 189,
+      "reference": "no thank you i want a salad",
+      "presses": 12,
+      "full_chars": 27,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5556
+    },
+    {
+      "index": 190,
+      "reference": "actually i ordered the soup dish",
+      "presses": 11,
+      "full_chars": 32,
+      "tapped_words": 6,
+      "typed_words": 0,
+      "saved": 0.6562
+    },
+    {
+      "index": 191,
+      "reference": "yes now quickly",
+      "presses": 7,
+      "full_chars": 15,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.5333
+    },
+    {
+      "index": 192,
+      "reference": "no too cold",
+      "presses": 5,
+      "full_chars": 11,
+      "tapped_words": 3,
+      "typed_words": 0,
+      "saved": 0.5455
+    },
+    {
+      "index": 193,
+      "reference": "hello there",
+      "presses": 5,
+      "full_chars": 11,
+      "tapped_words": 2,
+      "typed_words": 0,
+      "saved": 0.5455
+    },
+    {
+      "index": 194,
+      "reference": "good morning rachel",
+      "presses": 11,
+      "full_chars": 19,
+      "tapped_words": 2,
+      "typed_words": 1,
+      "saved": 0.4211
+    },
+    {
+      "index": 195,
+      "reference": "could you help me get to bed",
+      "presses": 12,
+      "full_chars": 28,
+      "tapped_words": 7,
+      "typed_words": 0,
+      "saved": 0.5714
+    },
+    {
+      "index": 196,
+      "reference": "a little better than yesterday",
+      "presses": 7,
+      "full_chars": 30,
+      "tapped_words": 5,
+      "typed_words": 0,
+      "saved": 0.7667
+    },
+    {
+      "index": 197,
+      "reference": "yes but with water",
+      "presses": 8,
+      "full_chars": 18,
+      "tapped_words": 4,
+      "typed_words": 0,
+      "saved": 0.5556
+    }
+  ]
+}

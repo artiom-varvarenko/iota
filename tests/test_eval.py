@@ -223,3 +223,81 @@ async def test_local_score_with_fill_times_the_first_list() -> None:
     assert r.exact3 and r.first_seconds <= r.seconds
     s = local_score.summarise([r])
     assert "median_first_seconds" in s and "filled_rows" in s
+
+
+def test_corrections_are_split_into_taps_only_and_with_a_typed_word() -> None:
+    S = keypress_sim.Step
+    taps = keypress_sim.SimResult(0, TEA, 11, 32, False, "corrected", 1,
+                                  [S("type", 8), S("correct", 1), S("alt", 1), S("say", 1)])
+    typed = keypress_sim.SimResult(1, TEA, 15, 32, False, "corrected", 1,
+                                   [S("type", 8), S("correct", 1), S("type_word", 6), S("say", 1)])
+    first = keypress_sim.SimResult(2, TEA, 9, 32, True, "first look", 0, [S("type", 8), S("say", 1)])
+    s = keypress_sim.summarise([taps, typed, first])
+    assert s["corrected"] == pytest.approx(2 / 3)
+    assert s["corrected_taps_only"] == pytest.approx(1 / 3)
+    assert s["corrected_with_typed_word"] == pytest.approx(1 / 3)
+    assert s["typed_words_per_sentence"] == pytest.approx(1 / 3)  # fmt: skip
+
+
+def _write_test_set(path: Path, sentences: list[tuple[str, str]]) -> None:
+    lines = [
+        json.dumps({"messages": [{"role": "user", "content": f"Heard: Hi\nTyped: {t}"},
+                                 {"role": "assistant", "content": s}]})
+        for s, t in sentences
+    ]  # fmt: skip
+    path.write_text("\n".join(lines) + "\n")
+
+
+async def test_keypress_summary_is_recomputed_from_saved_rows_without_a_model(tmp_path: Path) -> None:
+    test = tmp_path / "t.jsonl"
+    _write_test_set(test, [(TEA, "i w l a c o t p"), ("hello there", "h t")])
+    S = keypress_sim.Step
+    results = [
+        keypress_sim.SimResult(0, TEA, 15, 32, False, "corrected", 1,
+                               [S("type", 8), S("correct", 1), S("type_word", 6), S("say", 1)]),
+        keypress_sim.SimResult(1, "hello there", 3, 11, True, "first look", 0, [S("type", 2), S("say", 1)]),
+    ]  # fmt: skip
+    saved = tmp_path / "keypress_sim_x.json"
+    old = {"overall": {"rows": 2, "corrected": 0.5}}
+    saved_rows = [keypress_sim.to_json(r) for r in results]
+    saved.write_text(json.dumps({"model": "m", "test": "t.jsonl", "settings": {"samples": 6},
+                                 "summary": old, "rows": saved_rows}))  # fmt: skip
+    (tmp_path / "keypress_sim_x.md").write_text("# x\n\n- Run at: 2026-11-29 01:47 CET\n")
+    assert await keypress_sim.main(["--from-saved", str(saved), "--test", str(test)]) == 0
+    payload = json.loads(saved.read_text())
+    assert payload["rows"] == [keypress_sim.to_json(r) for r in results]  # rows untouched
+    assert payload["summary"]["overall"]["corrected_with_typed_word"] == 0.5
+    assert payload["run_at"] == "2026-11-29 01:47 CET"
+    md = (tmp_path / "keypress_sim_x.md").read_text()
+    assert "Run at: 2026-11-29 01:47 CET" in md and "Fixed with a typed word" in md
+
+
+def test_local_score_counts_suggestions_shown_and_rows_over_the_app_limit() -> None:
+    R = local_score.ScoreResult
+    rows = [
+        R(0, TEA, [TEA], True, True, 0.6, 0.6),
+        R(1, TEA, ["x", TEA], False, True, 1.9, 0.8),  # a hit in place 2 of a row slower than the app's limit
+        R(2, TEA, ["x", "y", "z"], False, False, 1.2, 0.7),
+    ]
+    s = local_score.summarise(rows)
+    assert s["shown"] == {"0": 0, "1": 1, "2": 1, "3": 1}
+    assert s["mean_shown"] == pytest.approx(2.0)
+    assert s["app_budget_seconds"] == 1.5
+    assert s["rows_over_app_budget"] == 1 and s["first_list_over_app_budget"] == 0
+    assert s["exact3_hits_below_first_in_rows_over_app_budget"] == 1
+
+
+async def test_app_budget_keeps_the_app_time_limits() -> None:
+    from oneletter.engine import ALT_TIMEOUT, SUGGEST_BUDGET  # noqa: PLC0415
+
+    parser = __import__("argparse").ArgumentParser()
+    harness.add_common_args(parser)
+    raised = await harness.build(parser.parse_args(["--fake"]))
+    kept = await harness.build(parser.parse_args(["--fake", "--app-budget"]))
+    try:
+        assert raised.engine.suggest_budget == harness.DEFAULT_TIMEOUT
+        assert kept.engine.suggest_budget == SUGGEST_BUDGET and kept.engine.alt_budget == ALT_TIMEOUT
+        assert kept.settings["app_budget"] is True and raised.settings["app_budget"] is False
+    finally:
+        await raised.close()
+        await kept.close()
