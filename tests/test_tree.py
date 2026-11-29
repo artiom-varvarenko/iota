@@ -147,7 +147,8 @@ def test_more_than_five_answers_stay_a_plain_row(s: State) -> None:
 
 
 def test_counter_for_how_many(s: State) -> None:
-    heard(s, "How many spoons of sugar would you like?", Buttons("scale", ["one", "none", "two", "three", "four"]))
+    sugar = Buttons("scale", ["one", "none", "two", "three", "four"])
+    heard(s, "How many spoons of sugar would you like?", sugar)
     assert labels(s) == ["1", "-1", "+1", "Answers >", "Needs >"]
     assert state.to_json(s)["tree"]["counter"] is True
     assert pad(s, "right", 2.0) == []  # raises, never speaks
@@ -175,7 +176,8 @@ def test_counter_without_an_offer_has_no_please(s: State) -> None:
 
 
 def test_other_scales_keep_their_options(s: State) -> None:
-    heard(s, "How long would you like to stay?", Buttons("scale", ["an hour", "a few minutes", "a couple of hours", "all day"]))
+    stay = Buttons("scale", ["an hour", "a few minutes", "a couple of hours", "all day"])
+    heard(s, "How long would you like to stay?", stay)
     assert labels(s) == ["An hour", "A few minutes", "A couple of hours", "All day", "Answers >"]
 
 
@@ -205,14 +207,17 @@ def test_drop_heard_returns_to_the_board(s: State) -> None:
     assert labels(s)[0] == "Okay"
 
 
+YN = {"yes": {"phrases": ["y"]}, "no": {"phrases": ["n"]}}
+
+
 @pytest.mark.parametrize(
     "data",
     [
         {},
-        {"category": [{"name": "A", "phrases": ["x"]}] * 3, "yes": {"phrases": ["y"]}, "no": {"phrases": ["n"]}},
-        {"category": [{"name": "A", "phrases": ["x"] * 6}] * 4, "yes": {"phrases": ["y"]}, "no": {"phrases": ["n"]}},
-        {"category": [{"name": "A", "phrases": [""]}] * 4, "yes": {"phrases": ["y"]}, "no": {"phrases": ["n"]}},
-        {"category": [{"name": "A", "phrases": ["x" * 41]}] * 4, "yes": {"phrases": ["y"]}, "no": {"phrases": ["n"]}},
+        {"category": [{"name": "A", "phrases": ["x"]}] * 3, **YN},
+        {"category": [{"name": "A", "phrases": ["x"] * 6}] * 4, **YN},
+        {"category": [{"name": "A", "phrases": [""]}] * 4, **YN},
+        {"category": [{"name": "A", "phrases": ["x" * 41]}] * 4, **YN},
         {"category": [{"name": "A", "phrases": ["x"]}] * 4, "no": {"phrases": ["n"]}},
     ],
 )
