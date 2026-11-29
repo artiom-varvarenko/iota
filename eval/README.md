@@ -5,7 +5,8 @@ suggestions the app shows, and how many key presses a user needs to say the exac
 Both ask `oneletter.engine.SuggestionEngine` for suggestions exactly as the hub does (same prompt, grammar,
 greedy plus sampled completions), with an empty phrase store, so no earlier sentences help.
 
-Start the sentence model server on 127.0.0.1:8081 first (see `models/`), then:
+Start the sentence model server first (see `models/`; the tuned 4B on 127.0.0.1:8083 is the default, the
+2B on the CPU on :8081 the fallback), then:
 
 ```sh
 uv run python eval/local_score.py --limit 30     # exact@1 and exact@3
@@ -42,11 +43,10 @@ an answer the parser rejects counts as wrong for the model alone, and a third li
 
 ```bash
 uv run python eval/buttons_score.py
-uv run python eval/buttons_score.py --base-url http://127.0.0.1:11434/v1 --model qwen3.5:4b --ollama
+uv run python eval/buttons_score.py --base-url http://127.0.0.1:8082/v1 --model quick-replies
 ```
 
-`--ollama` sends `reasoning_effort: none`: Ollama ignores llama.cpp's thinking switch, and a thinking model
-spends its whole token budget on thinking. Results: `results/buttons_<label>.json` (every row with the raw
+Results: `results/buttons_<label>.json` (every row with the raw
 answer and its time) and `.md` (the table).
 
 ## Speed of one round (`speed_bench.py`) and how the samples are asked for
@@ -76,3 +76,14 @@ Word alternatives: eight requests 1.315 s, one request with n = 8 0.663 s (media
 first 50 rows: 11.1 per sentence, 57.4% saved (separate) and 11.2, 57.2% (one request).
 Files: `results/speed_bench_4b-q6k-lora-vulkan.json`, `results/local_score_4b-q6k-lora-vulkan_<way>.*`,
 `results/keypress_sim_4b-q6k-lora-vulkan_<way>_first50.*`.
+
+All 198 rows with the settings the app uses (greedy+n with the fill), tuned 4B on :8083, 29 Nov 2026:
+
+```sh
+uv run python eval/keypress_sim.py --base-url http://127.0.0.1:8083/v1 --test models/initials-expand/test.jsonl \
+    --sampling greedy+n --fill --label 4b-q6k-lora-vulkan_final
+```
+
+11.0 presses per sentence against 26.2 characters typed in full, 58.2% saved; 61.6% right at first look,
+38.4% fixed by taps, 0.0% typed in full (`results/keypress_sim_4b-q6k-lora-vulkan_final.md`). The eval
+raises the engine's time limits to `--timeout` (20 s); the app stops a round after 1.5 s.
