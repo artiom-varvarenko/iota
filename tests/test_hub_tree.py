@@ -127,3 +127,23 @@ async def test_answer_tree_fuller_failing_keeps_the_static_phrases(make_kit) -> 
     s = await until(ws, lambda s: s["tree"]["level"] == 2)
     assert s["tree"]["by_model"] == 0 and s["buttons"]["options"][0] == "Yes, please"
     await ws.close()
+
+
+async def test_answer_tree_fuller_answers_that_come_while_open_fill_after_back(make_kit) -> None:
+    from oneletter import fuller
+
+    kit = await make_kit(tree=True, fuller=fuller.Writer(fuller.FakeWriterLLM(delay=0.3)))
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "Do you want milk?"})
+    await until(ws, lambda s: s["buttons"] is not None and s["buttons"]["options"][0] == "Yes")
+    await send(ws, {"type": "pad", "dir": "up"})  # open before the model answers
+    s = await until(ws, lambda s: s["tree"]["level"] == 2)
+    assert s["tree"]["by_model"] == 0
+    await asyncio.sleep(0.5)  # the answers arrive while "Yes >" is open: nothing changes under the user
+    await send(ws, {"type": "nav", "dir": "back"})
+    await until(ws, lambda s: s["tree"]["level"] == 1)
+    await asyncio.sleep(0.55)
+    await send(ws, {"type": "pad", "dir": "up"})
+    s = await until(ws, lambda s: s["tree"]["level"] == 2)
+    assert s["tree"]["by_model"] == 3
+    await ws.close()

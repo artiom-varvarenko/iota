@@ -308,6 +308,7 @@ class Hub:
         for effect in effects:
             self._run(effect)
         if t is not None and not effects and level != (t.open, t.count):
+            self._fill_fuller_from_cache()  # answers that came while a category was open
             self._prepare_shown()  # the answer tree opened a category or stepped its counter
         self.changed()
 
@@ -489,6 +490,12 @@ class Hub:
                 self.changed()
             return
         self._replace("fuller", self._fuller(heard))
+
+    def _fill_fuller_from_cache(self) -> None:
+        heard = tree.wants_fuller(self.state) if self.fuller is not None else None
+        cached = self.fuller.cached(heard) if heard is not None else None
+        if cached:
+            tree.set_fuller(self.state, heard, cached)  # refused while a category is open
 
     async def _fuller(self, heard: str) -> None:
         found = await self.fuller.write(heard)
