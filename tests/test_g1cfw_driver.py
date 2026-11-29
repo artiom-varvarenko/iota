@@ -142,3 +142,228 @@ async def test_connected_arms_is_empty_when_the_stack_fails(monkeypatch: pytest.
 
     monkeypatch.setattr(bleak, "BleakAdapter", Broken)
     assert await g1cfw.connected_arms() == {}
+
+
+# ---------------------------------------------------------------- a stale bond repairs itself
+
+
+class _Device:
+    """A BLEDevice as bleak's BlueZ backend makes it: address, name and the D-Bus properties."""
+
+    def __init__(self, address: str, name: str, is_bonded: bool | None = True) -> None:
+        self.address = address
+        self.name = name
+        props = {} if is_bonded is None else {"Paired": is_bonded, "Bonded": is_bonded}
+        self.details = {"path": "/org/bluez/hci0/dev_" + address.replace(":", "_"), "props": props}
+
+
+class _FakeClient:
+    """Stands in for bleak.BleakClient: records unpair calls, never touches a radio."""
+
+    unpaired: list[Any] = []
+    fail_with: BaseException | None = None
+
+    def __init__(self, device: Any, *a: Any, **k: Any) -> None:
+        self.device = device
+
+    async def unpair(self) -> None:
+        _FakeClient.unpaired.append(self.device)
+        if _FakeClient.fail_with is not None:
+            raise _FakeClient.fail_with
+
+
+STALE_ERROR = "[org.bluez.Error.Failed] le-connection-abort-by-local"
+
+
+def _setup_stale(
+    monkeypatch: pytest.MonkeyPatch, *, is_bonded: bool | None = True, other_ready: bool = True
+) -> tuple[g1cfw.G1Cfw, _Device]:
+    import bleak
+
+    left = _Device("C0:00:00:00:00:01", "Even G1_47_L_CCCCCC", is_bonded)
+    right = _Device("C0:00:00:00:00:02", "Even G1_47_R_DDDDDD", True)
+    seen = {left.address: (left, left.name, -60), right.address: (right, right.name, -60)}
+    scans = _fake_scan(monkeypatch, seen)
+    monkeypatch.setattr(g1cfw, "BACKOFF_START", 0.0)
+    _FakeClient.unpaired = []
+    _FakeClient.fail_with = None
+    monkeypatch.setattr(bleak, "BleakClient", _FakeClient)
+    glasses = g1cfw.G1Cfw(channel="47", scan_seconds=0.01)
+    glasses.scans = scans  # type: ignore[attr-defined]
+    if other_ready:
+        r = glasses._arms["R"]
+        r.state, r.link = "ready", object()  # type: ignore[assignment]
+    return glasses, left
+
+
+def _failing_session(glasses: g1cfw.G1Cfw, errors: list[BaseException], stop_after: int) -> list[Any]:
+    """A session that gets as far as connecting and then fails with the next error."""
+    tried: list[Any] = []
+
+    async def session(arm: Any, device: Any) -> None:
+        tried.append(device)
+        glasses._set_state(arm, "connecting")
+        if len(tried) >= stop_after:
+            glasses._stopping = True
+        raise errors[min(len(tried), len(errors)) - 1]
+
+    glasses._session = session  # type: ignore[method-assign]
+    return tried
+
+
+async def test_the_bluez_abort_text_removes_the_record_once(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    glasses, left = _setup_stale(monkeypatch, other_ready=False)
+    tried = _failing_session(glasses, [ConnectionError(STALE_ERROR)], stop_after=3)
+    with caplog.at_level("WARNING", logger="oneletter.glasses.g1cfw"):
+        await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == [left]  # once, although the error came three times
+    assert len(tried) == 3
+    lines = [r.getMessage() for r in caplog.records if "stale" in r.getMessage()]
+    assert lines == [
+        "glasses L: pairing looked stale (BlueZ: le-connection-abort-by-local); removed the laptop's record"
+        " for this arm, pairing afresh"
+    ]
+
+
+async def test_repeated_failed_connects_on_a_bonded_arm_while_the_other_is_fine(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    glasses, left = _setup_stale(monkeypatch)
+    _failing_session(glasses, [TimeoutError()], stop_after=g1cfw.STALE_AFTER + 1)
+    with caplog.at_level("WARNING", logger="oneletter.glasses.g1cfw"):
+        await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == [left]
+    assert f"{g1cfw.STALE_AFTER} failed connects in a row while R is fine" in caplog.text
+    # One scan to find the pair, one to see that the arm is in range, and, the record being gone, one more
+    # to find it again after the repair.
+    assert len(glasses.scans) == 3  # type: ignore[attr-defined]
+
+
+async def test_a_fresh_pairing_follows_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    glasses, left = _setup_stale(monkeypatch)
+    arm = glasses._arms["L"]
+    tried = _failing_session(glasses, [ConnectionError(STALE_ERROR)], stop_after=2)
+    sleeps: list[float] = []
+    real_sleep = asyncio.sleep
+
+    async def sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        await real_sleep(0)
+
+    monkeypatch.setattr(g1cfw, "BACKOFF_START", 1.0)
+    monkeypatch.setattr(g1cfw.asyncio, "sleep", sleep)
+    await asyncio.wait_for(glasses._run_arm(arm), 2.0)
+    assert tried == [left, left] and sleeps == [1.0]  # no growing back-off before the fresh pairing
+
+
+@pytest.mark.parametrize(
+    ("is_bonded", "other_ready"),
+    [(True, False), (False, True), (None, True)],
+    ids=["other-arm-down-too", "not-bonded", "bond-unknown"],
+)
+async def test_timeouts_alone_do_not_unpair_without_the_signs(
+    monkeypatch: pytest.MonkeyPatch, is_bonded: bool | None, other_ready: bool
+) -> None:
+    glasses, _left = _setup_stale(monkeypatch, is_bonded=is_bonded, other_ready=other_ready)
+    _failing_session(glasses, [TimeoutError()], stop_after=g1cfw.STALE_AFTER + 2)
+    await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == []
+
+
+async def test_failures_after_the_arm_answered_do_not_count(monkeypatch: pytest.MonkeyPatch) -> None:
+    glasses, _left = _setup_stale(monkeypatch)
+    runs: list[int] = []
+
+    async def session(arm: Any, device: Any) -> None:
+        runs.append(1)
+        glasses._set_state(arm, "ready")  # connected and answering, then the link drops
+        if len(runs) >= g1cfw.STALE_AFTER + 2:
+            glasses._stopping = True
+        raise ConnectionError("connection lost")
+
+    glasses._session = session  # type: ignore[method-assign]
+    await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == []
+
+
+async def test_at_most_one_repair_per_arm_every_few_minutes(monkeypatch: pytest.MonkeyPatch) -> None:
+    glasses, left = _setup_stale(monkeypatch)
+    arm = glasses._arms["L"]
+    _failing_session(glasses, [TimeoutError()], stop_after=3 * g1cfw.STALE_AFTER)
+    await asyncio.wait_for(glasses._run_arm(arm), 2.0)
+    assert _FakeClient.unpaired == [left]
+
+    arm.repaired_at = arm.repaired_at - g1cfw.REPAIR_EVERY - 1  # the few minutes have passed
+    glasses._stopping = False
+    _failing_session(glasses, [TimeoutError()], stop_after=g1cfw.STALE_AFTER + 1)
+    await asyncio.wait_for(glasses._run_arm(arm), 2.0)
+    assert _FakeClient.unpaired == [left, left]
+
+
+async def test_a_failed_removal_is_logged_and_the_driver_goes_on(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    glasses, left = _setup_stale(monkeypatch)
+    _FakeClient.fail_with = OSError("no system bus")
+    tried = _failing_session(glasses, [ConnectionError(STALE_ERROR)], stop_after=3)
+    with caplog.at_level("WARNING", logger="oneletter.glasses.g1cfw"):
+        await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == [left] and len(tried) == 3
+    assert "could not be removed (OSError: no system bus)" in caplog.text
+
+
+async def test_a_record_already_gone_counts_as_removed(monkeypatch: pytest.MonkeyPatch) -> None:
+    class BleakDeviceNotFoundError(Exception):
+        pass
+
+    _glasses, left = _setup_stale(monkeypatch)
+    _FakeClient.fail_with = BleakDeviceNotFoundError("gone")
+    await g1cfw.unpair(left)  # no error
+    assert _FakeClient.unpaired == [left]
+
+
+def test_bond_and_error_text_are_read_from_bluez() -> None:
+    assert g1cfw.bonded(_Device("A", "x", True)) is True
+    assert g1cfw.bonded(_Device("A", "x", False)) is False
+    assert g1cfw.bonded(_Device("A", "x", None)) is None
+    assert g1cfw.bonded("devL") is None  # another backend: unknown
+    assert g1cfw.says_stale(ConnectionError(STALE_ERROR))
+    assert g1cfw.says_stale(TimeoutError("LE-Connection-Abort-By-Local"))
+    assert not g1cfw.says_stale(TimeoutError())
+    assert not g1cfw.says_stale(ConnectionError("connection lost"))
+
+
+async def test_an_arm_that_is_away_keeps_its_bond(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Out of range, asleep or out of battery: connects time out while the other arm works, as on 29 Nov.
+    glasses, left = _setup_stale(monkeypatch)
+    away: dict = {}
+    _fake_scan(monkeypatch, away)  # from now on no scan sees the left arm
+    glasses._pair = {"L": left, "R": object(), "channel": "47"}
+    _failing_session(glasses, [TimeoutError()], stop_after=g1cfw.STALE_AFTER + 1)
+    with caplog.at_level("INFO", logger="oneletter.glasses.g1cfw"):
+        await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == []
+    assert "not in range now; its pairing is kept" in caplog.text
+
+
+async def test_a_failure_after_ping_does_not_count_even_with_the_abort_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    glasses, _left = _setup_stale(monkeypatch, other_ready=False)
+    runs: list[int] = []
+
+    async def session(arm: Any, device: Any) -> None:
+        runs.append(1)
+        glasses._set_state(arm, "connecting")
+        arm.answered = True  # PING answered, then the info request or the set-up fails
+        if len(runs) >= 3:
+            glasses._stopping = True
+        raise ConnectionError(STALE_ERROR)
+
+    glasses._session = session  # type: ignore[method-assign]
+    await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == [] and glasses._arms["L"].connect_failures == 0

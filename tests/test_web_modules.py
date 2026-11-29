@@ -27,3 +27,24 @@ def test_stage_has_the_glasses_canvas() -> None:
     assert 'id="glasses-canvas"' in html and 'width="640"' in html and 'height="200"' in html
     js = (WEB / "stage.js").read_text()
     assert "drawScene" in js and "g1cfw" in js
+
+
+def test_phone_has_the_x_that_drops_what_was_heard() -> None:
+    html = (WEB / "phone.html").read_text()
+    assert 'id="heard-drop"' in html and 'aria-label="Drop what was heard"' in html
+    js = (WEB / "phone.js").read_text()
+    wiring = js[js.index("$('heard-drop').addEventListener") :]
+    wiring = wiring[: wiring.index("});") + 3]
+    assert "type: 'drop_heard'" in wiring and "action.at = state.heard.at" in wiring
+    assert "sendSpeaking" not in wiring  # dropping never speaks
+    assert "case 'drop_heard':" in js  # the phone's own demo does it too
+    assert "$('heard-drop').hidden = !state.heard;" in js
+
+
+def test_stage_drops_what_was_heard_on_the_delete_key_and_the_x() -> None:
+    js = (WEB / "stage.js").read_text()
+    body = js[js.index("function dropHeard()") : js.index("function navAllowed")]
+    assert 'type: "drop_heard"' in body and "latest.heard.at" in body
+    assert 'e.key !== "Delete"' in body and '"INPUT"' in body  # not while typing into the heard field
+    assert "bindDropKey();" in js
+    assert '"heard-drop"' in js and "dropHeard();" in js[js.index("function drawHeardNow") :]

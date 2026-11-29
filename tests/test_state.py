@@ -156,6 +156,9 @@ def test_to_json_is_a_copy(typed_state) -> None:
         {"type": "heard", "text": ""},
         {"type": "heard", "text": "x" * 301},
         {"type": "heard", "text": None},
+        {"type": "drop_heard", "at": "5.0"},
+        {"type": "drop_heard", "at": True},
+        {"type": "drop_heard", "at": [5.0]},
         {"type": "listen"},
         {"type": "listen", "on": 1},
         {"type": "listen", "on": "true"},
@@ -539,6 +542,79 @@ def test_heard_with_nothing_typed(state: State) -> None:
 def test_heard_closes_alternatives(typed_state) -> None:
     s = open_alternatives(typed_state())
     act(s, type="heard", text="Sorry?")
+    assert s.alternatives is None
+
+
+def test_drop_heard_forgets_the_line_and_resuggests_from_the_letters(typed_state) -> None:
+    s = typed_state("tcp")
+    act(s, 5.0, type="heard", text="Would you like the bill?")
+    assert set_buttons(s, s.version, Buttons("yes_no", ["yes", "no"]))
+    assert set_suggestions(s, s.version, [make_suggestion("the check please")])
+    version, stats = s.version, Stats(**vars(s.stats))
+    effects = act(s, 6.0, type="drop_heard", at=5.0)
+    assert effects == [("suggest",)]  # from the letters alone; never a speak effect
+    assert s.heard is None and s.buttons is None
+    assert all(t.text != "Would you like the bill?" for t in s.history)
+    assert s.typed == ["t", "c", "p"] and s.pending
+    assert s.version == version + 1 and s.heard_version == s.version
+    assert s.stats == stats  # not counted as a key or a tap of the user's sentence
+    with pytest.raises(ValueError):
+        act(s, type="choose", index=0)  # the old list belongs to the dropped line until the new one lands
+
+
+def test_drop_heard_with_nothing_typed_takes_down_the_buttons(state: State) -> None:
+    act(state, 2.0, type="heard", text="Tea or coffee?")
+    assert set_buttons(state, state.version, Buttons("choice", ["tea", "coffee"]))
+    assert state.focus == Focus("buttons", 0)
+    assert act(state, type="drop_heard") == []  # `at` is optional
+    assert state.heard is None and state.buttons is None and not state.pending
+    assert state.focus is None and rows(state) == ["quick"]
+    assert to_json(state)["heard"] is None
+
+
+def test_buttons_for_a_dropped_line_never_land(state: State) -> None:
+    act(state, 2.0, type="heard", text="Tea or coffee?")
+    asked = state.version
+    act(state, type="drop_heard", at=2.0)
+    assert not set_buttons(state, asked, Buttons("choice", ["tea", "coffee"]))
+    assert state.buttons is None
+
+
+def test_drop_heard_keeps_a_newer_line(state: State) -> None:
+    act(state, 2.0, type="heard", text="Tea?")
+    act(state, 3.0, type="heard", text="Or coffee?")
+    before = to_json(state)
+    with pytest.raises(ValueError, match="newer"):
+        act(state, type="drop_heard", at=2.0)  # the page saw the older line
+    assert to_json(state) == before
+
+
+def test_drop_heard_twice_or_with_nothing_heard_does_nothing(state: State) -> None:
+    before = to_json(state)
+    assert act(state, type="drop_heard") == []
+    assert to_json(state) == before
+    act(state, 2.0, type="heard", text="Hello")
+    act(state, type="drop_heard", at=2.0)
+    after = to_json(state)
+    assert act(state, type="drop_heard", at=2.0) == []
+    assert to_json(state) == after
+
+
+def test_drop_heard_removes_only_its_own_turn(state: State) -> None:
+    act(state, 1.0, type="heard", text="Hello")
+    spoken(state, "Hi.", None, 1.5)
+    done_speaking(state)
+    act(state, 2.0, type="heard", text="Hello")
+    act(state, type="drop_heard", at=2.0)
+    assert [(t.who, t.text, t.at) for t in state.history] == [("other", "Hello", 1.0), ("me", "Hi.", 1.5)]
+
+
+def test_drop_heard_closes_alternatives(typed_state) -> None:
+    s = typed_state()
+    act(s, 4.0, type="heard", text="Sorry?")
+    assert set_suggestions(s, s.version, [make_suggestion("i would like a cup of tea please")])
+    open_alternatives(s)
+    act(s, type="drop_heard", at=4.0)
     assert s.alternatives is None
 
 

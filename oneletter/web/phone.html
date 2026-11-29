@@ -40,7 +40,11 @@
       <div id="heard" class="bubble bubble-empty" aria-live="polite">
         <div class="bubble-head">
           <span class="bubble-label">They said</span>
-          <button id="demo-next" class="pill pill-demo" type="button" hidden>Next line</button>
+          <span class="bubble-tools">
+            <button id="demo-next" class="pill pill-demo" type="button" hidden>Next line</button>
+            <button id="heard-drop" class="pill pill-drop" type="button" hidden
+                    aria-label="Drop what was heard" title="Drop what was heard (misheard or not for me)">&#x2715;</button>
+          </span>
         </div>
         <span id="heard-text" class="bubble-text">Nothing heard yet</span>
       </div>
