@@ -22,6 +22,13 @@ _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _TYPED = re.compile(r"^Typed:(.*)$", re.MULTILINE)
 _HEARD = re.compile(r"^Heard:(.*)$", re.MULTILINE)
 
+# llama-server (cpp-httplib) closes a connection after 5 s without a request; aiohttp keeps idle connections
+# for 15 s by default, so a request after a pause could go out on a connection the server was closing and
+# fail with ServerDisconnectedError (seen once in ten heard questions on 29 Nov: the buttons fell back to the
+# rules). Idle connections are therefore dropped sooner than the server does, and such a request is sent once
+# more on a fresh connection.
+KEEPALIVE_SECONDS = 2.0
+
 
 @runtime_checkable
 class LLM(Protocol):
@@ -149,8 +156,27 @@ class LlamaServer:
 
     def _get_session(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
-            self._session = aiohttp.ClientSession()
+            connector = aiohttp.TCPConnector(keepalive_timeout=KEEPALIVE_SECONDS)
+            self._session = aiohttp.ClientSession(connector=connector)
         return self._session
+
+    async def _post(self, body: dict) -> object:
+        """POST a chat request, return the decoded answer; again once if the server dropped the connection."""
+        timeout = aiohttp.ClientTimeout(total=self.timeout)
+        for attempt in (1, 2):
+            try:
+                async with self._get_session().post(
+                    f"{self.base_url}/chat/completions", json=body, timeout=timeout
+                ) as r:
+                    if r.status != 200:
+                        detail = (await r.text())[:200]
+                        raise RuntimeError(f"model server answered {r.status}: {detail}")
+                    return await r.json(content_type=None)
+            except aiohttp.ServerDisconnectedError:
+                if attempt == 2:
+                    raise
+                log.debug("%s: connection dropped by the server; sending again", self.name)
+        raise AssertionError("unreachable")
 
     def payload(
         self,
@@ -196,14 +222,7 @@ class LlamaServer:
             system, user, grammar=grammar, temperature=temperature, seed=seed, max_tokens=max_tokens,
             json_mode=json_mode,
         )  # fmt: skip
-        timeout = aiohttp.ClientTimeout(total=self.timeout)
-        async with self._get_session().post(
-            f"{self.base_url}/chat/completions", json=body, timeout=timeout
-        ) as r:
-            if r.status != 200:
-                detail = (await r.text())[:200]
-                raise RuntimeError(f"model server answered {r.status}: {detail}")
-            data = await r.json(content_type=None)
+        data = await self._post(body)
         try:
             content = data["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as e:
@@ -230,14 +249,7 @@ class LlamaServer:
             json_mode=False,
         )  # fmt: skip
         body["n"] = max(1, int(n))
-        timeout = aiohttp.ClientTimeout(total=self.timeout)
-        async with self._get_session().post(
-            f"{self.base_url}/chat/completions", json=body, timeout=timeout
-        ) as r:
-            if r.status != 200:
-                detail = (await r.text())[:200]
-                raise RuntimeError(f"model server answered {r.status}: {detail}")
-            data = await r.json(content_type=None)
+        data = await self._post(body)
         choices = data.get("choices") if isinstance(data, dict) else None
         if not isinstance(choices, list):
             raise RuntimeError("model server answer has no choices")

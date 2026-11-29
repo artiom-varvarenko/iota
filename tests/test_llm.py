@@ -6,6 +6,7 @@ import asyncio
 import json
 import re
 
+import aiohttp
 import pytest
 from aiohttp import web
 from aiohttp.test_utils import TestServer
@@ -120,6 +121,7 @@ class Stub:
         self.status = 200
         self.content: object = "i would like tea"
         self.delay = 0.0
+        self.drop = 0  # close the connection without an answer this many times
 
     def app(self) -> web.Application:
         app = web.Application()
@@ -129,6 +131,11 @@ class Stub:
 
     async def chat(self, request: web.Request) -> web.Response:
         self.bodies.append(await request.json())
+        if self.drop:
+            self.drop -= 1
+            assert request.transport is not None
+            request.transport.close()  # what llama-server does to a connection idle for 5 s
+            return web.Response()
         if self.delay:
             await asyncio.sleep(self.delay)
         if self.status != 200:
@@ -321,3 +328,38 @@ async def test_fake_complete_many_is_one_call_like_n_seeds() -> None:
     one_by_one = [await FakeLLM().complete("S", user, temperature=0.8, seed=s) for s in range(1, 5)]
     assert many == one_by_one
     assert len(fake.calls) == 1 and fake.calls[0]["n"] == 4
+
+
+async def test_a_dropped_connection_is_tried_once_more(stub: Stub) -> None:
+    stub.drop = 1
+    llm = LlamaServer(stub.url, "m", timeout=2.0)
+    try:
+        assert await llm.complete("SYS", "USER") == "i would like tea"
+        stub.drop = 1
+        assert await llm.complete_many("SYS", "USER", 3) == ["i would like tea"]
+    finally:
+        await llm.close()
+    assert len(stub.bodies) == 4
+
+
+async def test_a_connection_dropped_twice_is_an_error(stub: Stub) -> None:
+    stub.drop = 2
+    llm = LlamaServer(stub.url, "m", timeout=2.0)
+    try:
+        with pytest.raises(aiohttp.ServerDisconnectedError):
+            await llm.complete("SYS", "USER")
+    finally:
+        await llm.close()
+
+
+async def test_idle_connections_are_dropped_before_the_server_does() -> None:
+    from oneletter import llm as llm_module
+
+    llm = LlamaServer("http://127.0.0.1:9/v1", "m")
+    try:
+        connector = llm._get_session().connector
+        assert connector is not None
+        assert llm_module.KEEPALIVE_SECONDS < 5.0  # llama-server and whisper-server close after 5 s idle
+        assert connector._keepalive_timeout == llm_module.KEEPALIVE_SECONDS
+    finally:
+        await llm.close()
