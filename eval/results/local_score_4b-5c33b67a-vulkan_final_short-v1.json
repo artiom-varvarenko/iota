@@ -1,0 +1,3482 @@
+{
+  "model": "initials-expand",
+  "test": "test_short_v1.jsonl",
+  "settings": {
+    "base_url": "http://127.0.0.1:8094/v1",
+    "samples": 6,
+    "temperature": 0.8,
+    "timeout": 20.0,
+    "concurrency": 1,
+    "sampling": "greedy+n",
+    "fill": true,
+    "phrase_store": "empty",
+    "app_budget": false,
+    "suggest_budget": 20.0,
+    "alt_budget": 20.0
+  },
+  "run_at": "2026-11-29 11:39 CET",
+  "summary": {
+    "overall": {
+      "rows": 255,
+      "exact1": 0.6588235294117647,
+      "exact3": 0.8274509803921568,
+      "no_suggestion": 1,
+      "median_seconds": 1.291,
+      "median_first_seconds": 0.865,
+      "filled_rows": 178,
+      "shown": {
+        "0": 1,
+        "1": 78,
+        "2": 76,
+        "3": 100
+      },
+      "mean_shown": 2.0784313725490198,
+      "app_budget_seconds": 1.5,
+      "rows_over_app_budget": 108,
+      "first_list_over_app_budget": 59,
+      "exact3_hits_below_first_in_rows_over_app_budget": 14
+    },
+    "heard": {
+      "other spoke first": {
+        "rows": 255,
+        "exact1": 0.6588235294117647,
+        "exact3": 0.8274509803921568,
+        "no_suggestion": 1,
+        "median_seconds": 1.291,
+        "median_first_seconds": 0.865,
+        "filled_rows": 178,
+        "shown": {
+          "0": 1,
+          "1": 78,
+          "2": 76,
+          "3": 100
+        },
+        "mean_shown": 2.0784313725490198,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 108,
+        "first_list_over_app_budget": 59,
+        "exact3_hits_below_first_in_rows_over_app_budget": 14
+      }
+    },
+    "typed": {
+      "letters only": {
+        "rows": 200,
+        "exact1": 0.635,
+        "exact3": 0.825,
+        "no_suggestion": 1,
+        "median_seconds": 1.2505,
+        "median_first_seconds": 0.846,
+        "filled_rows": 134,
+        "shown": {
+          "0": 1,
+          "1": 59,
+          "2": 57,
+          "3": 83
+        },
+        "mean_shown": 2.11,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 79,
+        "first_list_over_app_budget": 47,
+        "exact3_hits_below_first_in_rows_over_app_budget": 12
+      },
+      "with whole words": {
+        "rows": 55,
+        "exact1": 0.7454545454545455,
+        "exact3": 0.8363636363636363,
+        "no_suggestion": 0,
+        "median_seconds": 1.634,
+        "median_first_seconds": 1.03,
+        "filled_rows": 44,
+        "shown": {
+          "0": 0,
+          "1": 19,
+          "2": 19,
+          "3": 17
+        },
+        "mean_shown": 1.9636363636363636,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 29,
+        "first_list_over_app_budget": 12,
+        "exact3_hits_below_first_in_rows_over_app_budget": 2
+      }
+    },
+    "length": {
+      "2-4 words": {
+        "rows": 158,
+        "exact1": 0.7151898734177216,
+        "exact3": 0.8544303797468354,
+        "no_suggestion": 1,
+        "median_seconds": 1.2414999999999998,
+        "median_first_seconds": 0.822,
+        "filled_rows": 110,
+        "shown": {
+          "0": 1,
+          "1": 54,
+          "2": 49,
+          "3": 54
+        },
+        "mean_shown": 1.9873417721518987,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 62,
+        "first_list_over_app_budget": 32,
+        "exact3_hits_below_first_in_rows_over_app_budget": 4
+      },
+      "5-6 words": {
+        "rows": 97,
+        "exact1": 0.5670103092783505,
+        "exact3": 0.7835051546391752,
+        "no_suggestion": 0,
+        "median_seconds": 1.367,
+        "median_first_seconds": 1.188,
+        "filled_rows": 68,
+        "shown": {
+          "0": 0,
+          "1": 24,
+          "2": 27,
+          "3": 46
+        },
+        "mean_shown": 2.2268041237113403,
+        "app_budget_seconds": 1.5,
+        "rows_over_app_budget": 46,
+        "first_list_over_app_budget": 27,
+        "exact3_hits_below_first_in_rows_over_app_budget": 10
+      }
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "reference": "only cloudy with some rain",
+      "suggestions": [
+        "only cloudy with some rain",
+        "overcast clouds with some rain",
+        "only cloudy we still rain"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.72,
+      "first_seconds": 0.72,
+      "error": null
+    },
+    {
+      "index": 1,
+      "reference": "one suitcase please",
+      "suggestions": [
+        "one suitcase please",
+        "one small please",
+        "one small piece"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.526,
+      "first_seconds": 0.526,
+      "error": null
+    },
+    {
+      "index": 2,
+      "reference": "by the window please",
+      "suggestions": [
+        "by the window please",
+        "beside the window please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.927,
+      "first_seconds": 0.588,
+      "error": null
+    },
+    {
+      "index": 3,
+      "reference": "here on the right side",
+      "suggestions": [
+        "here on the right side"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.166,
+      "first_seconds": 0.71,
+      "error": null
+    },
+    {
+      "index": 4,
+      "reference": "in the bag please",
+      "suggestions": [
+        "in the bag please",
+        "in the back pocket",
+        "in the basket please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.707,
+      "first_seconds": 0.707,
+      "error": null
+    },
+    {
+      "index": 5,
+      "reference": "at the back of the room",
+      "suggestions": [
+        "around the back of the room",
+        "across the back of the room",
+        "along the back of the room"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.789,
+      "first_seconds": 0.789,
+      "error": null
+    },
+    {
+      "index": 6,
+      "reference": "half an hour",
+      "suggestions": [
+        "half an hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.807,
+      "first_seconds": 0.553,
+      "error": null
+    },
+    {
+      "index": 7,
+      "reference": "for three quarters of an hour",
+      "suggestions": [
+        "for the quarter of an hour",
+        "for three quarters of an hour"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.269,
+      "first_seconds": 0.865,
+      "error": null
+    },
+    {
+      "index": 8,
+      "reference": "only five minutes",
+      "suggestions": [
+        "only five minutes",
+        "one full morning",
+        "over fifty minutes"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.6,
+      "first_seconds": 0.6,
+      "error": null
+    },
+    {
+      "index": 9,
+      "reference": "friday morning please",
+      "suggestions": [
+        "friday morning please",
+        "friday morning probably",
+        "friday maybe please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.619,
+      "first_seconds": 0.619,
+      "error": null
+    },
+    {
+      "index": 10,
+      "reference": "my sister",
+      "suggestions": [
+        "my son",
+        "my sister"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.641,
+      "first_seconds": 0.43,
+      "error": null
+    },
+    {
+      "index": 11,
+      "reference": "my brother",
+      "suggestions": [
+        "my brother"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.755,
+      "first_seconds": 0.568,
+      "error": null
+    },
+    {
+      "index": 12,
+      "reference": "i am in the kitchen",
+      "suggestions": [
+        "i am in the kitchen"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.093,
+      "first_seconds": 0.749,
+      "error": null
+    },
+    {
+      "index": 13,
+      "reference": "in my bedroom on the shelf",
+      "suggestions": [
+        "in my bedroom on the shelf",
+        "in my box on the shelf",
+        "in my bag on the side"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.24,
+      "first_seconds": 0.75,
+      "error": null
+    },
+    {
+      "index": 14,
+      "reference": "in the morning around eleven",
+      "suggestions": [
+        "in the morning at eleven",
+        "in the morning after eleven",
+        "in the morning around eleven"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.118,
+      "first_seconds": 0.751,
+      "error": null
+    },
+    {
+      "index": 15,
+      "reference": "the medium one",
+      "suggestions": [
+        "the medium one"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.035,
+      "first_seconds": 0.623,
+      "error": null
+    },
+    {
+      "index": 16,
+      "reference": "a quarter to eight",
+      "suggestions": [
+        "a quarter to eight",
+        "around quarter to eight"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.475,
+      "first_seconds": 1.022,
+      "error": null
+    },
+    {
+      "index": 17,
+      "reference": "on friday morning please",
+      "suggestions": [
+        "on friday morning please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.915,
+      "first_seconds": 0.594,
+      "error": null
+    },
+    {
+      "index": 18,
+      "reference": "right after supper",
+      "suggestions": [
+        "right after supper",
+        "right after seven"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.897,
+      "first_seconds": 0.586,
+      "error": null
+    },
+    {
+      "index": 19,
+      "reference": "the thick one it is freezing",
+      "suggestions": [
+        "the thin one it is fine",
+        "the thick one it is freezing"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.19,
+      "first_seconds": 0.784,
+      "error": null
+    },
+    {
+      "index": 20,
+      "reference": "in ten minutes",
+      "suggestions": [
+        "in ten minutes",
+        "in the morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.842,
+      "first_seconds": 0.61,
+      "error": null
+    },
+    {
+      "index": 21,
+      "reference": "five euros total",
+      "suggestions": [
+        "five euros total",
+        "four euros total",
+        "five euros thirty"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.59,
+      "first_seconds": 0.59,
+      "error": null
+    },
+    {
+      "index": 22,
+      "reference": "twelve euros fifty",
+      "suggestions": [
+        "twelve euros fifty",
+        "ten euros fifty"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.959,
+      "first_seconds": 0.638,
+      "error": null
+    },
+    {
+      "index": 23,
+      "reference": "one euro eighty",
+      "suggestions": [
+        "one euro exactly",
+        "one euro each",
+        "one euro eighty"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.67,
+      "first_seconds": 0.67,
+      "error": null
+    },
+    {
+      "index": 24,
+      "reference": "by the front door",
+      "suggestions": [
+        "by the front door",
+        "beside the front door"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.072,
+      "first_seconds": 0.654,
+      "error": null
+    },
+    {
+      "index": 25,
+      "reference": "next to the window please",
+      "suggestions": [
+        "next to the window please",
+        "near to the window please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.212,
+      "first_seconds": 0.833,
+      "error": null
+    },
+    {
+      "index": 26,
+      "reference": "the vegetable one please",
+      "suggestions": [
+        "the vegetable one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.927,
+      "first_seconds": 0.603,
+      "error": null
+    },
+    {
+      "index": 27,
+      "reference": "at half past eight please",
+      "suggestions": [
+        "at half past eight please",
+        "around half past eight please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.952,
+      "first_seconds": 0.593,
+      "error": null
+    },
+    {
+      "index": 28,
+      "reference": "saturday morning i think",
+      "suggestions": [
+        "saturday morning i think",
+        "saturday morning if that"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.09,
+      "first_seconds": 0.717,
+      "error": null
+    },
+    {
+      "index": 29,
+      "reference": "half past seven in the morning",
+      "suggestions": [
+        "half past seven in the morning",
+        "half past six in the morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.012,
+      "first_seconds": 0.607,
+      "error": null
+    },
+    {
+      "index": 30,
+      "reference": "a quarter to six",
+      "suggestions": [
+        "a quarter to six",
+        "at quarter to six",
+        "at quarter to seven"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.603,
+      "first_seconds": 0.603,
+      "error": null
+    },
+    {
+      "index": 31,
+      "reference": "in the afternoon or the evening",
+      "suggestions": [
+        "i think around one this evening",
+        "in the afternoon or the evening",
+        "in the afternoon on tuesdays evenings"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.693,
+      "first_seconds": 0.693,
+      "error": null
+    },
+    {
+      "index": 32,
+      "reference": "a quarter of an hour",
+      "suggestions": [
+        "a quarter of an hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.068,
+      "first_seconds": 0.708,
+      "error": null
+    },
+    {
+      "index": 33,
+      "reference": "half an hour or so",
+      "suggestions": [
+        "half an hour or so"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.077,
+      "first_seconds": 0.709,
+      "error": null
+    },
+    {
+      "index": 34,
+      "reference": "five hundred euros",
+      "suggestions": [
+        "five hundred euros",
+        "four hundred euros",
+        "fifteen hundred euros"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.556,
+      "first_seconds": 0.556,
+      "error": null
+    },
+    {
+      "index": 35,
+      "reference": "two off the top please",
+      "suggestions": [
+        "two off the top please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.065,
+      "first_seconds": 0.704,
+      "error": null
+    },
+    {
+      "index": 36,
+      "reference": "one copy is enough",
+      "suggestions": [
+        "one copy is enough"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.995,
+      "first_seconds": 0.696,
+      "error": null
+    },
+    {
+      "index": 37,
+      "reference": "seven euros",
+      "suggestions": [
+        "six euros",
+        "seven euros"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.86,
+      "first_seconds": 0.664,
+      "error": null
+    },
+    {
+      "index": 38,
+      "reference": "twelve euros fifty",
+      "suggestions": [
+        "twelve euros fifty",
+        "thirty euros fifty",
+        "twenty euros fifty"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.646,
+      "first_seconds": 0.646,
+      "error": null
+    },
+    {
+      "index": 39,
+      "reference": "fifteen euros",
+      "suggestions": [
+        "forty euros",
+        "fifty euros",
+        "fifteen euros"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.707,
+      "first_seconds": 0.707,
+      "error": null
+    },
+    {
+      "index": 40,
+      "reference": "nine euros total",
+      "suggestions": [
+        "nine euros total"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.422,
+      "first_seconds": 0.786,
+      "error": null
+    },
+    {
+      "index": 41,
+      "reference": "a size eight",
+      "suggestions": [
+        "a size eight",
+        "a size eleven"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.361,
+      "first_seconds": 0.809,
+      "error": null
+    },
+    {
+      "index": 42,
+      "reference": "my daughter and the nurse",
+      "suggestions": [
+        "my daughter and the nurse"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.154,
+      "first_seconds": 1.284,
+      "error": null
+    },
+    {
+      "index": 43,
+      "reference": "the doctor and my son",
+      "suggestions": [
+        "the doctor and my sister",
+        "the doctor and my son"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 2.158,
+      "first_seconds": 1.304,
+      "error": null
+    },
+    {
+      "index": 44,
+      "reference": "after lunch please",
+      "suggestions": [
+        "after lunch please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.297,
+      "first_seconds": 0.843,
+      "error": null
+    },
+    {
+      "index": 45,
+      "reference": "on the table in the kitchen",
+      "suggestions": [
+        "on the table in the kitchen"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 5.694,
+      "first_seconds": 1.683,
+      "error": null
+    },
+    {
+      "index": 46,
+      "reference": "only five minutes",
+      "suggestions": [
+        "only five minutes",
+        "one few minutes"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.858,
+      "first_seconds": 4.348,
+      "error": null
+    },
+    {
+      "index": 47,
+      "reference": "until the end of the match",
+      "suggestions": [
+        "until the end of the match"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 5.489,
+      "first_seconds": 4.567,
+      "error": null
+    },
+    {
+      "index": 48,
+      "reference": "beside the bed",
+      "suggestions": [
+        "by the bed",
+        "beside the bus",
+        "beside the bed"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.222,
+      "first_seconds": 1.222,
+      "error": null
+    },
+    {
+      "index": 49,
+      "reference": "lower side of my stomach",
+      "suggestions": [
+        "lower side of my stomach",
+        "left side of my shoulder",
+        "left side of my stomach"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.088,
+      "first_seconds": 4.088,
+      "error": null
+    },
+    {
+      "index": 50,
+      "reference": "on the table by the window",
+      "suggestions": [
+        "on the table by the window"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.26,
+      "first_seconds": 1.281,
+      "error": null
+    },
+    {
+      "index": 51,
+      "reference": "in five minutes",
+      "suggestions": [
+        "in five minutes"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.16,
+      "first_seconds": 0.675,
+      "error": null
+    },
+    {
+      "index": 52,
+      "reference": "in half an hour",
+      "suggestions": [
+        "in half an hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.736,
+      "first_seconds": 1.05,
+      "error": null
+    },
+    {
+      "index": 53,
+      "reference": "right now please",
+      "suggestions": [
+        "right now please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.664,
+      "first_seconds": 1.201,
+      "error": null
+    },
+    {
+      "index": 54,
+      "reference": "twice a month or so",
+      "suggestions": [
+        "twice a month or so"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 5.45,
+      "first_seconds": 4.441,
+      "error": null
+    },
+    {
+      "index": 55,
+      "reference": "half the day at most",
+      "suggestions": [
+        "half the day a month",
+        "here three days a month",
+        "how the daily app mostly"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.358,
+      "first_seconds": 1.358,
+      "error": null
+    },
+    {
+      "index": 56,
+      "reference": "my sister",
+      "suggestions": [
+        "my son",
+        "my sister"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.092,
+      "first_seconds": 0.667,
+      "error": null
+    },
+    {
+      "index": 57,
+      "reference": "the doctor",
+      "suggestions": [
+        "the doctor"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.427,
+      "first_seconds": 3.949,
+      "error": null
+    },
+    {
+      "index": 58,
+      "reference": "my brother and mum",
+      "suggestions": [
+        "my brother and mum",
+        "my brother and mother",
+        "my brother and mom"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.897,
+      "first_seconds": 1.303,
+      "error": null
+    },
+    {
+      "index": 59,
+      "reference": "the nurse",
+      "suggestions": [
+        "the neighbours",
+        "the nephew",
+        "the neighbour"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.598,
+      "first_seconds": 0.598,
+      "error": null
+    },
+    {
+      "index": 60,
+      "reference": "once a week",
+      "suggestions": [
+        "once a week"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.408,
+      "first_seconds": 0.862,
+      "error": null
+    },
+    {
+      "index": 61,
+      "reference": "usually takes a day or so",
+      "suggestions": [
+        "usually ten a dozen of seconds",
+        "usually thirty a drink or so",
+        "usually thirty a day or so"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.77,
+      "first_seconds": 2.77,
+      "error": null
+    },
+    {
+      "index": 62,
+      "reference": "just my brother please",
+      "suggestions": [
+        "just my brother please",
+        "just my best pal"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.385,
+      "first_seconds": 2.586,
+      "error": null
+    },
+    {
+      "index": 63,
+      "reference": "the grey one please",
+      "suggestions": [
+        "the grey one please",
+        "the green one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.692,
+      "first_seconds": 0.996,
+      "error": null
+    },
+    {
+      "index": 64,
+      "reference": "on the table in the kitchen",
+      "suggestions": [
+        "on the table in the kitchen"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.565,
+      "first_seconds": 1.327,
+      "error": null
+    },
+    {
+      "index": 65,
+      "reference": "maybe twice a month",
+      "suggestions": [
+        "maybe twice a month"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.631,
+      "first_seconds": 0.928,
+      "error": null
+    },
+    {
+      "index": 66,
+      "reference": "only on special days",
+      "suggestions": [
+        "once or so daily",
+        "once or sometimes daily",
+        "once or so dear"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.177,
+      "first_seconds": 1.177,
+      "error": null
+    },
+    {
+      "index": 67,
+      "reference": "by quarter to six",
+      "suggestions": [
+        "by quarter to seven",
+        "before quarter to six",
+        "by quarter to six"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.043,
+      "first_seconds": 1.043,
+      "error": null
+    },
+    {
+      "index": 68,
+      "reference": "on friday morning",
+      "suggestions": [
+        "on friday morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.4,
+      "first_seconds": 0.795,
+      "error": null
+    },
+    {
+      "index": 69,
+      "reference": "half past seven in the evening",
+      "suggestions": [
+        "half past seven in the evening",
+        "half past six in the evening"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.13,
+      "first_seconds": 1.188,
+      "error": null
+    },
+    {
+      "index": 70,
+      "reference": "an hour and a half",
+      "suggestions": [
+        "an hour and a half",
+        "about half an afternoon honestly",
+        "about half anhour atmost honey"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.367,
+      "first_seconds": 1.367,
+      "error": null
+    },
+    {
+      "index": 71,
+      "reference": "ten minutes should be enough",
+      "suggestions": [
+        "ten minutes should be enough",
+        "twenty minutes should be enough"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.757,
+      "first_seconds": 1.323,
+      "error": null
+    },
+    {
+      "index": 72,
+      "reference": "forty gigabytes or so",
+      "suggestions": [
+        "five gigabytes of space",
+        "five gigabytes or so",
+        "four gigabytes of space"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.418,
+      "first_seconds": 1.418,
+      "error": null
+    },
+    {
+      "index": 73,
+      "reference": "just my son and nephew",
+      "suggestions": [
+        "just my sister and nurse",
+        "just my son and nurse",
+        "just my sister and nan"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.035,
+      "first_seconds": 1.035,
+      "error": null
+    },
+    {
+      "index": 74,
+      "reference": "in five minutes",
+      "suggestions": [
+        "in five minutes"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.35,
+      "first_seconds": 0.824,
+      "error": null
+    },
+    {
+      "index": 75,
+      "reference": "after about an hour",
+      "suggestions": [
+        "after about an hour",
+        "about an afternoon hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.912,
+      "first_seconds": 1.145,
+      "error": null
+    },
+    {
+      "index": 76,
+      "reference": "once lunch is here",
+      "suggestions": [
+        "once lunch is here",
+        "one little ice honey",
+        "one lessinger i'm hungry"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.084,
+      "first_seconds": 1.084,
+      "error": null
+    },
+    {
+      "index": 77,
+      "reference": "ninety euros so far",
+      "suggestions": [
+        "ninety euros seventy five",
+        "ninety euros sixty five",
+        "not even sixty five"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.149,
+      "first_seconds": 1.149,
+      "error": null
+    },
+    {
+      "index": 78,
+      "reference": "eight hundred a month",
+      "suggestions": [
+        "eight hundred a month"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.675,
+      "first_seconds": 0.956,
+      "error": null
+    },
+    {
+      "index": 79,
+      "reference": "two sugars please",
+      "suggestions": [
+        "two sugars please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.321,
+      "first_seconds": 0.949,
+      "error": null
+    },
+    {
+      "index": 80,
+      "reference": "four euros",
+      "suggestions": [
+        "five euros",
+        "four euros"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.273,
+      "first_seconds": 0.861,
+      "error": null
+    },
+    {
+      "index": 81,
+      "reference": "half a glass please",
+      "suggestions": [
+        "half a glass please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.819,
+      "first_seconds": 1.133,
+      "error": null
+    },
+    {
+      "index": 82,
+      "reference": "my sister and her son",
+      "suggestions": [
+        "my son and his son",
+        "my sister and her son",
+        "my son and his sister"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.642,
+      "first_seconds": 0.944,
+      "error": null
+    },
+    {
+      "index": 83,
+      "reference": "the parcel delivery man",
+      "suggestions": [
+        "the postman did me",
+        "the postman delivered mail",
+        "the postman dad mentioned"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.138,
+      "first_seconds": 1.138,
+      "error": null
+    },
+    {
+      "index": 84,
+      "reference": "give it to mum please",
+      "suggestions": [
+        "give it to me please"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.677,
+      "first_seconds": 1.102,
+      "error": null
+    },
+    {
+      "index": 85,
+      "reference": "two spoons please",
+      "suggestions": [
+        "two spoons please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.928,
+      "first_seconds": 1.261,
+      "error": null
+    },
+    {
+      "index": 86,
+      "reference": "in half an hour",
+      "suggestions": [
+        "in half an hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.634,
+      "first_seconds": 0.895,
+      "error": null
+    },
+    {
+      "index": 87,
+      "reference": "by the end of the week",
+      "suggestions": [
+        "by the end of the weekend",
+        "by the end of this weekend",
+        "by the end of the week"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 2.276,
+      "first_seconds": 1.4,
+      "error": null
+    },
+    {
+      "index": 88,
+      "reference": "on saturday morning",
+      "suggestions": [
+        "on saturday morning",
+        "on sunday morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.691,
+      "first_seconds": 1.686,
+      "error": null
+    },
+    {
+      "index": 89,
+      "reference": "quarter after eleven",
+      "suggestions": [
+        "quarter after eleven",
+        "quarter after eight",
+        "quick after eating"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.854,
+      "first_seconds": 1.854,
+      "error": null
+    },
+    {
+      "index": 90,
+      "reference": "the vegetable one please",
+      "suggestions": [
+        "the vegetable one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.538,
+      "first_seconds": 0.91,
+      "error": null
+    },
+    {
+      "index": 91,
+      "reference": "wholemeal brown please",
+      "suggestions": [
+        "wholemeal bread please",
+        "wholegrain bread please"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.918,
+      "first_seconds": 1.211,
+      "error": null
+    },
+    {
+      "index": 92,
+      "reference": "a large one with soy",
+      "suggestions": [
+        "a large one with sugar"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.051,
+      "first_seconds": 1.255,
+      "error": null
+    },
+    {
+      "index": 93,
+      "reference": "spaghetti with spicy tomato sauce",
+      "suggestions": [
+        "spaghetti with some tomato sauce",
+        "something with some tomato sauce",
+        "spaghetti with sweet tomato sauce"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.968,
+      "first_seconds": 1.968,
+      "error": null
+    },
+    {
+      "index": 94,
+      "reference": "since morning",
+      "suggestions": [
+        "since morning",
+        "some minutes",
+        "since monday"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.108,
+      "first_seconds": 3.108,
+      "error": null
+    },
+    {
+      "index": 95,
+      "reference": "forty minutes or so",
+      "suggestions": [
+        "forty minutes or so"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.78,
+      "first_seconds": 1.093,
+      "error": null
+    },
+    {
+      "index": 96,
+      "reference": "nine years",
+      "suggestions": [
+        "nearly year",
+        "nine years",
+        "nearly years"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.366,
+      "first_seconds": 0.82,
+      "error": null
+    },
+    {
+      "index": 97,
+      "reference": "ten minutes on foot",
+      "suggestions": [
+        "ten minutes on foot",
+        "ten minutes or fifteen"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.821,
+      "first_seconds": 1.138,
+      "error": null
+    },
+    {
+      "index": 98,
+      "reference": "quite a while honestly",
+      "suggestions": [
+        "quite a while honestly",
+        "quarter after working hours",
+        "quite a whole hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.22,
+      "first_seconds": 1.22,
+      "error": null
+    },
+    {
+      "index": 99,
+      "reference": "half the bowl please",
+      "suggestions": [
+        "half the bowl please",
+        "half the big portion"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.775,
+      "first_seconds": 1.06,
+      "error": null
+    },
+    {
+      "index": 100,
+      "reference": "one euro for the return trip",
+      "suggestions": [
+        "one euro for the return ticket",
+        "one euro for the regular ticket",
+        "one euro for the round trip"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 4.985,
+      "first_seconds": 2.134,
+      "error": null
+    },
+    {
+      "index": 101,
+      "reference": "my stomach hurts quite a bit",
+      "suggestions": [
+        "my stomach hurts quite a bit"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.15,
+      "first_seconds": 1.235,
+      "error": null
+    },
+    {
+      "index": 102,
+      "reference": "nearly two hours",
+      "suggestions": [
+        "nearly three hours",
+        "nearly two hours"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.522,
+      "first_seconds": 0.93,
+      "error": null
+    },
+    {
+      "index": 103,
+      "reference": "until the end of may",
+      "suggestions": [
+        "until the end of may",
+        "until the end of month",
+        "until the end of march"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.059,
+      "first_seconds": 1.279,
+      "error": null
+    },
+    {
+      "index": 104,
+      "reference": "two please",
+      "suggestions": [
+        "two please",
+        "three please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.79,
+      "first_seconds": 0.531,
+      "error": null
+    },
+    {
+      "index": 105,
+      "reference": "two with butter",
+      "suggestions": [
+        "two with butter"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.522,
+      "first_seconds": 0.987,
+      "error": null
+    },
+    {
+      "index": 106,
+      "reference": "six euros",
+      "suggestions": [
+        "seven euros",
+        "six euros"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.03,
+      "first_seconds": 0.602,
+      "error": null
+    },
+    {
+      "index": 107,
+      "reference": "two sugars please",
+      "suggestions": [
+        "two sugars please",
+        "three sugars please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.364,
+      "first_seconds": 0.791,
+      "error": null
+    },
+    {
+      "index": 108,
+      "reference": "just one slice please",
+      "suggestions": [
+        "just one slice please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.708,
+      "first_seconds": 1.03,
+      "error": null
+    },
+    {
+      "index": 109,
+      "reference": "half an hour",
+      "suggestions": [
+        "half an hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.399,
+      "first_seconds": 0.841,
+      "error": null
+    },
+    {
+      "index": 110,
+      "reference": "six months",
+      "suggestions": [
+        "six months"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.678,
+      "first_seconds": 1.2,
+      "error": null
+    },
+    {
+      "index": 111,
+      "reference": "two or three hours",
+      "suggestions": [
+        "till one then home",
+        "till one this hour"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.129,
+      "first_seconds": 1.351,
+      "error": null
+    },
+    {
+      "index": 112,
+      "reference": "in ten minutes",
+      "suggestions": [
+        "in ten minutes",
+        "in two minutes"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.692,
+      "first_seconds": 1.11,
+      "error": null
+    },
+    {
+      "index": 113,
+      "reference": "after lunch",
+      "suggestions": [
+        "after lunch"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.261,
+      "first_seconds": 0.71,
+      "error": null
+    },
+    {
+      "index": 114,
+      "reference": "right now",
+      "suggestions": [
+        "right now"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.43,
+      "first_seconds": 0.93,
+      "error": null
+    },
+    {
+      "index": 115,
+      "reference": "fifty five euros in the end",
+      "suggestions": [
+        "fifty five euros in the end",
+        "forty five euros in the end",
+        "fifty five euros in total exactly"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.025,
+      "first_seconds": 1.871,
+      "error": null
+    },
+    {
+      "index": 116,
+      "reference": "by the stairs in the kitchen",
+      "suggestions": [
+        "by the stairs in the kitchen",
+        "beside the stairs in the kitchen",
+        "behind the stairs in the kitchen"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.427,
+      "first_seconds": 1.427,
+      "error": null
+    },
+    {
+      "index": 117,
+      "reference": "behind the garage in the yard",
+      "suggestions": [
+        "by the garage in the yard",
+        "beside the garage in the yard"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.721,
+      "first_seconds": 1.382,
+      "error": null
+    },
+    {
+      "index": 118,
+      "reference": "in the drawer of my desk",
+      "suggestions": [
+        "in the drawer of my desk",
+        "i think down on my desk",
+        "i think dave or my daughter"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.429,
+      "first_seconds": 1.429,
+      "error": null
+    },
+    {
+      "index": 119,
+      "reference": "not more than a hundred euros",
+      "suggestions": [
+        "no more than a hundred euros",
+        "nine more than a hundred euros",
+        "nearly my training allowance half empty"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 3.184,
+      "first_seconds": 3.184,
+      "error": null
+    },
+    {
+      "index": 120,
+      "reference": "in the drawer by the bed",
+      "suggestions": [
+        "in the drawer by the bed",
+        "in the drawer beside the bed",
+        "in the drawer by the bookshelf"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.578,
+      "first_seconds": 2.569,
+      "error": null
+    },
+    {
+      "index": 121,
+      "reference": "top shelf in the kitchen cupboard",
+      "suggestions": [
+        "they should is the kitchen cupboard",
+        "the spares i think keep changing",
+        "they should it the kitchen cabinet"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.622,
+      "first_seconds": 1.622,
+      "error": null
+    },
+    {
+      "index": 122,
+      "reference": "inside my jacket pocket",
+      "suggestions": [
+        "in my jacket pocket"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.761,
+      "first_seconds": 1.1,
+      "error": null
+    },
+    {
+      "index": 123,
+      "reference": "hanging by the front door",
+      "suggestions": [
+        "here by the front door",
+        "hey bring the front door",
+        "hopefully by the front door"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.226,
+      "first_seconds": 1.226,
+      "error": null
+    },
+    {
+      "index": 124,
+      "reference": "quarter to four",
+      "suggestions": [],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 20.025,
+      "first_seconds": 20.025,
+      "error": null
+    },
+    {
+      "index": 125,
+      "reference": "on saturday morning",
+      "suggestions": [
+        "on saturday morning",
+        "on sunday morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 11.608,
+      "first_seconds": 9.82,
+      "error": null
+    },
+    {
+      "index": 126,
+      "reference": "half past seven",
+      "suggestions": [
+        "half past seven"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 15.978,
+      "first_seconds": 14.837,
+      "error": null
+    },
+    {
+      "index": 127,
+      "reference": "sunday afternoon then",
+      "suggestions": [
+        "saturday after two",
+        "saturday after three",
+        "saturday afternoon tomorrow"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.541,
+      "first_seconds": 1.541,
+      "error": null
+    },
+    {
+      "index": 128,
+      "reference": "two layers and a jacket",
+      "suggestions": [
+        "two layers and a jacket",
+        "two layers and a jumper"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.808,
+      "first_seconds": 3.461,
+      "error": null
+    },
+    {
+      "index": 129,
+      "reference": "five minutes or so",
+      "suggestions": [
+        "five minutes or so",
+        "forty minutes or so",
+        "fifteen minutes or so"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.463,
+      "first_seconds": 1.463,
+      "error": null
+    },
+    {
+      "index": 130,
+      "reference": "at eight please",
+      "suggestions": [
+        "at eight please",
+        "around eight please",
+        "at eight pm"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.131,
+      "first_seconds": 4.131,
+      "error": null
+    },
+    {
+      "index": 131,
+      "reference": "on friday morning",
+      "suggestions": [
+        "on friday morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.069,
+      "first_seconds": 1.639,
+      "error": null
+    },
+    {
+      "index": 132,
+      "reference": "outside at the corner table",
+      "suggestions": [
+        "outside at the corner today",
+        "outside at the coffee terrace",
+        "out at the car terrace"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 4.761,
+      "first_seconds": 4.761,
+      "error": null
+    },
+    {
+      "index": 133,
+      "reference": "cheese and a little mayonnaise please",
+      "suggestions": [
+        "cheese and a little mustard please",
+        "chicken and a little mustard please"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 3.338,
+      "first_seconds": 2.037,
+      "error": null
+    },
+    {
+      "index": 134,
+      "reference": "forty euros ninety",
+      "suggestions": [
+        "fifty euros ninety",
+        "forty euros ninety",
+        "forty euros net"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.75,
+      "first_seconds": 1.75,
+      "error": null
+    },
+    {
+      "index": 135,
+      "reference": "twelve pounds for the return",
+      "suggestions": [
+        "twelve pounds for the return",
+        "ten pounds for the return",
+        "twenty pounds for the return"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.266,
+      "first_seconds": 2.401,
+      "error": null
+    },
+    {
+      "index": 136,
+      "reference": "one hundred fifty pounds",
+      "suggestions": [
+        "one hundred fifty please",
+        "one hundred fifty pounds"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 2.978,
+      "first_seconds": 1.692,
+      "error": null
+    },
+    {
+      "index": 137,
+      "reference": "nothing it is free",
+      "suggestions": [
+        "no it is free",
+        "no it is fifteen",
+        "no it is forty"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.509,
+      "first_seconds": 1.788,
+      "error": null
+    },
+    {
+      "index": 138,
+      "reference": "the postman",
+      "suggestions": [
+        "the postman"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 5.896,
+      "first_seconds": 5.041,
+      "error": null
+    },
+    {
+      "index": 139,
+      "reference": "three more of them",
+      "suggestions": [
+        "three more or two",
+        "ten more or thirteen",
+        "three more on tuesday"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.923,
+      "first_seconds": 1.923,
+      "error": null
+    },
+    {
+      "index": 140,
+      "reference": "a few gigabytes left",
+      "suggestions": [
+        "a few gigabytes left",
+        "about four gigabytes left"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.12,
+      "first_seconds": 1.58,
+      "error": null
+    },
+    {
+      "index": 141,
+      "reference": "my sister and her son",
+      "suggestions": [
+        "my son and his son",
+        "my sister and her son",
+        "my son and his sister"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 2.995,
+      "first_seconds": 1.935,
+      "error": null
+    },
+    {
+      "index": 142,
+      "reference": "your brother and my mum",
+      "suggestions": [
+        "your brother and my mother",
+        "your brother and my mum"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 5.739,
+      "first_seconds": 4.873,
+      "error": null
+    },
+    {
+      "index": 143,
+      "reference": "nearly two years",
+      "suggestions": [
+        "nearly two years",
+        "nearly ten years",
+        "nearly three years"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.748,
+      "first_seconds": 1.748,
+      "error": null
+    },
+    {
+      "index": 144,
+      "reference": "five minutes or so",
+      "suggestions": [
+        "five minutes or so"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.65,
+      "first_seconds": 1.893,
+      "error": null
+    },
+    {
+      "index": 145,
+      "reference": "right after lunch",
+      "suggestions": [
+        "right after lunch"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.307,
+      "first_seconds": 1.525,
+      "error": null
+    },
+    {
+      "index": 146,
+      "reference": "in half an hour or so",
+      "suggestions": [
+        "in half an hour or so"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.181,
+      "first_seconds": 2.151,
+      "error": null
+    },
+    {
+      "index": 147,
+      "reference": "a quarter of an hour",
+      "suggestions": [
+        "a quarter of an hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.858,
+      "first_seconds": 1.829,
+      "error": null
+    },
+    {
+      "index": 148,
+      "reference": "ten minutes is enough",
+      "suggestions": [
+        "ten minutes is enough",
+        "twenty minutes is enough",
+        "ten minutes i expect"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.032,
+      "first_seconds": 1.88,
+      "error": null
+    },
+    {
+      "index": 149,
+      "reference": "butter and cherry jam",
+      "suggestions": [
+        "butter and cherry jam",
+        "banana and cherry jam"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.379,
+      "first_seconds": 2.129,
+      "error": null
+    },
+    {
+      "index": 150,
+      "reference": "one scoop of vanilla please",
+      "suggestions": [
+        "orange strawberry or vanilla please",
+        "oatmeal strawberry or vanilla please",
+        "oats strawberries or vanilla please"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.246,
+      "first_seconds": 2.246,
+      "error": null
+    },
+    {
+      "index": 151,
+      "reference": "ten minutes by the shortcut",
+      "suggestions": [
+        "ten minutes by the subway",
+        "ten minutes by the shortcut",
+        "ten minutes by the street"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 4.745,
+      "first_seconds": 4.745,
+      "error": null
+    },
+    {
+      "index": 152,
+      "reference": "at eight in the morning",
+      "suggestions": [
+        "at eight in the morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.076,
+      "first_seconds": 1.897,
+      "error": null
+    },
+    {
+      "index": 153,
+      "reference": "maybe half an hour",
+      "suggestions": [
+        "maybe half an hour",
+        "most half an hour",
+        "my head aches horribly"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.247,
+      "first_seconds": 4.247,
+      "error": null
+    },
+    {
+      "index": 154,
+      "reference": "ten minutes or so",
+      "suggestions": [
+        "ten minutes or so"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.155,
+      "first_seconds": 1.788,
+      "error": null
+    },
+    {
+      "index": 155,
+      "reference": "quite a while honestly",
+      "suggestions": [
+        "quite a while honestly",
+        "quarter a week honestly"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.427,
+      "first_seconds": 1.126,
+      "error": null
+    },
+    {
+      "index": 156,
+      "reference": "the plumber from the gas service",
+      "suggestions": [
+        "the plumber from the gas service",
+        "the person from the gas service"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.313,
+      "first_seconds": 1.931,
+      "error": null
+    },
+    {
+      "index": 157,
+      "reference": "just the last one please",
+      "suggestions": [
+        "just the last one please",
+        "just the latest one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.823,
+      "first_seconds": 1.529,
+      "error": null
+    },
+    {
+      "index": 158,
+      "reference": "turn it to half please",
+      "suggestions": [
+        "turn it to half please",
+        "turn it to high please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.232,
+      "first_seconds": 1.257,
+      "error": null
+    },
+    {
+      "index": 159,
+      "reference": "twice a day",
+      "suggestions": [
+        "twice a day"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.625,
+      "first_seconds": 1.557,
+      "error": null
+    },
+    {
+      "index": 160,
+      "reference": "every single day",
+      "suggestions": [
+        "every second day"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.91,
+      "first_seconds": 0.923,
+      "error": null
+    },
+    {
+      "index": 161,
+      "reference": "once every four hours",
+      "suggestions": [
+        "once every four hours"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.352,
+      "first_seconds": 1.105,
+      "error": null
+    },
+    {
+      "index": 162,
+      "reference": "once a week in the summer",
+      "suggestions": [
+        "once a week if they smell",
+        "once a week is the standard",
+        "once a week in the summer"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.77,
+      "first_seconds": 1.77,
+      "error": null
+    },
+    {
+      "index": 163,
+      "reference": "the small one please",
+      "suggestions": [
+        "the small one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.348,
+      "first_seconds": 1.293,
+      "error": null
+    },
+    {
+      "index": 164,
+      "reference": "cheese and salad with mayo",
+      "suggestions": [
+        "chicken and salad with mustard",
+        "cheese and salad with mustard",
+        "chicken and salad with mayo"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.544,
+      "first_seconds": 1.542,
+      "error": null
+    },
+    {
+      "index": 165,
+      "reference": "six euros fifty please",
+      "suggestions": [
+        "seven euros fifty please",
+        "six euros fifty please"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.403,
+      "first_seconds": 1.038,
+      "error": null
+    },
+    {
+      "index": 166,
+      "reference": "twelve euros seventy",
+      "suggestions": [
+        "twelve euros sixty",
+        "the entire sum",
+        "three euros seventy"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.075,
+      "first_seconds": 1.075,
+      "error": null
+    },
+    {
+      "index": 167,
+      "reference": "my sister and her boyfriend",
+      "suggestions": [
+        "my son and his boyfriend",
+        "my sister and her brother",
+        "my sister and her boyfriend"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.291,
+      "first_seconds": 1.291,
+      "error": null
+    },
+    {
+      "index": 168,
+      "reference": "my brother and the grandkids",
+      "suggestions": [
+        "my brother and the girls",
+        "my brother and the grandparents",
+        "my brother and the grandchildren"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.57,
+      "first_seconds": 1.118,
+      "error": null
+    },
+    {
+      "index": 169,
+      "reference": "by the end of the day",
+      "suggestions": [
+        "by the end of the day"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.887,
+      "first_seconds": 1.333,
+      "error": null
+    },
+    {
+      "index": 170,
+      "reference": "the grey woolly one please",
+      "suggestions": [
+        "the green woolly one please",
+        "the grey woolly one please"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.904,
+      "first_seconds": 1.296,
+      "error": null
+    },
+    {
+      "index": 171,
+      "reference": "a very thin slice please",
+      "suggestions": [
+        "a very tiny slice please",
+        "a very thin slice please"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.834,
+      "first_seconds": 1.295,
+      "error": null
+    },
+    {
+      "index": 172,
+      "reference": "one cup for two people",
+      "suggestions": [
+        "one cup for two people",
+        "one cup for three people",
+        "one cup for the people"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 4.833,
+      "first_seconds": 1.339,
+      "error": null
+    },
+    {
+      "index": 173,
+      "reference": "about a foot long",
+      "suggestions": [
+        "about a foot long",
+        "almost a foot long",
+        "as a fist long"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.537,
+      "first_seconds": 1.537,
+      "error": null
+    },
+    {
+      "index": 174,
+      "reference": "the large one please",
+      "suggestions": [
+        "the large one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.705,
+      "first_seconds": 1.278,
+      "error": null
+    },
+    {
+      "index": 175,
+      "reference": "cheese and tomato please",
+      "suggestions": [
+        "cheese and tomato please",
+        "chicken and tomato please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 2.021,
+      "first_seconds": 1.421,
+      "error": null
+    },
+    {
+      "index": 176,
+      "reference": "the second one on the left",
+      "suggestions": [
+        "the simple one on the left",
+        "the second one on the left"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.939,
+      "first_seconds": 1.636,
+      "error": null
+    },
+    {
+      "index": 177,
+      "reference": "a short summary with the figures",
+      "suggestions": [
+        "a simple summary with the figures",
+        "a sales summary with the figures",
+        "a short summary with the figures"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.024,
+      "first_seconds": 0.742,
+      "error": null
+    },
+    {
+      "index": 178,
+      "reference": "our manager and the project director",
+      "suggestions": [
+        "our manager and the project director"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.146,
+      "first_seconds": 0.783,
+      "error": null
+    },
+    {
+      "index": 179,
+      "reference": "the red one with the heart",
+      "suggestions": [
+        "the red one with the handle",
+        "the round one with the handle",
+        "the regular one with the handle"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.799,
+      "first_seconds": 0.799,
+      "error": null
+    },
+    {
+      "index": 180,
+      "reference": "in my coin purse please",
+      "suggestions": [
+        "in my coat purse please",
+        "in my check purse please",
+        "in my checking purse please"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.742,
+      "first_seconds": 0.742,
+      "error": null
+    },
+    {
+      "index": 181,
+      "reference": "at the bottom of the form",
+      "suggestions": [
+        "at the bottom of the form"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.047,
+      "first_seconds": 0.776,
+      "error": null
+    },
+    {
+      "index": 182,
+      "reference": "fifty five euros",
+      "suggestions": [
+        "five fifty euros",
+        "four fifty euros"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.768,
+      "first_seconds": 0.573,
+      "error": null
+    },
+    {
+      "index": 183,
+      "reference": "up to forty euros",
+      "suggestions": [
+        "up to fifty euros",
+        "up to forty euros",
+        "up to fifteen euros"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.636,
+      "first_seconds": 0.636,
+      "error": null
+    },
+    {
+      "index": 184,
+      "reference": "a little bit more",
+      "suggestions": [
+        "a little bit more"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.815,
+      "first_seconds": 3.607,
+      "error": null
+    },
+    {
+      "index": 185,
+      "reference": "five hundred a year",
+      "suggestions": [
+        "five hundred a year",
+        "four hundred a year"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.844,
+      "first_seconds": 0.639,
+      "error": null
+    },
+    {
+      "index": 186,
+      "reference": "around half past seven please",
+      "suggestions": [
+        "around half past seven please",
+        "at half past seven please",
+        "after half past seven please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.761,
+      "first_seconds": 0.761,
+      "error": null
+    },
+    {
+      "index": 187,
+      "reference": "two spoons please",
+      "suggestions": [
+        "two sugars please",
+        "three sugars please"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.822,
+      "first_seconds": 0.62,
+      "error": null
+    },
+    {
+      "index": 188,
+      "reference": "six euros fifty",
+      "suggestions": [
+        "seven euros fifty",
+        "six euros fifty"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 3.639,
+      "first_seconds": 3.454,
+      "error": null
+    },
+    {
+      "index": 189,
+      "reference": "half past six please",
+      "suggestions": [
+        "half past seven please",
+        "half past six please"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.845,
+      "first_seconds": 0.622,
+      "error": null
+    },
+    {
+      "index": 190,
+      "reference": "outside the entrance of the station",
+      "suggestions": [
+        "outside the entrance of the station"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.032,
+      "first_seconds": 0.772,
+      "error": null
+    },
+    {
+      "index": 191,
+      "reference": "five euros fifty please",
+      "suggestions": [
+        "fifteen euros fifty please",
+        "four euros fifty please",
+        "forty euros fifty please"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.741,
+      "first_seconds": 0.741,
+      "error": null
+    },
+    {
+      "index": 192,
+      "reference": "the thick one",
+      "suggestions": [
+        "the thin one",
+        "the thick one"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.865,
+      "first_seconds": 0.663,
+      "error": null
+    },
+    {
+      "index": 193,
+      "reference": "i need to poo",
+      "suggestions": [
+        "i need to pee"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.71,
+      "first_seconds": 0.674,
+      "error": null
+    },
+    {
+      "index": 194,
+      "reference": "the right one please",
+      "suggestions": [
+        "the right one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.912,
+      "first_seconds": 1.658,
+      "error": null
+    },
+    {
+      "index": 195,
+      "reference": "the grey one",
+      "suggestions": [
+        "the grey one",
+        "the green one"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.786,
+      "first_seconds": 0.595,
+      "error": null
+    },
+    {
+      "index": 196,
+      "reference": "forty euros",
+      "suggestions": [
+        "forty euros",
+        "fifteen euros",
+        "fifty euros"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.656,
+      "first_seconds": 0.656,
+      "error": null
+    },
+    {
+      "index": 197,
+      "reference": "twelve pounds",
+      "suggestions": [
+        "twelve pounds",
+        "ten pounds",
+        "thirty pounds"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.601,
+      "first_seconds": 0.601,
+      "error": null
+    },
+    {
+      "index": 198,
+      "reference": "six hundred a month",
+      "suggestions": [
+        "six hundred a month",
+        "seven hundred a month"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.855,
+      "first_seconds": 0.611,
+      "error": null
+    },
+    {
+      "index": 199,
+      "reference": "quarter of an hour so far",
+      "suggestions": [
+        "quite over an hour so far",
+        "quarter of an hour so far"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.057,
+      "first_seconds": 0.777,
+      "error": null
+    },
+    {
+      "index": 200,
+      "reference": "just a splash please",
+      "suggestions": [
+        "just a splash please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.833,
+      "first_seconds": 0.635,
+      "error": null
+    },
+    {
+      "index": 201,
+      "reference": "two slices with butter",
+      "suggestions": [
+        "two slices with butter",
+        "three slices with butter"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.842,
+      "first_seconds": 0.629,
+      "error": null
+    },
+    {
+      "index": 202,
+      "reference": "seven euros fifty",
+      "suggestions": [
+        "seven euros fifty",
+        "six euros fifty"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.595,
+      "first_seconds": 2.992,
+      "error": null
+    },
+    {
+      "index": 203,
+      "reference": "nearly every single day",
+      "suggestions": [
+        "nearly every saturday darling",
+        "nearly every second day",
+        "nearly every six days"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.801,
+      "first_seconds": 0.801,
+      "error": null
+    },
+    {
+      "index": 204,
+      "reference": "four euros ninety each",
+      "suggestions": [
+        "four euros ninety each",
+        "five euros ninety each",
+        "four euros nine each"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.6,
+      "first_seconds": 0.6,
+      "error": null
+    },
+    {
+      "index": 205,
+      "reference": "not more than six euros",
+      "suggestions": [
+        "not more than six euros",
+        "no more than six euros",
+        "not more than seven euros"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.035,
+      "first_seconds": 0.742,
+      "error": null
+    },
+    {
+      "index": 206,
+      "reference": "the small black one",
+      "suggestions": [
+        "the small black one",
+        "the short black one",
+        "the standard black one"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 3.644,
+      "first_seconds": 3.644,
+      "error": null
+    },
+    {
+      "index": 207,
+      "reference": "the one with big buttons",
+      "suggestions": [
+        "the one with big buttons",
+        "the old wireless bathroom box",
+        "the old wooden box button"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.806,
+      "first_seconds": 0.806,
+      "error": null
+    },
+    {
+      "index": 208,
+      "reference": "my laptop please",
+      "suggestions": [
+        "my laptop please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.804,
+      "first_seconds": 0.614,
+      "error": null
+    },
+    {
+      "index": 209,
+      "reference": "a woman with an irish accent",
+      "suggestions": [
+        "a woman with an italian accent",
+        "a warm woman accent i assume",
+        "a warm woman and i am"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.849,
+      "first_seconds": 0.849,
+      "error": null
+    },
+    {
+      "index": 210,
+      "reference": "he is seven months",
+      "suggestions": [
+        "he is seven months"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.887,
+      "first_seconds": 0.68,
+      "error": null
+    },
+    {
+      "index": 211,
+      "reference": "taller than me now",
+      "suggestions": [
+        "taller than me now"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.907,
+      "first_seconds": 0.671,
+      "error": null
+    },
+    {
+      "index": 212,
+      "reference": "size eight now",
+      "suggestions": [
+        "size eight now",
+        "size eleven now",
+        "size eleven normally"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.574,
+      "first_seconds": 0.574,
+      "error": null
+    },
+    {
+      "index": 213,
+      "reference": "no longer than five minutes please",
+      "suggestions": [
+        "no longer than five minutes please",
+        "not longer than five minutes please",
+        "not longer than fifteen minutes please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.791,
+      "first_seconds": 0.791,
+      "error": null
+    },
+    {
+      "index": 214,
+      "reference": "the one with the currants please",
+      "suggestions": [
+        "the one with the currants please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.06,
+      "first_seconds": 0.762,
+      "error": null
+    },
+    {
+      "index": 215,
+      "reference": "ham and cheese on toast please",
+      "suggestions": [
+        "ham and cheese on toast please",
+        "ham and cheese on toasted please",
+        "ham and cheese on the please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.039,
+      "first_seconds": 0.762,
+      "error": null
+    },
+    {
+      "index": 216,
+      "reference": "the green one over the door",
+      "suggestions": [
+        "the grey one on the door",
+        "the green one on the door"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.0,
+      "first_seconds": 0.723,
+      "error": null
+    },
+    {
+      "index": 217,
+      "reference": "around half past six",
+      "suggestions": [
+        "after half past seven",
+        "around half past seven",
+        "around half past six"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.64,
+      "first_seconds": 0.64,
+      "error": null
+    },
+    {
+      "index": 218,
+      "reference": "in the morning please",
+      "suggestions": [
+        "in the morning please",
+        "in the midday please",
+        "in the mid pm"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.074,
+      "first_seconds": 0.706,
+      "error": null
+    },
+    {
+      "index": 219,
+      "reference": "nearly five years",
+      "suggestions": [
+        "nearly five years",
+        "nearly four years"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.823,
+      "first_seconds": 0.619,
+      "error": null
+    },
+    {
+      "index": 220,
+      "reference": "usually ten minutes or so",
+      "suggestions": [
+        "usually twenty minutes or so",
+        "under ten minutes or so",
+        "usually ten minutes or so"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.689,
+      "first_seconds": 0.689,
+      "error": null
+    },
+    {
+      "index": 221,
+      "reference": "quarter to ten",
+      "suggestions": [
+        "quarter to ten",
+        "quarter to three",
+        "quarter to two"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.604,
+      "first_seconds": 0.604,
+      "error": null
+    },
+    {
+      "index": 222,
+      "reference": "on friday morning at nine",
+      "suggestions": [
+        "on friday morning at nine",
+        "on friday morning after nine"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.97,
+      "first_seconds": 0.69,
+      "error": null
+    },
+    {
+      "index": 223,
+      "reference": "half a loaf",
+      "suggestions": [
+        "half a loaf"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.773,
+      "first_seconds": 0.584,
+      "error": null
+    },
+    {
+      "index": 224,
+      "reference": "my daughter and niece",
+      "suggestions": [
+        "my daughter and nurse",
+        "my daughter and neighbour",
+        "my daughter and nina"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.858,
+      "first_seconds": 0.607,
+      "error": null
+    },
+    {
+      "index": 225,
+      "reference": "my shoulder is stiff today",
+      "suggestions": [
+        "my side is sore today",
+        "my shoulder is sore today",
+        "my shoulder is stiff today"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.727,
+      "first_seconds": 0.727,
+      "error": null
+    },
+    {
+      "index": 226,
+      "reference": "my brother and his girlfriend",
+      "suggestions": [
+        "my brother and his girlfriend",
+        "my brother and his grandchildren",
+        "my brother and his grandson"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.934,
+      "first_seconds": 0.681,
+      "error": null
+    },
+    {
+      "index": 227,
+      "reference": "the nurse from the morning",
+      "suggestions": [
+        "the nurse from the morning",
+        "the nurse for the morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.952,
+      "first_seconds": 0.712,
+      "error": null
+    },
+    {
+      "index": 228,
+      "reference": "two tablets please",
+      "suggestions": [
+        "two tablets please",
+        "three tablets please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.743,
+      "first_seconds": 0.56,
+      "error": null
+    },
+    {
+      "index": 229,
+      "reference": "one spoon please",
+      "suggestions": [
+        "one spoon please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.777,
+      "first_seconds": 0.593,
+      "error": null
+    },
+    {
+      "index": 230,
+      "reference": "wholegrain bread please",
+      "suggestions": [
+        "wholemeal bread please",
+        "white bread please"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.917,
+      "first_seconds": 0.704,
+      "error": null
+    },
+    {
+      "index": 231,
+      "reference": "in the bottom drawer",
+      "suggestions": [
+        "in the big drawer",
+        "in the box darling",
+        "in the bedroom drawer"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.66,
+      "first_seconds": 0.66,
+      "error": null
+    },
+    {
+      "index": 232,
+      "reference": "next to grandpa",
+      "suggestions": [
+        "near the gate",
+        "near the guitar",
+        "near the garage"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.562,
+      "first_seconds": 0.562,
+      "error": null
+    },
+    {
+      "index": 233,
+      "reference": "in my bag in the kitchen",
+      "suggestions": [
+        "in my bag in the kitchen",
+        "in my bedroom in the kitchen"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.046,
+      "first_seconds": 0.766,
+      "error": null
+    },
+    {
+      "index": 234,
+      "reference": "on the front of my notebook",
+      "suggestions": [
+        "on the front of my notebook",
+        "on the front of my nose"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.068,
+      "first_seconds": 0.784,
+      "error": null
+    },
+    {
+      "index": 235,
+      "reference": "about half a mile or so",
+      "suggestions": [
+        "a half a mile or so",
+        "about half a mile or so"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.042,
+      "first_seconds": 0.764,
+      "error": null
+    },
+    {
+      "index": 236,
+      "reference": "he is nine",
+      "suggestions": [
+        "he is nine"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.765,
+      "first_seconds": 0.577,
+      "error": null
+    },
+    {
+      "index": 237,
+      "reference": "the medium size one please",
+      "suggestions": [
+        "the medium size one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.958,
+      "first_seconds": 0.72,
+      "error": null
+    },
+    {
+      "index": 238,
+      "reference": "after supper",
+      "suggestions": [
+        "after supper",
+        "around seven",
+        "around six"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.527,
+      "first_seconds": 0.527,
+      "error": null
+    },
+    {
+      "index": 239,
+      "reference": "saturday afternoon",
+      "suggestions": [
+        "saturday afternoon"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.773,
+      "first_seconds": 0.574,
+      "error": null
+    },
+    {
+      "index": 240,
+      "reference": "maybe every night during the week",
+      "suggestions": [
+        "most evenings now during the week",
+        "maybe eight nights during the week",
+        "maybe every night during the week"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.829,
+      "first_seconds": 0.829,
+      "error": null
+    },
+    {
+      "index": 241,
+      "reference": "once or twice a month",
+      "suggestions": [
+        "once or twice a month"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.879,
+      "first_seconds": 0.651,
+      "error": null
+    },
+    {
+      "index": 242,
+      "reference": "friday morning please",
+      "suggestions": [
+        "friday morning please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.846,
+      "first_seconds": 0.645,
+      "error": null
+    },
+    {
+      "index": 243,
+      "reference": "a quarter to two",
+      "suggestions": [
+        "a quarter to twelve",
+        "a quarter to two",
+        "at quarter to ten"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.594,
+      "first_seconds": 0.594,
+      "error": null
+    },
+    {
+      "index": 244,
+      "reference": "by quarter to seven please",
+      "suggestions": [
+        "by quarter to seven please",
+        "be quarter to seven please",
+        "be quick there seven please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.706,
+      "first_seconds": 0.706,
+      "error": null
+    },
+    {
+      "index": 245,
+      "reference": "probably half an hour",
+      "suggestions": [
+        "probably half an hour",
+        "perhaps half an hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.926,
+      "first_seconds": 0.698,
+      "error": null
+    },
+    {
+      "index": 246,
+      "reference": "near the window please",
+      "suggestions": [
+        "near the window please",
+        "next to window please",
+        "near the waiting person"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.598,
+      "first_seconds": 0.598,
+      "error": null
+    },
+    {
+      "index": 247,
+      "reference": "by my bed please",
+      "suggestions": [
+        "by my bedside please",
+        "beside my bed please",
+        "by my bed please"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.682,
+      "first_seconds": 0.682,
+      "error": null
+    },
+    {
+      "index": 248,
+      "reference": "after dinner tonight maybe",
+      "suggestions": [
+        "after dinner tonight maybe",
+        "after dinner tonight mom",
+        "after dinner tonight mum"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.913,
+      "first_seconds": 0.693,
+      "error": null
+    },
+    {
+      "index": 249,
+      "reference": "right now please",
+      "suggestions": [
+        "right now please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.815,
+      "first_seconds": 0.626,
+      "error": null
+    },
+    {
+      "index": 250,
+      "reference": "probably half an hour",
+      "suggestions": [
+        "probably half an hour",
+        "perhaps half an hour"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.934,
+      "first_seconds": 0.727,
+      "error": null
+    },
+    {
+      "index": 251,
+      "reference": "until the end of the week",
+      "suggestions": [
+        "until the end of the week",
+        "until the end of the weekend"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.071,
+      "first_seconds": 0.774,
+      "error": null
+    },
+    {
+      "index": 252,
+      "reference": "ten minutes or so",
+      "suggestions": [
+        "ten minutes or so",
+        "twenty minutes or so"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.855,
+      "first_seconds": 0.653,
+      "error": null
+    },
+    {
+      "index": 253,
+      "reference": "a few days at least",
+      "suggestions": [
+        "a few days at least",
+        "a few days a lot"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.009,
+      "first_seconds": 0.765,
+      "error": null
+    },
+    {
+      "index": 254,
+      "reference": "fifteen pounds",
+      "suggestions": [
+        "forty pounds",
+        "fifty pounds",
+        "fifteen pounds"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.632,
+      "first_seconds": 0.632,
+      "error": null
+    }
+  ]
+}
