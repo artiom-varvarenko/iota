@@ -578,6 +578,56 @@
       "count": "284 of 346"
     },
     {
+      "id": "buttons.laptop.scale.open_rows_with_options",
+      "criterion": "lift",
+      "value": 10,
+      "unit": "rows",
+      "wording": "Answer buttons: test rows labelled open where the app now adds options from rules (kind scale) after the tuned 0.8B said open; the model's own score is unchanged, and the rules add options to no row labelled yes_no or choice",
+      "source": "eval/results/buttons_scale_qr-0.8b-tuned-vulkan.json",
+      "field": "scale_rows_on_open_labels, of open_rows",
+      "count": "10 of 96"
+    },
+    {
+      "id": "buttons.laptop.scale.app_equal_to_label",
+      "criterion": "lift",
+      "value": 318,
+      "unit": "rows",
+      "wording": "Answer buttons: rows where what the app shows (tuned 0.8B, rules where unusable, scale options on top) equals the test label exactly",
+      "source": "eval/results/buttons_scale_qr-0.8b-tuned-vulkan.json",
+      "field": "app_equal_to_label, of rows",
+      "count": "318 of 346"
+    },
+    {
+      "id": "buttons.laptop.scale.judged_helpful",
+      "criterion": "lift",
+      "value": 7,
+      "unit": "rows",
+      "wording": "Answer buttons: of the open rows with scale options added, those judged helpful for their question (judged by an AI coding agent reading each row, not by people; not a measurement)",
+      "source": "eval/results/buttons_scale_qr-0.8b-tuned-vulkan.json",
+      "field": "verdicts.helpful, of scale_rows",
+      "count": "7 of 10"
+    },
+    {
+      "id": "buttons.laptop.scale.judged_harmless",
+      "criterion": "lift",
+      "value": 1,
+      "unit": "rows",
+      "wording": "Answer buttons: of the open rows with scale options added, those judged harmless for their question (judged by an AI coding agent reading each row, not by people; not a measurement)",
+      "source": "eval/results/buttons_scale_qr-0.8b-tuned-vulkan.json",
+      "field": "verdicts.harmless, of scale_rows",
+      "count": "1 of 10"
+    },
+    {
+      "id": "buttons.laptop.scale.judged_wrong",
+      "criterion": "lift",
+      "value": 2,
+      "unit": "rows",
+      "wording": "Answer buttons: of the open rows with scale options added, those judged wrong for their question (judged by an AI coding agent reading each row, not by people; not a measurement)",
+      "source": "eval/results/buttons_scale_qr-0.8b-tuned-vulkan.json",
+      "field": "verdicts.wrong, of scale_rows",
+      "count": "2 of 10"
+    },
+    {
       "id": "keys.presses_per_sentence",
       "criterion": "usefulness",
       "value": 11.0,
@@ -689,6 +739,95 @@
       "wording": "Looks per sentence with word completion: at least one per word (a lower bound)",
       "source": "eval/results/looks_count.json",
       "field": "overall.word_completion_looks_per_sentence"
+    },
+    {
+      "id": "phrase_day.one_day.turns_with_a_said_before_sentence",
+      "criterion": "usefulness",
+      "value": 1,
+      "unit": "rows",
+      "wording": "One day of the 198 test turns in order, the store filling up: turns where a sentence said earlier that day fits the letters",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[one day].turns_with_a_said_before_sentence, of turns",
+      "count": "1 of 198"
+    },
+    {
+      "id": "phrase_day.pairs.without_rule.said_before_first_and_wrong",
+      "criterion": "usefulness",
+      "value": 60,
+      "unit": "rows",
+      "wording": "Same letters after another question (the 30 minimal pairs, both orders): turns where, without the heard-line rule, the sentence said before would be first and wrong",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[same letters, another question].without_rule_said_before_first_and_wrong, of turns",
+      "count": "60 of 60"
+    },
+    {
+      "id": "phrase_day.pairs.with_rule.said_before_first",
+      "criterion": "usefulness",
+      "value": 3,
+      "unit": "rows",
+      "wording": "The same turns with the rule (the app): the sentence said before still first (all wrong); from saved greedy answers, a lower bound",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[same letters, another question].said_before_first_with_rule, of turns",
+      "count": "3 of 60"
+    },
+    {
+      "id": "phrase_day.pairs.with_rule.first_right",
+      "criterion": "usefulness",
+      "value": 26,
+      "unit": "rows",
+      "wording": "The same turns with the rule: first suggestion right (the model's own guess)",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[same letters, another question].first_right_with_rule, of turns",
+      "count": "26 of 60"
+    },
+    {
+      "id": "phrase_day.next_day.said_before_first",
+      "criterion": "usefulness",
+      "value": 155,
+      "unit": "rows",
+      "wording": "The next day (the same 198 turns again, the store holding the first day), with the rule: a sentence said before takes first place",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[the next day].said_before_first_with_rule, of turns",
+      "count": "155 of 198"
+    },
+    {
+      "id": "phrase_day.next_day.said_before_first_right",
+      "criterion": "usefulness",
+      "value": 153,
+      "unit": "rows",
+      "wording": "... and it is the sentence the user wants",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[the next day].said_before_first_with_rule_right, of said_before_first_with_rule",
+      "count": "153 of 155"
+    },
+    {
+      "id": "phrase_day.next_day.rule_moves_right_sentence_second",
+      "criterion": "usefulness",
+      "value": 43,
+      "unit": "rows",
+      "wording": "The next day: turns after a heard line where the rule puts the model's guess first and the right sentence said before second (the rule's cost; from the saved top three, an upper bound)",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[the next day].rule_puts_a_right_said_before_sentence_second, of ... of them after a heard line",
+      "count": "43 of 137"
+    },
+    {
+      "id": "phrase_day.next_day.store_brings_sentence_into_view",
+      "criterion": "usefulness",
+      "value": 75,
+      "unit": "rows",
+      "wording": "The next day: turns where the store brings the wanted sentence into the three shown",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[the next day].store_brings_the_sentence_into_view, of turns",
+      "count": "75 of 198"
+    },
+    {
+      "id": "phrase_day.next_day.presses_per_sentence_with_store",
+      "criterion": "usefulness",
+      "value": 8.08,
+      "unit": "presses",
+      "wording": "Key presses per sentence on the next day with the store (the saved simulation's presses, the typing plus one tap where the store shows the sentence the model did not)",
+      "source": "eval/results/phrase_day_saved.json",
+      "field": "summary[the next day].presses_per_sentence_with_store"
     },
     {
       "id": "keys.wordcomplete.presses_per_sentence",
