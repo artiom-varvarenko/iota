@@ -1270,6 +1270,16 @@
       "headline": true
     },
     {
+      "id": "tried.platform.b3.2.tuned",
+      "criterion": "lift",
+      "value": 55.1,
+      "unit": "percent",
+      "wording": "Tried, not in the app: B3.2, Qwen3.5-4B, 1 epoch, 47,190 rows (as B3, another random seed), exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[B3.2].tuned_model_performance.binary",
+      "count": "109 of 198"
+    },
+    {
       "id": "tried.platform.b4.tuned",
       "criterion": "lift",
       "value": 49.0,
