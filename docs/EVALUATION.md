@@ -92,7 +92,7 @@ Sources: [`models/initials-expand/scores.json`](../models/initials-expand/scores
 | Gemini 3.8 Flash | | 90.2% |
 
 All students were trained on 19,907 rows (sentences, 5 epochs) or 4,000 rows (answer buttons). The tuned
-4B is level with Gemini 3.8 Flash and above the teacher that wrote its training data; all three tuned
+4B is one row of 198 below Gemini 3.8 Flash (102 against 103) and above the teacher that wrote its training data; all three tuned
 answer-button students are above both.
 
 ```bash
@@ -101,6 +101,32 @@ python3 -c "import json; [print(s['model'], s['untouched'], '->', s['tuned']) fo
 #    Qwen3.5-2B 2.0 -> 44.4
 #    Qwen3.5-4B 6.6 -> 51.5
 ```
+
+**Tried on submission day, not in the app.** Fourteen more trainings (table, ids and the data counts in
+[`models/README.md`](../models/README.md#what-we-tried-after-round-1-29-nov-2026-none-of-it-is-in-the-app);
+the platform's export in
+[`models/initials-expand/platform/later_runs.json`](../models/initials-expand/platform/later_runs.json)).
+
+- **Lift, step by step, on the same 198 rows.** On the platform: untouched 4B 6.6% (the same base model scored
+  4.5% to 8.1% in the later jobs: the untouched score moves by a few rows between runs); tuned, round 1 (the
+  app's model) 51.5%; tuned with more data, one epoch on 47,190 rows (B3, not in the app) 58.1%. On this
+  laptop, with the app's grammar: untouched 12.1%, untouched plus four worked examples 17.2%, round 1 tuned
+  53.0%, B3 56.6%. Data moved the score (two epochs: 51.5% on 28,144 rows, 55.6% on 32,873 rows, 56.1% on
+  47,190 rows); the learning rate, the LoRA rank, the batch size and another
+  4B student did not (49.0% to 52.5% against the control's 51.0%; Qwen3-4B-Instruct-2507 47.5%). On the same
+  rows the teacher scored 44.9% and 42.9% and Gemini 3.8 Flash 52.0%.
+- **The short-answer test** (255 rows, `models/initials-expand/test_short_v1.jsonl`, generated with the same
+  settings as the short-answer training rows, read by hand, no answer shared with training; part of a gain
+  on it is the model learning that style): untouched 4B 5.1%, teacher 46.7% (both runs), Gemini 3.8 Flash
+  61.2%, the app's model 41.2% (hosted on the platform at temperature 0; 41.6% on the laptop, greedy with the
+  app's grammar), round 2's 4B (S2.1) 69.0%, B3 67.8% (laptop 67.5%).
+- **Why the app keeps round 1's model.** B3 is better on both tests here too (laptop, greedy with the app's
+  grammar: 56.6% against 53.0% on the 198 rows,
+  [`eval/results/sentences_4b-5c33b67a-vulkan_app-grammar.md`](../eval/results/sentences_4b-5c33b67a-vulkan_app-grammar.md)),
+  but through the app's engine it changed three lines of the demo conversation, five runs of five
+  ([`eval/results/film_lines_4b-5c33b67a_idle.md`](../eval/results/film_lines_4b-5c33b67a_idle.md); round 1's
+  model passes all: [`film_lines_4b-6c3bc265_idle.md`](../eval/results/film_lines_4b-6c3bc265_idle.md)). Every
+  other number in this guide is round 1's model.
 
 ### Scores on this laptop
 

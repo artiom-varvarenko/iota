@@ -412,7 +412,7 @@ The models were trained on the [distil labs](https://www.distillabs.ai/) platfor
   Without those 72 rows the greedy laptop score is 45.2% (57 of 126), without the 15 it is 53.0% (97 of 183)
   (`eval/results/leakage_initials-expand.json`; the answer buttons in `eval/results/leakage_quick-replies.json`).
 - **The students** are Qwen3.5 models of 0.8, 2 and 4 billion parameters, tuned for 5 epochs on 19,907 rows.
-  The tuned 4B is the most accurate (51.5%, level with Gemini 3.8 Flash) and is the one the app uses, on the
+  The tuned 4B is the most accurate (51.5%, one row of 198 below Gemini 3.8 Flash's 52.0%) and is the one the app uses, on the
   laptop GPU; the tuned 2B can run on the CPU instead (`[sentence] base_url` on port 8081, set by hand). The
   platform's own record of each shipped model's training settings is in
   `models/initials-expand/platform/config_tuned-qwen3.5-4b_6c3bc265.yaml` and
@@ -421,6 +421,17 @@ The models were trained on the [distil labs](https://www.distillabs.ai/) platfor
 - **Answer buttons** are a second task (`Heard:` in, a small JSON object with the kind of answer and the
   options out). Qwen3.5 students of 0.8 and 2 billion parameters were tuned on 4,000 rows for 3 or 5
   epochs. All of them reach 94.2% to 94.8% exact, above the teacher (92.5%).
+- **What we tried on submission day (not in the app).** Fourteen more trainings, all scored on the platform
+  and listed in `models/README.md` with their ids. More data is what moved the score: one epoch on 47,190 rows
+  (round 1's rows less the 40 whose answer is in the short-answer test, 8,277 short-answer rows and 19,046
+  new general rows) gave 58.1% on the same 198 rows (B3,
+  `5c33b67a`), against 51.5% for the app's model; the learning rate, the LoRA rank, the batch size and another
+  4B student did not (49.0% to 52.5% against a control at 51.0%; Qwen3-4B-Instruct-2507 47.5%). The untouched
+  4B's own platform score moved between 4.5% and 8.1% across these jobs. On a second, short-answer test (255
+  rows, `models/initials-expand/test_short_v1.jsonl`) the app's model gets 41.2% (teacher 46.7%, Gemini 3.8
+  Flash 61.2%, untouched 4B 5.1%) and the round 2 4B 69.0%. B3 also scores higher on this laptop (56.6%
+  against 53.0% greedy; short answers 67.5% against 41.6%), but it changed three lines of the demo
+  conversation, so the app keeps round 1's model and every other number here is that model's.
 
 ## Setup
 
