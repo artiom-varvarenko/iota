@@ -79,7 +79,8 @@ rest ::= [a-z']*
 `SuggestionEngine`:
 
 - `suggest(heard, tokens)`: at most one matching sentence from the phrase store goes first (source
-  `phrase`). Then the model: one greedy request and ONE request for `samples` sampled completions
+  `phrase`) when nothing was heard, or when the model also wrote that sentence for the heard line;
+  otherwise the model's best guess is first and the said-before sentence second. Then the model: one greedy request and ONE request for `samples` sampled completions
   (`"n"`, so the prompt is processed once), in parallel, both with the grammar (`sampling = "greedy+n"`;
   `"n"` and `"separate"` are the measured alternatives, see `eval/README.md`). A round stops after
   `suggest_budget` (1.5 s) with what has arrived. With the optional `early` callback, when fewer than three

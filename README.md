@@ -1,5 +1,28 @@
 # One Letter
 
+[![CI](https://github.com/artiom-varvarenko/one-letter/actions/workflows/ci.yml/badge.svg)](https://github.com/artiom-varvarenko/one-letter/actions/workflows/ci.yml)
+![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)
+
+> **In short.** People who cannot speak type one letter per word; a tuned Qwen3.5-4B on the laptop GPU,
+> which has also heard the other person, writes the sentence, and the laptop speaks it once the user picks
+> it. A tuned Qwen3.5-0.8B turns questions into one-tap answer buttons. No internet at run time.
+>
+> | Result (reviewed test sets) | Untouched | Tuned, platform | Tuned, this laptop |
+> |---|---|---|---|
+> | Sentences, exact on the first guess (198 rows) | 6.6% | 51.5% (+44.9 points) | 53.0% |
+> | Answer buttons, exact JSON answer (346 rows) | 21.4% | 94.8% (+73.4 points) | 94.5% |
+> | Key presses saved against typing in full (simulated user, 198 rows) | | | 58.2% |
+>
+> The right sentence is among the three suggestions 62.1% of the time; a tap on a wrong word fixes most of
+> the rest. Every number links to its file in [docs/EVALUATION.md](docs/EVALUATION.md) (how to check the
+> project in ten minutes) and is collected in [results.json](results.json). Agents: see [AGENTS.md](AGENTS.md).
+>
+> Quick start with fakes (no model, microphone, voice or glasses; about a minute):
+> ```bash
+> uv sync && uv run pytest -q && uv run python -m oneletter --fake-llm --no-mic --no-voice
+> ```
+> Then open `http://127.0.0.1:8765/stage` (or `/stage?demo=1` for a scripted demo).
+
 One Letter is for people who cannot speak. The user types only the first letter of each word. A small
 language model running on the laptop has also heard what the other person just said, and it writes the
 sentence the user most likely means. Nothing is said until the user picks a sentence, and then the laptop
@@ -77,7 +100,8 @@ The glasses show what was heard and the reply options in the user's view. The Fl
 side, moves the focus and picks an option. A quick row is always there: Yes, No, Thanks, One moment ("One
 moment, please."), Not that ("Sorry, that is not what I meant.") and Say again.
 
-More detail: [docs/architecture.md](docs/architecture.md).
+More detail: [docs/architecture.md](docs/architecture.md). How to check every claim:
+[docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## What runs where
 
@@ -110,6 +134,11 @@ The tuned 2B by situation: the other person spoke first 50.4%; the user starts w
 letters only 38.9%; one or two whole words typed 61.2%; 2 to 4 words 51.1%; 5 to 6 words 51.8%; 7 to 9
 words 30.9%.
 
+On the laptop GPU (llama.cpp Vulkan, Q6_K base plus the tuned LoRA, greedy, with the app's grammar) the
+tuned 4B got 105 of the 198 rows exact, 53.0%; the platform's own predictions for the same model, scored by
+the same script, got 102, 51.5% (`python3 models/runtime/check.py --url http://127.0.0.1:8083/v1 --rows 198
+--grammar`, saved as `eval/results/check_4b-q6k-lora-vulkan_greedy-grammar.json`).
+
 Answer buttons were scored on a test set of 346 reviewed rows. The score is an exact match of the whole JSON
 answer: the kind of answer and every option. The students were trained on 4,000 rows.
 
@@ -126,9 +155,12 @@ Tuning lifts the 0.8B by 73 points, and all three tuned students score above the
 On the laptop, the tuned 0.8B (3 epochs) ran in llama.cpp's Vulkan build on port 8082 with the built-in rules
 covering its 2 unusable answers. On the same 346 rows it got 94.8% exact, at 0.144 s per request (median)
 (`eval/results/buttons_qr-0.8b-tuned-vulkan.md`). The app uses it only when it is served and `[buttons]`
-points at it with `enabled = true` (setup step 3), as `config.example.toml` does. The untouched qwen3.5:4b
-in Ollama scored 83.2% exact with the rules. Whenever no model answers, the built-in rules alone are the
-fallback (82.9%). See `models/README.md`.
+points at it with `enabled = true` (setup step 3), as `config.example.toml` does. For comparison, an
+untouched and larger qwen3.5:4b (served by Ollama for that one run only; the app does not use Ollama) scored
+82.1% alone and 83.2% with the rules (`eval/results/buttons_qwen3.5-4b.md`). Whenever no model answers, the
+built-in rules alone are the fallback: 83.2% with the current rules (`eval/results/buttons_rules.md`; the
+rules were corrected after reading their mistakes on this test set, so that number is optimistic). See
+`models/README.md`.
 
 Even the large cloud model gets the exact sentence on the first guess only about half the time on this
 test set (52.0%). That is why the app shows three suggestions and lets the user correct one word with a tap.
@@ -154,7 +186,7 @@ The simulated careful user described below, with the same 4B settings
 typing in full takes 26.2 characters: 58.2% fewer. 61.6% of sentences were right at first look, 38.4% were
 fixed by taps, none had to be typed in full. When the other person spoke first: 9.9 presses, 61.2% saved.
 
-Earlier, with the tuned 2B, 8-bit, on the CPU (one greedy and six
+Earlier (28 November, before the app moved to the 4B on the GPU), with the tuned 2B, 8-bit, on the CPU (one greedy and six
 sampled answers per round, each forced by a grammar to fit the typed letters; empty phrase store), on the
 same 198 rows with `uv run python eval/local_score.py` (`eval/results/local_score_2b-q8-lora.md`):
 
@@ -166,7 +198,7 @@ same 198 rows with `uv run python eval/local_score.py` (`eval/results/local_scor
 | Letters only | 149 | 39.6% | 50.3% |
 | With whole words | 49 | 69.4% | 69.4% |
 
-A simulated careful user (`uv run python eval/keypress_sim.py`, `eval/results/keypress_sim_2b-q8-lora.md`)
+With that 2B, a simulated careful user (`uv run python eval/keypress_sim.py`, `eval/results/keypress_sim_2b-q8-lora.md`)
 types the letters, takes the exact sentence if it is among the three, otherwise taps the first wrong word of
 the top suggestion and picks the right word from the alternatives or types it in full. On the 198 rows it
 needed 10.9 presses and taps per sentence where typing the sentence in full takes 26.2 characters: 58.5%
@@ -193,7 +225,10 @@ The models were trained on the [distil labs](https://www.distillabs.ai/) platfor
   label exact, so the student never learns from a row where the letters and the sentence disagree. The
   app uses the same rules (`oneletter/text.py`) to read what the user types, so the model sees inputs in
   the form it was trained on.
-- **The test set** was reviewed by hand. No test sentence appears in the training data.
+- **The test set** was reviewed by hand. No test sentence appears in the training data:
+  `eval/leakage_check.py` found 0 of the 198 test answers among the 19,907 training answers, and 6 test
+  inputs that also occur in training, each with a different answer
+  (`eval/results/leakage_initials-expand.json`; the answer buttons in `eval/results/leakage_quick-replies.json`).
 - **The students** are Qwen3.5 models of 0.8, 2 and 4 billion parameters, tuned for 5 epochs on 19,907 rows.
   The tuned 4B is the most accurate (51.5%, level with Gemini 3.8 Flash) and is the one the app uses, on the
   laptop GPU; the tuned 2B on the CPU is the fallback.
@@ -210,7 +245,7 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
 
 1. Install (checked from a clean copy: `uv sync`, then the whole test suite passes):
    ```bash
-   git clone <this repo> && cd <repo>
+   git clone https://github.com/artiom-varvarenko/one-letter.git && cd one-letter
    uv sync                      # aiohttp, bleak, segno, plus the dev tools
    uv sync --extra remote       # optional: evdev, for reading a Bluetooth remote on the laptop
    uv run pytest -q             # the test suite
@@ -327,6 +362,7 @@ Measured on 29 November 2026 through the running hub (tuned 4B and 0.8B on the G
 Glassly glasses connected on both arms but not worn, so the firmware reported the panel off), with
 `uv run python tools/demo_drive.py --port 8765 --timing 10`: the scripted conversation played ten times,
 median and slowest of what the hub wrote into `state.timing`. Other programs shared the GPU during the run.
+The printout of this run was not saved as a file; the model-request times below it are in `eval/results/`.
 
 | Step | Median | Slowest | Values | Target |
 |---|---|---|---|---|
