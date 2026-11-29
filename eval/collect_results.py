@@ -36,6 +36,7 @@ BTN_UNTUNED_4B = "eval/results/buttons_qwen3.5-4b.json"
 SPEED = "eval/results/speed_bench_4b-q6k-lora-vulkan.json"
 LEAK_SENT = "eval/results/leakage_initials-expand.json"
 LEAK_BTN = "eval/results/leakage_quick-replies.json"
+HUB_TIMING = "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json"
 
 
 @dataclass(frozen=True)
@@ -43,7 +44,8 @@ class Spec:
     id: str
     criterion: str  # "lift", "usefulness" or "leakage"
     wording: str
-    unit: str  # "percent", "points" (percentage points), "seconds", "presses", "characters", "rows"
+    # "percent", "points" (percentage points), "seconds", "milliseconds", "presses", "characters", "rows"
+    unit: str
     source: str
     field: str  # where in the source the value comes from, for a human reader
     read: Callable[..., tuple[float | int, str | None]]  # -> (value, "n of m" or None)
@@ -130,6 +132,66 @@ def field(*path: str | int, digits: int | None = None) -> Callable[[Any], tuple[
         return (round(data, digits) if digits is not None else data), None
 
     return read
+
+
+def hub_timing(part: str, key: str, which: str) -> Callable[[Any], tuple[float | int, str]]:
+    """The median or slowest value of one state.timing key, with how many values it was taken from."""
+
+    def read(data: Any) -> tuple[float | int, str]:
+        t = data[part]["timing"][key]
+        return t[which], f"{t['count']} values"
+
+    return read
+
+
+# The hub's own end-to-end timings (tools/demo_drive.py --json): (part, key, wording).
+HUB_KEYS = (
+    (
+        "conversation",
+        "suggest_ms",
+        "Last key press until three suggestions (includes the 80 ms typing pause), scripted conversation "
+        "through the running hub, 10 runs",
+    ),
+    ("conversation", "alternatives_ms", "Tap on a word until alternatives, scripted conversation, 10 runs"),
+    ("conversation", "buttons_ms", "Heard line until answer buttons, scripted conversation, 10 runs"),
+    (
+        "conversation",
+        "speak_ms",
+        "Choice until playback start with the audio prepared (silent play command), scripted conversation, "
+        "10 runs",
+    ),
+    (
+        "conversation",
+        "glasses_ms",
+        "Scene handed to the glasses driver until both arms acknowledged (G1, Glassly firmware, back-to-back "
+        "steps), scripted conversation, 10 runs",
+    ),
+    (
+        "listening",
+        "heard_ms",
+        "End of speech until answer buttons, listener fed a file of synthetic questions at real-time speed "
+        "(0.5 s silence wait)",
+    ),
+)
+
+
+def hub_specs() -> list[Spec]:
+    out = []
+    for part, key, wording in HUB_KEYS:
+        name = key.removesuffix("_ms")
+        for which, label in (("median_ms", "median"), ("slowest_ms", "slowest")):
+            out.append(
+                Spec(
+                    f"hub.{name}.{label}",
+                    "usefulness",
+                    f"{wording}, {label}",
+                    "milliseconds",
+                    HUB_TIMING,
+                    f"{part}.timing.{key}.{which}",
+                    hub_timing(part, key, which),
+                )
+            )
+    return out
 
 
 SPECS: list[Spec] = [
@@ -791,6 +853,8 @@ SPECS: list[Spec] = [
         field("test_inputs_in_train"),
     ),
 ]
+
+SPECS += hub_specs()
 
 
 def collect(root: Path = ROOT) -> dict[str, Any]:

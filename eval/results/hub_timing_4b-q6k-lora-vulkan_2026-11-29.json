@@ -1,0 +1,423 @@
+{
+  "about": "End-to-end timings of the running hub, as the hub itself reports them in state.timing (milliseconds). Measured with tools/demo_drive.py against a hub started with the private config described in `setup`.",
+  "setup": {
+    "date": "2026-11-29",
+    "hardware": "Framework 16 laptop, Radeon RX 7700S (8 GB), llama.cpp Vulkan build b12842",
+    "sentence_model": "tuned Qwen3.5-4B (Q6_K base + LoRA) on 127.0.0.1:8083",
+    "buttons_model": "tuned Qwen3.5-0.8B (Q8_0 base + LoRA) on 127.0.0.1:8082",
+    "recogniser": "whisper.cpp whisper-server v1.9.6, Whisper small.en, GPU, 127.0.0.1:8085, silence wait 0.5 s",
+    "voice": "Gradium Phonon (phonon-31m-en); the play command was `true`, so nothing was heard",
+    "glasses": "Even Realities G1, Glassly firmware G1CFW/56, driver g1cfw, both arms connected, in the open case (panel off: each scene is acknowledged and kept in the frame)"
+  },
+  "conversation": {
+    "command": "uv run python tools/demo_drive.py --port 8771 --timing 10 --json <file>",
+    "what": "the scripted conversation of tools/demo_drive.py played 10 times (heard lines sent as `heard` actions, letters, a word correction, three sentences spoken per run); ALL CHECKS PASSED",
+    "runs": 10,
+    "services": {
+      "sentence_model": "initials-expand",
+      "buttons_model": "quick-replies",
+      "stt": null,
+      "tts": "Gradium Phonon (phonon-31m-en)",
+      "offline": true
+    },
+    "glasses": "g1cfw",
+    "timing": {
+      "suggest_ms": {
+        "count": 30,
+        "median_ms": 609.0,
+        "slowest_ms": 1071,
+        "values_ms": [
+          1071,
+          662,
+          704,
+          615,
+          602,
+          590,
+          607,
+          623,
+          633,
+          607,
+          590,
+          587,
+          625,
+          560,
+          610,
+          614,
+          614,
+          578,
+          620,
+          628,
+          595,
+          624,
+          618,
+          571,
+          588,
+          571,
+          570,
+          616,
+          608,
+          571
+        ]
+      },
+      "alternatives_ms": {
+        "count": 10,
+        "median_ms": 668.0,
+        "slowest_ms": 772,
+        "values_ms": [
+          772,
+          675,
+          661,
+          650,
+          616,
+          690,
+          655,
+          682,
+          633,
+          676
+        ]
+      },
+      "buttons_ms": {
+        "count": 20,
+        "median_ms": 168.5,
+        "slowest_ms": 201,
+        "values_ms": [
+          175,
+          137,
+          197,
+          140,
+          188,
+          148,
+          197,
+          148,
+          188,
+          137,
+          201,
+          139,
+          188,
+          140,
+          190,
+          137,
+          188,
+          140,
+          187,
+          162
+        ]
+      },
+      "speak_ms": {
+        "count": 11,
+        "median_ms": 1,
+        "slowest_ms": 2,
+        "values_ms": [
+          2,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "glasses_ms": {
+        "count": 71,
+        "median_ms": 527,
+        "slowest_ms": 941,
+        "values_ms": [
+          454,
+          586,
+          916,
+          691,
+          187,
+          521,
+          578,
+          941,
+          545,
+          420,
+          708,
+          264,
+          662,
+          247,
+          223,
+          506,
+          824,
+          682,
+          136,
+          501,
+          779,
+          175,
+          415,
+          695,
+          602,
+          130,
+          504,
+          519,
+          849,
+          527,
+          484,
+          803,
+          746,
+          185,
+          531,
+          549,
+          866,
+          580,
+          641,
+          180,
+          402,
+          199,
+          636,
+          235,
+          198,
+          553,
+          476,
+          817,
+          227,
+          625,
+          246,
+          186,
+          582,
+          464,
+          818,
+          198,
+          677,
+          241,
+          196,
+          546,
+          864,
+          751,
+          177,
+          575,
+          301,
+          174,
+          593,
+          492,
+          835,
+          185,
+          663
+        ]
+      },
+      "heard_ms": {
+        "count": 0,
+        "median_ms": null,
+        "slowest_ms": null,
+        "values_ms": []
+      }
+    },
+    "steps_ms": [
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 1072
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 773
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 663
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 615
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 676
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 603
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 607
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 663
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 625
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 608
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 652
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 591
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 625
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 617
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 561
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 615
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 691
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 615
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 621
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 656
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 629
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 625
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 683
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 619
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 589
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 634
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 572
+      },
+      {
+        "step": "last of 5 key presses -> 3 suggestions",
+        "ms": 617
+      },
+      {
+        "step": "correct -> alternatives",
+        "ms": 677
+      },
+      {
+        "step": "alt -> re-formed suggestions",
+        "ms": 609
+      }
+    ]
+  },
+  "listening": {
+    "command": "uv run python tools/demo_drive.py --port 8771 --watch 150 --json <file>",
+    "what": "the listener fed by a capture command that plays a 28.5 s file at real-time speed (ffmpeg -re ... -f s16le -ac 1 -ar 16000 -) instead of the microphone; the file holds three questions in the app's own synthetic voice (Phonon), 16 kHz mono, separated by silence: 'Good afternoon, are you ready to order?', 'Pumpkin and ginger. Small or large?', 'Would you like the bill?'. heard_ms = end of speech until the answer buttons are in the state. Not a human voice, no room, no real microphone.",
+    "watched_seconds": 150.0,
+    "services": {
+      "sentence_model": "initials-expand",
+      "buttons_model": "quick-replies",
+      "stt": "voxtype-vulkan",
+      "tts": "Gradium Phonon (phonon-31m-en)",
+      "offline": true
+    },
+    "glasses": "g1cfw",
+    "timing": {
+      "heard_ms": {
+        "count": 16,
+        "median_ms": 830.0,
+        "slowest_ms": 892,
+        "values_ms": [
+          828,
+          866,
+          831,
+          804,
+          823,
+          829,
+          892,
+          874,
+          879,
+          822,
+          805,
+          832,
+          874,
+          800,
+          815,
+          838
+        ]
+      },
+      "buttons_ms": {
+        "count": 16,
+        "median_ms": 324.0,
+        "slowest_ms": 392,
+        "values_ms": [
+          327,
+          315,
+          331,
+          304,
+          305,
+          328,
+          392,
+          355,
+          379,
+          321,
+          305,
+          332,
+          372,
+          300,
+          315,
+          309
+        ]
+      },
+      "glasses_ms": {
+        "count": 23,
+        "median_ms": 323,
+        "slowest_ms": 1421,
+        "values_ms": [
+          1421,
+          363,
+          302,
+          330,
+          314,
+          337,
+          323,
+          355,
+          296,
+          306,
+          360,
+          307,
+          287,
+          320,
+          361,
+          360,
+          289,
+          318,
+          301,
+          290,
+          344,
+          352,
+          337
+        ]
+      }
+    }
+  }
+}
