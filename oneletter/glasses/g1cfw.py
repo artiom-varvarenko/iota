@@ -64,6 +64,9 @@ PAIR_TIMEOUT = 8.0
 BACKOFF_START, BACKOFF_MAX = 1.0, 30.0
 IMU_PERIOD_MS = 50
 STOP_TIMEOUT = 6.0
+FORGET_AFTER = 4
+RETRY_DELAY = 0.2
+MAX_RETRIES = 3
 
 
 class Asleep(ConnectionError):
@@ -95,6 +98,15 @@ def choose_pair(seen: dict[str, tuple[Any, str, int]], channel: str | None) -> d
         return None
     ch = max(pairs, key=lambda c: min(pairs[c]["L"][1], pairs[c]["R"][1]))
     return {"L": pairs[ch]["L"][0], "R": pairs[ch]["R"][0], "channel": ch}
+
+
+def arm_on_channel(seen: dict[str, tuple[Any, str, int]], channel: str, side: str) -> Any | None:
+    """The strongest arm of `side` seen on `channel`, or None. Lets one arm work while its partner is away."""
+    best: tuple[Any, int] | None = None
+    for device, name, rssi in seen.values():
+        if parse_name(name) == (str(channel), side) and (best is None or rssi > best[1]):
+            best = (device, rssi)
+    return best[0] if best else None
 
 
 def several_channels(seen: dict[str, tuple[Any, str, int]]) -> list[str]:
@@ -276,6 +288,8 @@ class _Arm:
     last_send_at: float = 0.0
     streaming_imu: bool = False
     state: str = "idle"
+    failures: int = 0  # failed sessions in a row; after FORGET_AFTER this arm's address is scanned again
+    refused: int = 0  # refused scenes in a row; each is retried once after RETRY_DELAY, up to MAX_RETRIES
 
 
 class G1Cfw:
@@ -299,7 +313,6 @@ class G1Cfw:
         self._stopping = False
         self._pair: dict[str, Any] | None = None
         self._scan_lock = asyncio.Lock()
-        self._failures = 0
         self._gen = 0  # scene generation, one per show_scene that changed something
         self._handed: dict[int, float] = {}  # generation -> when it was handed over
         self._timed = 0
@@ -364,6 +377,8 @@ class G1Cfw:
         self._stopping = True
         for arm in self._arms.values():
             arm.wake.set()
+            if arm.task is not None and arm.state in ("searching", "disconnected", "asleep"):
+                arm.task.cancel()  # not connected: nothing to blank, so do not wait out an 8 s scan
         tasks = [a.task for a in self._arms.values() if a.task is not None]
         if tasks:
             _done, pending = await asyncio.wait(tasks, timeout=STOP_TIMEOUT)
@@ -383,26 +398,34 @@ class G1Cfw:
             log.info("glasses %s: %s%s", arm.side, new, f" ({detail})" if detail else "")
 
     async def _locate(self, side: str) -> Any:
+        """This arm's device: the cached address, else a scan. Addresses are kept per arm."""
         async with self._scan_lock:
-            if self._pair is None:
-                seen = await scan(self.scan_seconds, self.channel)
-                if not self.channel:
-                    channels = several_channels(seen)
-                    if channels:
-                        # Never pick someone else's glasses at a crowded venue: ask for the channel.
-                        raise ConnectionError(
-                            f"several G1 pairs in range (channels {channels}): "
-                            "set [glasses] channel in config.toml"
-                        )
-                pair = choose_pair(seen, self.channel)
-                if pair is None:
-                    sides = {parse_name(n)[1] for _d, n, _r in seen.values() if parse_name(n)}
-                    what = "only one arm" if sides else "no G1 arm"
-                    where = f" on channel {self.channel}" if self.channel else ""
-                    raise ConnectionError(f"{what} found{where}")
+            if self._pair is not None and side in self._pair:
+                return self._pair[side]
+            seen = await scan(self.scan_seconds, self.channel)
+            if not self.channel:
+                channels = several_channels(seen)
+                if channels:
+                    # Never pick someone else's glasses at a crowded venue: ask for the channel.
+                    raise ConnectionError(
+                        f"several G1 pairs in range (channels {channels}): "
+                        "set [glasses] channel in config.toml"
+                    )
+            pair = choose_pair(seen, self.channel)
+            if pair is not None:
                 self._pair = pair
                 log.info("glasses: found the pair on channel %s", pair["channel"])
-            return self._pair[side]
+                return pair[side]
+            lone = arm_on_channel(seen, self.channel, side) if self.channel else None
+            if lone is not None:
+                # Only with a named channel is a lone arm surely ours: use it while its partner is away.
+                self._pair = {**(self._pair or {}), side: lone, "channel": self.channel}
+                log.info("glasses %s: found on channel %s without its partner", side, self.channel)
+                return lone
+            sides = {parse_name(n)[1] for _d, n, _r in seen.values() if parse_name(n)}
+            what = "only one arm" if sides else "no G1 arm"
+            where = f" on channel {self.channel}" if self.channel else ""
+            raise ConnectionError(f"{what} found{where}")
 
     async def _run_arm(self, arm: _Arm) -> None:
         backoff = BACKOFF_START
@@ -418,10 +441,13 @@ class G1Cfw:
                 self._set_state(arm, "asleep", "no reply: take the glasses out of the case or open the lid")
             except Exception as e:  # the radio in a crowded hall: log, back off, try again
                 self._set_state(arm, "disconnected", type(e).__name__ + (f": {e}" if str(e) else ""))
-                self._failures += 1
-                if self._failures >= 4:
-                    self._pair = None  # rescan: the addresses may be stale
-                    self._failures = 0
+                arm.failures += 1
+                if arm.failures >= FORGET_AFTER and self._pair is not None:
+                    # Rescan for this arm only: its address may be stale. The other arm keeps its own.
+                    self._pair.pop(arm.side, None)
+                    if not any(k in self._pair for k in ("L", "R")):
+                        self._pair = None
+                    arm.failures = 0
             finally:
                 arm.link = None
                 arm.streaming_imu = False
@@ -447,7 +473,7 @@ class G1Cfw:
             link = CfwLink(client, arm.side, self._on_unsolicited)
             paired = await link.prepare()
             identity = await link.ping()
-            self._failures = 0
+            arm.failures = 0
             info = await link.request(p.info())
             details = p.parse_info(info.body) if info.ok else None
             log.info("glasses %s: %s, pairing %.2f s, packet %d bytes, panel %s", arm.side, identity, paired,
@@ -508,6 +534,7 @@ class G1Cfw:
             status = await link.send_message(message, once=(link.revision or 0) >= p.REV_ONCE)
         if status in (p.OK, p.PANEL_OFF):  # panel off: every record ran, the frame holds the scene
             arm.last_scene = scene
+            arm.refused = 0
             self._acknowledged(arm, gen)
         if self._gen != gen:
             arm.wake.set()  # a newer scene arrived meanwhile
@@ -522,6 +549,10 @@ class G1Cfw:
         else:
             log.warning("glasses %s: scene refused (%s)", arm.side, p.status_name(status))
             arm.panel_off = False
+            arm.refused += 1
+            if arm.refused <= MAX_RETRIES:
+                # last_scene is None, so the retry sends the whole scene again.
+                asyncio.get_running_loop().call_later(RETRY_DELAY, arm.wake.set)
 
     async def _release(self, arm: _Arm, link: CfwLink) -> None:
         """Give the taps back to the stock handler, blank the lens, stop motion, disconnect."""
