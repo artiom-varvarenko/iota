@@ -32,6 +32,7 @@ WEB_DIR = Path(__file__).resolve().parent / "web"
 MAX_FRAME = 2048  # bytes in one page-to-hub frame
 MAX_PAGES = 16  # open WebSockets at once
 GLASSES_INTERVAL = 1 / 3  # text-only drivers: at most three refreshes a second
+GLASSES_ACK_WAIT = 2.0  # seconds to wait for the arms' acknowledgement before reading last_ms
 SEND_TIMEOUT = 2.0
 SUGGEST_WAIT = 0.08  # after a key, wait this long for the next one before asking the model
 PREPARE_DELAY = 0.05  # let the new options reach the pages before the voice starts preparing them
@@ -397,18 +398,38 @@ class Hub:
             await asyncio.sleep(wait)
             if version != self.state.version:
                 return
+        shown_early = False
+
+        def early(first: list) -> None:
+            # Fewer than three came back: show those at once; the engine then fills the empty rows.
+            nonlocal shown_early
+            if first and state.set_suggestions(self.state, version, list(first)[:3]):
+                shown_early = True
+                self._timed("suggest_ms", since)
+                self.changed()
+
         try:
             async with asyncio.timeout(self._timeout(self.cfg.sentence.timeout)):
-                found = await self.engine.suggest(self._heard_text(), tokens, 3)
+                found = await self._engine_suggest(tokens, early)
         except asyncio.CancelledError:
             raise
         except Exception:
             log.exception("suggestions failed for %s", tokens)
             found = []
         if state.set_suggestions(self.state, version, list(found)[:3]):
-            self._timed("suggest_ms", since)
+            if not shown_early:
+                self._timed("suggest_ms", since)
             self.changed()
             self._prepare_shown()
+
+    async def _engine_suggest(self, tokens: list[str], early: Callable[[list], None]) -> list:
+        try:
+            takes_early = "early" in inspect.signature(self.engine.suggest).parameters
+        except (TypeError, ValueError):
+            takes_early = False
+        if takes_early:
+            return await self.engine.suggest(self._heard_text(), tokens, 3, early=early)
+        return await self.engine.suggest(self._heard_text(), tokens, 3)  # an engine without `early`
 
     async def _buttons(self, said: str, since: float | None = None, ended: float | None = None) -> None:
         version = self.state.version
@@ -659,6 +680,7 @@ class Hub:
         task.add_done_callback(self._log_failure)
 
     async def _show_scene(self, show_scene: Callable[[list[dict]], Any], scene: list[dict]) -> None:
+        before = getattr(self.glasses, "last_ms", None)
         try:
             await _maybe_await(show_scene(scene))
         except asyncio.CancelledError:
@@ -666,6 +688,11 @@ class Hub:
         except Exception:
             log.exception("could not draw on the glasses")
             return
+        # The driver sets last_ms when the arms acknowledge, after show_scene has returned: wait for it.
+        waited = 0.0
+        while getattr(self.glasses, "last_ms", None) == before and waited < GLASSES_ACK_WAIT:
+            await asyncio.sleep(0.01)
+            waited += 0.01
         last = getattr(self.glasses, "last_ms", None)  # seconds, from hand-over until both arms acknowledged
         if isinstance(last, int | float) and not isinstance(last, bool) and last >= 0:
             timing = getattr(self.state, "timing", None)

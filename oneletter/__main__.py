@@ -12,6 +12,7 @@ import contextlib
 import json
 import logging
 import shutil
+import signal
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -314,7 +315,14 @@ async def serve(app: web.Application, host: str | None, port: int, phone: str, s
         lan = host is None
         for line in startup_lines(port, phone, lan):
             print(line, flush=True)  # noqa: T201 - the URLs are for the person starting it
-        await asyncio.Event().wait()
+        stop = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        # SIGTERM (and SIGINT, which a background shell ignores) shut down cleanly, so the glasses are
+        # blanked and their taps handed back by the cleanup below.
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with contextlib.suppress(NotImplementedError, RuntimeError):
+                loop.add_signal_handler(sig, stop.set)
+        await stop.wait()
     finally:
         await runner.cleanup()
 

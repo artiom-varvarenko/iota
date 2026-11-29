@@ -28,6 +28,19 @@ def test_defaults_are_this_laptops_servers_and_espeak() -> None:
     assert cfg.tts.backend == "espeak"
 
 
+def test_stt_server_key_loads_and_reaches_the_listener(monkeypatch: pytest.MonkeyPatch) -> None:
+    from oneletter import stt
+
+    monkeypatch.delenv(stt.SERVER_ENV, raising=False)
+
+    cfg = config.load(str(config.REPO_ROOT / "config.example.toml"))
+    assert cfg.stt.server == "http://127.0.0.1:8085"
+    off = config.from_dict({"stt": {"server": ""}})
+    assert off.stt.server == ""
+    assert stt.server_url(off.stt) == ""
+    assert stt.server_url(cfg.stt) == "http://127.0.0.1:8085"
+
+
 def test_no_ollama_settings_are_left() -> None:
     with pytest.raises(ValueError):
         config.from_dict({"buttons": {"reasoning_effort": "none"}})

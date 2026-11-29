@@ -38,7 +38,8 @@ capture = ["pw-record", "--rate", "16000", "--channels", "1", "--format", "s16",
 transcribe = ["/usr/lib/voxtype/voxtype-vulkan", "transcribe", "{wav}"]
 min_seconds = 0.5
 max_seconds = 12.0
-silence_seconds = 0.7
+silence_seconds = 0.7       # 0.5 also kept each of 12 test clips whole; 0.3 split one (synthetic voices only)
+server = "http://127.0.0.1:8085"   # loaded recogniser (models/runtime/serve_stt.sh); "" = use the command
 
 [tts]
 backend = "phonon"          # "phonon", "piper" or "espeak"; falls back to espeak when Phonon is missing

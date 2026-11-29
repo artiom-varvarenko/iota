@@ -1019,6 +1019,57 @@ async def test_a_scene_driver_gets_each_change_at_once_and_its_time_is_reported(
     await ws.close()
 
 
+class LateAckGlasses(SceneGlasses):
+    """Like the Glassly driver: show_scene returns at once and last_ms is set when the arms acknowledge."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.last_ms: float | None = None
+
+    async def show_scene(self, scene: list[dict]) -> None:
+        self.scenes.append(list(scene))
+        n = len(self.scenes)
+        asyncio.get_running_loop().call_later(0.05, setattr, self, "last_ms", 0.2 + n / 1000)
+
+
+async def test_glasses_time_is_read_after_the_acknowledgement(make_kit) -> None:
+    glasses = LateAckGlasses()
+    kit = await make_kit(glasses=glasses)
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "Tea or coffee?"})
+    await until(ws, lambda s: s["buttons"] is not None)
+    await asyncio.sleep(0.2)
+    n = len(glasses.scenes)
+    s = await until(ws, lambda s: s["timing"]["glasses_ms"] == round((0.2 + n / 1000) * 1000))
+    assert s["timing"]["glasses_ms"] >= 200
+    await ws.close()
+
+
+class EarlyEngine(FakeEngine):
+    """An engine that answers with one sentence first, then fills the list (engine.suggest's `early`)."""
+
+    async def suggest(self, heard, tokens, k=3, *, early=None):  # type: ignore[override]
+        full = await super().suggest(heard, tokens, k)
+        if early is not None:
+            early(full[:1])
+            await asyncio.sleep(0.3)
+        return full
+
+
+async def test_early_suggestions_are_shown_before_the_fill(make_kit) -> None:
+    kit = await make_kit()
+    kit.hub.engine = EarlyEngine()
+    ws, _, _ = await connect(kit)
+    for ch in "iw":
+        await send(ws, {"type": "key", "letter": ch})
+    s = await until(ws, lambda s: len(s["suggestions"]) == 1)
+    first_ms = s["timing"]["suggest_ms"]
+    assert first_ms is not None and first_ms < 300
+    s = await until(ws, lambda s: len(s["suggestions"]) == 3)
+    assert s["timing"]["suggest_ms"] == first_ms  # the time to the first list, not to the filled one
+    await ws.close()
+
+
 async def test_silent_speaker_reports_the_start_at_once() -> None:
     starts: list[float] = []
     assert await hub_module.SilentSpeaker().say("Hello.", on_start=starts.append) == 0.0

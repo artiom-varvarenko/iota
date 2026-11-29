@@ -55,6 +55,8 @@ class SttConfig:
     min_seconds: float = 0.5
     max_seconds: float = 12.0
     silence_seconds: float = 0.7
+    # The loaded recogniser (models/runtime/serve_stt.sh); "" = always use the per-utterance command.
+    server: str = "http://127.0.0.1:8085"
 
 
 @dataclass
