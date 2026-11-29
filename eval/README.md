@@ -3,7 +3,12 @@
 Two scripts measure what the distil labs platform cannot: how often the exact sentence is among the three
 suggestions the app shows, and how many key presses a user needs to say the exact sentence with corrections.
 Both ask `oneletter.engine.SuggestionEngine` for suggestions exactly as the hub does (same prompt, grammar,
-greedy plus sampled completions), with an empty phrase store, so no earlier sentences help.
+greedy plus sampled completions), with an empty phrase store, so no earlier sentences help (the app's rule
+for them, first when nothing was heard or when the model also wrote them, else second, never comes into play).
+
+Every headline number of these files is collected into `results.json` at the repo root by
+`uv run python eval/collect_results.py` (`--check` compares without writing); `tests/test_results_json.py`
+fails when the two disagree. The ten-minute guide to checking them is `docs/EVALUATION.md`.
 
 Start the sentence model server first (see `models/`; the tuned 4B on 127.0.0.1:8083 is the default, the
 2B on the CPU on :8081 the fallback), then:
@@ -90,3 +95,26 @@ raises the engine's time limits to `--timeout` (20 s); the app stops a round aft
 Same settings with `local_score.py --concurrency 1 --sampling greedy+n --fill --label 4b-q6k-lora-vulkan_final`:
 Exact@1 51.0%, Exact@3 62.1%, median 0.95 s to the first list and 1.33 s per row, 150 rows filled
 (`results/local_score_4b-q6k-lora-vulkan_final.md`).
+
+## The tuned 4B alone, greedy (`models/runtime/check.py`)
+
+`python3 models/runtime/check.py --url http://127.0.0.1:8083/v1 --rows 198 --grammar --predictions <the
+platform's predictions.jsonl> --json results/check_4b-q6k-lora-vulkan_greedy-grammar.json` sends every test
+row once, greedy, with the trained prompt and the app's grammar, and compares the answer with the reference
+and with the platform's own prediction for that row. Result: 105 of 198 exact (53.0%); the platform's
+predictions, scored by the same script on the same rows, 102 of 198 (51.5%, the platform's own score); the
+two agree on 163 rows (`results/check_4b-q6k-lora-vulkan_greedy-grammar.json`, every row with both answers).
+
+## Overlap between training and test data (`leakage_check.py`)
+
+```sh
+uv run python eval/leakage_check.py --train <training upload.jsonl> --test models/initials-expand/test.jsonl --label initials-expand
+uv run python eval/leakage_check.py --train <training upload.jsonl> --test models/quick-replies/test.jsonl --label quick-replies
+```
+
+The training files are not in this repo; the results keep their row counts and SHA-256 hashes. Sentences
+(`results/leakage_initials-expand.json`): 0 of 198 test answers occur among the 19,907 training answers; 6
+test inputs (Heard and Typed) also occur in training, each with a different answer there; 0 input-answer
+pairs are shared. Answer buttons (`results/leakage_quick-replies.json`): no Heard line of the 346 test rows
+occurs in the 4,000 training rows; 288 test answers do, as expected for a task whose answers are mostly the
+same few JSON objects (yes/no, open).

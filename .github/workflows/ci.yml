@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      # The phone-page layout tests run in headless Chrome and measure text. They were checked with Liberation
+      # Sans, the default sans-serif font of the build laptop, so the runner uses that font too.
+      - name: Fonts for the layout tests
+        run: |
+          dpkg -s fonts-liberation > /dev/null 2>&1 || { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends fonts-liberation; }
+          cat > "$RUNNER_TEMP/fonts.conf" <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+            <match target="pattern">
+              <edit name="family" mode="prepend" binding="strong"><string>Liberation Sans</string></edit>
+            </match>
+          </fontconfig>
+          XML
+          echo "FONTCONFIG_FILE=$RUNNER_TEMP/fonts.conf" >> "$GITHUB_ENV"
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests
+        run: uv run pytest -q
+      - name: results.json matches the result files
+        run: uv run python eval/collect_results.py --check

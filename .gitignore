@@ -57,3 +57,6 @@ footage/
 video/
 slides/
 
+
+# Dry runs of the evaluation scripts against the fake model
+eval/results/*_fake.*

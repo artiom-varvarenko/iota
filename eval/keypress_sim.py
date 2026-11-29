@@ -13,6 +13,10 @@ words, then the original tokens after it. Typing the sentence in full costs its 
 If the engine shows nothing at some point, the user types the whole sentence in full on top of what they
 already pressed (outcome "typed in full").
 
+The phrase store is empty (see harness.py), so sentences said before never rank first here and the rule for
+them (first when nothing was heard or when the model also wrote them, else second) never applies: the
+numbers measure the model and the engine alone.
+
     uv run python eval/keypress_sim.py --test models/initials-expand/test.jsonl --limit 30
     uv run python eval/keypress_sim.py --fake --limit 10
 """
