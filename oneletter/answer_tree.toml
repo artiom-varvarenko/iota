@@ -1,0 +1,33 @@
+# The answer tree's phrases (used only when [tree] enabled = true in the config).
+#
+# Edit freely. Keep each phrase short: a box on the glasses shows about 17 characters. The first phrase of
+# each list goes in the centre (OK), then left, right, up and down. Exactly four categories and five
+# phrases in every list. A phrase is spoken as written, with a full stop added when it has no closing mark.
+
+[board]
+# The centre of the phrase board when nothing specific can be answered.
+idle = "Okay"            # nothing heard, or the last question was answered
+question = "Let me think"  # an open question with no ready answers
+
+# "Yes >" and "No >" open these for a question that can be answered yes or no.
+[yes]
+phrases = ["Yes, please", "Yes, thank you", "Yes, a little", "Yes, of course", "Yes, but later"]
+
+[no]
+phrases = ["No, thank you", "No, I'm fine", "Not now", "Not really", "No, never"]
+
+[[category]]
+name = "Answers"
+phrases = ["I don't know", "Maybe later", "I think so", "Not sure", "It doesn't matter"]
+
+[[category]]
+name = "Needs"
+phrases = ["I need help", "I need a break", "I'm in pain", "I'm thirsty", "I need the toilet"]
+
+[[category]]
+name = "Polite"
+phrases = ["Thank you", "Please", "Sorry", "Excuse me", "You're welcome"]
+
+[[category]]
+name = "Chat"
+phrases = ["How are you?", "I'm fine, thanks", "Nice to see you", "Tell me more", "Goodbye"]

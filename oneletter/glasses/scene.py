@@ -182,6 +182,41 @@ def _pad_boxes(labels: list[str], focus: int | None, top: int, bottom: int) -> l
     return items
 
 
+def _tree_labels(state: State, labels: list[str]) -> list[str]:
+    """Inside "Yes >" or "No >" the title already says yes or no, so the boxes leave out the leading "Yes, "
+    and "No, " to fit the 17 characters of a box ("Yes, two spoons" shows "Two spoons")."""
+    t = getattr(state, "tree", None)
+    if t is None or t.open is None or t.open not in t.level or t.level[t.open].title not in ("Yes", "No"):
+        return labels
+    out = []
+    for label in labels:
+        head, _, rest = label.partition(" ")
+        rest = rest.strip()
+        short = head.rstrip(",.!").lower() in ("yes", "no") and head[-1:] in ",.!" and rest
+        out.append(rest[:1].upper() + rest[1:] if short else label)
+    return out
+
+
+def _tree_title(state: State, top: int, bottom: int) -> list[dict]:
+    """On the answer tree's second level: the open category's name in the empty corner above left, and how
+    to go back in the one below left (oneletter/tree.py). Nothing on level one or without the tree."""
+    t = getattr(state, "tree", None)
+    if t is None or t.open is None or t.open not in t.level or t.waiting:
+        return []
+    chars = (PAD_COL_W - 2 * PAD_INSET) // CHAR_W
+    slots = pad_slots(len(state.buttons.options)) if state.buttons else []
+    rows = [r for r in ("up", "mid", "down") if r == "mid" or r in slots]
+    room = max(0, bottom - top)
+    box_h = max(PAD_MIN_H, min(BOX_H, (room - PAD_GAP * (len(rows) - 1)) // len(rows)))
+    items: list[dict] = []
+    x, w = MARGIN + PAD_INSET, PAD_COL_W - PAD_INSET
+    if "up" in rows:  # the corner above left is free only when the plus has an upper row
+        items.append(_text(x, top + (box_h - CELL) // 2, w, _fit(t.level[t.open].title + ":", chars)))
+    if "down" in rows:
+        items.append(_text(x, top + 2 * (box_h + PAD_GAP) + (box_h - CELL) // 2, w, "< back"))
+    return items
+
+
 def _suggestions(state: State, top: int, bottom: int) -> list[dict]:
     focus = _focus_index(state, "suggestions")
     room = max(1, (bottom - top) // ROW_H)
@@ -256,7 +291,8 @@ def _scene(state: State) -> list[dict]:
     elif button_labels and (row == "buttons" or not state.suggestions):
         focus = _focus_index(state, "buttons")
         if five_way(state):  # as the pages: a plus only while a pad key picks; typing keeps the plain row
-            items += _pad_boxes(button_labels, focus, top, bottom)
+            items += _pad_boxes(_tree_labels(state, button_labels), focus, top, bottom)
+            items += _tree_title(state, top, bottom)
         else:
             items += _boxes(button_labels, focus, top, bottom)
     elif state.suggestions:

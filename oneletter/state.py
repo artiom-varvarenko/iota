@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from . import text
+from . import text, tree
 
 QUICK: list[tuple[str, str, str]] = [
     ("yes", "Yes", "Yes."),
@@ -149,6 +149,8 @@ class State:
     heard_version: int = 0
     # When the last direct pick (`pad`) was made, in the reducer's `now`; guards against repeats. Not sent.
     pad_at: float = float("-inf")
+    # The answer tree ([tree] enabled; oneletter/tree.py), or None: then everything is as without it.
+    tree: tree.Tree | None = None
 
 
 def new_state() -> State:
@@ -157,6 +159,13 @@ def new_state() -> State:
 
 def to_json(state: State) -> dict:
     """Plain JSON, the exact shape sent to the pages."""
+    out = _to_json(state)
+    if state.tree is not None:
+        out["tree"] = tree.to_json(state.tree)  # only with the tree on, so the shape is unchanged without
+    return out
+
+
+def _to_json(state: State) -> dict:
     s = state
     return {
         "heard": None if s.heard is None else {"text": s.heard.text, "at": s.heard.at},
@@ -295,7 +304,7 @@ def _pad(state: State, direction: str, now: float) -> list[Effect]:
     if now - state.pad_at < PAD_GUARD:
         return []  # the same press again: a key that repeats or bounces must not answer twice
     if not five_way(state):
-        return _nav(state, direction)
+        return _nav(state, direction, now)
     slots = pad_slots(len(state.buttons.options))  # type: ignore[union-attr]
     if direction not in slots:
         return []
@@ -305,8 +314,10 @@ def _pad(state: State, direction: str, now: float) -> list[Effect]:
         # OK says what the outline shows: the centre, unless temple taps (nav) moved the focus to another box.
         index = f.index
     effects = reduce(state, {"type": "button", "index": index}, now)
-    state.focus = Focus("buttons", index)  # the pages show which one was said
-    state.pad_at = now
+    if state.tree is None or effects:
+        state.focus = Focus("buttons", index)  # the pages show which one was said
+        state.pad_at = now
+    # The tree opened a category or stepped its counter: it set the focus, and its own guard holds.
     return effects
 
 
@@ -320,13 +331,15 @@ def _close_alternatives(state: State) -> None:
     fix_focus(state)
 
 
-def _nav(state: State, direction: str) -> list[Effect]:
+def _nav(state: State, direction: str, now: float = 0.0) -> list[Effect]:
     if direction == "back":
         if state.alternatives is not None:
             _close_alternatives(state)
             return []
         if state.typed:
             return _backspace(state)
+        if tree.back(state, now):
+            return []
         if state.focus is not None and state.focus.row == "buttons":
             # Nothing to undo: step off the answers to the quick replies ("One moment", "Say again"), which
             # a five-button remote could not reach otherwise; up comes back.
@@ -360,7 +373,7 @@ def _nav(state: State, direction: str) -> list[Effect]:
     if f.row == "alternatives":
         return reduce(state, {"type": "alt", "index": f.index}, 0.0)
     if f.row == "buttons":
-        return reduce(state, {"type": "button", "index": f.index}, 0.0)
+        return reduce(state, {"type": "button", "index": f.index}, now)
     if f.row == "suggestions":
         return reduce(state, {"type": "choose", "index": f.index}, 0.0)
     return reduce(state, {"type": "quick", "id": QUICK[f.index][0]}, 0.0)
@@ -372,6 +385,7 @@ def _nav(state: State, direction: str) -> list[Effect]:
 def _typed_changed(state: State) -> None:
     state.version += 1
     _close_alternatives(state)
+    tree.on_typed(state)  # the answer tree's phrase board steps aside while letters are typed
 
 
 def _append(state: State, token: str) -> list[Effect]:
@@ -417,6 +431,7 @@ def _drop_heard(state: State, action: dict) -> list[Effect]:
         raise ValueError("something newer was heard; it was kept")
     state.heard = None
     state.buttons = None
+    tree.on_reset(state)
     for i in range(len(state.history) - 1, -1, -1):
         t = state.history[i]
         if t.who == "other" and t.text == dropped.text and t.at == dropped.at:
@@ -499,6 +514,9 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         index = _int(action, "index")
         options = state.buttons.options if state.buttons else []
         _in_range(index, len(options), "button")
+        pressed = tree.press(state, index, now)
+        if pressed is not None:
+            return pressed  # the tree's answers: a category opens, the counter steps, an answer is said
         state.stats.taps += 1
         option = options[index]
         return [("speak", option[:1].upper() + option[1:], None)]
@@ -541,7 +559,7 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         direction = action.get("dir")
         if direction not in DIRS:
             raise ValueError("dir must be one of " + ", ".join(DIRS))
-        return _nav(state, direction)
+        return _nav(state, direction, now)
 
     if kind == "pad":
         direction = action.get("dir")
@@ -554,6 +572,7 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         state.heard = Heard(said, now)
         _add_turn(state, "other", said, now)
         state.buttons = None
+        tree.on_heard(state)
         state.version += 1
         state.heard_version = state.version
         _close_alternatives(state)
@@ -621,7 +640,8 @@ def set_buttons(state: State, version: int, buttons: Buttons | None) -> bool:
     if version < state.heard_version or version > state.version:
         return False
     state.buttons = buttons
-    if buttons is not None and "buttons" in rows(state) and not state.typed:
+    tree.on_buttons(state, buttons)  # with the tree on, state.buttons becomes its level one
+    if state.buttons is not None and "buttons" in rows(state) and not state.typed:
         state.focus = Focus("buttons", 0)
     fix_focus(state)
     return True
@@ -660,6 +680,7 @@ def spoken(  # noqa: ARG001
     state.suggestions = []
     state.alternatives = None
     state.buttons = None
+    tree.on_reset(state)
     state.pending = False
     state.focus = None
     state.version += 1

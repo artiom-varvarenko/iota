@@ -208,6 +208,14 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pad .pad-ok { border-width: 3px; font-size: 21px; }
 .pad-ok { grid-area: ok; } .pad-left { grid-area: left; } .pad-right { grid-area: right; }
 .pad-up { grid-area: up; } .pad-down { grid-area: down; }
+/* The answer tree: a category opens (dashed, never speaks); level two has Back in the free corner. */
+.pad.tree.has-up.has-down { grid-template-areas: "note up ." "left ok right" "back down ."; }
+.pad .tree-open { border-style: dashed; color: var(--muted); }
+.pad .tree-step { font-size: 22px; font-weight: 700; }
+.pad .tree-count { font-size: 30px; font-weight: 700; }
+.pad .pad-back { grid-area: back; font-size: 15px; }
+.pad.level2 .pad-note { font-size: 16px; font-weight: 700; color: var(--muted); }
+.pad .pad-by { display: block; font-size: 10px; font-weight: 400; color: var(--faint); line-height: 1.15; }
 .pad-key {
   position: absolute; top: 3px; left: 7px;
   font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em;

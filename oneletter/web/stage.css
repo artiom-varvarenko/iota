@@ -224,6 +224,13 @@ h2 {
 .buttons.pad .pad-ok { font-size: 1.55em; border-width: 4px; }
 .pad-ok { grid-area: ok; } .pad-left { grid-area: left; } .pad-right { grid-area: right; }
 .pad-up { grid-area: up; } .pad-down { grid-area: down; }
+/* The answer tree: a category opens (dashed, never speaks); level two has Back in the free corner. */
+.buttons.pad.tree.has-up.has-down { grid-template-areas: "note up ." "left ok right" "back down ."; }
+.buttons.pad .tree-open { border-style: dashed; color: var(--muted); }
+.buttons.pad .tree-count { font-size: 2em; font-weight: 700; }
+.buttons.pad .tree-step { font-weight: 700; }
+.buttons.pad .pad-back { grid-area: back; font-size: 1em; }
+.buttons.pad .pad-by { display: block; font-size: 0.75em; color: var(--muted); }
 .pad-key { position: absolute; top: 4px; left: 9px; font-size: 0.45em; color: var(--muted); letter-spacing: 0.05em; }
 .pad-note { grid-area: note; margin: 0; align-self: center; color: var(--muted); font-size: 0.85em; }
 

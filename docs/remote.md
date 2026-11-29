@@ -115,6 +115,69 @@ from built-in rules", and no score in this repository covers them. A scale is or
 row reads as the scale ("None One Two", "Now  In an hour  Later"). Questions such as "What is your
 name?", "Where are you from?", "How much is it?" or "When did you arrive?" stay open (`tests/test_engine.py`).
 
+## 1c. The answer tree (optional): 21 answers within two presses
+
+Off by default; `[tree] enabled = true` in the config turns it on (`oneletter/tree.py`). Without it
+everything in section 1b holds unchanged. With it, the five positions form a two-level tree:
+
+- **Level one.** A question's own answers keep the positions of section 1b (one press says them). Every
+  position left free holds a **category** instead: its label ends in ">" and the pages draw it dashed. One
+  press opens it and says nothing.
+- **Level two.** The five phrases of the open category, in the same layout (the first in the centre). One
+  press says a phrase. Back (`nav back`: Backspace or Escape on a page, the remote's Back, a double temple
+  tap) returns to level one; so does anything said, and anything newly heard. On the glasses the category's
+  name sits in the free corner above left and "< back" below left; inside "Yes >" and "No >" the boxes leave
+  out the leading "Yes, " / "No, " to fit (the voice says the whole phrase).
+- **Phrase board.** When nothing specific can be answered (nothing heard, an open question, the last
+  question already answered), level one is a phrase board: the centre holds the most likely thing to say,
+  the four directions are categories. The centre is what the user said the last time the other person said
+  the same words in this session (the last 40 turns), else "Okay" (nothing heard) or "Let me think" (an
+  open question).
+
+| Question | Centre (OK) | Left | Right | Up | Down |
+|---|---|---|---|---|---|
+| nothing / open | most likely phrase | Polite > | Chat > | Answers > | Needs > |
+| yes or no | Yes | No > | No | Yes > | Answers > |
+| two choices (Tea / Coffee) | Tea | Polite > | Coffee | Answers > | Needs > |
+| three choices | 1st | 2nd | 3rd | Answers > | Needs > |
+| four choices or scale options | 1st | 2nd | 3rd | 4th | Answers > |
+| five | 1st | 2nd | 3rd | 4th | 5th |
+| how many | the number (starts at 1), says "Two, please." | -1 | +1 | Answers > | Needs > |
+| more than five | a plain row, as in section 1b | | | | |
+
+Free positions take the categories in the file's order, up and down first. The categories and their
+phrases (exactly four categories of five phrases, plus five each for "Yes >" and "No >" and the two board
+centres) are in `oneletter/answer_tree.toml`; `[tree] phrases` points to another copy. A box on the glasses
+shows about 17 characters.
+
+**The counter.** On a "how many" question (built-in rules gave the number options) the fixed numbers give
+way to a counter: left lowers, right raises (between 0 or 1 and 20; 0 only where "none" fits), OK says the
+number as a short answer: "Two, please." when something is offered ("would you like", "do you want"),
+"Two." otherwise, "None, thank you." for zero. Stepping never speaks.
+
+**Fuller yes and no answers** (`[tree] fuller = true`, also off by default; `oneletter/fuller.py`). For a
+yes-or-no question the hub asks the sentence server once, in the background, right after level one is on
+screen, for a small JSON of short "Yes, ..." and "No, ..." answers written for this question. The tuned
+adapter is switched off for that request (llama.cpp's `"lora": [{"id": 0, "scale": 0}]`), so it is the
+untouched base model that writes them. Each answer must be one sentence of at most 32 characters and 7
+words, start with yes (or no / not), use plain characters only and contain no blocked word; a category with
+fewer than two good answers keeps the file's phrases. The answers fill "Yes >" and "No >" first and the
+file's phrases fill the rest, answers are cached per question, a category that is open is never changed
+under the user, and a late or failed request changes nothing (`[tree] fuller_timeout`, 12 s by default:
+the request writes a whole JSON of ten answers, so it takes seconds rather than the fraction of a second a
+suggestion takes). The pages say how many were "written by the untouched model, not measured". Not measured:
+their quality, and how much the request slows suggestions typed at the same moment (it shares the sentence
+server).
+
+**Safeguards.** Nothing is said until a press chooses it; opening a category or stepping the counter never
+speaks. A press within 0.5 s of a level change is ignored (`state.PAD_GUARD`), whether it comes as `pad`,
+as `nav ok` or as a tap: a held or bouncing key cannot open a category and say its centre in one go. A
+counter step within 0.15 s of the last one is ignored. Statistics count every press: a second-level answer
+is two taps, each counter step one.
+
+**Temple taps** stay `nav`: the left tap walks the positions (centre, left, right, up, down), the right tap
+activates the highlighted one (opens a category or says an answer), the double tap goes back a level.
+
 ## 2. Pairing
 
 Switch Bluetooth on first: on the Flipper, **Settings > Bluetooth > ON**. Then open

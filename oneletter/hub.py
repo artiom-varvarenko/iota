@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 
 from aiohttp import WSMsgType, web
 
-from . import APP_NAME, net, state, text
+from . import APP_NAME, net, state, text, tree
 from .config import Config
 from .phrases import PhraseStore
 from .state import QUICK, Buttons, State, Suggestion
@@ -234,8 +234,10 @@ class Hub:
         phone_url: str | None = None,
         listen_on_start: bool = False,
         clock: Callable[[], float] = time.time,
+        fuller: Any = None,
     ) -> None:
         self.cfg = cfg
+        self.fuller = fuller  # fuller.Writer for the answer tree's "Yes >" / "No >", or None (off)
         self.engine = engine
         self.listener = listener
         self.speaker = speaker
@@ -256,6 +258,11 @@ class Hub:
         self.state.glasses["driver"] = "sim" if sim else cfg.glasses.driver
         if services:
             self.state.services.update(services)
+        tree_cfg = getattr(cfg, "tree", None)
+        if tree_cfg is not None and tree_cfg.enabled:
+            # Read once here; a broken phrase file stops the start with its message (config.load does too).
+            self.state.tree = tree.new_tree(tree.load_phrases(tree_cfg.phrases))
+            self.state.buttons = tree.view(self.state.tree)
 
         self.pages: set[web.WebSocketResponse] = set()
         self.tasks: dict[str, asyncio.Task] = {}  # superseded work, one slot per kind
@@ -292,12 +299,17 @@ class Hub:
         self._acted = time.monotonic()
         self._action_kind = str(action.get("type", ""))
         version = self.state.version
+        t = self.state.tree
+        level = (t.open, t.count) if t is not None else None
         effects = state.reduce(self.state, action, self.clock())
         if self.state.version != version or self._action_kind == "clear":
             self._cancel_prepare()  # the options being prepared are gone; never let it pile up
         self._prune()
         for effect in effects:
             self._run(effect)
+        if t is not None and not effects and level != (t.open, t.count):
+            self._fill_fuller_from_cache()  # answers that came while a category was open
+            self._prepare_shown()  # the answer tree opened a category or stepped its counter
         self.changed()
 
     def nav(self, direction: str) -> None:
@@ -464,6 +476,31 @@ class Hub:
             self._timed("heard_ms", ended)
             self.changed()
             self._prepare_shown()
+            self._ask_fuller()
+
+    def _ask_fuller(self) -> None:
+        """Answer tree, `[tree] fuller`: fuller yes and no answers for this question, in the background, after
+        level one is already on screen. A cached question is filled at once."""
+        heard = tree.wants_fuller(self.state) if self.fuller is not None else None
+        if heard is None:
+            return
+        cached = self.fuller.cached(heard)
+        if cached is not None:
+            if cached and tree.set_fuller(self.state, heard, cached):
+                self.changed()
+            return
+        self._replace("fuller", self._fuller(heard))
+
+    def _fill_fuller_from_cache(self) -> None:
+        heard = tree.wants_fuller(self.state) if self.fuller is not None else None
+        cached = self.fuller.cached(heard) if heard is not None else None
+        if cached:
+            tree.set_fuller(self.state, heard, cached)  # refused while a category is open
+
+    async def _fuller(self, heard: str) -> None:
+        found = await self.fuller.write(heard)
+        if found and tree.set_fuller(self.state, heard, found):
+            self.changed()
 
     async def _alternatives(self, s: int, w: int, since: float | None = None) -> None:
         version = self.state.version
@@ -487,7 +524,9 @@ class Hub:
         """What a single tap could speak now, in the order it is likely to be chosen."""
         buttons: list[str] = []
         b = self.state.buttons
-        if b is not None and b.kind != "open":
+        if self.state.tree is not None and b is not None and tree.slots(self.state.tree):
+            buttons = tree.spoken_texts(self.state.tree)  # a category label is never spoken
+        elif b is not None and b.kind != "open":
             buttons = [o[:1].upper() + o[1:] for o in b.options]  # as state.reduce speaks a button
         sentences = [g.text for g in self.state.suggestions]
         return sentences + buttons if self.state.typed else buttons + sentences
@@ -813,6 +852,10 @@ class Hub:
                     await _maybe_await(device.stop())
             except Exception:
                 log.exception("%s did not stop cleanly", what)
+        close = getattr(getattr(self.fuller, "llm", None), "close", None)
+        if close is not None:
+            with contextlib.suppress(Exception):
+                await _maybe_await(close())
 
     def qr(self) -> bytes:
         if self._qr is None:
@@ -1001,6 +1044,7 @@ def create_app(
     phone_url: str | None = None,
     listen_on_start: bool = False,
     web_dir: Path | None = None,
+    fuller: Any = None,
 ) -> web.Application:
     """Build the aiohttp app. Every service is passed in, so tests and --fake-* runs inject stand-ins."""
     hub = Hub(
@@ -1017,6 +1061,7 @@ def create_app(
         scene=scene,
         phone_url=phone_url,
         listen_on_start=listen_on_start,
+        fuller=fuller,
     )
     app = web.Application(middlewares=[headers, pairing], client_max_size=64 * 1024)
     app[HUB] = hub

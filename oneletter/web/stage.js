@@ -171,15 +171,31 @@ function drawButtons(state) {
     // down. That key on the remote says it in one press.
     const options = arr(b.options);
     const pad = arr(b.pad).length === options.length ? arr(b.pad).map(str) : padSlots(options.length);
-    box.className = "buttons pad" + (pad.includes("up") ? " has-up" : "") + (pad.includes("down") ? " has-down" : "");
+    // The answer tree (oneletter/tree.py), sent only when it is on: "open" marks a category.
+    const t = state.tree && typeof state.tree === "object" ? state.tree : null;
+    const kinds = t && arr(t.slots).length === options.length ? arr(t.slots).map(str) : null;
+    const level2 = !!kinds && t.level === 2;
+    // The tree always takes the three rows, so its layout does not jump between levels.
+    box.className = "buttons pad" + (kinds || pad.includes("up") ? " has-up" : "") + (kinds || pad.includes("down") ? " has-down" : "") + (kinds ? " tree" : "");
     const items = options.map((o, i) => {
       const btn = tap(`answer pad-${pad[i]}`, upperFirst(str(o)), { type: "button", index: i });
       btn.prepend(h("span", "pad-key", PAD_KEY[pad[i]] || ""));
+      if (kinds && kinds[i] !== "say") btn.classList.add(`tree-${kinds[i]}`);
       if (isFocused(state, "buttons", i)) btn.classList.add("focus");
       return btn;
     });
-    // Kind "scale" comes from built-in rules, not from the tuned answer-buttons model.
-    if (str(b.kind) === "scale") items.push(h("p", "pad-note", "Likely answers from built-in rules, not the model"));
+    if (level2) {
+      const note = h("p", "pad-note", `${str(t.title)}:`);
+      // Fuller yes / no answers written for this question by the untouched base model: no score covers them.
+      const n = Number.isInteger(t.by_model) ? t.by_model : 0;
+      const part = n < options.length ? `${n} of ${options.length} ` : "";
+      if (n > 0) note.append(h("span", "pad-by", `${part}written for this question by the untouched model, not measured`));
+      items.push(note);
+      items.push(tap("answer pad-back", "\u2190 Back", { type: "nav", dir: "back" }));
+    } else if (str(b.kind) === "scale") {
+      // Kind "scale" comes from built-in rules, not from the tuned answer-buttons model.
+      items.push(h("p", "pad-note", "Likely answers from built-in rules, not the model"));
+    }
     replace(box, ...items);
     return;
   }

@@ -83,6 +83,16 @@ class RemoteConfig:
 
 
 @dataclass
+class TreeConfig:
+    enabled: bool = False  # the answer tree (oneletter/tree.py); off = the pad as without it
+    phrases: str = ""  # the phrase file; empty = oneletter/answer_tree.toml
+    # Fuller "Yes ..." / "No ..." answers written for the question by the untouched base model (the sentence
+    # server with its adapter switched off for that request; oneletter/fuller.py). Not measured.
+    fuller: bool = False
+    fuller_timeout: float = 12.0  # background only: level one never waits for it
+
+
+@dataclass
 class Config:
     hub: HubConfig = field(default_factory=HubConfig)
     store: StoreConfig = field(default_factory=StoreConfig)
@@ -92,6 +102,7 @@ class Config:
     tts: TtsConfig = field(default_factory=TtsConfig)
     glasses: GlassesConfig = field(default_factory=GlassesConfig)
     remote: RemoteConfig = field(default_factory=RemoteConfig)
+    tree: TreeConfig = field(default_factory=TreeConfig)
 
 
 _CHOICES: dict[tuple[str, str], tuple[str, ...]] = {

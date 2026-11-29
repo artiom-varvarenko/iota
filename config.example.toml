@@ -33,6 +33,13 @@ contract = "models/quick-replies/job_description.json"
 timeout = 3.0
 enabled = true
 
+[tree]
+# The answer tree (docs/remote.md, section 1c): up to 21 answers within two presses of the five keys.
+enabled = false             # false = the five-way answers exactly as without it
+phrases = ""                # the phrase file; empty = oneletter/answer_tree.toml (edit it, or point to a copy)
+fuller = false              # "Yes >" / "No >" filled for the question by the untouched base model (not measured)
+fuller_timeout = 12.0       # seconds; background only; when it is late the file's phrases stay
+
 [stt]
 enabled = false
 capture = ["pw-record", "--rate", "16000", "--channels", "1", "--format", "s16", "-"]

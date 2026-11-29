@@ -218,3 +218,75 @@ def test_never_raises_on_broken_state() -> None:
 def test_deterministic(with_buttons: Callable[..., State]) -> None:
     state = with_buttons()
     assert render_scene(state) == render_scene(state)
+
+
+# ---------------------------------------------------------------- the answer tree (oneletter/tree.py)
+
+
+def tree_state(heard: str | None = None, buttons: Buttons | None = None) -> State:
+    from oneletter import state as st
+    from oneletter import tree
+
+    s = new_state()
+    s.tree = tree.new_tree(tree.load_phrases())
+    s.buttons = tree.view(s.tree)
+    if heard is not None:
+        reduce(s, {"type": "heard", "text": heard}, 1.0)
+        st.set_buttons(s, s.version, buttons)
+    return s
+
+
+def no_overlap(boxes: list[dict]) -> None:
+    for i, a in enumerate(boxes):
+        for b in boxes[i + 1 :]:
+            apart = (
+                a["x"] + a["w"] <= b["x"] or b["x"] + b["w"] <= a["x"]
+                or a["y"] + a["h"] <= b["y"] or b["y"] + b["h"] <= a["y"]
+            )  # fmt: skip
+            assert apart, (a, b)
+
+
+def test_tree_board_marks_categories() -> None:
+    s = tree_state()
+    scene = render_scene(s)
+    check_rules(scene)
+    assert {"Okay", "Polite >", "Chat >", "Answers >", "Needs >"} <= set(texts(scene))
+    no_overlap(outer(scene))
+
+
+@pytest.mark.parametrize("speaking", [False, True])
+def test_tree_level_two_has_title_and_back(speaking: bool) -> None:
+    s = tree_state(
+        "Do you want sugar in your coffee? I can bring some milk too if you like.",
+        Buttons("yes_no", ["yes", "no"]),
+    )
+    assert "Yes >" in texts(render_scene(s))
+    reduce(s, {"type": "pad", "dir": "up"}, 2.0)
+    if speaking:
+        s.speaking = "One moment, please."
+    scene = render_scene(s)
+    check_rules(scene)
+    shown = texts(scene)
+    # The title says yes, so the boxes leave out "Yes, " to fit; the voice still says "Yes, please."
+    assert "Yes:" in shown and "< back" in shown and "Please" in shown and "Yes, please" not in shown
+    no_overlap(outer(scene))
+    # The title and the back hint sit in the free corners, clear of every box.
+    boxes = outer(scene)
+    for item in scene:
+        if item["t"] == "text" and item["text"] in ("Yes:", "< back"):
+            for b in boxes:
+                assert (
+                    item["x"] + item["w"] <= b["x"]
+                    or item["y"] + 26 <= b["y"]
+                    or b["y"] + b["h"] <= item["y"]
+                )
+
+
+def test_tree_counter_shows_the_number() -> None:
+    s = tree_state(
+        "How many spoons of sugar would you like?", Buttons("scale", ["one", "none", "two", "three", "four"])
+    )
+    reduce(s, {"type": "pad", "dir": "right"}, 2.0)
+    scene = render_scene(s)
+    check_rules(scene)
+    assert {"2", "-1", "+1"} <= set(texts(scene))

@@ -127,6 +127,23 @@ def build_models(cfg: Config, fake: bool) -> tuple[Any, Any, dict | None, dict |
     return sentence, buttons, sentence_contract or {"task_description": ""}, buttons_contract
 
 
+def build_fuller(cfg: Config, fake: bool) -> Any:
+    """The writer of fuller yes and no answers for the answer tree, or None (the default: switched off)."""
+    if not (cfg.tree.enabled and cfg.tree.fuller):
+        return None
+    from . import fuller
+
+    if fake:
+        return fuller.Writer(fuller.FakeWriterLLM(), cfg.tree.fuller_timeout)
+    from .llm import LlamaServer
+
+    base = LlamaServer(
+        cfg.sentence.base_url, cfg.sentence.model, timeout=cfg.tree.fuller_timeout,
+        name="untouched base model", extra=fuller.ADAPTER_OFF,
+    )  # fmt: skip
+    return fuller.Writer(base, cfg.tree.fuller_timeout)
+
+
 def build_engine(cfg: Config, store: PhraseStore, fake: bool) -> tuple[Any, dict[str, Any]]:
     def real() -> tuple[Any, dict[str, Any]]:
         sentence, buttons, s_contract, b_contract = build_models(cfg, fake)
@@ -295,6 +312,7 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
         render=build_render(),
         phone_url=phone,
         listen_on_start=cfg.stt.enabled and stt_name is not None,
+        fuller=build_fuller(cfg, args.fake_llm),
     )
     fwd.hub = app[hub.HUB]
 
