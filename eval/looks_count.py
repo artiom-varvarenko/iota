@@ -6,7 +6,7 @@ No model and no network: it reads the rows already saved by the key-press simula
 (results/keypress_sim_4b-q6k-lora-vulkan_final.json) and by the word-completion baseline
 (results/wordcomplete_baseline.json), for the same 198 test sentences.
 
-- One Letter: the user types the letters without looking, then looks once at the three suggestions, plus
+- Iota: the user types the letters without looking, then looks once at the three suggestions, plus
   once per correction (after tapping a wrong word: the alternatives and the re-formed sentence). A stricter
   count gives each correction two looks (the alternatives, then the re-formed sentences).
 - Word completion: the user must look at the suggestion bar at least once per word, since only the bar says
@@ -94,8 +94,8 @@ def markdown(d: dict) -> str:
     lines = [
         "# Type blind, look once: looks at the suggestions per sentence (simulation)",
         "",
-        "| Group | Rows | One Letter looks | strict (2 per correction) | one look only | "
-        "Word completion looks (at least) | One Letter presses | Word completion presses |",
+        "| Group | Rows | Iota looks | strict (2 per correction) | one look only | "
+        "Word completion looks (at least) | Iota presses | Word completion presses |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for g in ("overall", "other spoke first", "user starts"):
@@ -109,10 +109,10 @@ def markdown(d: dict) -> str:
     o = d["overall"]
     lines += [
         "",
-        f"Rows where One Letter needs fewer looks: {o['rows_where_one_letter_needs_fewer_looks']} of "
+        f"Rows where Iota needs fewer looks: {o['rows_where_one_letter_needs_fewer_looks']} of "
         f"{o['rows']}; more looks: {o['rows_where_one_letter_needs_more_looks']}.",
         "",
-        "One Letter: one look after typing the letters blind, plus one per correction. Word completion: at "
+        "Iota: one look after typing the letters blind, plus one per correction. Word completion: at "
         "least one look per word (a lower bound). Sources: " + ", ".join(d["sources"]) + ". Command: "
         "python eval/looks_count.py",
         "",

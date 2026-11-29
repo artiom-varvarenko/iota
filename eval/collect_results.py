@@ -939,7 +939,7 @@ SPECS: list[Spec] = [
     Spec(
         "looks.one-letter",
         "usefulness",
-        "Looks at the suggestions per sentence with One Letter: one after typing blind, plus one per "
+        "Looks at the suggestions per sentence with Iota: one after typing blind, plus one per "
         "correction (simulated careful user)",
         "looks",
         LOOKS,
@@ -949,7 +949,7 @@ SPECS: list[Spec] = [
     Spec(
         "looks.one-letter.strict",
         "usefulness",
-        "Looks per sentence with One Letter, counting two per correction (alternatives, then the re-formed "
+        "Looks per sentence with Iota, counting two per correction (alternatives, then the re-formed "
         "sentences)",
         "looks",
         LOOKS,
