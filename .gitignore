@@ -34,3 +34,26 @@ nohup.out
 .idea/
 .vscode/
 .DS_Store
+
+# Personal and media files never belong in this repo
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.lrf
+*.rw2
+*.pptx
+*.key
+*.odp
+*.pdf
+recordings/
+footage/
+video/
+slides/
+
