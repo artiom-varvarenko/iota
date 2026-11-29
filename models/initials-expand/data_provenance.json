@@ -1,0 +1,88 @@
+{
+  "about": "Where the training and test rows of the sentence model came from. Every count below was printed by fix_rows.py or counted from the platform's output files on 29 Nov 2026; rerunning fix_rows.py on the same generated rows wrote a training file with exactly the SHA-256 below. The generated rows and the training file are not in this repo.",
+  "generation_runs": [
+    {
+      "dataset_id": "da5b12ec-dc7f-4cf1-bd2b-923e1ac39d61",
+      "target": 3000,
+      "rows": 3030,
+      "settings": "v2"
+    },
+    {
+      "dataset_id": "b37c9dcd-9703-47ef-9bfe-aaddf8956f70",
+      "target": 3000,
+      "rows": 3011,
+      "settings": "v2"
+    },
+    {
+      "dataset_id": "054f99c2-6871-49d4-9842-77d54d1864ee",
+      "target": 3000,
+      "rows": 3007,
+      "settings": "v2"
+    },
+    {
+      "dataset_id": "5a0df681-cc1e-48ae-a69c-05a37a2fa793",
+      "target": 2000,
+      "rows": 2007,
+      "settings": "v2, asking for answers of 2 to 4 words"
+    },
+    {
+      "dataset_id": "78d1c5f9-f4e2-4aea-ade4-9e9401c5a91b",
+      "target": 128,
+      "rows": 170,
+      "settings": "v1 (smoke run)"
+    },
+    {
+      "dataset_id": "ce8e2524-a4a1-426e-9d8c-b7fad516c923",
+      "target": 128,
+      "rows": 171,
+      "settings": "v2 (smoke run)"
+    }
+  ],
+  "generation_note": "train_generation_target in config.yaml (3000) is the target of one generation run; four full runs and two smoke runs were made on the platform and their rows joined before fix_rows.py. The platform's teacher wrote every row.",
+  "train": {
+    "command": "python3 models/initials-expand/fix_rows.py train <the 11,396 generated rows> <out> --exclude models/initials-expand/test.jsonl",
+    "generated_rows": 11396,
+    "dropped": {
+      "repeated pair": 930,
+      "answer is in the held-out file": 143,
+      "answer not 2 to 9 words": 99
+    },
+    "pairs_kept": 10224,
+    "rows_written": 19907,
+    "rows_written_note": "each kept (Heard, answer) pair as letters only (10,224 rows) and, for answers of four or more words, once more with one or two words typed in full (9,683 rows)",
+    "typed_form": {
+      "initials": 10224,
+      "mixed": 9683
+    },
+    "opening": {
+      "with context": 15312,
+      "user starts": 4595
+    },
+    "words_per_answer": {
+      "2": 137,
+      "3": 396,
+      "4": 1820,
+      "5": 3454,
+      "6": 4649,
+      "7": 4549,
+      "8": 3318,
+      "9": 1584
+    },
+    "sha256": "c24fd7dda694b136b913e2de93f68fda1668c55b2dffe86049d961ff69448563",
+    "platform_dataset_id": "e5333d7b-aff4-4565-9abf-661f0c3ee25c"
+  },
+  "test": {
+    "generation_dataset_id": "5f42c677-24bb-4928-a8e3-16b94c5d4455",
+    "target": 256,
+    "generated_rows": 280,
+    "after_fix_rows": 279,
+    "fix_rows_dropped": {
+      "answer not 2 to 9 words": 1
+    },
+    "kept_after_reading_every_row": 198,
+    "dropped_by_hand": 81,
+    "dropped_by_hand_why": "padded, ungrammatical, contradictory or impossible to guess from the letters",
+    "sha256": "d91c5b021256972957f27f985cdbb70716f2f7bf6e64c2ca9f4d9b6d36960dc0",
+    "file": "models/initials-expand/test.jsonl"
+  }
+}

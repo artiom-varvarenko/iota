@@ -1,0 +1,198 @@
+{"user": "Heard: What kind of music do you like listening to?\nTyped: m f s a j", "reference": "mostly folk songs and jazz", "prediction": "my favourite style is acoustic jazz", "binary": 0.0}
+{"user": "Heard: Did you see anything good on television this week?\nTyped: y a d a t", "reference": "yes a drama about trains", "prediction": "yes a documentary about turtles", "binary": 0.0}
+{"user": "Heard: Are you watching the game or the movie tonight?\nTyped: t m s b", "reference": "the movie sounds better", "prediction": "the movie seems better", "binary": 0.0}
+{"user": "Heard: Should we get pizza or burgers for dinner?\nTyped: p sounds g t m", "reference": "pizza sounds good to me", "prediction": "pizza sounds good to me", "binary": 1.0}
+{"user": "Heard: Do you want to sit inside or out on the patio?\nTyped: l s o t p", "reference": "let's sit on the patio", "prediction": "let's sit out on the patio", "binary": 0.0}
+{"user": "Heard: Coffee, tea, or something cold?\nTyped: s cold w b g", "reference": "something cold would be great", "prediction": "something cold would be great", "binary": 1.0}
+{"user": "Heard: Are you in any pain right now?\nTyped: y m l h a s m", "reference": "yes my left hip aches so much", "prediction": "yes my left hand aches a small much", "binary": 0.0}
+{"user": "Heard: Are you warm enough under that blanket?\nTyped: y b m f a s c", "reference": "yes but my feet are still cold", "prediction": "yes but my feet are still cold", "binary": 1.0}
+{"user": "Heard: Is that position comfortable for you?\nTyped: n p s m o t l", "reference": "no please slide me onto the left", "prediction": "no position suits me on the left", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: g m", "reference": "good morning", "prediction": "good morning", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: i h", "reference": "i'm hungry", "prediction": "i have a question", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: t t t o", "reference": "turn the tv on", "prediction": "thank you that is so kind", "binary": 0.0}
+{"user": "Heard: Is this seat taken?\nTyped: n i i n", "reference": "no it is not", "prediction": "no it is not", "binary": 1.0}
+{"user": "Heard: Are you getting off at the next stop?\nTyped: n o m", "reference": "no one more", "prediction": "no one more", "binary": 1.0}
+{"user": "Heard: Did you say the museum is near here?\nTyped: y v c", "reference": "yes very close", "prediction": "yes very close", "binary": 1.0}
+{"user": "Heard: Mom, do you want me to call you tonight or tomorrow morning?\nTyped: p c tonight i", "reference": "please call tonight instead", "prediction": "please call tonight instead", "binary": 1.0}
+{"user": "Heard: Should we video chat on Saturday or would Sunday work better for you?\nTyped: s i g f m", "reference": "sunday is good for me", "prediction": "sunday is good for me", "binary": 1.0}
+{"user": "Heard: Do you prefer tea, coffee, or just water right now?\nTyped: j w f n", "reference": "just water for now", "prediction": "just water for now", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: i d n w m", "reference": "i do not want morphine", "prediction": "i do not want milk", "binary": 0.0}
+{"user": "Heard: Nurse Jones will be looking after you tonight.\nTyped: n i i s", "reference": "no it is smith", "prediction": "nice it is settled", "binary": 0.0}
+{"user": "Heard: I thought you loved horror movies?\nTyped: t a n m t a a", "reference": "they are not my type at all", "prediction": "they are not my type at all", "binary": 1.0}
+{"user": "Heard: Want to come to the beach with us tomorrow?\nTyped: sorry i c n g o t weekend", "reference": "sorry i can not go out this weekend", "prediction": "sorry i can not go out this weekend", "binary": 1.0}
+{"user": "Heard: We are almost out of coffee in the break room.\nTyped: c y b s m w y g o", "reference": "can you buy some more when you go out", "prediction": "can you buy some more when you go out", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: m b h t m", "reference": "my back hurts too much", "prediction": "my brother has the money", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: i need t g t t b", "reference": "i need to go to the bathroom", "prediction": "i need to go to the bank", "binary": 0.0}
+{"user": "Heard: Do you think it will rain tomorrow?\nTyped: p n b t s s c", "reference": "probably not but the sky seems cloudy", "prediction": "probably not but the sky seems sort of cloudy", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: s m t m a f", "reference": "send me the meeting agenda first", "prediction": "sorry my throat is a mess", "binary": 0.0}
+{"user": "Heard: Are you ready for your bath now?\nTyped: n m b h t m", "reference": "no my back hurts too much", "prediction": "no my bath has to be moved", "binary": 0.0}
+{"user": "Heard: I brought you a warm blanket, you must be cold.\nTyped: a t h i f t", "reference": "actually the heat is fine thanks", "prediction": "actually the heat is fine thanks", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: m a i a n", "reference": "my appointment is at nine", "prediction": "my arm is asleep now", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: t d i b", "reference": "the dentist is booked", "prediction": "the doctor is busy", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: m b i h t morning", "reference": "my back is hurting this morning", "prediction": "may i have the morning", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: p t o m b", "reference": "please turn over my blanket", "prediction": "please turn on my bluetooth", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c y turn m o", "reference": "can you turn me over", "prediction": "can you turn music on", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: i a t c i h", "reference": "i am too cold in here", "prediction": "i am tired can i have a rest", "binary": 0.0}
+{"user": "Heard: What is the traffic like on this route?\nTyped: i i q busy a t m", "reference": "it is quite busy at the moment", "prediction": "i imagine it is quite busy at the moment", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c y p t v o f m", "reference": "could you put the volume on for me", "prediction": "can you put the volume on for me", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: t d i t s n w", "reference": "the dishes in the sink need washing", "prediction": "the doctor is this saturday not wednesday", "binary": 0.0}
+{"user": "Heard: Are you feeling okay today?\nTyped: n i f a l t b t y", "reference": "no i feel a little tired but thank you", "prediction": "no i feel a little tired but thank you", "binary": 1.0}
+{"user": "Heard: Is the pain bothering you right now?\nTyped: y a l b i w soon b a", "reference": "yes a little but it will soon be alright", "prediction": "yes a little but i will soon be alright", "binary": 0.0}
+{"user": "Heard: How are you feeling in bed tonight?\nTyped: t pillow i t c", "reference": "the pillow is too cold", "prediction": "the pillow is too cold", "binary": 1.0}
+{"user": "Heard: How can I help you at the pharmacy counter?\nTyped: p r m", "reference": "pain relief medicine", "prediction": "pain relief medicine", "binary": 1.0}
+{"user": "Heard: What kind of bread would you like?\nTyped: w s", "reference": "wholemeal sliced", "prediction": "white sourdough", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c y h m o t c m", "reference": "can you hear me on this call mum", "prediction": "can you help me open the car door", "binary": 0.0}
+{"user": "Heard: I finally watched that movie last night.\nTyped: t e w n a g a s", "reference": "the ending was not as good as suggested", "prediction": "the ending was not as good as suggested", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: t w t s a i o n", "reference": "that was the silliest argument in our neighborhood", "prediction": "the weather today is so nice out now", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: w m a t s", "reference": "we meet at three sharp", "prediction": "we must act to stop", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: m appointment w f i b", "reference": "my appointment was friday i believe", "prediction": "my appointment will finish in boston", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c w book t next a t", "reference": "can we book the next available time", "prediction": "can we book the next available table", "binary": 0.0}
+{"user": "Heard: Can I turn the light off now?\nTyped: n l i o s i c r", "reference": "no leave it on so i can read", "prediction": "no leave it on so i can read", "binary": 1.0}
+{"user": "Heard: Where does it hurt the most right now?\nTyped: m l s a", "reference": "my left shoulder aches", "prediction": "my left shoulder aches", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: c someone p c m i", "reference": "could someone please call my internist", "prediction": "could someone please call me immediately", "binary": 0.0}
+{"user": "Heard: How are you feeling after the operation?\nTyped: t p i m b t", "reference": "the pain is much better today", "prediction": "the pain is much better today", "binary": 1.0}
+{"user": "Heard: Are you feeling okay today?\nTyped: i a f a b t", "reference": "i am feeling a bit tired", "prediction": "i am feeling a bit tired", "binary": 1.0}
+{"user": "Heard: Is something bothering you?\nTyped: i a w a t doctor", "reference": "i am worried about the doctor", "prediction": "i am worried about the doctor", "binary": 1.0}
+{"user": "Heard: What seems to be the problem today?\nTyped: i h a bad h", "reference": "i have a bad headache", "prediction": "i have a bad headache", "binary": 1.0}
+{"user": "Heard: How was your night on the ward?\nTyped: i s m o t n", "reference": "i slept most of the night", "prediction": "i slept most of the night", "binary": 1.0}
+{"user": "Heard: Are you feeling okay?\nTyped: n p c t n", "reference": "no please call the nurse", "prediction": "no please call the nurse", "binary": 1.0}
+{"user": "Heard: Do you need anything right now?\nTyped: y p g t d", "reference": "yes please get the doctor", "prediction": "yes please get the doctor", "binary": 1.0}
+{"user": "Heard: Can it wait until after lunch?\nTyped: n i f d", "reference": "no i feel dizzy", "prediction": "no i fear disaster", "binary": 0.0}
+{"user": "Heard: Is everything alright in here?\nTyped: n s c m w", "reference": "no someone call my wife", "prediction": "no something came my way", "binary": 0.0}
+{"user": "Heard: We're ordering pizza, any preferences?\nTyped: g m a l o p", "reference": "get me a large one please", "prediction": "get me a large olive pizza", "binary": 0.0}
+{"user": "Heard: What would you like for dinner tonight?\nTyped: m a p s a pizza", "reference": "maybe a pasta salad and pizza", "prediction": "maybe a pizza slice and pizza", "binary": 0.0}
+{"user": "Heard: How was your day at the care center?\nTyped: i h a r g t", "reference": "i had a really good time", "prediction": "i had a really good time", "binary": 1.0}
+{"user": "Heard: Where should we go for our walk this morning?\nTyped: l t t p b t r", "reference": "let's take the path by the river", "prediction": "let's take the path by the river", "binary": 1.0}
+{"user": "Heard: Do you prefer the morning appointment or the afternoon one?\nTyped: m p i w e", "reference": "morning please i wake early", "prediction": "morning please i work early", "binary": 0.0}
+{"user": "Heard: What can I do to make you more comfortable?\nTyped: p t m o m l s", "reference": "please turn me on my left side", "prediction": "please turn my oxygen mask level up", "binary": 0.0}
+{"user": "Heard: Is the room okay for you tonight?\nTyped: t a i f t c i h", "reference": "the air is far too cold in here", "prediction": "the air is fine the chair is hard", "binary": 0.0}
+{"user": "Heard: So what did you think of the movie last night?\nTyped: r g", "reference": "really good", "prediction": "really good", "binary": 1.0}
+{"user": "Heard: Where are you thinking of going this weekend?\nTyped: t b", "reference": "the beach", "prediction": "the beach", "binary": 1.0}
+{"user": "Heard: How was your lunch today?\nTyped: p t", "reference": "pretty tasty", "prediction": "pretty tasty", "binary": 1.0}
+{"user": "Heard: What kind of music have you been listening to lately?\nTyped: o p", "reference": "old punk", "prediction": "old pop", "binary": 0.0}
+{"user": "Heard: You told me the concert starts at eight.\nTyped: a t c s a s", "reference": "actually the concert starts at seven", "prediction": "actually the concert starts at seven", "binary": 1.0}
+{"user": "Heard: I heard your favorite team won the match.\nTyped: n t lost t match y", "reference": "no they lost the match yesterday", "prediction": "no they lost the match yesterday", "binary": 1.0}
+{"user": "Heard: Want to come bowling with us tonight?\nTyped: s i a t tired t", "reference": "sorry i am too tired tonight", "prediction": "sorry i am too tired tonight", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: c y h m g u", "reference": "could you help me get up", "prediction": "can you help me get up", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: p p m blanket o t sofa", "reference": "please put my blanket on the sofa", "prediction": "please put my blanket on the sofa", "binary": 1.0}
+{"user": "Heard: Are you feeling okay today?\nTyped: y b a l t", "reference": "yes but a little tired", "prediction": "yes but a little tired", "binary": 1.0}
+{"user": "Heard: Was the meal good for you?\nTyped: y t s w delicious", "reference": "yes that soup was delicious", "prediction": "yes the soup was delicious", "binary": 0.0}
+{"user": "Heard: Did you sleep well last night?\nTyped: n i w u again", "reference": "no i woke up again", "prediction": "no i woke up again", "binary": 1.0}
+{"user": "Heard: Are you happy with the new nurse?\nTyped: y s i v k", "reference": "yes she is very kind", "prediction": "yes she is very kind", "binary": 1.0}
+{"user": "Heard: Did you remember the doctor appointment today?\nTyped: y i a t appointment", "reference": "yes i arranged the appointment", "prediction": "yes i arranged the appointment", "binary": 1.0}
+{"user": "Heard: Should we plan the trip for Sunday?\nTyped: n s i b", "reference": "no sunday is busy", "prediction": "no sunday is bad", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c s t m n p", "reference": "can someone take my notes please", "prediction": "can someone tell me now please", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: p send t r a f t", "reference": "please send the report after four today", "prediction": "please send the report as fast as you can", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: h m a y c", "reference": "hi mom are you coming", "prediction": "how much are your cakes", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c y h m n", "reference": "can you hear me now", "prediction": "can you help me now", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: t v i n w", "reference": "the video is not working", "prediction": "the view is not working", "binary": 0.0}
+{"user": "Heard: Should we have pasta or rice tonight?\nTyped: p s b f m", "reference": "pasta sounds better for me", "prediction": "pasta sounds better for me", "binary": 1.0}
+{"user": "Heard: Would you rather have coffee, tea, or juice?\nTyped: t w b g f m", "reference": "tea would be good for me", "prediction": "tea would be great for me", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: t y f h m w t", "reference": "thank you for helping me with that", "prediction": "thank you for helping me with that", "binary": 1.0}
+{"user": "Heard: Is everything alright at home?\nTyped: p c m because i a w", "reference": "please call mum because i am worried", "prediction": "please call me because i am worried", "binary": 0.0}
+{"user": "Heard: How are you feeling today?\nTyped: i f a l b t t", "reference": "i feel a little bit tired today", "prediction": "i feel a little bit tired today", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: t g w a o s", "reference": "the game was awesome on saturday", "prediction": "the girls were all out sick", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: d y w t w t b", "reference": "do you want to watch the band", "prediction": "do you want to watch the baby", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: s w s tired f t b", "reference": "she was so tired from the beach", "prediction": "she was so tired from the beach", "binary": 1.0}
+{"user": "Heard: Would you like me to take the highway?\nTyped: p d n t t r", "reference": "please do not take that road", "prediction": "please do not take the road", "binary": 0.0}
+{"user": "Heard: Would you like toast or porridge this morning?\nTyped: t p", "reference": "toast please", "prediction": "toast please", "binary": 1.0}
+{"user": "Heard: Shall we do your bath now or after breakfast?\nTyped: a b", "reference": "after breakfast", "prediction": "after breakfast", "binary": 1.0}
+{"user": "Heard: Do you want the blue shirt or the green one today?\nTyped: t g o", "reference": "the green one", "prediction": "the green one", "binary": 1.0}
+{"user": "Heard: Would you rather sit in the chair or stay in bed for a while?\nTyped: s i t c", "reference": "sit in the chair", "prediction": "stay in the chair", "binary": 0.0}
+{"user": "Heard: Your cousin finally got a new job in Berlin.\nTyped: t s l a r g o", "reference": "that sounds like a really great opportunity", "prediction": "that sounds like a really great opportunity", "binary": 1.0}
+{"user": "Heard: Should I schedule the meeting for nine tomorrow?\nTyped: n t e s e", "reference": "no the email says eleven", "prediction": "no that early suits everyone", "binary": 0.0}
+{"user": "Heard: The client call is with Mr. Johnson, right?\nTyped: n i i m j", "reference": "no it is ms jones", "prediction": "no it is mr johnson", "binary": 0.0}
+{"user": "Heard: I made you a sandwich with ham.\nTyped: n t d s n m", "reference": "no the doctor said no meat", "prediction": "no thank you i do not eat ham", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: p d n t o t t", "reference": "please do not turn on the tv", "prediction": "please do not turn on the tv", "binary": 1.0}
+{"user": "Heard: Your brother is coming at six, right?\nTyped: n h i coming a eight", "reference": "no he is coming at eight", "prediction": "no he is coming at eight", "binary": 1.0}
+{"user": "Heard: Want me to close the curtains for you?\nTyped: n k t o p", "reference": "no keep them open please", "prediction": "no keep them open please", "binary": 1.0}
+{"user": "Heard: Would you like coffee or tea?\nTyped: j t w t t", "reference": "just the white tea thanks", "prediction": "just tea with the toast", "binary": 0.0}
+{"user": "Heard: Should I bring you still water or sparkling?\nTyped: s w w b l", "reference": "still water would be lovely", "prediction": "still water would be lovely", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: c y b m a c w t s", "reference": "can you bring me a coffee with two sugars", "prediction": "can you bring me a cup with two sugars", "binary": 0.0}
+{"user": "Heard: What did you do at work today?\nTyped: i f a b p t m", "reference": "i finished a big project this morning", "prediction": "i finished a big project this morning", "binary": 1.0}
+{"user": "Heard: How are you feeling after the surgery?\nTyped: t p i s g m better", "reference": "the pain is slowly getting much better", "prediction": "the pain is slowly getting much better", "binary": 1.0}
+{"user": "Heard: Where did you put the remote control?\nTyped: i t i i o t t", "reference": "i think it is on the table", "prediction": "i think it is on the table", "binary": 1.0}
+{"user": "Heard: Time for your bath now, shall we get you undressed?\nTyped: w a m", "reference": "wait a minute", "prediction": "wait a minute", "binary": 1.0}
+{"user": "Heard: Which shirt do you want to wear today?\nTyped: t b o", "reference": "the blue one", "prediction": "the blue one", "binary": 1.0}
+{"user": "Heard: Do you need anything before I leave?\nTyped: c m b", "reference": "close my blinds", "prediction": "could you bring me a blanket", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: thank y s m", "reference": "thank you so much", "prediction": "thank you so much", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: i m h", "reference": "i miss him", "prediction": "i need help", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: l y t", "reference": "love you too", "prediction": "let us talk", "binary": 0.0}
+{"user": "Heard: Would you like to sit upstairs or downstairs on the bus?\nTyped: d p i f s u", "reference": "downstairs please i feel sick upstairs", "prediction": "downstairs please i feel sick upstairs", "binary": 1.0}
+{"user": "Heard: Do you want the taxi to take the highway or the local roads?\nTyped: t highway i a i a hurry", "reference": "the highway i am in a hurry", "prediction": "the highway i am in a hurry", "binary": 1.0}
+{"user": "Heard: The doctor says your blood pressure is much better today.\nTyped: t i g", "reference": "that is great", "prediction": "that is good", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: t h s", "reference": "this hospital stinks", "prediction": "the heater stopped", "binary": 0.0}
+{"user": "Heard: We can move your physiotherapy session to the morning if you prefer.\nTyped: s g", "reference": "sounds good", "prediction": "sounds good", "binary": 1.0}
+{"user": "Heard: How are you feeling today?\nTyped: i f a l b", "reference": "i feel a lot better", "prediction": "i feel a little bit better", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: p close t door f m", "reference": "please close the door for me", "prediction": "please close the door for me", "binary": 1.0}
+{"user": "Heard: Are you worried about the appointment?\nTyped: y i a n a b", "reference": "yes i am nervous a bit", "prediction": "yes i am nervous about it", "binary": 0.0}
+{"user": "Heard: This queue is moving so slowly today.\nTyped: t s i always r", "reference": "this store is always ridiculous", "prediction": "this shop is always this ridiculous", "binary": 0.0}
+{"user": "Heard: These strawberries are on sale, two boxes for five dollars.\nTyped: t p h g b", "reference": "the price has gotten better", "prediction": "they probably have gone bad", "binary": 0.0}
+{"user": "Heard: What kind of music do you like?\nTyped: m o c a j", "reference": "mostly old classical and jazz", "prediction": "mostly old classic and jazz", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: i h a d a tomorrow", "reference": "i have a doctor appointment tomorrow", "prediction": "i have a dentist appointment tomorrow", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: t m s a t o c", "reference": "the meeting starts at two o clock", "prediction": "tell my sister about the old car", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c i g s p f t", "reference": "could i get sleeping pills for tonight", "prediction": "can i get some painkillers for the pain", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: d y h a s b o b", "reference": "do you have any small bags of bread", "prediction": "do you have a spare bottle of beer", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c y h m w m h", "reference": "could you help me wash my hair", "prediction": "can you help me with my homework", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: i n a blanket right n", "reference": "i need a blanket right now", "prediction": "i need a blanket right now", "binary": 1.0}
+{"user": "Heard: The printer is jammed again, any ideas?\nTyped: t c t m a r i", "reference": "try clearing the memory and restarting it", "prediction": "try checking the manual and restarting it", "binary": 0.0}
+{"user": "Heard: Are you coming to the party on Saturday?\nTyped: y b t", "reference": "yes bring tony", "prediction": "yes but tired", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: p m s", "reference": "pass my sunglasses", "prediction": "please make sure", "binary": 0.0}
+{"user": "Heard: We're picking a movie, any preferences?\nTyped: c s a", "reference": "choose something action", "prediction": "can we see a comedy", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: d y h s b o c", "reference": "do you have small bags of carrots", "prediction": "do you have some butter or cheese", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c y t m w t t a", "reference": "could you tell me where the tills are", "prediction": "can you tell me where the toilets are", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: e m p t m w s i n", "reference": "excuse me please tell me which stop is next", "prediction": "excuse me please tell me what should i do now", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: w s t f a t p", "reference": "we should totally film a tiktok prank", "prediction": "we should tell frank about the plan", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: d a w t o s d", "reference": "does anyone want to order some dumplings", "prediction": "do you want to order some dinner", "binary": 0.0}
+{"user": "Heard: I brought you a warm blanket, is that better?\nTyped: n i a t hot", "reference": "no i am too hot", "prediction": "no i am too hot", "binary": 1.0}
+{"user": "Heard: You went to the toilet an hour ago, so you're fine.\nTyped: n i need t g", "reference": "no i need to go", "prediction": "no i need to go", "binary": 1.0}
+{"user": "Heard: Hi grandma, it's me, I just got home from work.\nTyped: how w y d", "reference": "how was your day", "prediction": "how was your day", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: c y h m a", "reference": "can you hear me aunt", "prediction": "can you help me a", "binary": 0.0}
+{"user": "Heard: Good afternoon, are you ready to order?\nTyped: w i t s o t d", "reference": "what is the soup of the day", "prediction": "yes i would like to start with the soup", "binary": 0.0}
+{"user": "Heard: Here's your coffee, anything else for you?\nTyped: h m i t s o l c", "reference": "how much is the slice of lemon cake", "prediction": "how much is the sugar or latte cost", "binary": 0.0}
+{"user": "Heard: Would you like some more soup?\nTyped: n thank y i h enough", "reference": "no thank you i had enough", "prediction": "no thank you i have enough", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: t y s m f y h", "reference": "thank you so much for your help", "prediction": "thank you so much for your help", "binary": 1.0}
+{"user": "Heard: You said the appointment was on Tuesday, right?\nTyped: n i said i w o w", "reference": "no i said it was on wednesday", "prediction": "no i said it was on wednesday", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: c y t m o", "reference": "could you turn me over", "prediction": "can you take me out", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: i a feeling t c h", "reference": "i am feeling too cold here", "prediction": "i am feeling too cold here", "binary": 1.0}
+{"user": "Heard: Did you want to pay with card?\nTyped: n i o p w c", "reference": "no i only pay with cash", "prediction": "no i only pay with cash", "binary": 1.0}
+{"user": "Heard: Want to come to the party tonight?\nTyped: n t i a t t s", "reference": "not tonight i am too tired sorry", "prediction": "no thanks i am at the store", "binary": 0.0}
+{"user": "Heard: I heard you moved to Chicago last year.\nTyped: n i s l i boston", "reference": "no i still live in boston", "prediction": "no i still live in boston", "binary": 1.0}
+{"user": "Heard: Are you feeling okay this morning?\nTyped: y b m l s a a l", "reference": "yes but my legs still ache a little", "prediction": "yes but my legs are a little sore", "binary": 0.0}
+{"user": "Heard: Would you like me to help you wash now?\nTyped: n i h a s a", "reference": "no i had a shower already", "prediction": "no i had a shower already", "binary": 1.0}
+{"user": "Heard: Should we video call tonight or tomorrow morning?\nTyped: tonight w s b t t", "reference": "tonight would suit better than tomorrow", "prediction": "tonight would suit better than tomorrow", "binary": 1.0}
+{"user": "Heard: Do you want me to bring pizza or pasta on Saturday?\nTyped: p s b t m f o", "reference": "pizza sounds better to me for once", "prediction": "pizza sounds better to me frankly", "binary": 0.0}
+{"user": "Heard: The appointment is at ten tomorrow, right?\nTyped: n i i a n", "reference": "no it is at noon", "prediction": "no it is at nine", "binary": 0.0}
+{"user": "Heard: Are you free on friday evening?\nTyped: s b t d", "reference": "sorry busy that day", "prediction": "sorry busy that day", "binary": 1.0}
+{"user": "Heard: The printer is acting up again, any ideas?\nTyped: c y r t printer again", "reference": "can you restart the printer again", "prediction": "can you restart the printer again", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: p s t r t m f", "reference": "please send the report to mark first", "prediction": "please send the report to me friday", "binary": 0.0}
+{"user": "Heard: We're ordering lunch for the meeting, what do you want?\nTyped: get m a chicken s p", "reference": "get me a chicken sandwich please", "prediction": "get me a chicken salad please", "binary": 0.0}
+{"user": "Heard: Is this seat taken?\nTyped: n i a g o a t s", "reference": "no i am getting off at the station", "prediction": "no i am going out to shop", "binary": 0.0}
+{"user": "Heard: Do you know which bus goes to the airport?\nTyped: y t f o i t r o", "reference": "yes the forty one is the right one", "prediction": "yes the forty goes to it right on time", "binary": 0.0}
+{"user": "Heard: Is the museum far from here?\nTyped: y i t a f m t w", "reference": "yes it takes about fifteen minutes to walk", "prediction": "yes it takes about five minutes to walk", "binary": 0.0}
+{"user": "Heard: Are you tired of me being here?\nTyped: n i l c", "reference": "no i love company", "prediction": "no i like company", "binary": 0.0}
+{"user": "Heard: Was the food good tonight?\nTyped: y v d", "reference": "yes very delicious", "prediction": "yes very delicious", "binary": 1.0}
+{"user": "Heard: Is the pain in your back or your stomach?\nTyped: t p i i m s n b", "reference": "the pain is in my side not back", "prediction": "the pain is in my stomach not back", "binary": 0.0}
+{"user": "Heard: Do you want to lie on your side or sit up?\nTyped: p h m s u i a v tired", "reference": "please help me sit up i am very tired", "prediction": "please help me sit up i am very tired", "binary": 1.0}
+{"user": "Heard: Do you need the toilet now or in a while?\nTyped: i n t g n p c q", "reference": "i need to go now please come quickly", "prediction": "i need to go now please close it quickly", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: thank y f h m s m", "reference": "thank you for helping me so much", "prediction": "thank you for helping me so much", "binary": 1.0}
+{"user": "Heard: I made soup for lunch, is that okay?\nTyped: t s wonderful b p l kale", "reference": "that sounds wonderful but please less kale", "prediction": "that sounds wonderful but please less kale", "binary": 1.0}
+{"user": "Heard: You seem quiet, is something bothering you?\nTyped: i a w a m d", "reference": "i am worried about my doctor", "prediction": "i am worried about my dog", "binary": 0.0}
+{"user": "Heard: Do you want the bed raised or lowered?\nTyped: p r i u m l h", "reference": "please raise it up my legs hurt", "prediction": "please raise it up my legs hurt", "binary": 1.0}
+{"user": "Heard: Is the pain sharp or dull today?\nTyped: i i m d t a a", "reference": "it is more dull today and aching", "prediction": "it is more dull than aching", "binary": 0.0}
+{"user": "Heard: Do you need the toilet now or later?\nTyped: i n t g n c y h m", "reference": "i need to go now can you help me", "prediction": "i need to go now can you help me", "binary": 1.0}
+{"user": "Heard: I finally watched that movie last night.\nTyped: w d y t o i", "reference": "what did you think of it", "prediction": "what did you think of it", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: d y w t g t t b tomorrow", "reference": "do you want to go to the beach tomorrow", "prediction": "do you want to go to the beach tomorrow", "binary": 1.0}
+{"user": "Heard: Is there anything you need before I go?\nTyped: i n t g t t b n p", "reference": "i need to go to the bathroom now please", "prediction": "i need to go to the bank now please", "binary": 0.0}
+{"user": "Heard: Are you too hot or too cold?\nTyped: i a a l b c", "reference": "i am a little bit cold", "prediction": "i am a little bit cold", "binary": 1.0}
+{"user": "Heard: Is the pain in your head or your stomach?\nTyped: t p i i m s", "reference": "the pain is in my stomach", "prediction": "the pain is in my stomach", "binary": 1.0}
+{"user": "Heard: Do you need the toilet now or in a bit?\nTyped: i n t g r n", "reference": "i need to go right now", "prediction": "i need to go right now", "binary": 1.0}
+{"user": "Heard: Would you like fries with that?\nTyped: n t y i w a salad", "reference": "no thank you i want a salad", "prediction": "no thank you i would add a salad", "binary": 0.0}
+{"user": "Heard: That will be twelve dollars, is that right?\nTyped: a i o t s d", "reference": "actually i ordered the soup dish", "prediction": "actually it is only ten dollars", "binary": 0.0}
+{"user": "Heard: Do you need to use the toilet?\nTyped: y n q", "reference": "yes now quickly", "prediction": "yes now quick", "binary": 0.0}
+{"user": "Heard: Are you warm enough in here?\nTyped: n t c", "reference": "no too cold", "prediction": "no too cold", "binary": 1.0}
+{"user": "Heard: (nothing)\nTyped: h t", "reference": "hello there", "prediction": "hi there", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: g m r", "reference": "good morning rachel", "prediction": "give me rice", "binary": 0.0}
+{"user": "Heard: (nothing)\nTyped: c y h m g t b", "reference": "could you help me get to bed", "prediction": "can you help me get to the bus stop", "binary": 0.0}
+{"user": "Heard: Are you feeling any better today?\nTyped: a l b t y", "reference": "a little better than yesterday", "prediction": "a little better than yesterday", "binary": 1.0}
+{"user": "Heard: Can you swallow the pills okay?\nTyped: y b w water", "reference": "yes but with water", "prediction": "yes but with water", "binary": 1.0}

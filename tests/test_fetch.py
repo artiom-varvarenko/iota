@@ -56,9 +56,10 @@ CONFIGS = [
     "merges.txt",
     "chat_template.jinja",
 ]
-GGUFS = ["Qwen3.5-2B-Q8_0.gguf", "Qwen3.5-0.8B-Q8_0.gguf"]
+GGUFS = ["Qwen3.5-2B-Q8_0.gguf", "Qwen3.5-0.8B-Q8_0.gguf", "Qwen3.5-4B-Q6_K.gguf"]
 TAG = "b1"
 BIN = f"llama-{TAG}-bin-ubuntu-x64.tar.gz"
+VULKAN = f"llama-{TAG}-bin-ubuntu-vulkan-x64.tar.gz"
 SRC = f"llama-{TAG}-src.tar.gz"
 
 
@@ -80,7 +81,11 @@ def sha(data: bytes) -> str:
 def env(tmp_path: Path) -> dict:
     files = tmp_path / "files"
     files.mkdir()
-    served = {BIN: targz("build/bin/llama-server"), f"{TAG}.tar.gz": targz(f"llama.cpp-{TAG}/README.md")}
+    served = {
+        BIN: targz("build/bin/llama-server"),
+        VULKAN: targz(f"llama-{TAG}/llama-server"),
+        f"{TAG}.tar.gz": targz(f"llama.cpp-{TAG}/README.md"),
+    }
     for name in CONFIGS:
         served[name] = f'{{"file": "{name}"}}\n'.encode()
     for name in GGUFS:
@@ -100,8 +105,10 @@ def env(tmp_path: Path) -> dict:
         "LLAMA_TAG": TAG,
         "LLAMA_BIN_SHA256": sha(served[BIN]),
         "LLAMA_SRC_SHA256": sha(served[f"{TAG}.tar.gz"]),
+        "LLAMA_VULKAN_SHA256": sha(served[VULKAN]),
         "QWEN_2B_GGUF_SHA256": sha(served[GGUFS[0]]),
         "QWEN_08B_GGUF_SHA256": sha(served[GGUFS[1]]),
+        "QWEN_4B_GGUF_SHA256": sha(served[GGUFS[2]]),
         "_served": served,
         "_runtime": tmp_path / "runtime",
     }
@@ -128,13 +135,14 @@ def test_fresh_run_fetches_everything_from_pinned_revisions(env: dict) -> None:
     assert r.returncode == 0, r.stderr
     rt = env["_runtime"]
     assert (rt / "dl/llama-bin/build/bin/llama-server").exists()
+    assert (rt / f"dl/vulkan/llama-{TAG}/llama-server").exists()  # where serve_gpu.sh looks
     assert (rt / f"dl/llama-src/llama.cpp-{TAG}/README.md").exists()
     for name in GGUFS:
         assert (rt / "base" / name).read_bytes() == env["_served"][name]
     urls = [c["url"] for c in calls(env)]
     assert not [u for u in urls if "/resolve/main/" in u]
     hf = [u for u in urls if "huggingface.co" in u]
-    assert len(hf) == 2 * len(CONFIGS) + len(GGUFS)
+    assert len(hf) == 3 * len(CONFIGS) + len(GGUFS)
     revs = {u.split("/resolve/")[1].split("/")[0] for u in hf}
     assert all(len(rev) == 40 for rev in revs), revs
 
@@ -200,6 +208,29 @@ def test_other_llama_tag_without_hashes_fails_before_downloading(env: dict) -> N
     assert r.returncode != 0
     assert "LLAMA_BIN_SHA256" in r.stderr
     assert calls(env) == []
+
+
+def test_wrong_vulkan_archive_stops_before_extraction(env: dict) -> None:
+    r = run(env, LLAMA_VULKAN_SHA256="0" * 64)
+    assert r.returncode != 0
+    assert "checksum mismatch" in r.stderr and VULKAN in r.stderr
+    assert not (env["_runtime"] / "dl" / "vulkan" / f"llama-{TAG}").exists()
+
+
+def test_the_app_models_are_fetched_and_converted() -> None:
+    """The two models the app serves (serve_gpu.sh 4b / buttons) are in both scripts, under the names
+    serve_gpu.sh reads."""
+    fetch = SCRIPT.read_text()
+    convert = (SCRIPT.parent / "convert.sh").read_text()
+    serve = (SCRIPT.parent / "serve_gpu.sh").read_text()
+    for name, platform_id in (
+        ("initials-expand-4b", "6c3bc265-bcce-4a2b-8a2d-05ba49f9de49"),
+        ("quick-replies-0.8b", "fae7eb3c-3846-40b2-8643-3ab4e49533c5"),
+    ):
+        assert platform_id in fetch and f'"{name}:$' in fetch
+        assert f'"{name}:Qwen3.5-' in convert
+        assert f"name={name};" in serve
+    assert "Qwen3.5-4B-Q6_K.gguf" in fetch and "QWEN_4B_GGUF_SHA256" in fetch
 
 
 def test_default_tag_has_built_in_hashes() -> None:

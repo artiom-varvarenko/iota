@@ -1,0 +1,114 @@
+{
+  "about": "Exported from the distil labs platform on 29 Nov 2026 with `distil slm show --output json <platform_id>`, `distil slm metrics --output json <platform_id>`, `distil teacher-evaluation show --output json <evaluation_id>` and `distil teacher-evaluation metrics --output json <evaluation_id>`, unchanged except for the grouping. Scores are fractions of the test rows (binary = exact match). The platform scores the untouched base model (base_model_performance) in the same training job as the tuned one; it publishes only the base model's scores, not its per-row predictions (the tuned model's and the evaluations' predictions are in this folder).",
+  "test_set": "models/quick-replies/test.jsonl (346 rows)",
+  "students": [
+    {
+      "platform_id": "fae7eb3c-3846-40b2-8643-3ab4e49533c5",
+      "model": "Qwen3.5-0.8B",
+      "epochs": 3,
+      "training_rows": 4000,
+      "dataset_id": "d41f3797-33a8-4578-a1f9-26bab52187f8",
+      "created_at": "2026-11-28T22:04:03.908374Z",
+      "status": "JOB_SUCCESS",
+      "base_model_performance": {
+        "rouge": 0.5726551975,
+        "binary": 0.2138728324,
+        "llm-as-a-judge": 0.3150289017,
+        "llm-as-a-judge-reference-free": 0.3583815029
+      },
+      "tuned_model_performance": {
+        "rouge": 0.9891793781,
+        "binary": 0.9479768786,
+        "llm-as-a-judge": 0.9855491329,
+        "llm-as-a-judge-reference-free": 0.9913294798
+      },
+      "note": "the app's answer-buttons model"
+    },
+    {
+      "platform_id": "c1a7cc4d-3257-4651-8373-ad8e30515181",
+      "model": "Qwen3.5-0.8B",
+      "epochs": 5,
+      "training_rows": 4000,
+      "dataset_id": "d41f3797-33a8-4578-a1f9-26bab52187f8",
+      "created_at": "2026-11-28T22:04:11.478108Z",
+      "status": "JOB_SUCCESS",
+      "base_model_performance": {
+        "rouge": 0.5744342205,
+        "binary": 0.2196531792,
+        "llm-as-a-judge": 0.3208092486,
+        "llm-as-a-judge-reference-free": 0.3699421965
+      },
+      "tuned_model_performance": {
+        "rouge": 0.9878603871,
+        "binary": 0.9450867052,
+        "llm-as-a-judge": 0.9797687861,
+        "llm-as-a-judge-reference-free": 0.9971098266
+      }
+    },
+    {
+      "platform_id": "749187d2-3b99-4c63-a579-3fa8dabd374f",
+      "model": "Qwen3.5-2B",
+      "epochs": 3,
+      "training_rows": 4000,
+      "dataset_id": "d41f3797-33a8-4578-a1f9-26bab52187f8",
+      "created_at": "2026-11-28T22:04:16.771255Z",
+      "status": "JOB_SUCCESS",
+      "base_model_performance": {
+        "rouge": 0.6898237958,
+        "binary": 0.3497109827,
+        "llm-as-a-judge": 0.4682080925,
+        "llm-as-a-judge-reference-free": 0.5289017341
+      },
+      "tuned_model_performance": {
+        "rouge": 0.989422401,
+        "binary": 0.9421965318,
+        "llm-as-a-judge": 0.9797687861,
+        "llm-as-a-judge-reference-free": 0.9913294798
+      }
+    }
+  ],
+  "evaluations": [
+    {
+      "evaluation_id": "3b941d7c-aa79-4195-8c65-b85b2c17eee9",
+      "model": "zai.glm-5.3-low-thinking",
+      "note": "teacher, run 1",
+      "dataset_id": "cde37423-3590-457e-ae15-df159e4314d7",
+      "created_at": "2026-11-28T20:05:08.401714Z",
+      "status": "JOB_SUCCESS",
+      "teacher_performance": {
+        "rouge": 0.9834405963,
+        "binary": 0.9248554913,
+        "llm-as-a-judge": 0.9797687861,
+        "llm-as-a-judge-reference-free": 0.9913294798
+      }
+    },
+    {
+      "evaluation_id": "39a701e6-b82b-485b-b5a5-f309ad711bac",
+      "model": "zai.glm-5.3-low-thinking",
+      "note": "teacher, run 2",
+      "dataset_id": "cde37423-3590-457e-ae15-df159e4314d7",
+      "created_at": "2026-11-28T20:05:13.923161Z",
+      "status": "JOB_SUCCESS",
+      "teacher_performance": {
+        "rouge": 0.9793681593,
+        "binary": 0.9248554913,
+        "llm-as-a-judge": 0.9710982659,
+        "llm-as-a-judge-reference-free": 0.9942196532
+      }
+    },
+    {
+      "evaluation_id": "16cbcf5d-9463-4ef6-8a33-0ef2c4813dad",
+      "model": "google.gemini-3.8-flash",
+      "note": "Gemini 3.8 Flash",
+      "dataset_id": "cde37423-3590-457e-ae15-df159e4314d7",
+      "created_at": "2026-11-28T20:05:17.464022Z",
+      "status": "JOB_SUCCESS",
+      "teacher_performance": {
+        "rouge": 0.9835005649,
+        "binary": 0.901734104,
+        "llm-as-a-judge": 0.9682080925,
+        "llm-as-a-judge-reference-free": 0.9913294798
+      }
+    }
+  ]
+}

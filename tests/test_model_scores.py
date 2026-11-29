@@ -51,3 +51,77 @@ def test_by_situation_has_all_seven_groups():
     assert list(data["tuned_2b_by_situation"]) == GROUPS
     assert list(data["tuned_4b_by_situation"].values()) == [60.6, 31.1, 48.3, 61.2, 55.6, 57.6, 41.2]
     assert list(data["tuned_2b_by_situation"].values()) == [50.4, 31.1, 38.9, 61.2, 51.1, 51.8, 30.9]
+
+
+# The hand-written score files against the platform's own exports and per-row predictions.
+
+MODELS = SCORES.parent.parent
+ROWS = {"initials-expand": 198, "quick-replies": 346}
+
+
+def export(task):
+    return json.loads((MODELS / task / "platform" / "metrics.json").read_text())
+
+
+def predictions(task, name):
+    path = next((MODELS / task / "platform").glob(f"predictions_{name}_*.jsonl"))
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def test_scores_files_match_the_platform_exports():
+    for task in ROWS:
+        scores = json.loads((MODELS / task / "scores.json").read_text())
+        exported = {s["platform_id"]: s for s in export(task)["students"]}
+        for s in scores["students"]:
+            e = exported[s["platform_id"]]
+            assert s["untouched"] == round(100 * e["base_model_performance"]["binary"], 1), s
+            assert s["tuned"] == round(100 * e["tuned_model_performance"]["binary"], 1), s
+            fields = ("model", "epochs", "training_rows")
+            assert [s[f] for f in fields] == [e[f] for f in fields], s
+    teachers = [e for e in export("initials-expand")["evaluations"] if "teacher" in e["note"]]
+    runs = load()["references"][0]["runs"]
+    assert [round(100 * e["teacher_performance"]["binary"], 1) for e in teachers] == runs
+
+
+def test_tuned_scores_recount_from_the_platform_predictions():
+    test = {
+        task: [json.loads(line) for line in (MODELS / task / "test.jsonl").read_text().splitlines()]
+        for task in ROWS
+    }
+    for task, name, score in (
+        ("initials-expand", "tuned-qwen3.5-4b", 51.5),
+        ("initials-expand", "tuned-qwen3.5-2b", 44.4),
+        ("initials-expand", "teacher-run1", 44.9),
+        ("initials-expand", "teacher-run2", 42.9),
+        ("initials-expand", "gemini-3.8-flash", 52.0),
+        ("quick-replies", "tuned-qwen3.5-0.8b-e3", 94.8),
+    ):
+        rows = predictions(task, name)
+        assert len(rows) == ROWS[task]
+        refs = [next(m["content"] for m in r["messages"] if m["role"] == "assistant") for r in test[task]]
+        assert [r["reference"] for r in rows] == refs, name  # the published test set, in order
+        exact = sum(r["prediction"].strip() == r["reference"] for r in rows)
+        assert exact == sum(r["binary"] for r in rows), name  # the platform's own score per row
+        assert round(100 * exact / ROWS[task], 1) == score, name
+
+
+def test_by_situation_recounts_from_the_platform_predictions():
+    import sys  # noqa: PLC0415
+
+    sys.path.insert(0, str(MODELS.parent / "eval"))
+    import harness  # noqa: PLC0415
+
+    rows = harness.load_rows(MODELS / "initials-expand" / "test.jsonl")
+    keys = [("heard", "other spoke first"), ("heard", "user starts"), ("typed", "letters only"),
+            ("typed", "with whole words"), ("length", "2-4 words"), ("length", "5-6 words"),
+            ("length", "7-9 words")]  # fmt: skip
+    for name, field in (
+        ("tuned-qwen3.5-4b", "tuned_4b_by_situation"),
+        ("tuned-qwen3.5-2b", "tuned_2b_by_situation"),
+    ):
+        preds = predictions("initials-expand", name)
+        got = []
+        for key, value in keys:
+            member = [p for row, p in zip(rows, preds, strict=True) if harness.groups(row)[key] == value]
+            got.append(round(100 * sum(p["binary"] for p in member) / len(member), 1))
+        assert got == list(load()[field].values()), name

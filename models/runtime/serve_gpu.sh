@@ -7,12 +7,12 @@
 #   4b       tuned Qwen3.5-4B sentence model     PORT 8083, alias initials-expand, 8 slots, ctx 8192
 #   2b       tuned Qwen3.5-2B sentence model     PORT 8084, alias initials-expand, 8 slots, ctx 8192
 #   buttons  tuned Qwen3.5-0.8B answer buttons   PORT 8082, alias quick-replies,   2 slots, ctx 4096
-# Environment: PORT, PARALLEL, CTX, THREADS (4), DEVICE (Vulkan1), LLAMA_TAG (b12842), LOG_LEVEL (3).
+# Environment: PORT, PARALLEL, CTX, THREADS (4), DEVICE (Vulkan1), LLAMA_TAG (b12842), LOG_LEVEL (3),
+#   NO_LORA=1 serves the untouched base model (no adapter), for the untouched baseline; give it another PORT.
 # List the devices with: RUNTIME_DIR/dl/vulkan/llama-$LLAMA_TAG/llama-server --list-devices
 # (on the laptop used here Vulkan0 is the integrated Radeon 780M and Vulkan1 the Radeon RX 7700S).
 #
-# Expected layout in RUNTIME_DIR (fetch.sh and convert.sh make most of it; the Vulkan build is
-# llama-$LLAMA_TAG-bin-ubuntu-vulkan-x64.tar.gz from the llama.cpp releases, unpacked into dl/vulkan/):
+# Expected layout in RUNTIME_DIR (fetch.sh downloads and unpacks it, convert.sh writes the gguf/ files):
 #   dl/vulkan/llama-b12842/llama-server
 #   base/Qwen3.5-4B-Q6_K.gguf, base/Qwen3.5-2B-Q8_0.gguf, base/Qwen3.5-0.8B-Q8_0.gguf
 #   gguf/initials-expand-4b-lora-f16.gguf, gguf/initials-expand-2b-lora-f16.gguf,
@@ -38,9 +38,12 @@ lora="gguf/$name-lora-f16.gguf"
 template="models/$name/model-adapter/chat_template.jinja"   # the template it was trained with
 extra=()
 [ -f "$template" ] && extra+=(--chat-template-file "$template")
+if [ "${NO_LORA:-0}" != "1" ]; then
+  extra+=(--lora "$lora")
+fi
 
 exec "dl/vulkan/llama-$LLAMA_TAG/llama-server" \
-  -m "$base" --lora "$lora" \
+  -m "$base" \
   --host 127.0.0.1 --port "${PORT:-$port}" --alias "$alias" \
   --jinja --chat-template-kwargs '{"enable_thinking": false}' \
   --parallel "${PARALLEL:-$parallel}" --ctx-size "${CTX:-$ctx}" --threads "${THREADS:-4}" \

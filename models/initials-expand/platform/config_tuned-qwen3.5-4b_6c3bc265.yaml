@@ -1,0 +1,84 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-4B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  learning_rate: 0.0002
+  per_device_train_batch_size: 4
+  num_train_epochs: 5
+  gradient_accumulation_steps: 4
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 3000
+  test_generation_target: 256
+  validation_instructions: 'Reject the example if any of these holds: (1) the answer
+    has fewer than 2 or more than 9 words; (2) the answer contains a digit, a capital
+    letter, or punctuation other than an apostrophe inside a word; (3) the answer
+    is not a natural, sensible thing for a person to say after the Heard line; (4)
+    the input does not consist of exactly one Heard line and one Typed line; (5) the
+    answer contains anything besides the one sentence. Otherwise accept.'
+  mutators:
+  - name: situation
+    values:
+    - set at home with a partner or family member
+    - set at home with a paid carer or nurse helping with daily care
+    - set in a hospital ward or a doctor's practice
+    - set in a cafe or restaurant while ordering or paying
+    - set in a shop, a supermarket or a pharmacy
+    - set among friends in casual small talk
+    - set at work or in a meeting with colleagues
+    - set on public transport, in a taxi or when asking for directions
+    - set in a phone or video call with a relative
+    - about pain, discomfort, position in bed, temperature or needing the toilet
+    - about feelings, worries, gratitude or affection
+    - about plans, appointments, times and days
+    - about television, music, sport, news or hobbies
+    - an urgent request for help
+    target_distribution:
+    - 0.09090909090909091
+    - 0.09090909090909091
+    - 0.09090909090909091
+    - 0.09090909090909091
+    - 0.06060606060606061
+    - 0.09090909090909091
+    - 0.06060606060606061
+    - 0.06060606060606061
+    - 0.06060606060606061
+    - 0.09090909090909091
+    - 0.06060606060606061
+    - 0.06060606060606061
+    - 0.06060606060606061
+    - 0.030303030303030304
+  - name: reply
+    values:
+    - an answer to a yes-or-no question that says more than yes or no
+    - an answer to a question that offers a choice between two or three things
+    - an answer to an open question
+    - a question the user asks back
+    - a request or an instruction to the other person
+    - a comment, an opinion or a joke about what was said
+    - a refusal, or a correction of something the other person got wrong
+    - something the user says first, so the Heard line is exactly (nothing)
+    target_distribution:
+    - 0.125
+    - 0.125
+    - 0.16666666666666666
+    - 0.08333333333333333
+    - 0.125
+    - 0.08333333333333333
+    - 0.08333333333333333
+    - 0.20833333333333334
+  - name: length
+    values:
+    - an answer of 2 or 3 words
+    - an answer of 4 or 5 words
+    - an answer of 6 or 7 words
+    - an answer of 8 or 9 words
+    target_distribution:
+    - 0.2
+    - 0.4
+    - 0.3
+    - 0.1

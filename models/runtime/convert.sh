@@ -2,7 +2,7 @@
 # Turn the downloaded distil labs LoRA adapters into GGUF LoRA files for llama.cpp.
 #
 # Path taken: the adapter is converted on its own (convert_lora_to_gguf.py) and applied at load time on top
-# of a ready-made 8-bit base GGUF. This needs only the base model's config.json, not its full weights,
+# of a ready-made base GGUF (8-bit; Q6_K for the 4B). This needs only the base model's config.json, not its full weights,
 # which matters on a slow network (2 GB base GGUF instead of 4.5 GB of safetensors plus a torch merge).
 # The documented alternative (merge.py, convert_hf_to_gguf.py, llama-quantize) gives one merged file;
 # see models/README.md.
@@ -26,7 +26,9 @@ uv pip install -p convert-venv/bin/python \
   "protobuf>=4.21.0,<5.0.0" safetensors "./$SRC/gguf-py"
 
 mkdir -p gguf
-for pair in "initials-expand-2b:Qwen3.5-2B" "initials-expand-0.8b:Qwen3.5-0.8B"; do
+# The app's two models first (tuned 4B sentences, tuned 0.8B answer buttons), then the older sentence models.
+for pair in "initials-expand-4b:Qwen3.5-4B" "quick-replies-0.8b:Qwen3.5-0.8B" \
+            "initials-expand-2b:Qwen3.5-2B" "initials-expand-0.8b:Qwen3.5-0.8B"; do
   name="${pair%%:*}" base="${pair#*:}"
   adapter="models/$name/model-adapter"
   [ -f "$adapter/adapter_model.safetensors" ] || { echo "skip $name: adapter not downloaded" >&2; continue; }
