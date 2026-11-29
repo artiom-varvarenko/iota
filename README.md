@@ -440,7 +440,7 @@ The models were trained on the [distil labs](https://www.distillabs.ai/) platfor
 Smaller students, 2 billion parameters and below, tuned on the same 47,190 rows as B3 (same contract, learning
 rate 2e-4, batch 16, default LoRA) and scored by the platform on the same 198 rows, exact sentence on the
 first guess. They were trained in the last hour before the deadline and are not in the app. Only finished
-runs are listed; three Qwen3.5-0.8B runs were still training.
+runs are listed; one Qwen3.5-0.8B run (4 epochs) was still training.
 
 | Student | Parameters | Epochs | Untouched | Tuned | Training id |
 |---|---|---|---|---|---|
@@ -451,6 +451,7 @@ runs are listed; three Qwen3.5-0.8B runs were still training.
 | Qwen3.5-2B | 2B | 3 | 1.0% | 48.0% (95 of 198) | `1ae0343f` |
 | Qwen3-1.7B | 1.7B | 2 | 0.5% | 45.5% (90 of 198) | `53505248` |
 | LFM2.5-1.2B-Instruct | 1.2B | 3 | 0.0% | 49.5% (98 of 198) | `c780ea81` |
+| Qwen3.5-0.8B | 0.8B | 2 | 0.0% | 44.9% (89 of 198) | `b998a903` |
 | Qwen3-0.6B | 0.6B | 4 | 0.0% | 42.9% (85 of 198) | `3633336c` |
 
 Against the 4B, the 2B and the 1.2B lose about 9 points (about 18 of the 198 sentences), whatever the number of
