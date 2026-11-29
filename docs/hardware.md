@@ -125,13 +125,14 @@ uv run python tools/preflight.py                 # one line per item: OK, WARN o
 uv run python tools/preflight.py --take final --json preflight-final.json   # name the run, keep the result
 ```
 
-It changes nothing, plays no sound and never prints the pairing code. It exits 1 when any item is FAIL.
+It changes nothing, plays no sound and never prints the pairing code. It exits 1 when any item is FAIL,
+and every FAIL line ends with a fix.
 Each check has its own time limit, and the whole run ends within ten seconds. It reads the settings of the
 hub that is running (its command line and config file), or `--config` when no hub runs.
 
 | Item | What it looks at |
 |---|---|
-| sentence model, buttons model | one GET of llama.cpp's `/lora-adapters` each: the server answers, and which adapter is loaded at which scale (no adapter, or scale 0, is FAIL: that is the untouched model) |
+| sentence model, buttons model | one GET of llama.cpp's `/lora-adapters` each: the server answers, and which adapter is loaded at which scale (no adapter, or scale 0, is FAIL: that is the untouched model; two adapters on at once is WARN) |
 | recogniser | one GET of the whisper.cpp server's `/health` (no audio is sent) |
 | voice | the configured voice writes a short WAV into a temporary folder; nothing is played |
 | hub | `/api/health`, then the state over `/ws` the way a page gets it, without sending an action: which models, voice and glasses driver the hub has |
