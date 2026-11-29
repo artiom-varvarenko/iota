@@ -125,3 +125,38 @@ def test_by_situation_recounts_from_the_platform_predictions():
             member = [p for row, p in zip(rows, preds, strict=True) if harness.groups(row)[key] == value]
             got.append(round(100 * sum(p["binary"] for p in member) / len(member), 1))
         assert got == list(load()[field].values()), name
+
+
+# Tried after round 1 (29 Nov), none of it in the app: models/initials-expand/platform/later_runs.json.
+
+
+def later():
+    return json.loads((MODELS / "initials-expand" / "platform" / "later_runs.json").read_text())
+
+
+def test_later_runs_have_the_same_fields_and_are_not_the_app_model():
+    data = later()
+    fields = {"label", "round", "platform_id", "model", "epochs", "training_rows", "dataset_id", "test_set",
+              "change", "base_model_performance", "tuned_model_performance"}  # fmt: skip
+    app = student(load(), "Qwen3.5-4B")["platform_id"]
+    for s in data["students"]:
+        assert set(s) == fields, s["label"]
+        assert s["platform_id"] != app, s["label"]
+        rows = 255 if "test_short_v1" in s["test_set"] else 198
+        for which in ("base_model_performance", "tuned_model_performance"):
+            n = s[which]["binary"] * rows
+            assert abs(n - round(n)) < 1e-6, (s["label"], which)  # a whole number of rows
+
+
+def test_later_deployed_scores_recount_from_their_answers():
+    folder = MODELS / "initials-expand"
+    tests = {"short": "test_short_v1.jsonl", "v1": "test.jsonl"}
+    for d in later()["deployments"]:
+        for split, name in tests.items():
+            test = [json.loads(line) for line in (folder / name).read_text().splitlines() if line.strip()]
+            path = folder / "platform" / d[f"{split}_file"]
+            rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+            refs = [next(m["content"] for m in r["messages"] if m["role"] == "assistant") for r in test]
+            assert [r["reference"] for r in rows] == refs, (d["label"], split)
+            assert len(rows) == d[f"{split}_rows"]
+            assert sum(r["prediction"].strip() == r["reference"] for r in rows) == d[f"{split}_exact"]

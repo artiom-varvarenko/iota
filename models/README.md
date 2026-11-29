@@ -108,6 +108,76 @@ Platform ids, sentence model: tuned 4B `6c3bc265-bcce-4a2b-8a2d-05ba49f9de49`, t
 `de517c36-06ba-41d7-bb58-e3912cd9edb9`, tuned 0.8B `c43b0bc2-e1ae-4c6b-99e2-1f222dffed58`. Answer buttons:
 tuned 0.8B `fae7eb3c-3846-40b2-8643-3ab4e49533c5`.
 
+## What we tried after round 1 (29 Nov 2026; none of it is in the app)
+
+The app still uses round 1's tuned 4B (`6c3bc265`, 51.5% above). On the morning of submission day we trained
+fourteen more students to close a gap found by hand: after "How long would you like to stay?" the letters
+`a c o h` gave "about century of happiness" instead of "a couple of hours". Every score below is the
+platform's own, exported unchanged in [`initials-expand/platform/later_runs.json`](initials-expand/platform/later_runs.json)
+(`tests/test_model_scores.py` checks it; `eval/collect_results.py` reads every number into `results.json`).
+
+**How the data grew.** Round 1: 19,907 rows. Round 2: round 1's rows, less those whose answer is in the new
+short-answer test, plus 8,277 short-answer rows (durations, amounts, times, places, prices), 28,144 rows. The
+sweep: those rows plus 19,046 rows from four more generation runs with round 1's settings, 47,190 rows (and a
+cut of 32,873 rows so that a two-epoch run would end in time). The rule stayed: no answer of either test set
+is in any training file.
+
+| Run | Student | Training rows | Epochs | What changed | Exact, 198 rows |
+|---|---|---|---|---|---|
+| Round 1 (in the app) | Qwen3.5-4B | 19,907 | 5 | | 51.5% |
+| W6 (control) | Qwen3.5-4B | 19,907 | 3 | nothing | 51.0% |
+| W2 | Qwen3.5-4B | 19,907 | 3 | learning rate 1e-4 (control: 2e-4) | 52.0% |
+| W3 | Qwen3.5-4B | 19,907 | 3 | learning rate 4e-4 | 49.0% |
+| W4 | Qwen3.5-4B | 19,907 | 3 | LoRA rank 128 (control: 64) | 50.0% |
+| W5 | Qwen3.5-4B | 19,907 | 3 | effective batch 32 (control: 16) | 52.5% |
+| W1 | Qwen3-4B-Instruct-2507 | 19,907 | 3 | another student | 47.5% |
+| S2.1 | Qwen3.5-4B | 28,144 | 2 | + short-answer rows | 51.5% |
+| S2.2 | Qwen3.5-4B | 28,144 | 3 | + short-answer rows | 49.5% |
+| S2.3 | Qwen3.5-2B | 28,144 | 4 | + short-answer rows | 46.0% |
+| B1 | Qwen3.5-4B | 32,873 | 2 | + some new general rows | 55.6% |
+| B2 | Qwen3.5-4B | 47,190 | 2 | + all new general rows | 56.1% |
+| **B3** | **Qwen3.5-4B** | **47,190** | **1** | + all new general rows | **58.1%** |
+| B4 | Qwen3.5-2B | 47,190 | 5 | + all new general rows | 49.0% |
+
+**What moved the score: data.** The 4B rose from 51.5% (28,144 rows) to 55.6% (32,873) and 56.1% (47,190)
+at two epochs, and to 58.1% with one epoch on 47,190 rows; the 2B from 44.4% (round 1) to 46.0% and 49.0%.
+**What did not:** the training settings (against the control's 51.0%: 49.0% to 52.5%), the number of
+epochs (19,907 rows: 5 epochs 51.5%, 3 epochs 51.0%; 28,144 rows: 2 epochs 51.5%, 3 epochs 49.5%; 47,190 rows:
+1 epoch 58.1%, 2 epochs 56.1%, the latter with another batch layout), and the other 4B student (47.5%). The untouched Qwen3.5-4B, scored
+by the platform in each of these jobs, moved between 4.5% and 8.1% on the same 198 rows (6.6% in round 1's
+job, the number quoted above): the platform's untouched score is itself noisy by a few rows.
+
+**The short-answer test** (`initials-expand/test_short_v1.jsonl`, 255 rows, 2 to 6 words, 55 with a whole word
+typed): a separate generation with the same settings as the short-answer training rows, every row read by
+hand, no answer shared with training. Because it is in the training rows' style, part of the gain on it is
+the model learning that style; the teacher and Gemini see no such data. Scores (exact on the first guess):
+
+| On the 255 short-answer rows | Exact | How it was measured |
+|---|---|---|
+| Untouched Qwen3.5-4B | 5.1% | platform, in S2.4's job |
+| Teacher, zai.glm-5.3-low-thinking (two runs) | 46.7% and 46.7% | platform evaluations |
+| Gemini 3.8 Flash | 61.2% | platform evaluation |
+| **Round 1 4B (the app's model)** | **41.2%** | hosted on the platform, temperature 0 (laptop, greedy with the app's grammar: 41.6%) |
+| S2.1 (round 2 4B) | 69.0% | hosted on the platform, temperature 0 |
+| S2.4 (S2.1's recipe, scored by its own job) | 71.0% | platform |
+| B3 | 67.8% | hosted on the platform, temperature 0 (laptop: 67.5%) |
+
+The hosted runs' answers are in `initials-expand/platform/predictions_deployed-*.jsonl` and recount to these
+scores. Hosted the same way, B3 scored 56.6% on the 198 rows (its job: 58.1%); on the laptop, greedy with the
+app's grammar, 56.6% against the app model's 53.0%
+([`eval/results/sentences_4b-5c33b67a-vulkan_app-grammar.md`](../eval/results/sentences_4b-5c33b67a-vulkan_app-grammar.md),
+[`..._short-v1.md`](../eval/results/sentences_4b-5c33b67a-vulkan_app-grammar_short-v1.md)).
+
+**Why B3 is not in the app.** It scores higher on both tests, but through the app's suggestion engine it
+changed three lines of the scripted conversation in the demo video (for "And what would you like to drink?"
+with `t c p` it offers "the coke please" and not "the coffee please"; "spoon" is no longer among the
+alternatives for "sandwich"), five runs of five each, while round 1's model passes every line
+([`eval/results/film_lines_4b-5c33b67a_idle.md`](../eval/results/film_lines_4b-5c33b67a_idle.md),
+[`film_lines_4b-6c3bc265_idle.md`](../eval/results/film_lines_4b-6c3bc265_idle.md)). On submission day there
+was no time to re-check the app with a new model, so every other number in this repo is round 1's model.
+Platform ids: B3 `5c33b67a-1738-487b-8f16-c27dd3e6da93`, S2.1 `0e905832-5a3c-422d-bb29-cb785f37d9e1`; the rest
+are in `later_runs.json`.
+
 ## Run them on the laptop (`runtime/`)
 
 The scripts keep every downloaded or generated file in a runtime folder outside the repo
