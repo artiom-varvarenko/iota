@@ -103,6 +103,8 @@ async def test_fake_json_mode() -> None:
     fake = FakeLLM()
     assert json.loads(await fake.complete("s", "Heard: Tea?", json_mode=True))["kind"] == "yes_no"
     assert json.loads(await fake.complete("s", "Heard: Hello there.", json_mode=True))["kind"] == "open"
+    how_many = await fake.complete("s", "Heard: How many sugars would you like?", json_mode=True)
+    assert json.loads(how_many)["kind"] == "open"  # a question-word question, as the tuned model says
     assert await fake.healthy()
     assert isinstance(fake, LLM)
 
