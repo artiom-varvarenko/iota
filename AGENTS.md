@@ -59,8 +59,9 @@ uv run python tools/demo_drive.py --port 8765            # plays a conversation 
 
 Open `http://127.0.0.1:8765/stage` (big screen) and `http://127.0.0.1:8765/` (phone page) in a browser;
 `/stage?demo=1` plays a scripted demo. With `--fake-llm` the sentences are nonsense words that fit the
-letters: that is the fake model, not the tuned one. The phrase store defaults to
-`~/.local/share/oneletter/phrases.sqlite`; set `[store] path` in a config file to keep test runs apart.
+letters: that is the fake model, not the tuned one. With `--fake-llm` and no `[store] path` in the config,
+the phrase store is kept in memory, so test runs never write into the user's store
+(`~/.local/share/oneletter/phrases.sqlite`); `--store PATH` picks a file.
 The real models need llama.cpp and the model files, which are not in the repo (README, setup steps 2-3).
 
 ## How the pieces talk
