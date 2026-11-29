@@ -462,3 +462,37 @@ def test_outline_mode_moves_the_focus_without_a_clear() -> None:
     assert len(msg) < len(p.compile_update(a, b, mode="boxes"))
     other = [*a[:-1], {**a[-1], "text": "Milk"}]  # a label changed too: falls back to boxes
     assert p.compile_update(a, other, mode="outline") == p.compile_update(a, other, mode="boxes")
+
+
+def _rows(focus: int) -> list[dict]:
+    """Three suggestion rows as scene.py lays them out: one outline, round the focused row only."""
+    out: list[dict] = [{"t": "text", "x": 16, "y": 2, "w": 616, "h": 27, "text": "Would you like the bill?"}]
+    for i, text in enumerate(("The check please.", "The coffee please.", "Thank you.")):
+        y = 35 + 32 * i
+        if i == focus:
+            out.append({"t": "rect", "x": 8, "y": y, "w": 624, "h": 30, "r": 6, "stroke": 2})
+        out.append({"t": "text", "x": 20, "y": y + 2, "w": 612, "h": 27, "text": text, "lines": 1})
+    return out
+
+
+def test_outline_mode_moves_the_focus_to_another_row_without_a_clear() -> None:
+    a, b = _rows(0), _rows(1)
+    msg = p.compile_update(a, b, mode="outline")
+    recs = _records(msg)
+    assert [s for s, _ in recs] == [p.SHAPES, p.SHAPES, p.FLUSH]  # no clear, no text redrawn
+    assert recs[0][1][4] == 0 and recs[1][1][4] == 15  # the old row's outline in black, then the new one
+    flush = struct.unpack("<HHHH", recs[2][1][:8])
+    assert flush[1] <= 35 and flush[1] + flush[3] >= 67 + 30  # both rows' outlines are flushed
+    assert len(msg) < len(p.compile_update(a, b, mode="boxes"))
+
+
+def test_a_moved_outline_crossing_other_items_falls_back_to_boxes() -> None:
+    a, b = _rows(0), _rows(1)
+    bar = {"t": "fill", "x": 600, "y": 60, "w": 40, "h": 20, "level": 8}  # crosses the new outline's edge
+    assert p.compile_update([*a, bar], [*b, bar], mode="outline") == p.compile_update(
+        [*a, bar], [*b, bar], mode="boxes"
+    )
+    assert a[3]["text"] == b[3]["text"] == "The coffee please."
+    wide_a = [*a[:3], {**a[3], "x": 4}, *a[4:]]  # the second row's label sticks out of its outline
+    wide_b = [*b[:3], {**b[3], "x": 4}, *b[4:]]
+    assert p.compile_update(wide_a, wide_b, mode="outline") == p.compile_update(wide_a, wide_b, mode="boxes")

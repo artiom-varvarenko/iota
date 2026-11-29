@@ -93,9 +93,12 @@ lower right corner, so the wearer knows the app is running.
 `scene.render_scene(state)` builds this as a draw list. Each arm remembers the scene its frame holds and
 `cfwproto.compile_update(old, new)` sends only the difference:
 
-- **outline** (the driver's default, `DRAW_MODE` in `g1cfw.py`): when only outlines changed at the same
-  places (the focus moved), each old outline is drawn again in black, the new one is drawn and only those
-  boxes are flushed. Nothing is cleared, so the text inside is not redrawn.
+- **outline** (the driver's default, `DRAW_MODE` in `g1cfw.py`): when only outlines changed (the focus
+  moved), each old outline is drawn again in black, the new one is drawn and only their boxes are flushed.
+  Nothing is cleared, so the text inside is not redrawn. This holds when the outlines stay at the same
+  places (answer boxes: thick and thin swap) and, since 29 Nov, also when an outline moves to another place
+  (the next suggestion row), as long as nothing else crosses the old or the new outline except text lying
+  wholly inside it.
 - otherwise **boxes**: every changed item's box, grown until no unchanged item crosses its edge, is cleared,
   everything in it is redrawn in order and only that box is flushed;
 - a first scene, a new connection, or a change over 60% of the canvas: the whole frame (clear, draw all,
@@ -140,6 +143,43 @@ So the firmware's drawing (fills and text), not the bytes, sets the time of one 
 serve the two links in parallel: with both arms written at the same moment the second one finishes about
 0.25 s after the first. Packet size is 255 bytes now (one packet for every test scene), so splitting is no
 longer a cost. Not measured: the same with the glasses worn (panel on), and other Bluetooth adapters.
+
+### What the app's own screen changes send (29 Nov, computed, not timed on the glasses)
+
+The bench above times two invented screens. The app's real transitions, laid out by `scene.py` and
+compiled by `compile_update` in the default mode for revision 56 (a script that builds each state and
+prints the path and the records; no glasses involved):
+
+| Transition | Path | Bytes | Records |
+|---|---|---|---|
+| question arrives (heard text only) | boxes x3 | 128 | 4 fill, 1 text, 3 flush |
+| answer boxes appear | boxes x2 | 135 | 2 fill, 2 shapes, 2 text, 2 flush |
+| focus moves between answer boxes | outline | 122 | 4 shapes, 2 flush |
+| choice made (spoken line appears) | boxes x2 | 85 to 96 | 3 fill, 1 text, 2 flush |
+| speech ends (screen back to empty) | boxes x4 | 96 | 4 fill, 4 flush |
+| a letter typed | boxes x1 | 43 to 47 | 1 fill, 1 text, 1 flush |
+| three suggestions appear | boxes x3 | 199 | 3 fill, 1 shapes, 3 text, 3 flush |
+| focus moves to the next suggestion, before 29 Nov | boxes x1 | 112 | 1 fill, 1 shapes, 2 text, 1 flush |
+| the same, now | outline | 61 | 2 shapes, 1 flush |
+
+So before this change a focus move between suggestions cleared and redrew two rows of text, while a move
+between answer boxes sent outlines only; the probe above measured text records at about 140 ms and outlines
+at about 75 ms on one arm. The new path for the suggestion rows has **not been timed or looked at on the
+lens yet**; if it leaves a trace, set `DRAW_MODE = "boxes"` in `g1cfw.py`.
+
+Two things the hub's own `glasses_ms` (median 527 ms, slowest 941 ms in
+`eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md`, back-to-back steps, panel off) adds over the
+bench, from reading the code: a scene handed over while the previous one is still being drawn waits until
+that one is acknowledged (each arm sends only the newest scene, one at a time), and its time is counted from
+the hand-over; and the hub's steps include the multi-fill transitions above, which the bench does not.
+
+Where the two arms could be serialised, from reading the code (not measured): each arm has its own task and
+its own `BleakClient`, so the driver never waits for the left arm before writing the right one. bleak 3.1 on
+BlueZ sends every packet, with or without response, as a D-Bus `WriteValue` call; it calls `AcquireWrite`
+only to learn the MTU and closes the descriptor at once. Every test scene fits one 255-byte packet, so a
+message is one D-Bus call per arm. The 0.25 s lag of the second arm therefore lies below the driver (BlueZ,
+the radio's connection events, or the glasses themselves); a timed test that writes the right arm first
+would tell which.
 
 ## Pairing
 

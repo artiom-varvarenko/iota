@@ -558,6 +558,29 @@ def dirty_boxes(old: Sequence[object], new: Sequence[object]) -> list[Box]:
     return boxes
 
 
+def _outlines_alone(changed: list[dict], new: list[object]) -> bool:
+    """True when an outline that moved to another place (the focus going to the next suggestion row) can be
+    erased and drawn without a clear: nothing that stays crosses any changed outline, except text lying
+    wholly inside it (a label in its box, as when the outline stays in place)."""
+    keys = {_key(i) for i in changed}
+    for rect in changed:
+        outer, padded = _even_box(rect), item_box(rect)
+        if outer is None or padded is None:
+            return False
+        ox, oy, ow, oh = outer
+        for item in new:
+            if _key(item) in keys or item_box(item) is None:
+                continue
+            x, y, w, h = _even_box(item)  # type: ignore[arg-type, misc]  # not None: item_box was not
+            if not _touch((x, y, x + w, y + h), padded):
+                continue
+            if item.get("t") != "text":  # type: ignore[union-attr]
+                return False
+            if not (ox <= x and oy <= y and x + w <= ox + ow and y + h <= oy + oh):
+                return False
+    return True
+
+
 def _outline_update(old: list[object], new: list[object], revision: int | None) -> bytes | None:
     """When only rounded outlines changed at the same places (a focus move): erase each old outline by
     drawing it in black, draw the new one, flush their boxes. No clear, so the text inside is not redrawn.
@@ -585,14 +608,16 @@ def _outline_update(old: list[object], new: list[object], revision: int | None) 
     if any(not isinstance(i, dict) or i.get("t") != "rect" for i in added + removed):
         return None
     geometry = {tuple(i.get(k) for k in "xywh") for i in removed}
-    if {tuple(i.get(k) for k in "xywh") for i in added} != geometry:
+    if {tuple(i.get(k) for k in "xywh") for i in added} != geometry and not _outlines_alone(
+        added + removed, new
+    ):
         return None
     out = bytearray()
     for item in removed:
         out += b"".join(_rect_records({**item, "level": 0}, revision))
     for item in added:
         out += b"".join(_rect_records(item, revision))
-    boxes = _merge([b for i in added if (b := item_box(i)) is not None])
+    boxes = _merge([b for i in added + removed if (b := item_box(i)) is not None])
     for x0, y0, x1, y1 in boxes:
         out += record(FLUSH, flush_payload(x0, y0, x1 - x0, y1 - y0))
     return bytes(out)
