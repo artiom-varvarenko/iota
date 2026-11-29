@@ -19,7 +19,7 @@ from . import text
 from .config import Config
 from .llm import LLM, WORDS, MultiLLM, build_grammar
 from .phrases import PhraseStore
-from .state import BUTTON_KINDS, Buttons, Suggestion
+from .state import BUTTON_KINDS, SCALE, Buttons, Suggestion
 
 log = logging.getLogger(__name__)
 
@@ -283,9 +283,17 @@ class SuggestionEngine:
     # ---------------------------------------------------------------- answer buttons
 
     async def buttons(self, heard: str) -> Buttons | None:
+        """Answer buttons for what was heard: the tuned model's (or the rules') yes_no / choice / open, and
+        for an open question about an amount, a time or a feeling the rules' options of kind "scale"."""
         if not isinstance(heard, str) or not heard.strip():
             return None
         heard = " ".join(heard.split())
+        found = await self._kind_buttons(heard)
+        if found is not None and found.kind == "open":
+            return scale_buttons(heard) or found
+        return found
+
+    async def _kind_buttons(self, heard: str) -> Buttons:
         if self._buttons is not None and self._buttons_system is not None:
             try:
                 answer = await asyncio.wait_for(
@@ -719,6 +727,142 @@ def rule_buttons(heard: str) -> Buttons:
     if _is_yes_no(toks):
         return Buttons("yes_no", ["yes", "no"])
     return Buttons("open", [])
+
+
+# -------------------------------------------------------------------- options for open questions: rules
+
+# Options for an "open" question that still has a short list of likely answers ("How many spoons of sugar
+# would you like?"). The tuned model's contract has no such kind, so these come from rules, as kind SCALE.
+# Each list is in pad order (state.PAD: centre, left, right, up, down): the middle of the scale goes in the
+# centre, where OK says it, with its neighbours left and right, so the middle row reads as the scale.
+_HOW_MANY_NONE = ["one", "none", "two", "three", "four"]  # "None  One  Two", three above, four below
+_HOW_MANY = ["two", "one", "three", "four"]
+_AMOUNT = ["some", "a little", "a lot", "none"]
+_DURATION = ["an hour", "a few minutes", "a couple of hours", "all day"]
+_YEARS = ["a few years", "a year", "many years", "a few months"]
+_WHEN = ["in an hour", "now", "later", "tomorrow"]
+_DAYPART = ["at noon", "in the morning", "in the afternoon", "in the evening"]
+_OFTEN = ["sometimes", "never", "often", "every day"]
+_FEELING = ["good", "okay", "great", "tired", "not great"]
+_VERDICT = ["good", "okay", "great", "not great"]
+_SLEPT = ["well", "okay", "very well", "badly"]
+_PAIN = ["a little", "not at all", "a lot", "very much"]
+_SIZE = ["medium", "small", "large"]
+_HEAT = ["medium", "mild", "hot"]
+
+# "How many ... would you like / do you have": none is a fair answer. "How many nights will you stay": not.
+_NONE_FITS = {"like", "want", "take", "need", "have", "put", "add", "get", "fancy"}
+_PRICE = {
+    "cost", "costs", "price", "owe", "pay", "charge", "money", "worth", "euros", "dollars", "pounds", "bill",
+}  # fmt: skip
+_PAIN_WORDS = {"hurt", "hurts", "hurting", "pain", "ache", "aches", "sore"}
+_WEIGHT = {"weigh", "weighs", "weight", "tall", "far"}  # "How much do you weigh?": a measure, not an amount
+# "How long is the table?" asks a length: "how long is" stays open unless it is clearly a stretch of time.
+_TIMED = {
+    "wait", "waiting", "flight", "film", "movie", "trip", "drive", "journey", "meeting", "show", "break",
+    "visit", "stay", "it", "that", "this", "lunch", "dinner", "class", "lesson", "shift",
+}  # fmt: skip
+_LONG_TERM = {"lived", "living", "known", "worked", "working", "married", "together", "studied", "had"}
+_DAYS = {
+    "tomorrow", "today", "tonight", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
+    "sunday", "weekend",
+}  # fmt: skip
+_BE = {"is", "are", "was", "were"}
+_PAST = {"did", "was", "were", "have", "has", "had", "is"}
+_FUTURE = {"will", "would", "can", "could", "shall", "should", "do", "does", "are", "want", "you'd", "you'll"}
+_HOW_ARE_TAIL = {"feeling", "doing", "keeping", "today", "now", "this", "morning", "tonight", "there"}
+_VERDICT_OF = {
+    "it", "that", "your", "the", "everything", "work", "school", "today", "things", "lunch", "dinner",
+    "breakfast",
+}  # fmt: skip
+
+
+def _scale(words: list[str]) -> list[str] | None:
+    """The options for one sentence (punctuation removed), or None when it is not such a question."""
+    for i, w in enumerate(words):
+        rest = words[i + 1 :]
+        nxt = rest[0] if rest else ""
+        after = rest[1] if len(rest) > 1 else ""
+        if w == "how's":
+            w, nxt, after, rest = "how", "is", nxt, ["is", *rest]
+        if w == "how":
+            if nxt == "many":
+                # A bare "How many sugars?" offers none too; "How many nights will you stay?" does not.
+                none = set(rest) & _NONE_FITS or len(rest) <= 2
+                return list(_HOW_MANY_NONE if none else _HOW_MANY)
+            if nxt == "much":
+                if set(words) & _PRICE or after in _BE:
+                    return None  # "How much is it?", "How much does it cost?": a price, not an amount
+                if set(rest) & _PAIN_WORDS:
+                    return list(_PAIN)
+                if set(rest) & _WEIGHT:
+                    return None
+                if after in {"time", "longer"}:
+                    return list(_DURATION)
+                return list(_AMOUNT)
+            if nxt == "long":
+                if after == "ago" or (after in _BE and not set(rest[2:]) & _TIMED):
+                    return None  # "How long ago...?" wants a date; "How long is the table?" a length
+                return list(_YEARS if set(rest) & _LONG_TERM else _DURATION)
+            if nxt == "often":
+                return list(_OFTEN)
+            if nxt == "soon":
+                return list(_WHEN)
+            if nxt in {"bad", "badly"} and set(rest) & _PAIN_WORDS:
+                return list(_PAIN)
+            if nxt in {"big", "large"}:
+                return list(_SIZE)
+            if nxt == "spicy" or (nxt == "hot" and set(rest) & {"like", "want", "you'd"}):
+                return list(_HEAT)  # not "How hot is it outside?"
+            if nxt == "did" and after == "you" and rest[2:3] == ["sleep"]:
+                return list(_SLEPT)
+            if nxt == "are" and after == "you" and set(rest[2:]) <= _HOW_ARE_TAIL:
+                return list(_FEELING)
+            if nxt == "do" and after == "you" and rest[2:3] == ["feel"]:
+                return list(_FEELING)
+            if nxt == "is" and after == "it" and rest[2:3] in ([], ["going"]):
+                return list(_FEELING if rest[2:3] else _VERDICT)
+            if nxt in {"was", "is"} and after in _VERDICT_OF:
+                return list(_VERDICT)
+            if nxt == "do" and after == "you" and rest[2:3] == ["like"] and "your" not in rest[3:4]:
+                return list(_VERDICT)  # "How do you like Berlin?", not "How do you like your eggs?"
+            return None
+        if w == "what" and nxt == "time":
+            if rest[1:3] == ["is", "it"]:
+                return None  # they ask the time
+            return list(_DAYPART if set(rest) & _DAYS else _WHEN)
+        if w == "what" and nxt == "size":
+            return list(_SIZE)
+        if w == "when":
+            if nxt in _PAST and not (nxt == "is" and after == "good"):
+                return None  # "When did you arrive?", "When is your birthday?": a date, not a choice
+            if set(rest) & _DAYS:
+                return list(_DAYPART)
+            if set(rest) & _FUTURE or nxt == "is":
+                return list(_WHEN)
+            return None
+    return None
+
+
+def scale_buttons(heard: str) -> Buttons | None:
+    """Options for an open question about an amount, a duration, a time or a feeling (kind SCALE, at most
+    five, in pad order), or None. Applied only where the model or the rules said "open"."""
+    if not isinstance(heard, str):
+        return None
+    sentences: list[tuple[list[str], bool]] = []  # (words, ends with "?")
+    sentence: list[str] = []
+    for t in [*_tokenise(heard), "."]:
+        if t in ".?!;:":
+            if sentence:
+                sentences.append((sentence, t == "?"))
+            sentence = []
+        elif t != ",":
+            sentence.append(t)
+    # The last question in what was heard is the one being answered ("How are you? What did you do today?"
+    # gets no feeling options); without a question mark, the last sentence.
+    asked = [words for words, question in sentences if question] or [words for words, _q in sentences[-1:]]
+    found = _scale(asked[-1]) if asked else None
+    return Buttons(SCALE, found[:MAX_OPTIONS]) if found else None
 
 
 # -------------------------------------------------------------------- measuring the rules

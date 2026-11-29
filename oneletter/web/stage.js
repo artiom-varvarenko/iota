@@ -2,7 +2,7 @@
 // It only draws the state the hub sends; every decision (focus, suggestions, what is spoken) is made by the hub.
 // stage.html?demo=1 plays a built-in scripted conversation in a loop and never opens the WebSocket.
 
-import { connect, el, bindKeys, percent, isLetter } from "./shared.js";
+import { connect, el, bindKeys, percent, isLetter, fiveWay, padSlots } from "./shared.js";
 
 const APP_FALLBACK = "One Letter";
 const QUICK_FALLBACK = [
@@ -151,13 +151,34 @@ function drawTyped(state) {
   replace($("typed"), ...chips);
 }
 
+const PAD_KEY = { ok: "OK", left: "\u25C0", right: "\u25B6", up: "\u25B2", down: "\u25BC" };
+
 function drawButtons(state) {
   const b = state.buttons;
   const box = $("buttons");
   if (!b || b.kind === "open" || !arr(b.options).length) {
+    box.className = "buttons";
     replace(box);
     return;
   }
+  if (fiveWay(state)) {
+    // The remote's direction pad: the first, most likely answer in the centre (OK), then left, right, up,
+    // down. That key on the remote says it in one press.
+    const options = arr(b.options);
+    const pad = arr(b.pad).length === options.length ? arr(b.pad).map(str) : padSlots(options.length);
+    box.className = "buttons pad" + (pad.includes("up") ? " has-up" : "") + (pad.includes("down") ? " has-down" : "");
+    const items = options.map((o, i) => {
+      const btn = tap(`answer pad-${pad[i]}`, upperFirst(str(o)), { type: "button", index: i });
+      btn.prepend(h("span", "pad-key", PAD_KEY[pad[i]] || ""));
+      if (isFocused(state, "buttons", i)) btn.classList.add("focus");
+      return btn;
+    });
+    // Kind "scale" comes from built-in rules, not from the tuned answer-buttons model.
+    if (str(b.kind) === "scale") items.push(h("p", "pad-note", "Likely answers from built-in rules, not the model"));
+    replace(box, ...items);
+    return;
+  }
+  box.className = "buttons";
   const items = arr(b.options).map((o, i) => {
     const btn = tap("answer", upperFirst(str(o)), { type: "button", index: i });
     if (isFocused(state, "buttons", i)) btn.classList.add("focus");
@@ -688,6 +709,23 @@ function demoScene(S) {
       x += bw + GAP;
     });
   };
+  // As scene.py _pad_boxes: three columns of 204 px, the first answer in the centre with a second outline.
+  const padBoxes = (labels, focus) => {
+    const slots = padSlots(labels.length);
+    const col = { left: 0, ok: 1, right: 2, up: 1, down: 1 };
+    const rowsUsed = ["up", "mid", "down"].filter((r) => r === "mid" || slots.includes(r));
+    const y = Object.fromEntries(rowsUsed.map((r, i) => [r, top + i * (BH + 6)]));
+    labels.forEach((l, i) => {
+      const slot = slots[i];
+      const x = M + col[slot] * 210;
+      const yy = y[slot === "up" || slot === "down" ? slot : "mid"];
+      const shown = cut(l, 17);
+      rect(x, yy, 204, BH, i === focus ? 3 : 1);
+      if (slot === "ok") rect(x + 4, yy + 4, 196, BH - 8, 1, 5);
+      const tx = Math.max(x + 8, x + Math.floor((204 - shown.length * CW) / 2));
+      text(tx - (tx % 2), yy + 5, x + 200 - tx + (tx % 2), shown);
+    });
+  };
   const b = S.buttons;
   const labels = b && b.kind !== "open" ? b.options.map(upperFirst) : [];
   if (S.alternatives) {
@@ -699,6 +737,8 @@ function demoScene(S) {
     else boxes(a.options.slice(0, 6), at("alternatives"));
   } else if (f && f.row === "quick") {
     boxes(quick.slice(0, 4).map((q) => q.label), at("quick"));  // one row is enough for the demo
+  } else if (labels.length && fiveWay(S)) {
+    padBoxes(labels, at("buttons"));
   } else if (labels.length && (at("buttons") >= 0 || !S.suggestions.length)) {
     boxes(labels, at("buttons"));
   } else if (S.suggestions.length) {
@@ -810,6 +850,13 @@ function runDemo() {
   at(1000, () => A.say("Lemon"));
   at(1800, () => A.done());
 
+  // A how-many question: the rules give five answers on the pad; one press of a remote key says one.
+  at(1200, () => A.heard("How many spoons of sugar would you like?"));
+  at(700, () => A.buttons("scale", ["one", "none", "two", "three", "four"]));
+  at(1600, () => A.focus("buttons", 2));
+  at(800, () => A.say("Two"));
+  at(1800, () => A.done());
+
   at(1200, () => A.heard("What did you do at the weekend?"));
   at(600, () => A.buttons("open", []));
   typeLetters(["w", "w", "t", "t", "m"]);
@@ -888,7 +935,7 @@ function runDemo() {
 
 // OK on a suggestion the hub would refuse (new ones are being written) is dropped here, like a click.
 function navAllowed(action) {
-  if (!action || action.type !== "nav" || action.dir !== "ok" || !latest) return true;
+  if (!action || !["nav", "pad"].includes(action.type) || action.dir !== "ok" || !latest) return true;
   const f = latest.focus;
   return !(f && f.row === "suggestions") || canPick(num(f.index));
 }

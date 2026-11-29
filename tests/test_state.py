@@ -7,6 +7,8 @@ from conftest import make_suggestion
 
 from oneletter import text
 from oneletter.state import (
+    PAD,
+    PAD_GUARD,
     QUICK,
     QUICK_KEEP,
     Alternatives,
@@ -17,7 +19,9 @@ from oneletter.state import (
     Suggestion,
     Turn,
     done_speaking,
+    five_way,
     new_state,
+    pad_slots,
     reduce,
     rows,
     set_alternatives,
@@ -91,7 +95,7 @@ def test_to_json_shape_and_serialisable(typed_state, with_buttons) -> None:
         assert set(data["stats"]) == {"keys", "taps", "chars_spoken", "sentences", "saved"}
     data = to_json(s)
     assert data["heard"]["text"] == "Tea or coffee?"
-    assert data["buttons"] == {"kind": "choice", "options": ["tea", "coffee"]}
+    assert data["buttons"] == {"kind": "choice", "options": ["tea", "coffee"], "pad": ["ok", "right"]}
     assert data["suggestions"][0] == {
         "words": "i would like a cup of tea please".split(),
         "text": "I would like a cup of tea please.",
@@ -927,3 +931,123 @@ def test_focus_index_clamped_when_row_shrinks(typed_state) -> None:
 def test_suggestion_dataclass_fields() -> None:
     g = Suggestion(["hi"], "Hi.", "phrase")
     assert (g.words, g.text, g.source) == (["hi"], "Hi.", "phrase")
+
+
+# ---------------------------------------------------------------- the five-way pad (a five-button remote)
+
+
+def asked(state: State, options: list[str], kind: str = "scale", now: float = 1.0) -> State:
+    act(state, now, type="heard", text="How many spoons of sugar would you like?")
+    assert set_buttons(state, state.version, Buttons(kind, list(options)))
+    return state
+
+
+SUGAR = ["one", "none", "two", "three", "four"]
+
+
+def test_pad_slots_centre_first() -> None:
+    assert PAD == ("ok", "left", "right", "up", "down")
+    assert pad_slots(0) == [] and pad_slots(6) == []
+    assert pad_slots(1) == ["ok"]
+    assert pad_slots(2) == ["ok", "right"]  # "Yes" in the centre, "No" to its right: still reads in order
+    assert pad_slots(3) == ["ok", "left", "right"]
+    assert pad_slots(5) == list(PAD)
+
+
+@pytest.mark.parametrize(
+    ("key", "said"), [("ok", "One"), ("left", "None"), ("right", "Two"), ("up", "Three"), ("down", "Four")]
+)
+def test_pad_key_says_the_option_in_that_position(state: State, key: str, said: str) -> None:
+    asked(state, SUGAR)
+    assert five_way(state)
+    assert act(state, 2.0, type="pad", dir=key) == [("speak", said, None)]
+    assert state.stats.taps == 1  # one press, one answer
+    assert state.focus == Focus("buttons", SUGAR.index(said.lower()))
+
+
+def test_pad_on_an_empty_position_does_nothing(state: State) -> None:
+    asked(state, ["yes", "no"], kind="yes_no")
+    before = to_json(state)
+    for key in ("left", "up", "down"):
+        assert act(state, 2.0, type="pad", dir=key) == []
+    assert to_json(state) == before
+    assert act(state, 2.0, type="pad", dir="right") == [("speak", "No", None)]
+
+
+def test_a_second_pick_within_the_guard_is_ignored(state: State) -> None:
+    asked(state, SUGAR)
+    assert act(state, 2.0, type="pad", dir="ok") == [("speak", "One", None)]
+    # The key repeats or bounces before the voice has started (the buttons are still there): no second answer.
+    assert act(state, 2.0 + PAD_GUARD / 2, type="pad", dir="ok") == []
+    assert act(state, 2.0 + PAD_GUARD / 2, type="pad", dir="left") == []
+    assert state.stats.taps == 1
+    assert act(state, 2.0 + PAD_GUARD, type="pad", dir="left") == [("speak", "None", None)]
+
+
+def test_pad_is_nav_while_typing(typed_state) -> None:
+    s = typed_state()
+    s.buttons = Buttons("scale", list(SUGAR))
+    assert not five_way(s)
+    assert act(s, type="pad", dir="right") == []  # moves the focus like nav
+    assert s.focus == Focus("suggestions", 1)
+    assert act(s, type="pad", dir="ok") == [("speak", s.suggestions[1].text, list(s.suggestions[1].words))]
+
+
+def test_pad_without_answers_is_nav(state: State) -> None:
+    assert act(state, type="pad", dir="ok") == []  # the first press only shows the focus
+    assert state.focus == Focus("quick", 0)
+    assert act(state, type="pad", dir="right") == []
+    assert state.focus == Focus("quick", 1)
+
+
+def test_open_question_has_no_pad(state: State) -> None:
+    asked(state, [], kind="open")
+    assert not five_way(state)
+    assert to_json(state)["buttons"]["pad"] == []
+
+
+def test_back_steps_off_the_answers_to_the_quick_replies_and_up_returns(state: State) -> None:
+    asked(state, SUGAR)
+    assert act(state, type="nav", dir="back") == []
+    assert state.focus == Focus("quick", 0) and not five_way(state)
+    assert act(state, type="pad", dir="right") == []  # now the keys move along the quick replies
+    assert act(state, type="pad", dir="ok") == [("speak", "No.", None, False)]
+
+
+def test_pad_up_from_quick_returns_to_the_answers(state: State) -> None:
+    asked(state, SUGAR)
+    act(state, type="nav", dir="back")
+    assert act(state, type="pad", dir="up") == []
+    assert state.focus == Focus("buttons", 0) and five_way(state)
+    assert act(state, 2.0, type="pad", dir="down") == [("speak", "Four", None)]
+
+
+def test_taps_still_walk_the_five_way_answers_in_order(state: State) -> None:
+    # Temple taps stay nav: left tap = "right" = next, in the order of the options (centre, left, right, ...).
+    asked(state, SUGAR)
+    seen = []
+    for _ in range(5):
+        seen.append(state.focus.index)
+        act(state, type="nav", dir="right")
+    assert seen == [0, 1, 2, 3, 4] and state.focus.index == 0
+    act(state, type="nav", dir="right")
+    assert act(state, type="nav", dir="ok") == [("speak", "None", None)]
+
+
+@pytest.mark.parametrize("bad", [{"type": "pad"}, {"type": "pad", "dir": "back"}, {"type": "pad", "dir": 3}])
+def test_pad_validation(state: State, bad: dict) -> None:
+    with pytest.raises(ValueError):
+        reduce(state, bad, 0.0)
+
+
+def test_pad_ok_says_the_focused_answer_after_taps_moved_it(state: State) -> None:
+    # Temple taps (nav) and the remote together: OK says what the thick outline shows, not always the centre.
+    asked(state, SUGAR)
+    act(state, type="nav", dir="right")
+    act(state, type="nav", dir="right")
+    assert state.focus == Focus("buttons", 2) and five_way(state)
+    assert act(state, 2.0, type="pad", dir="ok") == [("speak", "Two", None)]
+    # The arrows still say their own position whatever the focus.
+    asked(state, SUGAR, now=3.0)
+    act(state, type="nav", dir="right")
+    assert act(state, 4.0, type="pad", dir="down") == [("speak", "Four", None)]

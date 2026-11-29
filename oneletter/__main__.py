@@ -37,6 +37,11 @@ class _Forward:
         if self.hub is not None:
             self.hub.nav(direction)
 
+    def pad(self, direction: str) -> None:
+        # The remote's keys: a direct pick on the five-way answers, otherwise the same as nav.
+        if self.hub is not None:
+            self.hub.pad(direction)
+
     async def utterance(self, said: str, ended_at: float | None = None) -> None:
         # ended_at: time.monotonic() at the end of the utterance's audio, for timing.heard_ms.
         if self.hub is not None:
@@ -185,7 +190,7 @@ def build_remote(cfg: Config, fwd: _Forward) -> Any:
     def real() -> Any:
         from .remote import make_remote
 
-        return make_remote(cfg, fwd.nav)
+        return make_remote(cfg, fwd.pad)
 
     return _attempt("remote", real, lambda: None)[0]
 

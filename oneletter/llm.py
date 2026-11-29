@@ -315,6 +315,9 @@ WORDS: dict[str, list[str]] = {
 }
 
 
+_FAKE_WH = {"how", "how's", "what", "what's", "when", "where", "who", "why", "which"}
+
+
 class FakeLLM:
     """Deterministic stand-in: builds a sentence that fits the typed tokens from WORDS.
 
@@ -349,7 +352,8 @@ class FakeLLM:
         if json_mode:
             m = _HEARD.search(user)
             heard = m.group(1).strip() if m else ""
-            if heard.endswith("?"):
+            # A question that starts with a question word ("How many ...?") is open, as the tuned model says.
+            if heard.endswith("?") and heard.split()[0].lower() not in _FAKE_WH:
                 return json.dumps({"kind": "yes_no", "options": ["yes", "no"]})
             return json.dumps({"kind": "open", "options": []})
         m = _TYPED.search(user)

@@ -125,9 +125,14 @@ to no keys at all when the other person asked a yes/no question or offered choic
    were shown. The sentence is stored, so it ranks first the next time.
 
 The glasses show what was heard and the reply options in the user's view. The Flipper Zero, held at the
-side, moves the focus and picks an option. A quick row is always there: Yes, No, Thanks, One moment ("One
-moment, please."), Not that ("Sorry, that is not what I meant.") and Say again: one tap holds the turn,
-takes back a wrong sentence, or asks the other person to repeat.
+side, moves the focus and picks an option. Answer buttons (up to five) are laid out like the Flipper's
+direction pad, the most likely in the centre, so one press of that key answers: on "How many spoons of
+sugar would you like?" OK says "One", left "None", right "Two", up "Three", down "Four". Those five come
+from built-in rules, not from the tuned model: the model gives yes/no, choices or "open", and for an open
+question about an amount, a time or a feeling the rules add options of kind `scale` (the pages label them
+so; no score covers them). Details: [docs/remote.md](docs/remote.md), section 1b. A quick row is always
+there: Yes, No, Thanks, One moment ("One moment, please."), Not that ("Sorry, that is not what I meant.")
+and Say again: one tap holds the turn, takes back a wrong sentence, or asks the other person to repeat.
 
 A new question that arrives while letters are typed re-forms the suggestions for it, with no new key.
 
@@ -451,8 +456,11 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
    |---|---|
    | Right arm, single tap | `ok`: say or pick the highlighted option |
    | Left arm, single tap | `right`: next option |
-   | Double tap, either arm | `back` |
+   | Double tap, either arm | `back` (on the answers with nothing typed: to the quick replies) |
    | Triple tap, either arm | `down`: next row |
+
+   The taps stay navigation on the five-way answers: the highlight walks them in their order (centre, left,
+   right, up, down) and the right tap says the highlighted one.
 
    The stock screens do not draw on that firmware, so
    the `g1` driver and `tools/glasses_check.py` show nothing there. For a pair on the stock Even Realities
@@ -461,7 +469,15 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
    `docs/hardware.md`.
 9. The remote (not yet tried on a real Flipper Zero). Start Apps > Bluetooth > Remote on the Flipper Zero
    and pair it with the phone or the laptop. It acts as a keyboard, and both pages turn arrow keys,
-   Enter/Space and Backspace/Escape into navigation, so no extra software is needed. To read it on the
+   Enter/Space and Backspace/Escape into actions, so no extra software is needed.
+
+   | Remote key | Five-way answers on screen, nothing typed | Anywhere else |
+   |---|---|---|
+   | OK | says the centre answer (the most likely) | says the highlighted item |
+   | Left, right, up, down | says the answer in that position (an empty one does nothing) | moves the highlight |
+   | Back | moves the highlight to the quick replies | undoes the last letter, or closes the word choices |
+
+   A second press within 0.5 s of an answer is ignored, so a bouncing key never answers twice. To read it on the
    laptop when no page has the keyboard focus, set `[remote] evdev_name` to its full device name
    (`Control <name>`); this needs `uv sync --extra remote` and read access to the input device.
    `uv run python tools/remote_check.py --list` tests it. See `docs/remote.md`.

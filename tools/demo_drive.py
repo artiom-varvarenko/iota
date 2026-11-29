@@ -3,9 +3,11 @@
     uv run python -m oneletter --fake-llm --no-mic --no-voice --port 8790 &
     uv run python tools/demo_drive.py --port 8790
 
-It plays the other person (the `heard` action), types letters, corrects a word, speaks, uses a quick reply and
-moves the focus with `nav` the way the glasses or the Flipper Zero would. Every step waits for the state it
-expects and fails loudly if it does not come. It prints the time from the last key press to the suggestions.
+It plays the other person (the `heard` action), types letters, corrects a word, speaks, uses a quick reply,
+moves the focus with `nav` the way the glasses would, and answers a how-many question with one `pad` press
+the way the Flipper Zero would (and checks that a bounce of that key does not answer twice). Every step waits
+for the state it expects and fails loudly if it does not come. It prints the time from the last key press to
+the suggestions.
 Exit code 0 means every check passed.
 
     uv run python tools/demo_drive.py --port 8790 --timing 10
@@ -183,6 +185,39 @@ def ready(s: State) -> bool:
     return bool(s["typed"]) and not s["pending"] and bool(s["suggestions"])
 
 
+SUGAR = "How many spoons of sugar would you like?"
+SUGAR_OPTIONS = ["one", "none", "two", "three", "four"]  # oneletter.engine.scale_buttons, in pad order
+
+
+async def five_way(d: Drive) -> None:
+    s = await d.act({"type": "heard", "text": SUGAR}, "five-way answers", lambda s: s["buttons"] is not None)
+    d.take("buttons_ms")
+    b = s["buttons"]
+    if b["kind"] == "scale":
+        need(b["options"] == SUGAR_OPTIONS, f"how-many options wrong: {b['options']}")
+        need(b["pad"] == ["ok", "left", "right", "up", "down"], f"pad wrong: {b['pad']}")
+        key, said = "left", "None"
+    else:  # the answer-buttons model gave one of its own kinds: OK still says the first, most likely option
+        print(f"note: the how-many question got {b} (not a failure)", flush=True)  # noqa: T201
+        need(bool(b["pad"]), f"no pad for {b}")
+        key, said = "ok", b["options"][0][:1].upper() + b["options"][0][1:]
+    need(s["focus"] == {"row": "buttons", "index": 0}, f"focus not on the centre answer: {s['focus']}")
+    await d.quiet()
+    sentences = s["stats"]["sentences"]
+    await d.send({"type": "pad", "dir": key})
+    await d.send({"type": "pad", "dir": key})  # the same key bouncing, well within state.PAD_GUARD
+    d.state = {}
+    s = await d.until("five-way answer spoken", lambda s: s["stats"]["sentences"] > sentences)
+    show({"type": "pad", "dir": key}, s, 0.0, None)
+    need(s["history"][-1]["text"] == said, f"spoken {s['history'][-1]['text']!r}, wanted {said!r}")
+    await asyncio.sleep(0.3)
+    await d.send({"type": "nav", "dir": "back"})  # a harmless action, to get a fresh state frame
+    d.state = {}
+    s = await d.until("state after the bounce", lambda s: True)
+    need(s["stats"]["sentences"] == sentences + 1, "the bounced key answered twice")
+    await d.quiet()
+
+
 async def conversation(d: Drive, slow: float) -> None:
     # 1. The other person offers a choice; the answer buttons appear and take the focus.
     s = await d.act(
@@ -191,7 +226,9 @@ async def conversation(d: Drive, slow: float) -> None:
         lambda s: s["buttons"] is not None,
     )
     d.take("buttons_ms")
-    need(s["buttons"] == {"kind": "choice", "options": ["tea", "coffee"]}, f"buttons wrong: {s['buttons']}")
+    b = s["buttons"]
+    need((b["kind"], b["options"]) == ("choice", ["tea", "coffee"]), f"buttons wrong: {b}")
+    need(b.get("pad") == ["ok", "right"], f"two answers not on the pad's centre and right: {b.get('pad')}")
     need(s["focus"] == {"row": "buttons", "index": 0}, f"focus not on the first button: {s['focus']}")
     need(
         glasses_show(s, "< Do you want") and glasses_show(s, "Coffee"),
@@ -205,6 +242,10 @@ async def conversation(d: Drive, slow: float) -> None:
     s = await d.act({"type": "nav", "dir": "ok"}, "button spoken", lambda s: s["history"][-1]["who"] == "me")
     need(s["history"][-1]["text"] == "Coffee", f"spoken {s['history'][-1]['text']!r}, wanted 'Coffee'")
     need(s["buttons"] is None and s["focus"] is None, "screen not cleared after speaking")
+
+    # 2b. A how-many question: five answers on the five-way pad; one press of a pad key (as the Flipper's left
+    # key sends it) says the answer in that position at once. A bounce of the same key must not answer twice.
+    await five_way(d)
 
     # 3. An open question; the user types one letter per word.
     s = await d.act(
@@ -313,7 +354,7 @@ async def conversation(d: Drive, slow: float) -> None:
     s = await d.act({"type": "clear"}, "cleared", lambda s: s["typed"] == [] and s["suggestions"] == [])
     st = s["stats"]
     print(f"stats: {st}", flush=True)  # noqa: T201
-    need(st["sentences"] == d.start_sentences + 3, f"expected 3 more sentences spoken, got {st['sentences']}")
+    need(st["sentences"] == d.start_sentences + 4, f"expected 4 more sentences spoken, got {st['sentences']}")
 
 
 async def run(args: argparse.Namespace) -> int:

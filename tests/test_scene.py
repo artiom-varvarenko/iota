@@ -55,25 +55,66 @@ def test_long_heard_is_two_lines_and_cut(state: State) -> None:
     assert heard.count("\n") == 1 and heard.endswith("...")
 
 
-def test_two_buttons_in_one_row_focus_on_first(with_buttons: Callable[..., State]) -> None:
+def outer(scene: list[dict]) -> list[dict]:
+    """The outline of each answer box (the centre one also has an inner outline, 4 px in)."""
+    boxes = rects(scene)
+    corners = {(o["x"] + 4, o["y"] + 4) for o in boxes}
+    inner = [b for b in boxes if (b["x"], b["y"]) in corners]
+    return [b for b in boxes if b not in inner]
+
+
+def centre(box: dict) -> tuple[float, float]:
+    return box["x"] + box["w"] / 2, box["y"] + box["h"] / 2
+
+
+def test_two_buttons_sit_centre_and_right_focus_on_first(with_buttons: Callable[..., State]) -> None:
     state = with_buttons()
     scene = render_scene(state)
     check_rules(scene)
     assert texts(scene)[1:] == ["Tea", "Coffee"]
-    boxes = rects(scene)
-    assert len(boxes) == 2 and boxes[0]["y"] == boxes[1]["y"]
-    assert boxes[0]["stroke"] > boxes[1]["stroke"]
+    tea, coffee = outer(scene)
+    assert tea["y"] == coffee["y"] and tea["x"] < coffee["x"]  # one row, read in order
+    assert abs(centre(tea)[0] - W / 2) <= 2  # the first, most likely answer in the middle
+    assert tea["stroke"] > coffee["stroke"]
+    assert len(rects(scene)) == 3  # the centre box is emphasised with a second outline
 
 
-def test_five_buttons_take_two_rows(with_buttons: Callable[..., State]) -> None:
-    state = with_buttons(options=("tea", "coffee", "juice", "water", "milk"))
+def test_five_buttons_make_a_plus(with_buttons: Callable[..., State]) -> None:
+    state = with_buttons(options=("one", "none", "two", "three", "four"))
     state.focus = Focus("buttons", 4)
     scene = render_scene(state)
     check_rules(scene)
-    boxes = rects(scene)
-    assert len(boxes) == 5 and len({b["y"] for b in boxes}) == 2
-    assert [b["stroke"] for b in boxes].index(max(b["stroke"] for b in boxes)) == 4
-    assert texts(scene)[1:] == ["Tea", "Coffee", "Juice", "Water", "Milk"]
+    mid, left, right, up, down = outer(scene)
+    assert texts(scene)[1:] == ["One", "None", "Two", "Three", "Four"]
+    assert left["y"] == mid["y"] == right["y"] and left["x"] < mid["x"] < right["x"]
+    assert up["x"] == mid["x"] == down["x"] and up["y"] < mid["y"] < down["y"]
+    assert abs(centre(mid)[0] - W / 2) <= 2
+    assert down["stroke"] == max(b["stroke"] for b in rects(scene))  # the focus
+    assert all(b["y"] + b["h"] <= H for b in rects(scene))
+    # Each label sits inside its own box.
+    labels = [i for i in scene if i["t"] == "text"][1:]
+    for label, box in zip(labels, (mid, left, right, up, down), strict=True):
+        assert box["x"] <= label["x"] and label["x"] + label["w"] <= box["x"] + box["w"]
+        assert box["y"] <= label["y"] and label["y"] + 26 <= box["y"] + box["h"]
+
+
+def test_plus_fits_under_two_lines_heard_while_holding_the_turn(with_buttons: Callable[..., State]) -> None:
+    state = with_buttons(options=("one", "none", "two", "three", "four"))
+    state.heard = Heard("So tell me, now that the kettle has boiled and the cups are on the table, " * 3, 1)
+    state.speaking = "One moment, please."
+    scene = render_scene(state)
+    check_rules(scene)
+    boxes = outer(scene)
+    assert len(boxes) == 5
+    speaking = [i for i in scene if i["t"] == "text" and i["text"].startswith(">> ")]
+    assert speaking and all(b["y"] + b["h"] <= speaking[0]["y"] for b in boxes)
+
+
+def test_three_and_four_options(with_buttons: Callable[..., State]) -> None:
+    three = outer(render_scene(with_buttons(options=("medium", "small", "large"))))
+    assert len({b["y"] for b in three}) == 1 and three[1]["x"] < three[0]["x"] < three[2]["x"]
+    four = outer(render_scene(with_buttons(options=("some", "a little", "a lot", "none"))))
+    assert four[3]["y"] < four[0]["y"] and four[3]["x"] == four[0]["x"]
 
 
 def test_long_options_are_cut_to_fit(with_buttons: Callable[..., State]) -> None:
@@ -81,8 +122,9 @@ def test_long_options_are_cut_to_fit(with_buttons: Callable[..., State]) -> None
     state = with_buttons(options=long)
     scene = render_scene(state)
     check_rules(scene)
-    assert all(len(t) * 11 <= W for t in texts(scene))
-    assert len(rects(scene)) == 2
+    assert all(len(t) * 11 <= 204 for t in texts(scene)[1:])
+    assert "A couple of hours" in texts(render_scene(with_buttons(options=("an hour", "a couple of hours"))))
+    assert len(outer(scene)) == 2
 
 
 def test_open_buttons_are_not_shown(with_buttons: Callable[..., State]) -> None:

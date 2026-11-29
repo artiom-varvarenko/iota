@@ -306,6 +306,16 @@ class Hub:
             return
         self._loop.call_soon_threadsafe(self._spawn, self._safe_handle({"type": "nav", "dir": direction}))
 
+    def pad(self, direction: str) -> None:
+        """For a five-button remote (remote.py): its five keys pick a five-way answer directly (`pad`),
+        back stays `nav`. Safe to call from another thread."""
+        if direction not in state.PAD:
+            self.nav(direction)
+            return
+        if self._loop is None or self.closing:
+            return
+        self._loop.call_soon_threadsafe(self._spawn, self._safe_handle({"type": "pad", "dir": direction}))
+
     async def heard(self, said: str, ended_at: float | None = None) -> None:
         """For the microphone: what the other person just said. `ended_at` is time.monotonic() at the end
         of the utterance's audio; it times the way from the end of speech to the answer buttons."""
