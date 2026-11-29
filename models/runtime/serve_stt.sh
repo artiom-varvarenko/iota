@@ -33,5 +33,8 @@ case "$WHERE" in
   *) echo "second argument must be gpu or cpu" >&2; exit 2 ;;
 esac
 
+# Live translation (docs/translation.md): a multilingual model, LANGUAGE=de (the other person's language)
+# and TRANSLATE=1 (Whisper writes English). Without them: English only, as before.
+tr=(); [ "${TRANSLATE:-0}" = 1 ] && tr=(-tr)
 exec bin/whisper-server -m "$model" --host 127.0.0.1 --port "${PORT:-8085}" \
-  -t "$threads" "${dev[@]}" -ac "$ctx" -l en -nt
+  -t "$threads" "${dev[@]}" -ac "$ctx" -l "${LANGUAGE:-en}" "${tr[@]}" -nt

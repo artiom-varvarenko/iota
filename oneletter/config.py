@@ -83,6 +83,22 @@ class RemoteConfig:
 
 
 @dataclass
+class TranslateConfig:
+    """Live translation (docs/translation.md). Off unless `other` names the other person's language."""
+
+    other: str = ""  # the other person's language, e.g. "de"; "" = off, and nothing else changes
+    user: str = "en"  # the user's language; Whisper translates speech only into English
+    # A second, multilingual recogniser that turns the other person's speech into English text
+    # (models/runtime/serve_stt.sh with MODEL=ggml-small-q5_1.bin LANGUAGE=de TRANSLATE=1 PORT=8086).
+    server: str = "http://127.0.0.1:8086"
+    # The reply is translated by the untouched base model: the sentence server with its adapter off.
+    base_url: str = "http://127.0.0.1:8083/v1"
+    model: str = "initials-expand"
+    timeout: float = 2.0  # seconds to wait for a translation that was not prepared ahead; then English
+    voice: str = "espeak"  # the other language's voice: "espeak" (espeak-ng) or "phonon" (if installed)
+
+
+@dataclass
 class Config:
     hub: HubConfig = field(default_factory=HubConfig)
     store: StoreConfig = field(default_factory=StoreConfig)
@@ -92,11 +108,14 @@ class Config:
     tts: TtsConfig = field(default_factory=TtsConfig)
     glasses: GlassesConfig = field(default_factory=GlassesConfig)
     remote: RemoteConfig = field(default_factory=RemoteConfig)
+    translate: TranslateConfig = field(default_factory=TranslateConfig)
 
 
 _CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
     ("tts", "backend"): ("phonon", "piper", "espeak"),
     ("glasses", "driver"): ("sim", "g1", "g1cfw"),
+    ("translate", "user"): ("en",),
+    ("translate", "voice"): ("espeak", "phonon"),
 }
 
 
@@ -164,6 +183,13 @@ def from_dict(data: dict[str, Any]) -> Config:
     cfg.tts.cache = _expand(cfg.tts.cache)
     cfg.sentence.contract = _contract_path(cfg.sentence.contract)
     cfg.buttons.contract = _contract_path(cfg.buttons.contract)
+    if cfg.translate.other:
+        from .translate import LANGUAGES  # only when it is switched on
+
+        if cfg.translate.other not in LANGUAGES:
+            raise ValueError("[translate] other must be one of " + ", ".join(sorted(LANGUAGES)))
+        if cfg.translate.other == cfg.translate.user:
+            raise ValueError("[translate] other must differ from user")
     return cfg
 
 

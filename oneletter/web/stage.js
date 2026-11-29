@@ -3,6 +3,7 @@
 // stage.html?demo=1 plays a built-in scripted conversation in a loop and never opens the WebSocket.
 
 import { connect, el, bindKeys, percent, isLetter, fiveWay, padSlots } from "./shared.js";
+import { drawStageTranslation } from "./translate.js";
 
 const APP_FALLBACK = "One Letter";
 const QUICK_FALLBACK = [
@@ -553,6 +554,7 @@ function draw(state) {
   drawStats(state);
   drawTiming(state);
   drawServices(state);
+  drawStageTranslation(state);
   if (spokenTurn) openMoment(spokenTurn);
   else maybeCloseMoment();
   seenTurns = arr(state.history).map(turnKey);
