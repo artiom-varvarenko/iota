@@ -362,7 +362,9 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
 6. Open the pages (checked in a headless browser and over the LAN with a second address; not yet on the
    phone). On the laptop open `http://127.0.0.1:8765/stage`. On the phone, start the hub with `--lan` and
    open the printed URL, or scan the QR code on the stage page. The URL holds a pairing token; any client
-   other than the laptop itself gets a 403 without it. `/stage?demo=1` and `/?demo=1` play a scripted demo
+   other than the laptop itself gets a 403 without it. The token is kept in
+   `~/.local/state/oneletter/pairing-token` (readable by you only), so a paired phone keeps working after a
+   restart; `--new-pairing` makes a new one. `/stage?demo=1` and `/?demo=1` play a scripted demo
    with no model.
 7. Listening (checked on synthetic speech clips, not yet on a live voice). Set `[stt] enabled = true` in
    `config.toml`, or use the microphone toggle on the phone. With the recogniser server from step 3

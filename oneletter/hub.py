@@ -852,7 +852,9 @@ async def pairing(request: web.Request, handler: Callable) -> web.StreamResponse
         response = web.Response(status=303, headers={"Location": request.rel_url.path or "/"})
         # Lax, not Strict: a phone opens this link from a QR scanner, which is a cross-site navigation, and a
         # Strict cookie is not sent on the redirect that follows, so the phone would be asked to pair again.
-        response.set_cookie(net.COOKIE, hub.token, httponly=True, samesite="Lax", path="/")
+        response.set_cookie(
+            net.COOKIE, hub.token, httponly=True, samesite="Lax", path="/", max_age=net.COOKIE_MAX_AGE
+        )
         return response
     return web.Response(status=403, text="Pair this device first: scan the QR code on the stage page.\n")
 

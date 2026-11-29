@@ -247,6 +247,8 @@ async def test_lan_client_needs_the_token(make_kit) -> None:
     r = await kit.client.get(f"/?t={TOKEN}", allow_redirects=False)
     assert r.status == 303 and r.headers["Location"] == "/"
     assert net.COOKIE in r.cookies and r.cookies[net.COOKIE]["httponly"]
+    # It outlives the phone's browser session, so closing the browser does not undo the pairing.
+    assert r.cookies[net.COOKIE]["max-age"] == str(net.COOKIE_MAX_AGE)
     # The client now holds the cookie: pages and the WebSocket work without the token.
     assert (await kit.client.get("/")).status == 200
     ws, _, _ = await connect(kit)

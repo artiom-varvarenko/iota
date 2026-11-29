@@ -51,6 +51,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--no-voice", action="store_true", help="do not speak (the text still appears)")
     p.add_argument("--lan", action="store_true", help="accept the phone on the local network (needs pairing)")
     p.add_argument("--port", type=int, help="port to listen on (overrides [hub] port)")
+    p.add_argument("--new-pairing", action="store_true",
+                   help="make a new pairing code (with --lan; otherwise the last one is reused, so a paired"
+                        " phone keeps working; every phone must then scan the QR code again)")  # fmt: skip
     p.add_argument("--store", metavar="PATH",
                    help="phrase store file, or :memory: (overrides [store] path; with --fake-llm and no"
                         " path set, the store is kept in memory)")  # fmt: skip
@@ -190,6 +193,22 @@ def build_remote(cfg: Config, fwd: _Forward) -> Any:
     return _attempt("remote", real, lambda: None)[0]
 
 
+def pairing_token(cfg: Config, args: argparse.Namespace, folder: Path | None = None) -> str:
+    """In LAN mode the code kept in the user's state folder (a new one with --new-pairing), so a restart
+    does not make the phone scan again. Without --lan only this laptop connects and the code is not kept."""
+    if not cfg.hub.lan:
+        return net.new_token()
+    path = (folder or net.state_dir()) / net.TOKEN_FILE
+    fresh = bool(getattr(args, "new_pairing", False))
+    token, reused = net.kept_token(path, fresh=fresh)
+    if reused:
+        log.info("pairing code: kept from the last run (%s); a paired phone needs no new scan", path)
+    else:
+        why = "asked for" if fresh else "none kept"
+        log.info("pairing code: new (%s), kept in %s; phones must scan the QR code again", why, path)
+    return token
+
+
 def build_render() -> hub.Render:
     return hub.default_render()
 
@@ -228,7 +247,7 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
     glasses = build_glasses(cfg)
     remote = build_remote(cfg, fwd)
 
-    token = net.new_token()
+    token = pairing_token(cfg, args)
     port = cfg.hub.port
     lan_ip = net.lan_address() if cfg.hub.lan else None
     if cfg.hub.lan and lan_ip is None:
@@ -319,15 +338,21 @@ def startup_lines(port: int, phone: str, lan: bool) -> list[str]:
     return lines
 
 
+def announce(port: int, phone: str, lan: bool) -> None:
+    """Print every address once the hub listens, and log the phone address (with the pairing code in LAN
+    mode) with the time, so it can be found in the hub's log file after a restart."""
+    for line in startup_lines(port, phone, lan):
+        print(line, flush=True)  # noqa: T201 - the URLs are for the person starting it
+    log.info("phone address: %s", phone)
+
+
 async def serve(app: web.Application, host: str | None, port: int, phone: str, stage: str) -> None:
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
     site = web.TCPSite(runner, host=host, port=port)
     try:
         await site.start()
-        lan = host is None
-        for line in startup_lines(port, phone, lan):
-            print(line, flush=True)  # noqa: T201 - the URLs are for the person starting it
+        announce(port, phone, lan=host is None)
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
         # SIGTERM (and SIGINT, which a background shell ignores) shut down cleanly, so the glasses are
