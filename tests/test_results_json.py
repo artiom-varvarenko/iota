@@ -119,3 +119,81 @@ def test_the_hub_timings_can_be_recounted_from_their_values() -> None:
         assert hub[f"hub.{name}.median"]["value"] == statistics.median(values), key
         assert hub[f"hub.{name}.slowest"]["value"] == max(values), key
         assert hub[f"hub.{name}.median"]["count"] == f"{len(values)} values", key
+
+
+def test_the_untouched_baselines_and_the_hearing_check_recount_from_their_rows() -> None:
+    test = [
+        json.loads(line) for line in (ROOT / "models/initials-expand/test.jsonl").read_text().splitlines()
+    ]
+    references = [next(m["content"] for m in r["messages"] if m["role"] == "assistant") for r in test]
+    files = (
+        collect_results.BASE_NO_GRAMMAR,
+        collect_results.BASE_GRAMMAR,
+        collect_results.BASE_FEWSHOT,
+        collect_results.BASE_FEWSHOT2,
+        collect_results.TUNED_APP,
+        collect_results.TUNED_NOTHING,
+    )
+    for name in files:
+        data = json.loads((ROOT / name).read_text(encoding="utf-8"))
+        rows, summary = data["rows"], data["summary"]
+        assert [r["reference"] for r in rows] == references, name
+        assert sum(r["answer"] == r["reference"] for r in rows) == summary["exact"], name
+        heard = [r for r in rows if r["heard_in_test"] != "(nothing)"]
+        assert len(heard) == summary["rows_with_heard"] == 137, name
+        assert sum(r["answer"] == r["reference"] for r in heard) == summary["exact_rows_with_heard"], name
+    adapter_off = files[:4]
+    for name in adapter_off:
+        assert json.loads((ROOT / name).read_text(encoding="utf-8"))["setup"]["lora_scale"] == 0, name
+    nothing = json.loads((ROOT / collect_results.TUNED_NOTHING).read_text(encoding="utf-8"))
+    assert all(r["user"].startswith("Heard: (nothing)\n") for r in nothing["rows"])
+
+
+def test_the_few_shot_examples_are_training_rows_not_test_rows() -> None:
+    test = [
+        json.loads(line) for line in (ROOT / "models/initials-expand/test.jsonl").read_text().splitlines()
+    ]
+    test_answers = {next(m["content"] for m in r["messages"] if m["role"] == "assistant") for r in test}
+    test_inputs = {next(m["content"] for m in r["messages"] if m["role"] == "user") for r in test}
+    for name in ("eval/fewshot_initials-expand.json", "eval/fewshot_initials-expand_set2.json"):
+        shots = json.loads((ROOT / name).read_text(encoding="utf-8"))["examples"]
+        assert 3 <= len(shots) <= 5, name
+        for shot in shots:
+            assert shot["answer"] not in test_answers and shot["user"] not in test_inputs, shot
+
+
+def test_the_context_pairs_recount_and_their_letters_come_from_the_sentences() -> None:
+    pairs = [
+        json.loads(line)
+        for line in (ROOT / "models/initials-expand/context_pairs.jsonl").read_text().splitlines()
+        if line.strip()
+    ]
+    assert len(pairs) == 30
+    for p in pairs:
+        for side in ("a", "b"):
+            assert " ".join(w[0] for w in p[side]["want"].split()) == p["typed"], p
+        assert p["a"]["want"] != p["b"]["want"] and p["a"]["heard"] != p["b"]["heard"], p
+    for name in (collect_results.PAIRS_TUNED, collect_results.PAIRS_UNTOUCHED):
+        data = json.loads((ROOT / name).read_text(encoding="utf-8"))
+        right = [
+            (r["a"]["answer"] == r["a"]["want"]) + (r["b"]["answer"] == r["b"]["want"]) for r in data["pairs"]
+        ]
+        s = data["summary"]
+        assert (right.count(2), right.count(1), right.count(0)) == (
+            s["both right"],
+            s["one right"],
+            s["neither"],
+        )
+        assert sum(right) == s["sentences_right"]
+        assert [r["typed"] for r in data["pairs"]] == [p["typed"] for p in pairs], name
+
+
+def test_the_look_counts_recount_from_the_saved_simulation_rows() -> None:
+    keys = json.loads((ROOT / collect_results.KEYS).read_text(encoding="utf-8"))["rows"]
+    words = json.loads((ROOT / collect_results.WORDCOMPLETE).read_text(encoding="utf-8"))["rows"]
+    looks = json.loads((ROOT / collect_results.LOOKS).read_text(encoding="utf-8"))["overall"]
+    one_letter = sum(1 + sum(s["action"] == "correct" for s in r["steps"]) for r in keys) / len(keys)
+    per_word = sum(r["tapped_words"] + r["typed_words"] for r in words) / len(words)
+    assert looks["one_letter_looks_per_sentence"] == round(one_letter, 2)
+    assert looks["word_completion_looks_per_sentence"] == round(per_word, 2)
+    assert per_word == sum(len(r["reference"].split()) for r in words) / len(words)

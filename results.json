@@ -96,6 +96,194 @@
       "field": "students[6c3bc265]: tuned binary - base binary"
     },
     {
+      "id": "sentences.laptop.qwen3.5-4b.untouched.no-grammar",
+      "criterion": "lift",
+      "value": 6.6,
+      "unit": "percent",
+      "wording": "Sentences, untouched 4B on the laptop (same llama.cpp server, adapter switched off per request), contract prompt, no grammar, greedy, exact",
+      "source": "eval/results/sentences_4b-untouched-vulkan_no-grammar.json",
+      "field": "summary.exact / summary.rows",
+      "count": "13 of 198"
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.untouched.grammar",
+      "criterion": "lift",
+      "value": 12.1,
+      "unit": "percent",
+      "wording": "Sentences, untouched 4B on the laptop with the app's grammar and system prompt (adapter off per request), greedy, exact",
+      "source": "eval/results/sentences_4b-untouched-vulkan_app-grammar.json",
+      "field": "summary.exact / summary.rows",
+      "count": "24 of 198",
+      "headline": true
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.untouched.grammar.fewshot",
+      "criterion": "lift",
+      "value": 17.2,
+      "unit": "percent",
+      "wording": "Sentences, untouched 4B with the app's grammar, thinking off and four worked examples from the training file in the prompt (eval/fewshot_initials-expand.json), greedy, exact",
+      "source": "eval/results/sentences_4b-untouched-vulkan_app-grammar_fewshot4.json",
+      "field": "summary.exact / summary.rows",
+      "count": "34 of 198",
+      "headline": true
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.untouched.grammar.fewshot.set2",
+      "criterion": "lift",
+      "value": 13.6,
+      "unit": "percent",
+      "wording": "Sentences, the same few-shot baseline with a second set of four training examples (eval/fewshot_initials-expand_set2.json), exact",
+      "source": "eval/results/sentences_4b-untouched-vulkan_app-grammar_fewshot4-set2.json",
+      "field": "summary.exact / summary.rows",
+      "count": "27 of 198"
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.tuned.same-script",
+      "criterion": "lift",
+      "value": 53.0,
+      "unit": "percent",
+      "wording": "Sentences, tuned 4B scored by the same script as the untouched baselines (eval/sentence_baselines.py, app grammar, greedy), exact",
+      "source": "eval/results/sentences_4b-tuned-vulkan_app-grammar.json",
+      "field": "summary.exact / summary.rows",
+      "count": "105 of 198"
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.lift.over-grammar",
+      "criterion": "lift",
+      "value": 40.9,
+      "unit": "points",
+      "wording": "Sentences, tuned minus untouched 4B, both with the app's grammar on the laptop",
+      "source": "eval/results/sentences_4b-tuned-vulkan_app-grammar.json",
+      "field": "summary: tuned exact % - untouched exact %",
+      "also_source": "eval/results/sentences_4b-untouched-vulkan_app-grammar.json"
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.lift.over-fewshot",
+      "criterion": "lift",
+      "value": 35.9,
+      "unit": "points",
+      "wording": "Sentences, tuned minus the stronger untouched baseline (grammar and four worked examples)",
+      "source": "eval/results/sentences_4b-tuned-vulkan_app-grammar.json",
+      "field": "summary: tuned exact % - few-shot untouched exact %",
+      "also_source": "eval/results/sentences_4b-untouched-vulkan_app-grammar_fewshot4.json"
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.tuned.heard-rows",
+      "criterion": "creativity",
+      "value": 63.5,
+      "unit": "percent",
+      "wording": "Sentences, tuned 4B, the 137 rows where the other person said something, with the heard line, exact",
+      "source": "eval/results/sentences_4b-tuned-vulkan_app-grammar.json",
+      "field": "summary.exact_rows_with_heard / summary.rows_with_heard",
+      "count": "87 of 137"
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.tuned.heard-rows.heard-removed",
+      "criterion": "creativity",
+      "value": 18.2,
+      "unit": "percent",
+      "wording": "Sentences, tuned 4B, the same 137 rows with the heard line replaced by (nothing), exact",
+      "source": "eval/results/sentences_4b-tuned-vulkan_app-grammar_heard-nothing.json",
+      "field": "summary.exact_rows_with_heard / summary.rows_with_heard",
+      "count": "25 of 137"
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.tuned.heard-removed",
+      "criterion": "creativity",
+      "value": 21.7,
+      "unit": "percent",
+      "wording": "Sentences, tuned 4B, all 198 rows with every heard line replaced by (nothing), exact",
+      "source": "eval/results/sentences_4b-tuned-vulkan_app-grammar_heard-nothing.json",
+      "field": "summary.exact / summary.rows",
+      "count": "43 of 198"
+    },
+    {
+      "id": "sentences.laptop.qwen3.5-4b.tuned.hearing-worth",
+      "criterion": "creativity",
+      "value": 45.3,
+      "unit": "points",
+      "wording": "Sentences, tuned 4B, rows where something was heard: exact with the heard line minus exact without it",
+      "source": "eval/results/sentences_4b-tuned-vulkan_app-grammar.json",
+      "field": "summary: exact % on heard rows - the same with (nothing)",
+      "also_source": "eval/results/sentences_4b-tuned-vulkan_app-grammar_heard-nothing.json"
+    },
+    {
+      "id": "pairs.tuned.both-right",
+      "criterion": "creativity",
+      "value": 4,
+      "unit": "pairs",
+      "wording": "Same letters after two different heard lines (30 pairs written by an AI agent for this check): tuned 4B exact on both sides",
+      "source": "eval/results/context_pairs_4b-tuned-vulkan.json",
+      "field": "summary['both right']",
+      "count": "4 of 30"
+    },
+    {
+      "id": "pairs.tuned.one-right",
+      "criterion": "creativity",
+      "value": 18,
+      "unit": "pairs",
+      "wording": "Same letters, two heard lines: tuned 4B exact on one side only",
+      "source": "eval/results/context_pairs_4b-tuned-vulkan.json",
+      "field": "summary['one right']",
+      "count": "18 of 30"
+    },
+    {
+      "id": "pairs.tuned.neither",
+      "criterion": "creativity",
+      "value": 8,
+      "unit": "pairs",
+      "wording": "Same letters, two heard lines: tuned 4B exact on neither side",
+      "source": "eval/results/context_pairs_4b-tuned-vulkan.json",
+      "field": "summary.neither",
+      "count": "8 of 30"
+    },
+    {
+      "id": "pairs.tuned.sentences-right",
+      "criterion": "creativity",
+      "value": 26,
+      "unit": "sentences",
+      "wording": "Same letters, two heard lines: wanted sentences the tuned 4B wrote exactly (of 60)",
+      "source": "eval/results/context_pairs_4b-tuned-vulkan.json",
+      "field": "summary.sentences_right"
+    },
+    {
+      "id": "pairs.untouched.both-right",
+      "criterion": "creativity",
+      "value": 2,
+      "unit": "pairs",
+      "wording": "Same letters, two heard lines: untouched 4B (app grammar) exact on both sides",
+      "source": "eval/results/context_pairs_4b-untouched-vulkan.json",
+      "field": "summary['both right']",
+      "count": "2 of 30"
+    },
+    {
+      "id": "pairs.untouched.sentences-right",
+      "criterion": "creativity",
+      "value": 11,
+      "unit": "sentences",
+      "wording": "Same letters, two heard lines: wanted sentences the untouched 4B wrote exactly (of 60)",
+      "source": "eval/results/context_pairs_4b-untouched-vulkan.json",
+      "field": "summary.sentences_right"
+    },
+    {
+      "id": "leakage.pairs.wanted_in_train",
+      "criterion": "leakage",
+      "value": 0,
+      "unit": "sentences",
+      "wording": "Wanted sentences of the 30 pairs that occur as a training answer",
+      "source": "eval/results/context_pairs_4b-tuned-vulkan.json",
+      "field": "leakage.in_train_answers_exactly"
+    },
+    {
+      "id": "leakage.pairs.wanted_near_train",
+      "criterion": "leakage",
+      "value": 22,
+      "unit": "sentences",
+      "wording": "Wanted sentences of the 30 pairs within one word of a training answer (short sentences often are)",
+      "source": "eval/results/context_pairs_4b-tuned-vulkan.json",
+      "field": "leakage.within_one_word_of_a_train_answer"
+    },
+    {
       "id": "sentences.laptop.qwen3.5-4b.tuned.greedy",
       "criterion": "lift",
       "value": 53.0,
@@ -329,6 +517,26 @@
       "field": "references[1].score"
     },
     {
+      "id": "buttons.laptop.qwen3.5-0.8b.untouched",
+      "criterion": "lift",
+      "value": 23.4,
+      "unit": "percent",
+      "wording": "Answer buttons, untouched 0.8B on the laptop (same llama.cpp server, adapter switched off per request), JSON mode, model alone, exact",
+      "source": "eval/results/buttons_qr-0.8b-untouched-vulkan.json",
+      "field": "tables[quick-replies (adapter scale 0)].exact",
+      "count": "81 of 346"
+    },
+    {
+      "id": "buttons.laptop.qwen3.5-0.8b.untouched.with-rules",
+      "criterion": "lift",
+      "value": 41.9,
+      "unit": "percent",
+      "wording": "Answer buttons, untouched 0.8B with the built-in rules for its unusable answers, exact",
+      "source": "eval/results/buttons_qr-0.8b-untouched-vulkan.json",
+      "field": "tables[quick-replies, rules where unusable].exact",
+      "count": "145 of 346"
+    },
+    {
       "id": "buttons.laptop.qwen3.5-0.8b.tuned",
       "criterion": "lift",
       "value": 94.5,
@@ -454,6 +662,33 @@
       "wording": "Key presses saved when the other person spoke first",
       "source": "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json",
       "field": "summary.heard.other spoke first.saved"
+    },
+    {
+      "id": "looks.one-letter",
+      "criterion": "usefulness",
+      "value": 1.59,
+      "unit": "looks",
+      "wording": "Looks at the suggestions per sentence with One Letter: one after typing blind, plus one per correction (simulated careful user)",
+      "source": "eval/results/looks_count.json",
+      "field": "overall.one_letter_looks_per_sentence"
+    },
+    {
+      "id": "looks.one-letter.strict",
+      "criterion": "usefulness",
+      "value": 2.18,
+      "unit": "looks",
+      "wording": "Looks per sentence with One Letter, counting two per correction (alternatives, then the re-formed sentences)",
+      "source": "eval/results/looks_count.json",
+      "field": "overall.one_letter_looks_strict_per_sentence"
+    },
+    {
+      "id": "looks.word-completion",
+      "criterion": "usefulness",
+      "value": 5.65,
+      "unit": "looks",
+      "wording": "Looks per sentence with word completion: at least one per word (a lower bound)",
+      "source": "eval/results/looks_count.json",
+      "field": "overall.word_completion_looks_per_sentence"
     },
     {
       "id": "keys.wordcomplete.presses_per_sentence",

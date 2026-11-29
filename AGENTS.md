@@ -98,6 +98,9 @@ Details: [docs/architecture.md](docs/architecture.md).
 | Sentences through the app's engine (exact@1, exact@3) | [`eval/results/local_score_4b-q6k-lora-vulkan_final.md`](eval/results/local_score_4b-q6k-lora-vulkan_final.md) |
 | Key presses saved (simulated user) | [`eval/results/keypress_sim_4b-q6k-lora-vulkan_final.md`](eval/results/keypress_sim_4b-q6k-lora-vulkan_final.md) |
 | Answer buttons on the laptop | [`eval/results/buttons_qr-0.8b-tuned-vulkan.md`](eval/results/buttons_qr-0.8b-tuned-vulkan.md), [`buttons_rules.md`](eval/results/buttons_rules.md), [`buttons_qwen3.5-4b.md`](eval/results/buttons_qwen3.5-4b.md) |
+| Untouched baselines on the laptop (adapter off per request: no grammar, grammar, grammar + worked examples) and the heard line removed | [`eval/results/sentences_*.md`](eval/results/), [`buttons_qr-0.8b-untouched-vulkan.md`](eval/results/buttons_qr-0.8b-untouched-vulkan.md) |
+| Same letters, different question (30 minimal pairs) | [`eval/results/context_pairs_4b-tuned-vulkan.md`](eval/results/context_pairs_4b-tuned-vulkan.md) |
+| Looks at the suggestions per sentence (simulation, no model) | [`eval/results/looks_count.md`](eval/results/looks_count.md) |
 | Model request times | [`eval/results/speed_bench_4b-q6k-lora-vulkan.json`](eval/results/speed_bench_4b-q6k-lora-vulkan.json) |
 | End-to-end timings through the running hub | [`eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md`](eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md) |
 | Train/test overlap | [`eval/results/leakage_initials-expand.json`](eval/results/leakage_initials-expand.json), [`leakage_quick-replies.json`](eval/results/leakage_quick-replies.json) |
