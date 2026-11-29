@@ -22,6 +22,12 @@
 > rows only one). Of the sentences that were not, the simulated user fixed 35 of 76 by taps alone; the other
 > 41 needed at least one word typed in full.
 >
+> The answer-button scores are the tuned model's on its own contract (yes/no, choice or open). On top of it
+> the app adds options from rules (kind `scale`) to open questions about an amount, a time or a feeling: on
+> 10 of the 96 rows labelled open, none labelled otherwise; the model's 327 and 328 of 346 are unchanged
+> (recounted from the saved answers). An AI agent read the 10: 7 helpful, 1 harmless, 2 wrong
+> (`eval/results/buttons_scale_qr-0.8b-tuned-vulkan.md`).
+>
 > **Read with care.** The untouched scores in the first column are the platform's own (exported in
 > [`models/*/platform/metrics.json`](models/initials-expand/platform/metrics.json), no grammar). On the laptop
 > the same server answers as the untouched model when the adapter is switched off for a request: without the
@@ -124,7 +130,13 @@ to no keys at all when the other person asked a yes/no question or offered choic
    letter, and the rest of the sentence is formed again around it.
 6. The user picks a sentence (a tap on the phone, OK on the remote, or a tap on the right temple of the
    glasses). Only then is it spoken; its audio was already prepared in the background while the options
-   were shown. The sentence is stored, so it ranks first the next time.
+   were shown. The sentence is stored, so it ranks first the next time. Measured by replaying the test rows
+   with the store filling up (`eval/phrase_day.py`, no model, from the saved suggestions): after another
+   question with the same letters (the 30 minimal pairs, both orders), the sentence said before would be
+   first, and wrong, in 60 of 60 turns without the heard-line rule and in 3 of 60 with it; the model's own
+   guess is then first and right in 26. On a second day of the same 198 turns the store puts the user's
+   sentence among the three in all 198 (123 without it), and presses per sentence drop from 10.96 to 8.08;
+   the rule's cost there is 43 of the 137 heard turns where the right sentence said before comes second.
 
 The glasses show what was heard and the reply options in the user's view. The Flipper Zero, held at the
 side, moves the focus and picks an option. Answer buttons (up to five) are laid out like the Flipper's
@@ -132,9 +144,14 @@ direction pad, the most likely in the centre, so one press of that key answers: 
 sugar would you like?" OK says "One", left "None", right "Two", up "Three", down "Four". Those five come
 from built-in rules, not from the tuned model: the model gives yes/no, choices or "open", and for an open
 question about an amount, a time or a feeling the rules add options of kind `scale` (the pages label them
-so; no score covers them). Details: [docs/remote.md](docs/remote.md), section 1b. A quick row is always
+so). The model's score does not cover them; on the test set they appear on 10 of the 96 open questions,
+judged by an AI agent as 7 helpful, 1 harmless and 2 wrong ("good / okay / great" for "how is the pain
+today compared to yesterday", "now / later" for "what time does this bus reach the airport";
+`eval/buttons_scale_check.py`). Details: [docs/remote.md](docs/remote.md), section 1b. A quick row is always
 there: Yes, No, Thanks, One moment ("One moment, please."), Not that ("Sorry, that is not what I meant.")
 and Say again: one tap holds the turn, takes back a wrong sentence, or asks the other person to repeat.
+One moment and Say again leave the letters, the suggestions and the buttons where they are (`QUICK_KEEP` in
+`oneletter/state.py`), so the user holds the turn and goes on typing.
 
 A new question that arrives while letters are typed re-forms the suggestions for it, with no new key.
 
@@ -152,7 +169,10 @@ More detail: [docs/architecture.md](docs/architecture.md). How to check every cl
 | Flipper Zero | Its stock Bluetooth remote app, which acts as a keyboard with arrows, OK and back |
 
 The microphone is muted while the voice plays, so the app does not hear itself (`oneletter/hub.py`), and the
-listener cuts utterances against an adaptive noise floor that follows the room (`oneletter/stt.py`). The
+listener cuts utterances against an adaptive noise floor that follows the room (`oneletter/stt.py`).
+Whisper's non-speech tags (`[BLANK_AUDIO]`, `(music)`) are removed, and the lines it invents for a quiet
+utterance ("Thank you.", "Thanks for watching") are dropped before they become a heard question
+(`oneletter/stt.py`, `filter_transcript`). The
 stage page shows a 640 x 200 mirror of the glasses and the measured delays, from heard to buttons. The
 "Local only" badge on the stage ("Local" on the phone) is green when every model address in the config is on
 this machine (loopback); it does not check the speech and voice commands, and it is not a network monitor. `tools/record_session.py`
@@ -261,6 +281,19 @@ rules were corrected after reading their mistakes on this test set, so that numb
 tuned 0.8B adds over the app without it is 11.6 points (328 against 288 of 346 rows), and the same 11.6 points
 over the untouched qwen3.5:4b with the rules (83.2%); the 73.4 points above are the platform's definition of lift, against the
 untouched 0.8B with no help. See `models/README.md`.
+
+All of these score the model's contract: yes/no, choice or open, and the options. Since the five-way answer
+pad (29 November) the app adds options from rules (kind `scale`) when the model says "open" to a question
+about an amount, a time or a feeling. That runs after the model, so its score cannot move: recounted from the
+saved answers with the current code, 327 of 346 alone and 328 with the rules, as before
+(`eval/buttons_scale_check.py`, no model). The rules add options on 10 of the 96 rows labelled open and on no
+row labelled yes/no or choice (the rules without a model: the same 10 rows), so what the app shows equals
+the label in 318 rows and carries scale options in 10. The test set labels open questions with no options,
+so those 10 are judged instead of scored: by an AI coding agent reading each question, 7 helpful (how are
+you feeling, how was your weekend, when to run the bath), 1 harmless (the weather) and 2 wrong (pain
+compared to yesterday, when a bus arrives); every row and the reason are in
+`eval/results/buttons_scale_qr-0.8b-tuned-vulkan.md`. The rules also miss two open questions where their
+lists would fit ("How, uh, how are you feeling this morning, love?" stops at the first "how").
 
 Even the large cloud model gets the exact sentence on the first guess only about half the time on this
 test set (52.0%). That is why the app shows up to three suggestions and lets the user correct one word with
@@ -485,6 +518,10 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
    laptop when no page has the keyboard focus, set `[remote] evdev_name` to its full device name
    (`Control <name>`); this needs `uv sync --extra remote` and read access to the input device.
    `uv run python tools/remote_check.py --list` tests it. See `docs/remote.md`.
+10. Before a demo, `uv run python tools/preflight.py` checks the models, recogniser, voice, hub, phone link,
+    glasses, phrase store, firewall, internet route and battery, read-only and within ten seconds (OK, WARN
+    or FAIL, each with a fix). The hotspot steps and the USB fallback (`adb reverse tcp:8765 tcp:8765`) are
+    in `docs/hardware.md`, "Before a demo".
 
 ## External tools and APIs
 
@@ -587,6 +624,10 @@ The tuned 2B on the CPU: one request 0.37 s. See `models/README.md` and `eval/RE
   limit (`--app-budget`) has not been made.
 - The hub's end-to-end timings were measured with the glasses in their case (panel off) and a synthetic voice
   fed from a file; a human speaker through the microphone has not been timed.
+- The scale options on open questions are judged by an AI agent on the test set's 10 rows, not scored; no
+  test set labels them. The phrase-store replay uses the saved suggestions (the top three), so the engine's
+  check against the model's whole ranked list is approximated; `eval/phrase_day.py --ask` asks the model
+  for the full lists.
 - The model runs on the laptop, not on the phone itself.
 - English only.
 - The Aikido scan has not been run yet.

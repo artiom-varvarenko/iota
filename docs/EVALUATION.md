@@ -117,6 +117,26 @@ The same test rows, the tuned models served by llama.cpp's Vulkan build on the l
 | Answer buttons, untouched qwen3.5:4b (a larger base model, served by Ollama), model alone | 82.1% (284 of 346) | [`eval/results/buttons_qwen3.5-4b.md`](../eval/results/buttons_qwen3.5-4b.md) |
 | Answer buttons, the built-in rules alone (no model) | 83.2% (288 of 346) | [`eval/results/buttons_rules.md`](../eval/results/buttons_rules.md) |
 | What the tuned 0.8B adds over the rules alone (the app's fallback) | +11.6 points (40 of 346 rows) | the two files above |
+| The tuned 0.8B recounted from its saved answers with the current code: alone / with the rules | 327 / 328 of 346 (unchanged) | [`eval/results/buttons_scale_qr-0.8b-tuned-vulkan.md`](../eval/results/buttons_scale_qr-0.8b-tuned-vulkan.md) |
+| Rows labelled open where the app now adds scale options from rules | 10 of 96 (none of the 250 other rows) | same file |
+| Those 10, judged by an AI coding agent (not scored): helpful / harmless / wrong | 7 / 1 / 2 | same file |
+
+**What the buttons score covers, and what the app adds on top.** Every answer-buttons score above is the
+model's contract: the kind (`yes_no`, `choice`, `open`) and every option. Since the five-way answer pad the
+app adds options from rules (kind `scale`, `oneletter/engine.py` `scale_buttons`) when the model, or the rules
+standing in for it, says `open` to a question about an amount, a time or a feeling. They run after the model
+and only on `open`, so the model's score cannot change, and the recount confirms it.
+[`eval/buttons_scale_check.py`](../eval/buttons_scale_check.py) applies the app's whole path to the saved
+answers: the scale rules fire on 10 of the 96 rows labelled open, on no row labelled yes/no or choice, and on
+the same 10 rows with no model at all. What the app shows therefore equals the label in 318 of 346 rows; in the
+other 10 the label says "open, no options" and the app offers options. The test set has no labels for those,
+so each was judged by reading it (by an AI coding agent; the verdicts and reasons are in
+[`eval/buttons_scale_judgements.json`](../eval/buttons_scale_judgements.json)): 7 helpful (how are you feeling,
+how was your weekend, when to run the bath or order the main, when to head out), 1 harmless (how the weather
+looks), 2 wrong ("good / okay / great" for "how is the pain today compared to yesterday", "now / later" for
+"what time does this bus reach the airport"). Two open questions get no options although the lists would fit;
+one of them is a disfluent "How, uh, how are you feeling", where the rules stop at the first "how".
+`tests/test_buttons_scale_check.py` fails when the result file and the code disagree.
 
 The greedy check script and the app differ: the script sends one greedy request per row; the app ranks the
 greedy answer and six samples by how often each came back. Row by row, 4 rows were right with the greedy
@@ -175,6 +195,10 @@ uv run pytest -q tests/test_results_json.py tests/test_model_scores.py
 #    by-situation splits of the tuned 4B and 2B recount from the platform's per-row predictions
 uv run python eval/buttons_score.py
 # -> | built-in rules | 97.4% | 83.2% | 99.3% | 50.0% | 99.0% | 0 |   (rewrites eval/results/buttons_rules.*)
+uv run python eval/buttons_scale_check.py
+# -> 327 and 328 of 346; scale options on 10 of 96 open rows; 7 helpful, 1 harmless, 2 wrong
+uv run python eval/phrase_day.py
+# -> the phrase-store replay table below (rewrites eval/results/phrase_day_saved.*)
 ```
 
 With the model servers running (see the README), the laptop runs are:
@@ -243,7 +267,8 @@ internet.
 4. **Hold the turn:** one action says "One moment, please."
 5. **The user's own sentences come first**, except after a heard line the model's guess does not share: then
    the model's best guess is first and the sentence said before is second, so a drink is not ordered again
-   when the bill is asked (`uv run pytest -q tests/test_engine.py -k said_before` -> 3 passed).
+   when the bill is asked (`uv run pytest -q tests/test_engine.py -k said_before` -> 3 passed). Measured
+   in [Own sentences first](#own-sentences-first-measured) below.
 6. **A wrong guess is fixed by tapping the wrong word**, choosing another word with the same first letter,
    and letting the rest re-form.
 7. **Up to three suggestions, in fixed places** (fewer when the samples agree: one in 96 of the 198 test rows).
@@ -287,6 +312,39 @@ The phrase store is empty in this simulation, so the user's own earlier sentence
 measure the model and the engine alone. A dry run of the simulator without a model:
 `uv run python eval/keypress_sim.py --fake --limit 10` (writes `eval/results/keypress_sim_fake.*`, which git
 ignores).
+
+### Own sentences first, measured
+
+[`eval/phrase_day.py`](../eval/phrase_day.py) replays the test rows with a real phrase store filling up and
+the engine's own `_compose`, once as the app has it and once without the heard-line rule (the said-before
+sentence always first). No model: the candidates are the saved suggestions of the app-path run and, for the
+minimal pairs, the saved greedy answers. Source:
+[`eval/results/phrase_day_saved.md`](../eval/results/phrase_day_saved.md).
+
+| Replay | Turns with a said-before sentence that fits | Said-before first, with the rule (right / wrong) | Without the rule: said-before first and wrong | First right: with / without the rule |
+|---|---|---|---|---|
+| One day: the 198 rows in order, each sentence stored after its turn | 1 of 198 | 1 (0 / 1) | 1 | 0 / 0 |
+| The next day: the same 198 turns, the store holding the first day | 198 of 198 | 155 (153 / 2) | 2 | 153 / 196 |
+| Same letters, another question: 30 pairs, both orders, the other side's sentence stored | 60 of 60 | 3 (0 / 3) | 60 | 26 / 0 |
+
+- **One day** of the test set barely touches the store: its 198 sentences are all different, and only one
+  turn fits a sentence said earlier ("could you turn me over" after "can you turn me over", with nothing
+  heard, so the rule does not apply and the stored one is first and wrong).
+- **After another question** the rule does its job: without it, the sentence said before is first and wrong
+  in all 60 turns; with it, in 3 (the model itself wrote the other side's sentence), and the model's own first
+  guess is right in 26, as in the pairs check.
+- **The next day** is the store's best case. It brings the wanted sentence into the three shown in 75 turns
+  where the model had not shown it (198 of 198 shown, against 123 with an empty store), and saves 570 key
+  presses over the day: 10.96 presses per sentence without the store, 8.08 with it (7.6 per helped turn). Here
+  the rule has a cost: in 43 of the 137 turns after a heard line the right said-before sentence comes second,
+  because the model did not write it among its top three, so the first suggestion is right in 153 turns with
+  the rule against 196 without it. Both sentences are on screen either way, so the presses are the same.
+- **What needs the model.** The engine lets a said-before sentence lead when the model wrote it anywhere in
+  its ranked list (up to seven sentences), and the saved runs kept only the top three. So the 3 above is a
+  lower bound and the 43 an upper bound. `uv run python eval/phrase_day.py --ask --base-url
+  http://127.0.0.1:8083/v1 --label 4b-fresh` asks the tuned 4B for the full lists (258 rounds) and replays
+  them. The presses come from the saved key-press simulation; where the store showed the sentence the model
+  did not, the turn costs the typing plus one tap.
 
 ### Measured delays
 
@@ -386,6 +444,9 @@ just said as context, and puts the options in the user's view on glasses.
 - No test set written by people; the test rows come from the same teacher as the training rows, and 72 of
   the 198 sentence test answers are within one word of a training answer.
 - The training files are not published in this repo (their hashes are in the leakage results).
+- The answer buttons' scale options are judged by an AI agent on 10 test rows, not scored against labels; no
+  labelled set of open questions with options exists. The phrase-store replay used saved candidates (the top
+  three per row), not the model's full ranked lists.
 - The tuned adapters can only be downloaded with the author's distil labs account.
 - The app-path scores were measured with raised time limits; the run with the app's own limits is not made.
 - The glasses were not looked at while worn in the app, and the Flipper Zero was not tried on the real
