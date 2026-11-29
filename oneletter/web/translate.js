@@ -73,12 +73,13 @@ export function drawStageTranslation(state, doc = document) {
   });
 }
 
-// The phone: one small pill in the status bar.
+// The phone: one small pill beside "They said" (the status bar has no room left on a narrow phone).
 export function drawPhoneTranslation(state, doc = document) {
   const label = translationLabel(state);
-  const right = doc.querySelector(".status-right");
-  if (!right) return;
-  const b = badge(doc, right, "pill pill-quiet tr-badge", right.firstChild);
+  const head = doc.querySelector("#heard .bubble-head");
+  if (!head) return;
+  const label0 = head.querySelector(".bubble-label");
+  const b = badge(doc, head, "pill pill-quiet tr-badge", label0 ? label0.nextSibling : head.firstChild);
   b.textContent = label;
   b.hidden = !label;
 }

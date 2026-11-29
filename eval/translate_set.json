@@ -1,0 +1,16 @@
+{
+ "about": "Ten German questions (with an English reference written by hand) and ten English replies (with a German reference written by hand) for eval/translate_check.py. Written for this check; not a test set, nobody judges the outputs.",
+ "lang": "de",
+ "items": [
+  {"de": "Möchtest du etwas trinken?", "en": "Would you like something to drink?", "reply_en": "Yes, a cup of tea, please.", "reply_de": "Ja, eine Tasse Tee, bitte."},
+  {"de": "Wie viele Löffel Zucker möchtest du?", "en": "How many spoons of sugar would you like?", "reply_en": "Two spoons, please.", "reply_de": "Zwei Löffel, bitte."},
+  {"de": "Hast du gut geschlafen?", "en": "Did you sleep well?", "reply_en": "Not really, I woke up twice.", "reply_de": "Nicht wirklich, ich bin zweimal aufgewacht."},
+  {"de": "Willst du Tee oder Kaffee?", "en": "Do you want tea or coffee?", "reply_en": "Coffee.", "reply_de": "Kaffee."},
+  {"de": "Wann kommt dein Bruder heute?", "en": "When is your brother coming today?", "reply_en": "He comes after lunch.", "reply_de": "Er kommt nach dem Mittagessen."},
+  {"de": "Tut dir der Rücken noch weh?", "en": "Does your back still hurt?", "reply_en": "A little, but it is better than yesterday.", "reply_de": "Ein bisschen, aber besser als gestern."},
+  {"de": "Sollen wir am Fenster sitzen?", "en": "Shall we sit by the window?", "reply_en": "Yes, let's sit by the window.", "reply_de": "Ja, setzen wir uns ans Fenster."},
+  {"de": "Was hast du am Wochenende gemacht?", "en": "What did you do at the weekend?", "reply_en": "I visited my sister in Hamburg.", "reply_de": "Ich habe meine Schwester in Hamburg besucht."},
+  {"de": "Ist dir kalt?", "en": "Are you cold?", "reply_en": "No, I am fine, thank you.", "reply_de": "Nein, mir geht es gut, danke."},
+  {"de": "Möchtest du die Rechnung jetzt?", "en": "Would you like the bill now?", "reply_en": "Could you say that again, please?", "reply_de": "Könnten Sie das bitte wiederholen?"}
+ ]
+}
