@@ -237,7 +237,7 @@ Every response carries a Content-Security-Policy that allows only same-origin sc
 no-referrer and `X-Frame-Options: DENY`. The WebSocket checks that the Origin header is the hub itself.
 
 **Pairing.** On start the hub makes a random token. Requests from 127.0.0.1 need none. Any other client must
-present it once as `?t=<token>`, which sets a cookie (HttpOnly, SameSite=Strict) and redirects to the
+present it once as `?t=<token>`, which sets a cookie (HttpOnly, SameSite=Lax, so that a link opened from a QR scanner works) and redirects to the
 bare path so the token leaves the address bar; without it the answer is 403. In LAN mode the hub
 prints the phone URL with the token, and the stage page shows it as a QR code.
 
