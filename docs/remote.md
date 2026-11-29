@@ -1,8 +1,10 @@
 # The remote: a Flipper Zero as a Bluetooth selector
 
-One Letter can be driven with six keys: left, right, up, down, OK and back. They move the highlight
-between the answer buttons, the three suggestions, the word alternatives and the quick row, and OK says
-the highlighted item. Any Bluetooth device that shows up as a keyboard and sends arrow keys works. We use a
+One Letter can be driven with six keys: left, right, up, down, OK and back. When answer buttons are on
+screen and nothing is typed, the five keys of the direction pad pick an answer in **one press**: the
+answers are laid out like the pad, the most likely in the centre (section 1b). Everywhere else the keys
+move the highlight between the answer buttons, the three suggestions, the word alternatives and the quick
+row, and OK says the highlighted item. Any Bluetooth device that shows up as a keyboard and sends arrow keys works. We use a
 Flipper Zero with its stock firmware, held at the side.
 
 Status: written from the Flipper firmware source and the official docs. **Not yet tried with a real
@@ -34,11 +36,11 @@ Both modes run the same key handler (`views/hid_keynote.c`); only the drawing tu
 
 | Flipper button | HID key sent | Linux key name (evdev) | Browser `KeyboardEvent.key` | One Letter action |
 |---|---|---|---|---|
-| Up | Up Arrow | `KEY_UP` | `ArrowUp` | `nav up` |
-| Down | Down Arrow | `KEY_DOWN` | `ArrowDown` | `nav down` |
-| Left | Left Arrow | `KEY_LEFT` | `ArrowLeft` | `nav left` |
-| Right | Right Arrow | `KEY_RIGHT` | `ArrowRight` | `nav right` |
-| OK | Space | `KEY_SPACE` | `" "` | `nav ok` |
+| Up | Up Arrow | `KEY_UP` | `ArrowUp` | `pad up` |
+| Down | Down Arrow | `KEY_DOWN` | `ArrowDown` | `pad down` |
+| Left | Left Arrow | `KEY_LEFT` | `ArrowLeft` | `pad left` |
+| Right | Right Arrow | `KEY_RIGHT` | `ArrowRight` | `pad right` |
+| OK | Space | `KEY_SPACE` | `" "` | `pad ok` |
 | Back, short press | Backspace, then the consumer key "AC Back" | `KEY_BACKSPACE`, then `KEY_BACK` | `Backspace`, then (Chrome) `BrowserBack` | `nav back` (once) |
 | Back, long press | nothing (releases all keys) | | | |
 
@@ -49,6 +51,68 @@ The AC Back key is also the system Back key on Android and the browser Back key 
 caveat in section 3.
 
 How to leave Keynote mode on the Flipper: press and hold Back (not checked on a device).
+
+## 1b. Five-way answers: one press per answer
+
+When the other person asks something with likely answers, the answers are drawn like the five buttons of
+the pad, on the glasses, the phone page and the stage page alike. The first, most likely answer is in the
+centre (it has a second outline on the glasses and a thicker border on the pages), then left, right, up
+and down. The pad key in that position says the answer at once; nothing else is spoken until a key or a
+tap chooses (`state.pad_slots`, `state.five_way`).
+
+| Options | Centre (OK) | Left | Right | Up | Down |
+|---|---|---|---|---|---|
+| 1 | 1st | | | | |
+| 2 (for example Yes / No) | 1st | | 2nd | | |
+| 3 | 1st | 2nd | 3rd | | |
+| 4 | 1st | 2nd | 3rd | 4th | |
+| 5 | 1st | 2nd | 3rd | 4th | 5th |
+| more than 5 | a plain row; the keys move the highlight | | | | |
+
+Two options take the centre and the right, not left and right of an empty centre: OK then always says
+the most likely answer whatever the count, and "Yes  No" still reads in order. A key on an empty position
+does nothing.
+
+Example, "How many spoons of sugar would you like?":
+
+|  | Left | Centre | Right |
+|---|---|---|---|
+| Up |  | Three |  |
+| Middle | None | **One** (OK) | Two |
+| Down |  | Four |  |
+
+The direct pick is the action `{"type": "pad", "dir": "ok" | "left" | "right" | "up" | "down"}`. It picks
+only while the five-way answers are on screen: answer buttons with one to five options, nothing typed, no
+word being corrected, and the highlight on the answers (not moved to the quick replies). Anywhere else
+`pad` does exactly what `nav` does, so the keys keep their old meaning while typing. Safeguards:
+
+- **Repeats and bounces.** Any `pad` press within 0.5 s of a direct pick is ignored (`state.PAD_GUARD`),
+  so a key that bounces, or one press that arrives twice, never answers twice. A held key is one press:
+  `remote.py` counts presses only (no auto-repeat), and the pages send a browser key repeat as `nav`,
+  which can move the highlight but never answers.
+- **Back** stays `nav back`. With answers on screen and nothing typed it steps the highlight off the
+  answers onto the quick replies ("One moment", "Say again", "Not that"), which the pad keys could not
+  reach otherwise; the keys then move along the quick row, and up returns to the answers.
+
+Who sends what:
+
+| Input | Sends | So |
+|---|---|---|
+| Remote paired to the phone or the laptop, keys reach a page (`shared.js bindKeys`) | arrows, OK: `pad`; Backspace, Escape: `nav back`; a held key's repeats: `nav` | one press per answer |
+| Remote read by the hub (`remote.py`, evdev) | the same, through `Hub.pad` | one press per answer |
+| Temple taps on the glasses | `nav` as before: left tap = next, right tap = say it, double = back, triple = down | the highlight walks the answers in their order (centre, left, right, up, down) and the right tap says the highlighted one |
+| A tap on the phone or the stage page | `button` | as before |
+
+Where the options come from: the tuned answer-buttons model (or, when it is not running, the built-in
+rules) gives `yes_no`, `choice` or `open`. For an `open` question about an amount, a time or a feeling,
+built-in rules in `oneletter/engine.py` (`scale_buttons`) add options of kind `scale`: how many (one, none,
+two, three, four; "none" only where it fits), how much (some, a little, a lot, none), how long (an hour,
+a few minutes, a couple of hours, all day), when / what time (in an hour, now, later, tomorrow; parts of
+the day when a day is named), how often, how are you / how do you feel, how was it, how did you sleep,
+pain, size and heat. These options are **rules, not the tuned model**: the pages label them "Likely answers
+from built-in rules", and no score in this repository covers them. A scale is ordered so that the middle
+row reads as the scale ("None One Two", "Now  In an hour  Later"). Questions such as "What is your
+name?", "Where are you from?", "How much is it?" or "When did you arrive?" stay open (`tests/test_engine.py`).
 
 ## 2. Pairing
 
@@ -103,8 +167,8 @@ grep 'Name="Control ' /proc/bus/input/devices
 ### A. No extra software: the page gets the keys
 
 Pair the Flipper with the **phone** (the phone page gets the keys) or with the **laptop** (the stage page
-gets the keys while its browser window has the focus). The pages map `ArrowLeft/Right/Up/Down`,
-`Enter` or Space, and `Backspace` or `Escape` to `nav` actions. Nothing has to be installed and no
+gets the keys while its browser window has the focus). The pages map `ArrowLeft/Right/Up/Down` and
+`Enter` or Space to `pad` actions and `Backspace` or `Escape` to `nav back` (section 1b). Nothing has to be installed and no
 password is needed. This is the default.
 
 Caveat, not yet handled in the pages (reported to the page owners): the AC Back key that follows every
@@ -184,7 +248,7 @@ is grabbed while the tool runs, so then only `device` lines appear. Press `q` to
 | `KeyMapper.feed(names, value, now)` | key presses only (no releases or auto-repeat), and the Backspace + AC Back pair counted once |
 | `Remote(name, on_nav)` | `await start()` returns False after one log line when it cannot run; `await stop()`; `active`, `devices` |
 | `FakeRemote(on_nav)` | the same interface; `await press("left")` plays a key, for tests and demos |
-| `make_remote(cfg, on_nav)` | what the hub calls; `on_nav` gets "left", "right", "up", "down", "ok" or "back" and may be a plain function or a coroutine function |
+| `make_remote(cfg, on_nav)` | what the hub calls; `on_nav` gets "left", "right", "up", "down", "ok" or "back" and may be a plain function or a coroutine function. `python -m oneletter` passes `Hub.pad`, which sends the five pad keys as `pad` and back as `nav` |
 
 Sources: the Flipper Zero firmware source, `applications/system/hid_app/` (`application.fam`,
 `scenes/hid_scene_start.c`, `views/hid_keynote.c`) on the `dev` branch of
