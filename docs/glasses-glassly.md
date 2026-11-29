@@ -1,6 +1,6 @@
 # The G1 glasses on Glassly's custom firmware
 
-One Letter can draw on Even Realities G1 glasses that run **G1CFW**, the custom firmware of the Glassly G1
+Iota can draw on Even Realities G1 glasses that run **G1CFW**, the custom firmware of the Glassly G1
 project ([tetramo-labs/glassly-g1-cfw](https://github.com/tetramo-labs/glassly-g1-cfw)). The firmware keeps
 the stock G1 application and adds a private command set (command byte `0xF0`) over the same Bluetooth
 serial service: text anywhere on a 640 x 200 canvas, rounded boxes and other shapes, every temple tap as
@@ -41,7 +41,7 @@ What each step should show:
 |---|---|
 | Scan | every G1 arm in range, with channel, side and signal strength; then "using the pair on channel N". "No G1 arm was found" or "Only the L arm..." explain what to check. |
 | Connect | per arm: the pairing time, the packet size (255 bytes), `G1CFW/<n> on 1.6.3` (the firmware revision), INFO (panel power, canvas size), "tap reports on (ok)". A sleeping pair gives the "take them out of the case" message. Both arms are connected and drawn at the same time. |
-| Test screen 1 | in both lenses: a rounded frame round the whole canvas, "One Letter" at the top and three lines of text. Status `ok`; `panel off` means the glasses think they are not worn (use `--force-panel` on a table). |
+| Test screen 1 | in both lenses: a rounded frame round the whole canvas, "Iota" at the top and three lines of text. Status `ok`; `panel off` means the glasses think they are not worn (use `--force-panel` on a table). |
 | Test screen 2 | "Would you like tea or coffee?" at the top and two boxes, "Tea" and "Coffee"; the thick outline moves between them once a second for six seconds. |
 | Attitude (`--imu N`) | three numbers per line from the right arm, 20 a second. Tilt your head left and right, then nod, and note which column moves and in which direction: that sets the head-gesture axes. |
 | Taps (`--seconds N`, default 20) | one line per tap with the arm, the gesture and the nav direction it maps to (the table below). |

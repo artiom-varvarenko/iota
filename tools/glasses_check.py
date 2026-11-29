@@ -43,7 +43,7 @@ def test_screens() -> list[tuple[str, list[str]]]:
     st.buttons = Buttons("choice", ["tea", "coffee"])
     st.focus = Focus("buttons", 0)
     return [
-        ("1 of 3: five numbered lines", [f"One Letter test, line {i}" for i in range(1, 6)]),
+        ("1 of 3: five numbered lines", [f"Iota test, line {i}" for i in range(1, 6)]),
         (
             "2 of 3: full width (38 characters)",
             ["<" + "-" * 36 + ">", "0123456789" * 3 + "01234567", "", "", "end"],
@@ -129,7 +129,7 @@ async def run(args: argparse.Namespace) -> int:
         print("Done. To change which gesture does what, edit TOUCH_MAP in oneletter/glasses/g1.py.")
         return 0
     finally:
-        await glasses.show(["One Letter check finished."])
+        await glasses.show(["Iota check finished."])
         await asyncio.sleep(1.0)
         await glasses.stop()
 
