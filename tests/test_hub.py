@@ -322,7 +322,7 @@ def test_net_helpers() -> None:
 async def test_hello_then_state(make_kit) -> None:
     kit = await make_kit()
     _, hello, first = await connect(kit)
-    assert hello["app"] == "One Letter" and hello["keyboard"] == "qwerty"
+    assert hello["app"] == "Iota" and hello["keyboard"] == "qwerty"
     assert [q["id"] for q in hello["quick"]] == ["yes", "no", "thanks", "hold", "sorry", "again"]
     assert set(hello["quick"][0]) == {"id", "label"}
     assert first["typed"] == [] and first["glasses"]["driver"] == "sim"

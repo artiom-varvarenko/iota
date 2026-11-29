@@ -1,6 +1,6 @@
 # The remote: a Flipper Zero as a Bluetooth selector
 
-One Letter can be driven with six keys: left, right, up, down, OK and back. When answer buttons are on
+Iota can be driven with six keys: left, right, up, down, OK and back. When answer buttons are on
 screen and nothing is typed, the five keys of the direction pad pick an answer in **one press**: the
 answers are laid out like the pad, the most likely in the centre (section 1b). Everywhere else the keys
 move the highlight between the answer buttons, the three suggestions, the word alternatives and the quick
@@ -34,7 +34,7 @@ The app's menu, in the order of the current firmware source:
 
 Both modes run the same key handler (`views/hid_keynote.c`); only the drawing turns.
 
-| Flipper button | HID key sent | Linux key name (evdev) | Browser `KeyboardEvent.key` | One Letter action |
+| Flipper button | HID key sent | Linux key name (evdev) | Browser `KeyboardEvent.key` | Iota action |
 |---|---|---|---|---|
 | Up | Up Arrow | `KEY_UP` | `ArrowUp` | `pad up` |
 | Down | Down Arrow | `KEY_DOWN` | `ArrowDown` | `pad down` |
@@ -195,9 +195,9 @@ and pair again.
 1. On the Flipper: Bluetooth on, Remote > Keynote open.
 2. On the phone: **Settings > Connected devices > Pair new device** (the names differ slightly between
    brands). Tap **Control &lt;name&gt;**, then confirm on the phone and with OK on the Flipper.
-3. Open the One Letter phone page. The arrow, Space and Backspace keys now reach the page; it turns them
+3. Open the Iota phone page. The arrow, Space and Backspace keys now reach the page; it turns them
    into `nav` actions (`bindKeys` in `oneletter/web/shared.js`).
-4. Android hides its on-screen keyboard while a hardware keyboard is connected. One Letter has its own
+4. Android hides its on-screen keyboard while a hardware keyboard is connected. Iota has its own
    letter keys, so that is fine, except for the "word" text field. If its keyboard does not appear,
    switch on **Settings > System > Keyboard > Physical keyboard > Use on-screen keyboard** (the path
    differs between brands).
@@ -226,7 +226,7 @@ devices for it. Their names can be read without any special rights:
 grep 'Name="Control ' /proc/bus/input/devices
 ```
 
-## 3. Two ways to drive One Letter
+## 3. Two ways to drive Iota
 
 ### A. No extra software: the page gets the keys
 
@@ -271,7 +271,7 @@ Input devices belong to root and group `input`, so a normal user cannot read the
 
   ```sh
   sudo tee /etc/udev/rules.d/70-oneletter-remote.rules >/dev/null <<'EOF'
-  # One Letter: let the logged-in user read the Flipper Zero remote (its input devices start with "Control ")
+  # Iota: let the logged-in user read the Flipper Zero remote (its input devices start with "Control ")
   SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Control *", TAG+="uaccess"
   EOF
   sudo udevadm control --reload
@@ -287,7 +287,7 @@ Input devices belong to root and group `input`, so a normal user cannot read the
 - **Every input device.** `sudo usermod -aG input "$USER"`, then log out and back in. Simpler, but then
   every program you run can read every keyboard, including what you type in passwords.
 
-Both need `sudo`, which asks for your password. Nothing in One Letter runs `sudo` itself.
+Both need `sudo`, which asks for your password. Nothing in Iota runs `sudo` itself.
 
 ## 4. Checking it
 

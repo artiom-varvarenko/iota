@@ -65,7 +65,7 @@ class FakeHub:
         self.open.add(ws)
         self.connections += 1
         await ws.send_str(
-            json.dumps({"type": "hello", "app": "One Letter", "quick": [], "keyboard": "qwerty"})
+            json.dumps({"type": "hello", "app": "Iota", "quick": [], "keyboard": "qwerty"})
         )
         for st in self.states:
             await ws.send_str(json.dumps({"type": "state", "state": st}))
