@@ -11,7 +11,7 @@
 > |---|---|---|---|
 > | Sentences, exact on the first guess (198 rows) | 6.6% | 51.5% (+44.9 points) | 51.0%, the app's first suggestion (53.0% with the greedy check script) |
 > | Answer buttons, exact JSON answer (346 rows) | 21.4% | 94.8% (+73.4 points) | 94.5% (94.8% with the rules for its 2 unusable answers) |
-> | Answer buttons against the app's own fallback, the built-in rules alone (no model; optimistic, see below) | 83.2% | | 94.8% (+11.6 points) |
+> | Answer buttons: first column the app's own fallback, the built-in rules alone (no model; optimistic, see below) | 83.2% | | 94.8% (+11.6 points) |
 > | Key presses saved against typing in full (simulated user, 198 rows) | | | 58.2% (a word-completion keyboard with no model: 57.6%) |
 >
 > The right sentence is among the suggestions shown 62.1% of the time (up to three are shown; in 96 of the 198
@@ -193,8 +193,8 @@ untouched and larger qwen3.5:4b (served by Ollama for that one run only; the app
 82.1% alone and 83.2% with the rules (`eval/results/buttons_qwen3.5-4b.md`). Whenever no model answers, the
 built-in rules alone are the fallback: 83.2% with the current rules (`eval/results/buttons_rules.md`; the
 rules were corrected after reading their mistakes on this test set, so that number is optimistic). So what the
-tuned 0.8B adds over the app without it is 11.6 points (328 against 288 of 346 rows), and 12.7 points over the
-untouched qwen3.5:4b in JSON mode; the 73.4 points above are the platform's definition of lift, against the
+tuned 0.8B adds over the app without it is 11.6 points (328 against 288 of 346 rows), and the same 11.6 points
+over the untouched qwen3.5:4b with the rules (83.2%); the 73.4 points above are the platform's definition of lift, against the
 untouched 0.8B with no help. See `models/README.md`.
 
 Even the large cloud model gets the exact sentence on the first guess only about half the time on this

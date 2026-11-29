@@ -5,8 +5,9 @@ project's own test set, 40%), **usefulness** in a real application (30%) and **c
 takes them one at a time: the claim in one sentence, the files that hold the evidence, and a command that
 reproduces or inspects it, with the output to expect.
 
-Every number on this page is also in [`results.json`](../results.json), with its unit, its wording and the
-file it was read from. That file is written by [`eval/collect_results.py`](../eval/collect_results.py), and
+Every number on this page that names a source file is also in [`results.json`](../results.json), with its
+unit, its wording and the file it was read from. The few numbers that were only printed and never saved
+(the hub's end-to-end timings, the glasses' drawing times) are marked as reported, not checkable. That file is written by [`eval/collect_results.py`](../eval/collect_results.py), and
 [`tests/test_results_json.py`](../tests/test_results_json.py) fails when it and the source files disagree.
 
 Start here (no model server, no GPU, no hardware; about a minute):
@@ -22,10 +23,27 @@ the [README](../README.md#setup)); their saved output is in [`eval/results/`](..
 
 ## 1. Lift
 
-**Claim.** Tuning lifts the sentence model, Qwen3.5-4B, from **6.6%** to **51.5%** exact sentences on the
-first guess (**44.9 points**), and the answer-buttons model, Qwen3.5-0.8B, from **21.4%** to **94.8%** exact
-answers (**73.4 points**), on reviewed test sets of 198 and 346 rows; on this laptop the tuned models score
-**53.0%** and **94.5%** on the same rows.
+**Claim.** On the platform, tuning lifts the sentence model, Qwen3.5-4B, from **6.6%** to **51.5%** exact
+sentences on the first guess (**44.9 points**), and the answer-buttons model, Qwen3.5-0.8B, from **21.4%** to
+**94.8%** exact answers (**73.4 points**), on reviewed test sets of 198 and 346 rows. On this laptop the app's
+first suggestion is exact in **51.0%** of the rows (the greedy check script: **53.0%**), and the tuned 0.8B
+scores **94.5%** alone and 94.8% with the rules for its unusable answers.
+
+**What the lift does and does not show.** Those are the platform's definition of lift: the untouched model,
+asked in the plain trained format, against the tuned one.
+
+- The untouched scores are the platform's own, exported unchanged with their job ids in
+  [`models/initials-expand/platform/metrics.json`](../models/initials-expand/platform/metrics.json) and
+  [`models/quick-replies/platform/metrics.json`](../models/quick-replies/platform/metrics.json) (13 of 198
+  and 74 of 346 rows). The platform publishes the per-row answers of tuned models and evaluations, but not of
+  the untouched models, so these two numbers cannot be recounted row by row.
+- The untouched 4B was scored without the app's grammar, which forces one word per typed letter. How much of
+  its 6.6% is format and how much is the task was not measured; the command for that run is below.
+- For answer buttons the practical comparison is the app without the tuned model: the built-in rules alone
+  score 83.2% (optimistic, see below) and an untouched qwen3.5:4b in JSON mode 82.1%. The tuned 0.8B adds
+  **11.6 points** over the rules (328 against 288 of 346 rows).
+- 72 of the 198 sentence test answers are within one word of a training answer (see the leakage section).
+  Without them the greedy laptop score is 45.2% (57 of 126).
 
 ### The two tasks and their contracts
 
@@ -89,22 +107,43 @@ The same test rows, the tuned models served by llama.cpp's Vulkan build on the l
 
 | Measured on the laptop | Score | Source |
 |---|---|---|
-| Sentences, tuned 4B (Q6_K base + LoRA), greedy, with the app's grammar | **53.0%** (105 of 198) | [`eval/results/check_4b-q6k-lora-vulkan_greedy-grammar.json`](../eval/results/check_4b-q6k-lora-vulkan_greedy-grammar.json) |
+| Sentences, tuned 4B (Q6_K base + LoRA), greedy check script (`models/runtime/check.py`), with the app's grammar | **53.0%** (105 of 198) | [`eval/results/check_4b-q6k-lora-vulkan_greedy-grammar.json`](../eval/results/check_4b-q6k-lora-vulkan_greedy-grammar.json) |
 | The platform's own predictions for the tuned 4B, scored by the same script | 51.5% (102 of 198) | same file, `platform` field of each row |
-| Sentences, tuned 4B through the app's suggestion engine: first suggestion / any of the three | 51.0% / **62.1%** | [`eval/results/local_score_4b-q6k-lora-vulkan_final.md`](../eval/results/local_score_4b-q6k-lora-vulkan_final.md) |
+| Sentences, tuned 4B through the app's suggestion engine: first suggestion / among those shown (up to three) | **51.0%** / **62.1%** | [`eval/results/local_score_4b-q6k-lora-vulkan_final.md`](../eval/results/local_score_4b-q6k-lora-vulkan_final.md) |
+| The same three scores without the 72 rows that are within one word of a training answer: greedy / platform / app, among those shown | 45.2% (57 of 126) / 42.1% (53 of 126) / 51.6% (65 of 126) | [`eval/results/leakage_initials-expand.json`](../eval/results/leakage_initials-expand.json), `scores_without_near_answers` |
 | Answer buttons, tuned 0.8B (Q8_0 base + LoRA), model alone | **94.5%** (327 of 346) | [`eval/results/buttons_qr-0.8b-tuned-vulkan.md`](../eval/results/buttons_qr-0.8b-tuned-vulkan.md) |
 | Answer buttons, the same with the built-in rules for its 2 unusable answers (what the app does) | 94.8% (328 of 346) | same file |
 | Answer buttons, untouched qwen3.5:4b (a larger base model, served by Ollama), model alone | 82.1% (284 of 346) | [`eval/results/buttons_qwen3.5-4b.md`](../eval/results/buttons_qwen3.5-4b.md) |
 | Answer buttons, the built-in rules alone (no model) | 83.2% (288 of 346) | [`eval/results/buttons_rules.md`](../eval/results/buttons_rules.md) |
+| What the tuned 0.8B adds over the rules alone (the app's fallback) | +11.6 points (40 of 346 rows) | the two files above |
 
-The untouched base models were not run on the laptop; their scores are the platform's. The laptop numbers
-can be recounted from the saved answers without any model:
+The greedy check script and the app differ: the script sends one greedy request per row; the app ranks the
+greedy answer and six samples by how often each came back. Row by row, 4 rows were right with the greedy
+script and not in the app's first place, none the other way round, and in 3 of the 4 the right sentence was
+the app's second. The engine's ranking (`oneletter/engine.py`, `_rank`) was not changed, because a change
+could not be measured tonight.
+
+The untouched base models were not run on the laptop; their scores are the platform's. The run that would
+measure them as the app uses them (same server, no adapter, with and without the grammar) is:
 
 ```bash
-uv run pytest -q tests/test_results_json.py
-# -> 8 passed: results.json equals what the source files say; 105 of 198 recounted from the saved rows;
-#    327 and 328 of 346 recounted from the saved raw answers with the app's own parser; the rules file
-#    matches the rules in the code
+NO_LORA=1 PORT=8093 models/runtime/serve_gpu.sh <runtime dir> 4b
+python3 models/runtime/check.py --url http://127.0.0.1:8093/v1 --rows 198 --grammar \
+  --json eval/results/check_4b-q6k-untouched_greedy-grammar.json
+NO_LORA=1 PORT=8092 models/runtime/serve_gpu.sh <runtime dir> buttons
+uv run python eval/buttons_score.py --base-url http://127.0.0.1:8092/v1 --model quick-replies --label qr-0.8b-untouched-vulkan
+```
+
+It has not been run yet. The tuned, teacher and Gemini scores of the platform can be recounted from the
+platform's per-row predictions in `models/*/platform/predictions_*.jsonl`, and the laptop numbers from the
+saved answers, without any model:
+
+```bash
+uv run pytest -q tests/test_results_json.py tests/test_model_scores.py
+# -> results.json equals what the source files say; 105 of 198 recounted from the saved rows; 327 and 328
+#    of 346 recounted from the saved raw answers with the app's own parser; the rules file matches the rules
+#    in the code; scores.json equals the platform exports; every tuned, teacher and Gemini score and the
+#    by-situation splits of the tuned 4B and 2B recount from the platform's per-row predictions
 uv run python eval/buttons_score.py
 # -> | built-in rules | 97.4% | 83.2% | 99.3% | 50.0% | 99.0% | 0 |   (rewrites eval/results/buttons_rules.*)
 ```
@@ -141,10 +180,24 @@ reads what the user types with the same rules (`oneletter/text.py`).
 | Test answer also a training answer | 0 | 288 (expected: most answers are the same few JSON objects, such as yes/no or open) |
 | Test input also a training input | 6, each with a different answer in training (listed in the file) | 0 (no Heard line is shared) |
 | Test input and answer both in training | 0 | 0 |
+| Test answer within one word (replaced, added or dropped) of a training answer | 72 | 307 (expected, as above) |
+| ... of those, with the same Typed line in training | 15 | |
+| Test input within one word of a training input | 38 | 56 |
+
+Exact strings miss near copies, such as "could you help me get up" in test against "can you help me get up"
+in training, so the check also counts answers one word apart. One word is a loose bar for short sentences
+("good morning" and "this morning" count), so 72 is an upper bound of the real copies. Recounted without the
+72 rows (`scores_without_near_answers` in the result file), the tuned 4B gets 45.2% greedy on the laptop
+(57 of 126), 42.1% in the platform's predictions (53 of 126) and 51.6% among the app's suggestions (65 of
+126); on the 72 near rows the greedy score is 66.7% (48 of 72). Without only the 15 rows under the same Typed
+line, the greedy score stays 53.0% (97 of 183). So part of the headline score comes from sentences close to
+ones the model was trained on.
 
 The training files are not in this repo; the result files keep their row counts and SHA-256 hashes so a
-published copy can be matched to them. The test rows were written by the same teacher as the training rows,
-so they come from the same distribution; a test set written by people would be harder.
+published copy can be matched to them. Where the rows came from, with every count, is in
+[`models/initials-expand/data_provenance.json`](../models/initials-expand/data_provenance.json). The test rows
+were written by the same teacher as the training rows, so they come from the same distribution; a test set
+written by people would be harder, and there is none yet.
 
 ## 2. Usefulness
 
@@ -164,15 +217,15 @@ internet.
    when the bill is asked (`uv run pytest -q tests/test_engine.py -k said_before` -> 3 passed).
 6. **A wrong guess is fixed by tapping the wrong word**, choosing another word with the same first letter,
    and letting the rest re-form.
-7. **Three suggestions, in fixed places.**
+7. **Up to three suggestions, in fixed places** (fewer when the samples agree: one in 96 of the 198 test rows).
 
 More detail: [`docs/architecture.md`](architecture.md).
 
 ### Key presses saved
 
 [`eval/keypress_sim.py`](../eval/keypress_sim.py) plays a careful user on all 198 rows against the tuned 4B
-with the app's settings: type the letters, take the exact sentence if it is among the three, otherwise tap
-the first wrong word and pick the right one (or type that word in full), and repeat. Source:
+with the app's settings: type the letters, take the exact sentence if it is among the suggestions, otherwise
+tap the first wrong word and pick the right one (or type that word in full), and repeat. Source:
 [`eval/results/keypress_sim_4b-q6k-lora-vulkan_final.md`](../eval/results/keypress_sim_4b-q6k-lora-vulkan_final.md).
 
 | | Value |
@@ -180,7 +233,18 @@ the first wrong word and pick the right one (or type that word in full), and rep
 | Key presses and taps per sentence | 11.0 |
 | Characters to type the same sentences in full | 26.2 |
 | Saved | **58.2%** (61.2% when the other person spoke first) |
-| Right at first look / fixed by taps / typed in full | 61.6% / 38.4% / 0.0% |
+| Right at first look / fixed by taps only / fixed with a word typed in full / typed in full | 61.6% / 17.7% / 20.7% / 0.0% |
+| The same sentences on a word-completion keyboard (three suggestions, no model): presses per sentence / saved | 11.1 / 57.6% |
+| Presses when the other person spoke first: tuned 4B / word completion | 9.9 / 10.8 |
+| Presses when the user starts (nothing heard): tuned 4B / word completion | 13.4 / 11.9 |
+
+Typing in full is a weak baseline, so [`eval/wordcomplete_baseline.py`](../eval/wordcomplete_baseline.py)
+adds the keyboard most users already have: after every letter it offers the three words that most often
+followed the previous word in the training answers (no model, no heard sentence;
+[`eval/results/wordcomplete_baseline.md`](../eval/results/wordcomplete_baseline.md)). Built from the same
+in-domain sentences, it does about as well overall (11.1 against 11.0 presses). The tuned model is ahead when
+the other person spoke first and behind when the user starts. The simulation is a careful user who always
+spots the first wrong word; real users were not measured.
 
 The phrase store is empty in this simulation, so the user's own earlier sentences never help: the numbers
 measure the model and the engine alone. A dry run of the simulator without a model:
@@ -194,7 +258,14 @@ ignores).
 | One round of suggestions as the app asks (a greedy request plus one request with `"n": 6`), 24 rounds | 0.611 s | [`eval/results/speed_bench_4b-q6k-lora-vulkan.json`](../eval/results/speed_bench_4b-q6k-lora-vulkan.json), `greedy+n6` |
 | The same round as seven separate requests (the old way) | 1.206 s | same file, `separate` |
 | Word alternatives, one request with `"n": 8` | 0.663 s | same file, `alt-n8` |
+| The same round plus the fill request, which the app sends when fewer than three different sentences came back | 1.063 s | same file, `greedy+n6+fill3` |
+| Through the app's engine on all 198 rows, one at a time: first list / full round | 0.946 s / 1.332 s | [`eval/results/local_score_4b-q6k-lora-vulkan_final.json`](../eval/results/local_score_4b-q6k-lora-vulkan_final.json), `median_first_seconds` / `median_seconds` |
 | Answer buttons, one request, over the 346 rows | 0.144 s | [`eval/results/buttons_qr-0.8b-tuned-vulkan.json`](../eval/results/buttons_qr-0.8b-tuned-vulkan.json), `median_seconds` |
+
+The app gives a suggestion round 1.5 s. The app-path run raised the limits to 20 s so that a queue on the
+server would not cut rows short: 66 of its 198 rows took longer than 1.5 s, and 8 of the 123 exact@3 hits were
+in the second or third place of such a row. So 62.1% is an upper bound for what the app shows in time;
+`eval/local_score.py --app-budget` keeps the app's limits, and that run has not been made yet.
 
 Other programs shared the GPU during these runs. The end-to-end times through the running hub in the
 README's speed table (for example 628 ms median from the last key to the suggestions) come from
@@ -250,16 +321,20 @@ just said as context, and puts the options in the user's view on glasses.
   answer while looking at the other person.
 - **Honest about the limits.** Even the large cloud model gets the exact sentence on the first guess only
   about half the time on this test set (Gemini 3.8 Flash 52.0%, the tuned 4B 51.5%). The app is built
-  around that: three suggestions instead of one (the right sentence is among them 62.1% of the time on the
-  laptop), a tap on a wrong word to fix it, and the user's own earlier sentences ranked high. Exact match
+  around that: up to three suggestions instead of one (the right sentence is among them 62.1% of the time on
+  the laptop), a tap on a wrong word to fix it, and the user's own earlier sentences ranked high. Exact match
   is a strict score: many sentences fit the same letters, and some test sentences cannot be guessed from
   the letters at all.
 
 ## What is not done
 
-- The untouched base models were scored on the platform only, not on the laptop.
-- No test set written by people; the test rows come from the same teacher as the training rows.
+- The untouched base models were scored on the platform only, not on the laptop and not with the app's
+  grammar; the platform does not publish their per-row answers.
+- No test set written by people; the test rows come from the same teacher as the training rows, and 72 of
+  the 198 sentence test answers are within one word of a training answer.
 - The training files are not published in this repo (their hashes are in the leakage results).
+- The tuned adapters can only be downloaded with the author's distil labs account.
+- The app-path scores were measured with raised time limits; the run with the app's own limits is not made.
 - The glasses were not looked at while worn in the app, and the Flipper Zero was not tried on the real
   device.
 - Listening was checked on synthetic speech clips only; the time from the end of speech to the answer
