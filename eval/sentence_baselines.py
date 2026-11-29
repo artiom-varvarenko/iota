@@ -129,12 +129,14 @@ def main(argv: list[str] | None = None) -> int:
         "--no-grammar", action="store_true", help="send no grammar (free text, as on the platform)"
     )
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--test", type=Path, default=TEST, help="test set inside the repo (default: test v1)")
     p.add_argument("--label", required=True)
     args = p.parse_args(argv)
 
+    test = args.test.resolve()
     system = json.loads(CONTRACT.read_text(encoding="utf-8"))["task_description"]
     shots = json.loads(args.few_shot.read_text(encoding="utf-8"))["examples"] if args.few_shot else []
-    rows = load_rows(TEST)[: args.limit]
+    rows = load_rows(test)[: args.limit]
     out, secs = [], []
     for user, ref in rows:
         heard, _ = split_user(user)
@@ -160,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
         "few_shot": str(args.few_shot.resolve().relative_to(ROOT)) if args.few_shot else None,
         "few_shot_examples": len(shots),
         "heard": "replaced by (nothing)" if args.heard_nothing else "as in the test row",
-        "test": str(TEST.relative_to(ROOT)),
+        "test": str(test.relative_to(ROOT)),
     }
     RESULTS.mkdir(exist_ok=True)
     base = RESULTS / f"sentences_{args.label}"

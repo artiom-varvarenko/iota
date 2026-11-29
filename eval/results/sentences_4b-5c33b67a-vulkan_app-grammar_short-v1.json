@@ -1,0 +1,1812 @@
+{
+ "setup": {
+  "server": "llama.cpp llama-server (Vulkan), Qwen3.5-4B Q6_K with the tuned adapter loaded",
+  "lora_scale": null,
+  "adapter": "on (server default)",
+  "grammar": "oneletter.llm.build_grammar (the app's)",
+  "system_prompt": "models/initials-expand/job_description.json task_description",
+  "decoding": "temperature 0, thinking off, max_tokens 40, one request at a time",
+  "few_shot": null,
+  "few_shot_examples": 0,
+  "heard": "as in the test row",
+  "test": "models/initials-expand/test_short_v1.jsonl"
+ },
+ "summary": {
+  "rows": 255,
+  "exact": 172,
+  "exact_pct": 67.5,
+  "rows_with_heard": 255,
+  "exact_rows_with_heard": 172,
+  "exact_rows_with_heard_pct": 67.5,
+  "rows_nothing_heard": 0,
+  "exact_rows_nothing_heard": 0,
+  "median_seconds": 0.273
+ },
+ "rows": [
+  {
+   "user": "Heard: Is it raining outside or just cloudy?\nTyped: o c w s r",
+   "heard_in_test": "Is it raining outside or just cloudy?",
+   "reference": "only cloudy with some rain",
+   "answer": "only cloudy with some rain",
+   "exact": true
+  },
+  {
+   "user": "Heard: How many bags are you checking in?\nTyped: o s p",
+   "heard_in_test": "How many bags are you checking in?",
+   "reference": "one suitcase please",
+   "answer": "one suitcase please",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where would you like to sit?\nTyped: b t w p",
+   "heard_in_test": "Where would you like to sit?",
+   "reference": "by the window please",
+   "answer": "by the window please",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where should I put your coffee?\nTyped: h o t r s",
+   "heard_in_test": "Where should I put your coffee?",
+   "reference": "here on the right side",
+   "answer": "here on the right side",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where do you want the receipt left?\nTyped: i t b p",
+   "heard_in_test": "Where do you want the receipt left?",
+   "reference": "in the bag please",
+   "answer": "in the bag please",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where are the others sitting tonight?\nTyped: a t back o t room",
+   "heard_in_test": "Where are the others sitting tonight?",
+   "reference": "at the back of the room",
+   "answer": "around the back of the room",
+   "exact": false
+  },
+  {
+   "user": "Heard: How long will the appointment take?\nTyped: h a h",
+   "heard_in_test": "How long will the appointment take?",
+   "reference": "half an hour",
+   "answer": "half an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long are you staying at the physiotherapist?\nTyped: f t q o a h",
+   "heard_in_test": "How long are you staying at the physiotherapist?",
+   "reference": "for three quarters of an hour",
+   "answer": "for the quarter of an hour",
+   "exact": false
+  },
+  {
+   "user": "Heard: How long does the train to the clinic take?\nTyped: o f m",
+   "heard_in_test": "How long does the train to the clinic take?",
+   "reference": "only five minutes",
+   "answer": "only five minutes",
+   "exact": true
+  },
+  {
+   "user": "Heard: Which day works best for your haircut?\nTyped: f m p",
+   "heard_in_test": "Which day works best for your haircut?",
+   "reference": "friday morning please",
+   "answer": "friday morning please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um who is calling you on the phone\nTyped: m s",
+   "heard_in_test": "um who is calling you on the phone",
+   "reference": "my sister",
+   "answer": "my sister",
+   "exact": true
+  },
+  {
+   "user": "Heard: so who took the remote control\nTyped: m b",
+   "heard_in_test": "so who took the remote control",
+   "reference": "my brother",
+   "answer": "my brother",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where are you right now?\nTyped: i a i t k",
+   "heard_in_test": "Where are you right now?",
+   "reference": "i am in the kitchen",
+   "answer": "i am in the kitchen",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where should I put your birthday present?\nTyped: i m b o t s",
+   "heard_in_test": "Where should I put your birthday present?",
+   "reference": "in my bedroom on the shelf",
+   "answer": "in my bedroom on the shelf",
+   "exact": true
+  },
+  {
+   "user": "Heard: so when are you coming in tomorrow\nTyped: i t m a eleven",
+   "heard_in_test": "so when are you coming in tomorrow",
+   "reference": "in the morning around eleven",
+   "answer": "in the morning at eleven",
+   "exact": false
+  },
+  {
+   "user": "Heard: so what size box do you need for those\nTyped: t m o",
+   "heard_in_test": "so what size box do you need for those",
+   "reference": "the medium one",
+   "answer": "the medium one",
+   "exact": true
+  },
+  {
+   "user": "Heard: What time shall I come back to help you get dressed?\nTyped: a q t eight",
+   "heard_in_test": "What time shall I come back to help you get dressed?",
+   "reference": "a quarter to eight",
+   "answer": "a quarter to eight",
+   "exact": true
+  },
+  {
+   "user": "Heard: Which day do you want your bath this week?\nTyped: o f m p",
+   "heard_in_test": "Which day do you want your bath this week?",
+   "reference": "on friday morning please",
+   "answer": "on friday morning please",
+   "exact": true
+  },
+  {
+   "user": "Heard: When should I prepare your tablets tomorrow?\nTyped: r a s",
+   "heard_in_test": "When should I prepare your tablets tomorrow?",
+   "reference": "right after supper",
+   "answer": "right after supper",
+   "exact": true
+  },
+  {
+   "user": "Heard: um which coat are you wearing today the thick one or the thin one\nTyped: t t o i i f",
+   "heard_in_test": "um which coat are you wearing today the thick one or the thin one",
+   "reference": "the thick one it is freezing",
+   "answer": "the thick one it is freezing",
+   "exact": true
+  },
+  {
+   "user": "Heard: um when does the football match start\nTyped: i t m",
+   "heard_in_test": "um when does the football match start",
+   "reference": "in ten minutes",
+   "answer": "in the morning",
+   "exact": false
+  },
+  {
+   "user": "Heard: um so how much is a ticket to the station\nTyped: f e t",
+   "heard_in_test": "um so how much is a ticket to the station",
+   "reference": "five euros total",
+   "answer": "five euros total",
+   "exact": true
+  },
+  {
+   "user": "Heard: so what did the taxi cost you\nTyped: t e f",
+   "heard_in_test": "so what did the taxi cost you",
+   "reference": "twelve euros fifty",
+   "answer": "twelve euros fifty",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how much was the bus fare\nTyped: o e e",
+   "heard_in_test": "so how much was the bus fare",
+   "reference": "one euro eighty",
+   "answer": "one euro exactly",
+   "exact": false
+  },
+  {
+   "user": "Heard: um where did you leave the shopping bags\nTyped: b t f d",
+   "heard_in_test": "um where did you leave the shopping bags",
+   "reference": "by the front door",
+   "answer": "by the front door",
+   "exact": true
+  },
+  {
+   "user": "Heard: um where would you like to sit in the waiting room\nTyped: n t t window p",
+   "heard_in_test": "um where would you like to sit in the waiting room",
+   "reference": "next to the window please",
+   "answer": "next to the window please",
+   "exact": true
+  },
+  {
+   "user": "Heard: Which soup would you like with your bread?\nTyped: t v o p",
+   "heard_in_test": "Which soup would you like with your bread?",
+   "reference": "the vegetable one please",
+   "answer": "the vegetable one please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um what time would you like your breakfast\nTyped: a h p e p",
+   "heard_in_test": "um what time would you like your breakfast",
+   "reference": "at half past eight please",
+   "answer": "at half past eight please",
+   "exact": true
+  },
+  {
+   "user": "Heard: which day is the district nurse coming\nTyped: saturday m i t",
+   "heard_in_test": "which day is the district nurse coming",
+   "reference": "saturday morning i think",
+   "answer": "saturday morning i think",
+   "exact": true
+  },
+  {
+   "user": "Heard: um what time do you usually get up\nTyped: h p s i t m",
+   "heard_in_test": "um what time do you usually get up",
+   "reference": "half past seven in the morning",
+   "answer": "half past seven in the morning",
+   "exact": true
+  },
+  {
+   "user": "Heard: what time did you say the shop closes\nTyped: a quarter t s",
+   "heard_in_test": "what time did you say the shop closes",
+   "reference": "a quarter to six",
+   "answer": "a quarter to six",
+   "exact": true
+  },
+  {
+   "user": "Heard: um when are you usually free\nTyped: i t a o t e",
+   "heard_in_test": "um when are you usually free",
+   "reference": "in the afternoon or the evening",
+   "answer": "i think around one this evening",
+   "exact": false
+  },
+  {
+   "user": "Heard: How long does the bus take to the station?\nTyped: a q o a h",
+   "heard_in_test": "How long does the bus take to the station?",
+   "reference": "a quarter of an hour",
+   "answer": "a quarter of an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long is the taxi ride from the airport?\nTyped: half a h o s",
+   "heard_in_test": "How long is the taxi ride from the airport?",
+   "reference": "half an hour or so",
+   "answer": "half an hour or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how much would you like to take out today\nTyped: f h e",
+   "heard_in_test": "um how much would you like to take out today",
+   "reference": "five hundred euros",
+   "answer": "five hundred euros",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how many centimetres should i trim off\nTyped: t o t top p",
+   "heard_in_test": "so how many centimetres should i trim off",
+   "reference": "two off the top please",
+   "answer": "two off the top please",
+   "exact": true
+  },
+  {
+   "user": "Heard: how many copies of the form do you want\nTyped: o c i e",
+   "heard_in_test": "how many copies of the form do you want",
+   "reference": "one copy is enough",
+   "answer": "one copy is enough",
+   "exact": true
+  },
+  {
+   "user": "Heard: um so how much did the pharmacy charge you for those dressings?\nTyped: s e",
+   "heard_in_test": "um so how much did the pharmacy charge you for those dressings?",
+   "reference": "seven euros",
+   "answer": "six euros",
+   "exact": false
+  },
+  {
+   "user": "Heard: how much is that cream the doctor prescribed?\nTyped: t e f",
+   "heard_in_test": "how much is that cream the doctor prescribed?",
+   "reference": "twelve euros fifty",
+   "answer": "twelve euros fifty",
+   "exact": true
+  },
+  {
+   "user": "Heard: so what did you pay the hairdresser for the home visit?\nTyped: f e",
+   "heard_in_test": "so what did you pay the hairdresser for the home visit?",
+   "reference": "fifteen euros",
+   "answer": "fifteen euros",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how much do we owe the chemist for the delivery?\nTyped: n e t",
+   "heard_in_test": "um how much do we owe the chemist for the delivery?",
+   "reference": "nine euros total",
+   "answer": "nine euros total",
+   "exact": true
+  },
+  {
+   "user": "Heard: what size shoes does your little girl take\nTyped: a s e",
+   "heard_in_test": "what size shoes does your little girl take",
+   "reference": "a size eight",
+   "answer": "a size eight",
+   "exact": true
+  },
+  {
+   "user": "Heard: um who is coming to help you with the bath today\nTyped: m d a t n",
+   "heard_in_test": "um who is coming to help you with the bath today",
+   "reference": "my daughter and the nurse",
+   "answer": "my daughter and the nurse",
+   "exact": true
+  },
+  {
+   "user": "Heard: who do you want to call about the pain\nTyped: t doctor a m s",
+   "heard_in_test": "who do you want to call about the pain",
+   "reference": "the doctor and my son",
+   "answer": "the doctor and my sister",
+   "exact": false
+  },
+  {
+   "user": "Heard: When do you want to do the video call?\nTyped: a l p",
+   "heard_in_test": "When do you want to do the video call?",
+   "reference": "after lunch please",
+   "answer": "after lunch please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um where did you leave your glasses\nTyped: o t t i t k",
+   "heard_in_test": "um where did you leave your glasses",
+   "reference": "on the table in the kitchen",
+   "answer": "on the table in the kitchen",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how long do you need the phone for\nTyped: o f m",
+   "heard_in_test": "um how long do you need the phone for",
+   "reference": "only five minutes",
+   "answer": "only five minutes",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how long will you be watching tv\nTyped: u t end o t match",
+   "heard_in_test": "so how long will you be watching tv",
+   "reference": "until the end of the match",
+   "answer": "until the end of the match",
+   "exact": true
+  },
+  {
+   "user": "Heard: um where did you leave your walking stick\nTyped: b t b",
+   "heard_in_test": "um where did you leave your walking stick",
+   "reference": "beside the bed",
+   "answer": "by the bed",
+   "exact": false
+  },
+  {
+   "user": "Heard: so where does it hurt\nTyped: l s o m s",
+   "heard_in_test": "so where does it hurt",
+   "reference": "lower side of my stomach",
+   "answer": "lower side of my stomach",
+   "exact": true
+  },
+  {
+   "user": "Heard: where should we put your flowers\nTyped: o t table b t window",
+   "heard_in_test": "where should we put your flowers",
+   "reference": "on the table by the window",
+   "answer": "on the table by the window",
+   "exact": true
+  },
+  {
+   "user": "Heard: When will the soup be ready?\nTyped: i f m",
+   "heard_in_test": "When will the soup be ready?",
+   "reference": "in five minutes",
+   "answer": "in five minutes",
+   "exact": true
+  },
+  {
+   "user": "Heard: When should I put the cake in the oven?\nTyped: i half a h",
+   "heard_in_test": "When should I put the cake in the oven?",
+   "reference": "in half an hour",
+   "answer": "in half an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: When do you want me to make the tea?\nTyped: r n p",
+   "heard_in_test": "When do you want me to make the tea?",
+   "reference": "right now please",
+   "answer": "right now please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how often do you go swimming these days\nTyped: twice a m o s",
+   "heard_in_test": "um how often do you go swimming these days",
+   "reference": "twice a month or so",
+   "answer": "twice a month or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how often are you on that thing anyway\nTyped: h t d a m",
+   "heard_in_test": "um how often are you on that thing anyway",
+   "reference": "half the day at most",
+   "answer": "half the day a month",
+   "exact": false
+  },
+  {
+   "user": "Heard: um who was that on the phone\nTyped: m s",
+   "heard_in_test": "um who was that on the phone",
+   "reference": "my sister",
+   "answer": "my sister",
+   "exact": true
+  },
+  {
+   "user": "Heard: so who should i call back on your phone\nTyped: t d",
+   "heard_in_test": "so who should i call back on your phone",
+   "reference": "the doctor",
+   "answer": "the doctor",
+   "exact": true
+  },
+  {
+   "user": "Heard: who do you want to text on the computer\nTyped: m b a m",
+   "heard_in_test": "who do you want to text on the computer",
+   "reference": "my brother and mum",
+   "answer": "my brother and mum",
+   "exact": true
+  },
+  {
+   "user": "Heard: um who took the tv remote\nTyped: t n",
+   "heard_in_test": "um who took the tv remote",
+   "reference": "the nurse",
+   "answer": "the neighbours",
+   "exact": false
+  },
+  {
+   "user": "Heard: How often do you come here for lunch?\nTyped: o a w",
+   "heard_in_test": "How often do you come here for lunch?",
+   "reference": "once a week",
+   "answer": "once a week",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long does this medicine take to work?\nTyped: u t a d o s",
+   "heard_in_test": "How long does this medicine take to work?",
+   "reference": "usually takes a day or so",
+   "answer": "usually ten a dozen of seconds",
+   "exact": false
+  },
+  {
+   "user": "Heard: Who would you like to stay with you during the visit?\nTyped: j m b p",
+   "heard_in_test": "Who would you like to stay with you during the visit?",
+   "reference": "just my brother please",
+   "answer": "just my brother please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um so which jumper do you want me to bring tomorrow\nTyped: t g o p",
+   "heard_in_test": "um so which jumper do you want me to bring tomorrow",
+   "reference": "the grey one please",
+   "answer": "the green one please",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where did you leave your glasses?\nTyped: o t t i t k",
+   "heard_in_test": "Where did you leave your glasses?",
+   "reference": "on the table in the kitchen",
+   "answer": "on the table in the kitchen",
+   "exact": true
+  },
+  {
+   "user": "Heard: How frequently do you and your family eat out?\nTyped: m t a month",
+   "heard_in_test": "How frequently do you and your family eat out?",
+   "reference": "maybe twice a month",
+   "answer": "maybe twice a month",
+   "exact": true
+  },
+  {
+   "user": "Heard: How often do you treat yourself to dessert?\nTyped: o o s d",
+   "heard_in_test": "How often do you treat yourself to dessert?",
+   "reference": "only on special days",
+   "answer": "once or so daily",
+   "exact": false
+  },
+  {
+   "user": "Heard: What time do you need to be at the station?\nTyped: b q t s",
+   "heard_in_test": "What time do you need to be at the station?",
+   "reference": "by quarter to six",
+   "answer": "by quarter to seven",
+   "exact": false
+  },
+  {
+   "user": "Heard: Which day are you taking the train to the coast?\nTyped: o f m",
+   "heard_in_test": "Which day are you taking the train to the coast?",
+   "reference": "on friday morning",
+   "answer": "on friday morning",
+   "exact": true
+  },
+  {
+   "user": "Heard: What time should the taxi pick you up tomorrow?\nTyped: h p s i t e",
+   "heard_in_test": "What time should the taxi pick you up tomorrow?",
+   "reference": "half past seven in the evening",
+   "answer": "half past seven in the evening",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long do you usually sleep in the afternoon?\nTyped: a h a a h",
+   "heard_in_test": "How long do you usually sleep in the afternoon?",
+   "reference": "an hour and a half",
+   "answer": "an hour and a half",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long should I leave the heat pad on your shoulder?\nTyped: t minutes s b e",
+   "heard_in_test": "How long should I leave the heat pad on your shoulder?",
+   "reference": "ten minutes should be enough",
+   "answer": "ten minutes should be enough",
+   "exact": true
+  },
+  {
+   "user": "Heard: How much storage is left on your computer?\nTyped: f g o s",
+   "heard_in_test": "How much storage is left on your computer?",
+   "reference": "forty gigabytes or so",
+   "answer": "five gigabytes of space",
+   "exact": false
+  },
+  {
+   "user": "Heard: Who should I say is with you today?\nTyped: j m s a n",
+   "heard_in_test": "Who should I say is with you today?",
+   "reference": "just my son and nephew",
+   "answer": "just my sister and nurse",
+   "exact": false
+  },
+  {
+   "user": "Heard: um so when do you think you'll be ready to go\nTyped: i f m",
+   "heard_in_test": "um so when do you think you'll be ready to go",
+   "reference": "in five minutes",
+   "answer": "in five minutes",
+   "exact": true
+  },
+  {
+   "user": "Heard: when will the painkillers start working\nTyped: a a a h",
+   "heard_in_test": "when will the painkillers start working",
+   "reference": "after about an hour",
+   "answer": "after about an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how soon can you eat something\nTyped: o l i h",
+   "heard_in_test": "so how soon can you eat something",
+   "reference": "once lunch is here",
+   "answer": "one little ice honey",
+   "exact": false
+  },
+  {
+   "user": "Heard: So how much is the repair going to cost you?\nTyped: n e s f",
+   "heard_in_test": "So how much is the repair going to cost you?",
+   "reference": "ninety euros so far",
+   "answer": "ninety euros sixty five",
+   "exact": false
+  },
+  {
+   "user": "Heard: What price are they asking for the flat now?\nTyped: e h a m",
+   "heard_in_test": "What price are they asking for the flat now?",
+   "reference": "eight hundred a month",
+   "answer": "eight hundred a month",
+   "exact": true
+  },
+  {
+   "user": "Heard: How many sugars do you take in your coffee?\nTyped: t s p",
+   "heard_in_test": "How many sugars do you take in your coffee?",
+   "reference": "two sugars please",
+   "answer": "two sugars please",
+   "exact": true
+  },
+  {
+   "user": "Heard: How much did the bus fare cost you?\nTyped: f e",
+   "heard_in_test": "How much did the bus fare cost you?",
+   "reference": "four euros",
+   "answer": "five euros",
+   "exact": false
+  },
+  {
+   "user": "Heard: How much milk should I put in the bowl?\nTyped: h a glass p",
+   "heard_in_test": "How much milk should I put in the bowl?",
+   "reference": "half a glass please",
+   "answer": "half a glass please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um who is coming for dinner tonight\nTyped: m s a h s",
+   "heard_in_test": "um who is coming for dinner tonight",
+   "reference": "my sister and her son",
+   "answer": "my sister and her son",
+   "exact": true
+  },
+  {
+   "user": "Heard: who was at the door earlier\nTyped: t p d m",
+   "heard_in_test": "who was at the door earlier",
+   "reference": "the parcel delivery man",
+   "answer": "the postman did me",
+   "exact": false
+  },
+  {
+   "user": "Heard: um who wants the last slice of cake\nTyped: g i t m p",
+   "heard_in_test": "um who wants the last slice of cake",
+   "reference": "give it to mum please",
+   "answer": "give it to me please",
+   "exact": false
+  },
+  {
+   "user": "Heard: um how much sugar do you take in your coffee\nTyped: t s p",
+   "heard_in_test": "um how much sugar do you take in your coffee",
+   "reference": "two spoons please",
+   "answer": "two spoons please",
+   "exact": true
+  },
+  {
+   "user": "Heard: When does the match start?\nTyped: i half a h",
+   "heard_in_test": "When does the match start?",
+   "reference": "in half an hour",
+   "answer": "in half an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: When will you finish that model plane you are building?\nTyped: b t e o t w",
+   "heard_in_test": "When will you finish that model plane you are building?",
+   "reference": "by the end of the week",
+   "answer": "by the end of the weekend",
+   "exact": false
+  },
+  {
+   "user": "Heard: When is your mum coming over?\nTyped: o s m",
+   "heard_in_test": "When is your mum coming over?",
+   "reference": "on saturday morning",
+   "answer": "on sunday morning",
+   "exact": false
+  },
+  {
+   "user": "Heard: When should we leave for the station?\nTyped: q a e",
+   "heard_in_test": "When should we leave for the station?",
+   "reference": "quarter after eleven",
+   "answer": "quarter after eleven",
+   "exact": true
+  },
+  {
+   "user": "Heard: Which soup would you like today?\nTyped: t v o p",
+   "heard_in_test": "Which soup would you like today?",
+   "reference": "the vegetable one please",
+   "answer": "the vegetable one please",
+   "exact": true
+  },
+  {
+   "user": "Heard: What kind of bread do you want for your sandwich?\nTyped: w b p",
+   "heard_in_test": "What kind of bread do you want for your sandwich?",
+   "reference": "wholemeal brown please",
+   "answer": "wholemeal bread please",
+   "exact": false
+  },
+  {
+   "user": "Heard: Which size coffee did you want?\nTyped: a l o w s",
+   "heard_in_test": "Which size coffee did you want?",
+   "reference": "a large one with soy",
+   "answer": "a large one with sugar",
+   "exact": false
+  },
+  {
+   "user": "Heard: What kind of pasta should I get for you?\nTyped: s w s tomato s",
+   "heard_in_test": "What kind of pasta should I get for you?",
+   "reference": "spaghetti with spicy tomato sauce",
+   "answer": "spaghetti with some tomato sauce",
+   "exact": false
+  },
+  {
+   "user": "Heard: so how long has the nurse been gone today\nTyped: s m",
+   "heard_in_test": "so how long has the nurse been gone today",
+   "reference": "since morning",
+   "answer": "since morning",
+   "exact": true
+  },
+  {
+   "user": "Heard: how long will the bath take you think\nTyped: forty m o s",
+   "heard_in_test": "how long will the bath take you think",
+   "reference": "forty minutes or so",
+   "answer": "forty minutes or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long have you lived in this building now?\nTyped: n y",
+   "heard_in_test": "How long have you lived in this building now?",
+   "reference": "nine years",
+   "answer": "nearly year",
+   "exact": false
+  },
+  {
+   "user": "Heard: How long does it take you to get to the station from here?\nTyped: ten m o f",
+   "heard_in_test": "How long does it take you to get to the station from here?",
+   "reference": "ten minutes on foot",
+   "answer": "ten minutes on foot",
+   "exact": true
+  },
+  {
+   "user": "Heard: That dog of yours was barking a lot last night. How long did it go on for?\nTyped: q a w h",
+   "heard_in_test": "That dog of yours was barking a lot last night. How long did it go on for?",
+   "reference": "quite a while honestly",
+   "answer": "quite a while honestly",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how much soup would you like\nTyped: h t b p",
+   "heard_in_test": "so how much soup would you like",
+   "reference": "half the bowl please",
+   "answer": "half the bowl please",
+   "exact": true
+  },
+  {
+   "user": "Heard: What's the fare to the station?\nTyped: o e f t r t",
+   "heard_in_test": "What's the fare to the station?",
+   "reference": "one euro for the return trip",
+   "answer": "one euro for the return ticket",
+   "exact": false
+  },
+  {
+   "user": "Heard: um how are you feeling right now\nTyped: m s h q a b",
+   "heard_in_test": "um how are you feeling right now",
+   "reference": "my stomach hurts quite a bit",
+   "answer": "my stomach hurts quite a bit",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long did the meeting run today?\nTyped: n t h",
+   "heard_in_test": "How long did the meeting run today?",
+   "reference": "nearly two hours",
+   "answer": "nearly three hours",
+   "exact": false
+  },
+  {
+   "user": "Heard: How long are you staying at your daughter's?\nTyped: until t e o m",
+   "heard_in_test": "How long are you staying at your daughter's?",
+   "reference": "until the end of may",
+   "answer": "until the end of may",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how many sugars do you want in your coffee\nTyped: t p",
+   "heard_in_test": "um how many sugars do you want in your coffee",
+   "reference": "two please",
+   "answer": "two please",
+   "exact": true
+  },
+  {
+   "user": "Heard: how many slices of toast would you like\nTyped: t w b",
+   "heard_in_test": "how many slices of toast would you like",
+   "reference": "two with butter",
+   "answer": "two with butter",
+   "exact": true
+  },
+  {
+   "user": "Heard: how much is the soup of the day\nTyped: s e",
+   "heard_in_test": "how much is the soup of the day",
+   "reference": "six euros",
+   "answer": "seven euros",
+   "exact": false
+  },
+  {
+   "user": "Heard: um how many sugars do you want in your coffee\nTyped: t s p",
+   "heard_in_test": "um how many sugars do you want in your coffee",
+   "reference": "two sugars please",
+   "answer": "two sugars please",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how much bread would you like\nTyped: j one s p",
+   "heard_in_test": "so how much bread would you like",
+   "reference": "just one slice please",
+   "answer": "just one slice please",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long does the train to the station take?\nTyped: h a h",
+   "heard_in_test": "How long does the train to the station take?",
+   "reference": "half an hour",
+   "answer": "half an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long has your grandson been learning the violin?\nTyped: s m",
+   "heard_in_test": "How long has your grandson been learning the violin?",
+   "reference": "six months",
+   "answer": "six months",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long will you watch the children this afternoon?\nTyped: t o t h",
+   "heard_in_test": "How long will you watch the children this afternoon?",
+   "reference": "two or three hours",
+   "answer": "till one then home",
+   "exact": false
+  },
+  {
+   "user": "Heard: How soon will the news be on?\nTyped: i t m",
+   "heard_in_test": "How soon will the news be on?",
+   "reference": "in ten minutes",
+   "answer": "in ten minutes",
+   "exact": true
+  },
+  {
+   "user": "Heard: When are you going to practise the guitar?\nTyped: a l",
+   "heard_in_test": "When are you going to practise the guitar?",
+   "reference": "after lunch",
+   "answer": "after lunch",
+   "exact": true
+  },
+  {
+   "user": "Heard: When shall we put the album on?\nTyped: r n",
+   "heard_in_test": "When shall we put the album on?",
+   "reference": "right now",
+   "answer": "right now",
+   "exact": true
+  },
+  {
+   "user": "Heard: so what did the plumber charge you\nTyped: f f e i t e",
+   "heard_in_test": "so what did the plumber charge you",
+   "reference": "fifty five euros in the end",
+   "answer": "fifty five euros in the end",
+   "exact": true
+  },
+  {
+   "user": "Heard: um where did you put my school bag\nTyped: b t stairs i t k",
+   "heard_in_test": "um where did you put my school bag",
+   "reference": "by the stairs in the kitchen",
+   "answer": "by the stairs in the kitchen",
+   "exact": true
+  },
+  {
+   "user": "Heard: where did your granddaughter leave her bike\nTyped: b t garage i t yard",
+   "heard_in_test": "where did your granddaughter leave her bike",
+   "reference": "behind the garage in the yard",
+   "answer": "by the garage in the yard",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where did you put the projector remote?\nTyped: i t d o m d",
+   "heard_in_test": "Where did you put the projector remote?",
+   "reference": "in the drawer of my desk",
+   "answer": "in the drawer of my desk",
+   "exact": true
+  },
+  {
+   "user": "Heard: How much is that new phone you wanted?\nTyped: n m t a h e",
+   "heard_in_test": "How much is that new phone you wanted?",
+   "reference": "not more than a hundred euros",
+   "answer": "no more than a hundred euros",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where did you put my glasses? I need them right now.\nTyped: i t drawer b t b",
+   "heard_in_test": "Where did you put my glasses? I need them right now.",
+   "reference": "in the drawer by the bed",
+   "answer": "in the drawer by the bed",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where are the spare batteries? This remote is dying.\nTyped: t s i t k c",
+   "heard_in_test": "Where are the spare batteries? This remote is dying.",
+   "reference": "top shelf in the kitchen cupboard",
+   "answer": "they should is the kitchen cupboard",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where is your inhaler? You look like you need it now.\nTyped: i m j p",
+   "heard_in_test": "Where is your inhaler? You look like you need it now.",
+   "reference": "inside my jacket pocket",
+   "answer": "in my jacket pocket",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where are the keys? We have to leave right now.\nTyped: h b t f d",
+   "heard_in_test": "Where are the keys? We have to leave right now.",
+   "reference": "hanging by the front door",
+   "answer": "here by the front door",
+   "exact": false
+  },
+  {
+   "user": "Heard: um what time does your son need picking up from school\nTyped: q t f",
+   "heard_in_test": "um what time does your son need picking up from school",
+   "reference": "quarter to four",
+   "answer": "quarter to five",
+   "exact": false
+  },
+  {
+   "user": "Heard: so when is your granddaughter's birthday party\nTyped: o s m",
+   "heard_in_test": "so when is your granddaughter's birthday party",
+   "reference": "on saturday morning",
+   "answer": "on sunday morning",
+   "exact": false
+  },
+  {
+   "user": "Heard: what time do the kids usually go to bed\nTyped: h p s",
+   "heard_in_test": "what time do the kids usually go to bed",
+   "reference": "half past seven",
+   "answer": "half past seven",
+   "exact": true
+  },
+  {
+   "user": "Heard: um which day is your daughter coming to visit\nTyped: s a t",
+   "heard_in_test": "um which day is your daughter coming to visit",
+   "reference": "sunday afternoon then",
+   "answer": "saturday after two",
+   "exact": false
+  },
+  {
+   "user": "Heard: so how many layers are you wearing for the walk\nTyped: t l a a j",
+   "heard_in_test": "so how many layers are you wearing for the walk",
+   "reference": "two layers and a jacket",
+   "answer": "two layers and a jacket",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how many minutes does it take to wheel to the station\nTyped: f m o s",
+   "heard_in_test": "um how many minutes does it take to wheel to the station",
+   "reference": "five minutes or so",
+   "answer": "five minutes or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: um what time would you like your evening tablet\nTyped: a e p",
+   "heard_in_test": "um what time would you like your evening tablet",
+   "reference": "at eight please",
+   "answer": "at eight please",
+   "exact": true
+  },
+  {
+   "user": "Heard: which day is your check up with the consultant\nTyped: o f m",
+   "heard_in_test": "which day is your check up with the consultant",
+   "reference": "on friday morning",
+   "answer": "on friday morning",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where are you meeting your friends?\nTyped: o a t c t",
+   "heard_in_test": "Where are you meeting your friends?",
+   "reference": "outside at the corner table",
+   "answer": "outside at the coffee terrace",
+   "exact": false
+  },
+  {
+   "user": "Heard: What would you like on your sandwich?\nTyped: c a a l m p",
+   "heard_in_test": "What would you like on your sandwich?",
+   "reference": "cheese and a little mayonnaise please",
+   "answer": "cheese and a little mustard please",
+   "exact": false
+  },
+  {
+   "user": "Heard: How much did those shoes set you back?\nTyped: f e n",
+   "heard_in_test": "How much did those shoes set you back?",
+   "reference": "forty euros ninety",
+   "answer": "fifty euros ninety",
+   "exact": false
+  },
+  {
+   "user": "Heard: How much is the train ticket to your mum's place?\nTyped: t p f t r",
+   "heard_in_test": "How much is the train ticket to your mum's place?",
+   "reference": "twelve pounds for the return",
+   "answer": "twelve pounds for the return",
+   "exact": true
+  },
+  {
+   "user": "Heard: How much do I owe you for this week?\nTyped: one h f p",
+   "heard_in_test": "How much do I owe you for this week?",
+   "reference": "one hundred fifty pounds",
+   "answer": "one hundred fifty pounds",
+   "exact": true
+  },
+  {
+   "user": "Heard: Did the nurse say what the home visit would cost?\nTyped: n i i f",
+   "heard_in_test": "Did the nurse say what the home visit would cost?",
+   "reference": "nothing it is free",
+   "answer": "no it is free",
+   "exact": false
+  },
+  {
+   "user": "Heard: Who was at the door?\nTyped: t p",
+   "heard_in_test": "Who was at the door?",
+   "reference": "the postman",
+   "answer": "the postman",
+   "exact": true
+  },
+  {
+   "user": "Heard: How many episodes are left of that series?\nTyped: t m o t",
+   "heard_in_test": "How many episodes are left of that series?",
+   "reference": "three more of them",
+   "answer": "three more or two",
+   "exact": false
+  },
+  {
+   "user": "Heard: How much storage is left on your phone?\nTyped: a f g l",
+   "heard_in_test": "How much storage is left on your phone?",
+   "reference": "a few gigabytes left",
+   "answer": "a few gigabytes left",
+   "exact": true
+  },
+  {
+   "user": "Heard: um who is coming to dinner tonight\nTyped: m s a h s",
+   "heard_in_test": "um who is coming to dinner tonight",
+   "reference": "my sister and her son",
+   "answer": "my sister and her son",
+   "exact": true
+  },
+  {
+   "user": "Heard: who was on the phone just now\nTyped: y b a m m",
+   "heard_in_test": "who was on the phone just now",
+   "reference": "your brother and my mum",
+   "answer": "your brother and my mother",
+   "exact": false
+  },
+  {
+   "user": "Heard: so how long has this account been inactive\nTyped: n t y",
+   "heard_in_test": "so how long has this account been inactive",
+   "reference": "nearly two years",
+   "answer": "nearly two years",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how long will you need to fill in this form\nTyped: f m o s",
+   "heard_in_test": "um how long will you need to fill in this form",
+   "reference": "five minutes or so",
+   "answer": "five minutes or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: when should we leave if the rain clears up\nTyped: r a l",
+   "heard_in_test": "when should we leave if the rain clears up",
+   "reference": "right after lunch",
+   "answer": "right after lunch",
+   "exact": true
+  },
+  {
+   "user": "Heard: how soon do you need the taxi to the station\nTyped: i h a h o s",
+   "heard_in_test": "how soon do you need the taxi to the station",
+   "reference": "in half an hour or so",
+   "answer": "in half an hour or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long do you need to stay in the bath?\nTyped: a q o a h",
+   "heard_in_test": "How long do you need to stay in the bath?",
+   "reference": "a quarter of an hour",
+   "answer": "a quarter of an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long should I leave the heating pad on your back?\nTyped: t m i e",
+   "heard_in_test": "How long should I leave the heating pad on your back?",
+   "reference": "ten minutes is enough",
+   "answer": "ten minutes is enough",
+   "exact": true
+  },
+  {
+   "user": "Heard: um what do you want on your toast\nTyped: b a c jam",
+   "heard_in_test": "um what do you want on your toast",
+   "reference": "butter and cherry jam",
+   "answer": "butter and cherry jam",
+   "exact": true
+  },
+  {
+   "user": "Heard: do you want ice cream with that and which flavour\nTyped: o s o vanilla p",
+   "heard_in_test": "do you want ice cream with that and which flavour",
+   "reference": "one scoop of vanilla please",
+   "answer": "oatmeal strawberry or vanilla please",
+   "exact": false
+  },
+  {
+   "user": "Heard: How far is the walk to the station?\nTyped: t m b t s",
+   "heard_in_test": "How far is the walk to the station?",
+   "reference": "ten minutes by the shortcut",
+   "answer": "ten minutes by the subway",
+   "exact": false
+  },
+  {
+   "user": "Heard: What time does the chemist open tomorrow?\nTyped: a e i t m",
+   "heard_in_test": "What time does the chemist open tomorrow?",
+   "reference": "at eight in the morning",
+   "answer": "at eight in the morning",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how long do you think you will stay on the phone tonight\nTyped: m h a h",
+   "heard_in_test": "um how long do you think you will stay on the phone tonight",
+   "reference": "maybe half an hour",
+   "answer": "maybe half an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how long will it take you to get here\nTyped: t minutes o s",
+   "heard_in_test": "so how long will it take you to get here",
+   "reference": "ten minutes or so",
+   "answer": "ten minutes or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: how long has grandma been on the line with you\nTyped: q a w honestly",
+   "heard_in_test": "how long has grandma been on the line with you",
+   "reference": "quite a while honestly",
+   "answer": "quite a while honestly",
+   "exact": true
+  },
+  {
+   "user": "Heard: who is coming to fix the boiler tomorrow\nTyped: t p f t g service",
+   "heard_in_test": "who is coming to fix the boiler tomorrow",
+   "reference": "the plumber from the gas service",
+   "answer": "the person from the gas service",
+   "exact": false
+  },
+  {
+   "user": "Heard: um how many messages should i read out to you\nTyped: j t l one p",
+   "heard_in_test": "um how many messages should i read out to you",
+   "reference": "just the last one please",
+   "answer": "just the last one please",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how much volume do you want on the tv\nTyped: t i t h p",
+   "heard_in_test": "so how much volume do you want on the tv",
+   "reference": "turn it to half please",
+   "answer": "turn it to half please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how often do you water the plants\nTyped: t a d",
+   "heard_in_test": "um how often do you water the plants",
+   "reference": "twice a day",
+   "answer": "twice a day",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how often does mum call you\nTyped: e s d",
+   "heard_in_test": "so how often does mum call you",
+   "reference": "every single day",
+   "answer": "every second day",
+   "exact": false
+  },
+  {
+   "user": "Heard: how often do you need your medicine\nTyped: o e four h",
+   "heard_in_test": "how often do you need your medicine",
+   "reference": "once every four hours",
+   "answer": "once every four hours",
+   "exact": true
+  },
+  {
+   "user": "Heard: how often should we change the sheets love\nTyped: o a w i t s",
+   "heard_in_test": "how often should we change the sheets love",
+   "reference": "once a week in the summer",
+   "answer": "once a week if they smell",
+   "exact": false
+  },
+  {
+   "user": "Heard: Do you want the big mug or the small one?\nTyped: t s o p",
+   "heard_in_test": "Do you want the big mug or the small one?",
+   "reference": "the small one please",
+   "answer": "the small one please",
+   "exact": true
+  },
+  {
+   "user": "Heard: What kind of sandwich should I make you?\nTyped: c a salad w m",
+   "heard_in_test": "What kind of sandwich should I make you?",
+   "reference": "cheese and salad with mayo",
+   "answer": "chicken and salad with mustard",
+   "exact": false
+  },
+  {
+   "user": "Heard: um so how much is the soup of the day\nTyped: s e f p",
+   "heard_in_test": "um so how much is the soup of the day",
+   "reference": "six euros fifty please",
+   "answer": "seven euros fifty please",
+   "exact": false
+  },
+  {
+   "user": "Heard: um how much do i owe you for the coffee and the cake\nTyped: t e s",
+   "heard_in_test": "um how much do i owe you for the coffee and the cake",
+   "reference": "twelve euros seventy",
+   "answer": "twelve euros sixty",
+   "exact": false
+  },
+  {
+   "user": "Heard: Who should I call on the phone?\nTyped: m s a h b",
+   "heard_in_test": "Who should I call on the phone?",
+   "reference": "my sister and her boyfriend",
+   "answer": "my sister and her brother",
+   "exact": false
+  },
+  {
+   "user": "Heard: Who do you want to video call on the computer?\nTyped: m b a t g",
+   "heard_in_test": "Who do you want to video call on the computer?",
+   "reference": "my brother and the grandkids",
+   "answer": "my brother and the girls",
+   "exact": false
+  },
+  {
+   "user": "Heard: When do you need the report by?\nTyped: b t end o t d",
+   "heard_in_test": "When do you need the report by?",
+   "reference": "by the end of the day",
+   "answer": "by the end of the day",
+   "exact": true
+  },
+  {
+   "user": "Heard: um which jumper do you want me to pack for you\nTyped: t g w o p",
+   "heard_in_test": "um which jumper do you want me to pack for you",
+   "reference": "the grey woolly one please",
+   "answer": "the grey woolly one please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how big a slice of cake do you want\nTyped: a v t s p",
+   "heard_in_test": "um how big a slice of cake do you want",
+   "reference": "a very thin slice please",
+   "answer": "a very tiny slice please",
+   "exact": false
+  },
+  {
+   "user": "Heard: so how much rice should i put in\nTyped: o c f t people",
+   "heard_in_test": "so how much rice should i put in",
+   "reference": "one cup for two people",
+   "answer": "one cup for two people",
+   "exact": true
+  },
+  {
+   "user": "Heard: how big is the fish you caught\nTyped: a a f l",
+   "heard_in_test": "how big is the fish you caught",
+   "reference": "about a foot long",
+   "answer": "about a foot long",
+   "exact": true
+  },
+  {
+   "user": "Heard: um what size coffee do you want\nTyped: t l o p",
+   "heard_in_test": "um what size coffee do you want",
+   "reference": "the large one please",
+   "answer": "the large one please",
+   "exact": true
+  },
+  {
+   "user": "Heard: so what do you want on your sandwich\nTyped: c a tomato p",
+   "heard_in_test": "so what do you want on your sandwich",
+   "reference": "cheese and tomato please",
+   "answer": "cheese and tomato please",
+   "exact": true
+  },
+  {
+   "user": "Heard: Which of these designs should we show the client?\nTyped: t s o o t l",
+   "heard_in_test": "Which of these designs should we show the client?",
+   "reference": "the second one on the left",
+   "answer": "the second one on the left",
+   "exact": true
+  },
+  {
+   "user": "Heard: What sort of report does the manager expect?\nTyped: a s s w t f",
+   "heard_in_test": "What sort of report does the manager expect?",
+   "reference": "a short summary with the figures",
+   "answer": "a sales summary with the figures",
+   "exact": false
+  },
+  {
+   "user": "Heard: Who should I send the report to?\nTyped: o m a t p d",
+   "heard_in_test": "Who should I send the report to?",
+   "reference": "our manager and the project director",
+   "answer": "our manager and the project director",
+   "exact": true
+  },
+  {
+   "user": "Heard: Which mug do you want for your coffee?\nTyped: t r one w t h",
+   "heard_in_test": "Which mug do you want for your coffee?",
+   "reference": "the red one with the heart",
+   "answer": "the red one with the handle",
+   "exact": false
+  },
+  {
+   "user": "Heard: where should i put these coins\nTyped: i m c purse p",
+   "heard_in_test": "where should i put these coins",
+   "reference": "in my coin purse please",
+   "answer": "in my coat purse please",
+   "exact": false
+  },
+  {
+   "user": "Heard: um where do you need to sign\nTyped: a t b o t f",
+   "heard_in_test": "um where do you need to sign",
+   "reference": "at the bottom of the form",
+   "answer": "at the bottom of the form",
+   "exact": true
+  },
+  {
+   "user": "Heard: what's the price for the big bag?\nTyped: f f e",
+   "heard_in_test": "what's the price for the big bag?",
+   "reference": "fifty five euros",
+   "answer": "five fifty euros",
+   "exact": false
+  },
+  {
+   "user": "Heard: how much were you thinking of spending on the present?\nTyped: u t f e",
+   "heard_in_test": "how much were you thinking of spending on the present?",
+   "reference": "up to forty euros",
+   "answer": "up to fifty euros",
+   "exact": false
+  },
+  {
+   "user": "Heard: How much louder should I turn the television?\nTyped: a l bit m",
+   "heard_in_test": "How much louder should I turn the television?",
+   "reference": "a little bit more",
+   "answer": "a little bit more",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how much are we paying for the new software licence?\nTyped: f h a y",
+   "heard_in_test": "um how much are we paying for the new software licence?",
+   "reference": "five hundred a year",
+   "answer": "five hundred a year",
+   "exact": true
+  },
+  {
+   "user": "Heard: when would you like breakfast tomorrow\nTyped: a h p seven p",
+   "heard_in_test": "when would you like breakfast tomorrow",
+   "reference": "around half past seven please",
+   "answer": "around half past seven please",
+   "exact": true
+  },
+  {
+   "user": "Heard: How many sugars do you want in your coffee?\nTyped: t s p",
+   "heard_in_test": "How many sugars do you want in your coffee?",
+   "reference": "two spoons please",
+   "answer": "two sugars please",
+   "exact": false
+  },
+  {
+   "user": "Heard: How much is the soup of the day?\nTyped: s e f",
+   "heard_in_test": "How much is the soup of the day?",
+   "reference": "six euros fifty",
+   "answer": "seven euros fifty",
+   "exact": false
+  },
+  {
+   "user": "Heard: What time shall I bring your soup?\nTyped: half p s p",
+   "heard_in_test": "What time shall I bring your soup?",
+   "reference": "half past six please",
+   "answer": "half past seven please",
+   "exact": false
+  },
+  {
+   "user": "Heard: where shall we meet tomorrow\nTyped: o t e o t s",
+   "heard_in_test": "where shall we meet tomorrow",
+   "reference": "outside the entrance of the station",
+   "answer": "outside the entrance of the station",
+   "exact": true
+  },
+  {
+   "user": "Heard: How much is the fare to the airport?\nTyped: f e fifty p",
+   "heard_in_test": "How much is the fare to the airport?",
+   "reference": "five euros fifty please",
+   "answer": "fifteen euros fifty please",
+   "exact": false
+  },
+  {
+   "user": "Heard: um which blanket do you want on you\nTyped: t t o",
+   "heard_in_test": "um which blanket do you want on you",
+   "reference": "the thick one",
+   "answer": "the thick one",
+   "exact": true
+  },
+  {
+   "user": "Heard: do you need to pee or something else\nTyped: i n t p",
+   "heard_in_test": "do you need to pee or something else",
+   "reference": "i need to poo",
+   "answer": "i need to pee",
+   "exact": false
+  },
+  {
+   "user": "Heard: which side should i roll you onto\nTyped: t r o p",
+   "heard_in_test": "which side should i roll you onto",
+   "reference": "the right one please",
+   "answer": "the right one please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um which jumper do you want to wear today\nTyped: t g o",
+   "heard_in_test": "um which jumper do you want to wear today",
+   "reference": "the grey one",
+   "answer": "the green one",
+   "exact": false
+  },
+  {
+   "user": "Heard: um how much did you pay for that jacket\nTyped: f e",
+   "heard_in_test": "um how much did you pay for that jacket",
+   "reference": "forty euros",
+   "answer": "fifty euros",
+   "exact": false
+  },
+  {
+   "user": "Heard: so what did the train ticket cost you in the end\nTyped: t p",
+   "heard_in_test": "so what did the train ticket cost you in the end",
+   "reference": "twelve pounds",
+   "answer": "twelve pounds",
+   "exact": true
+  },
+  {
+   "user": "Heard: how much are they asking for the flat\nTyped: s h a m",
+   "heard_in_test": "how much are they asking for the flat",
+   "reference": "six hundred a month",
+   "answer": "six hundred a month",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long have you been waiting for your order?\nTyped: q o a h s f",
+   "heard_in_test": "How long have you been waiting for your order?",
+   "reference": "quarter of an hour so far",
+   "answer": "quite over an hour so far",
+   "exact": false
+  },
+  {
+   "user": "Heard: so how much milk should i add\nTyped: j a splash p",
+   "heard_in_test": "so how much milk should i add",
+   "reference": "just a splash please",
+   "answer": "just a splash please",
+   "exact": true
+  },
+  {
+   "user": "Heard: how many slices of bread would you like\nTyped: t s w b",
+   "heard_in_test": "how many slices of bread would you like",
+   "reference": "two slices with butter",
+   "answer": "two slices with butter",
+   "exact": true
+  },
+  {
+   "user": "Heard: how much is the soup today\nTyped: s e f",
+   "heard_in_test": "how much is the soup today",
+   "reference": "seven euros fifty",
+   "answer": "seven euros fifty",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how often do you back up the files\nTyped: n e s d",
+   "heard_in_test": "um how often do you back up the files",
+   "reference": "nearly every single day",
+   "answer": "nearly every second day",
+   "exact": false
+  },
+  {
+   "user": "Heard: How much are these batteries?\nTyped: f euros n e",
+   "heard_in_test": "How much are these batteries?",
+   "reference": "four euros ninety each",
+   "answer": "four euros ninety each",
+   "exact": true
+  },
+  {
+   "user": "Heard: What's your budget for the shampoo?\nTyped: n m t s e",
+   "heard_in_test": "What's your budget for the shampoo?",
+   "reference": "not more than six euros",
+   "answer": "not more than six euros",
+   "exact": true
+  },
+  {
+   "user": "Heard: um which charger do you need for your phone?\nTyped: t s b o",
+   "heard_in_test": "um which charger do you need for your phone?",
+   "reference": "the small black one",
+   "answer": "the small black one",
+   "exact": true
+  },
+  {
+   "user": "Heard: so what kind of remote are we looking for?\nTyped: t o w b b",
+   "heard_in_test": "so what kind of remote are we looking for?",
+   "reference": "the one with big buttons",
+   "answer": "the one with big buttons",
+   "exact": true
+  },
+  {
+   "user": "Heard: which computer do you want to use today?\nTyped: m l p",
+   "heard_in_test": "which computer do you want to use today?",
+   "reference": "my laptop please",
+   "answer": "my laptop please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um what kind of voice does your speaking device have?\nTyped: a w w a i a",
+   "heard_in_test": "um what kind of voice does your speaking device have?",
+   "reference": "a woman with an irish accent",
+   "answer": "a woman with an italian accent",
+   "exact": false
+  },
+  {
+   "user": "Heard: um how old is your grandson now\nTyped: h i s m",
+   "heard_in_test": "um how old is your grandson now",
+   "reference": "he is seven months",
+   "answer": "he is seven months",
+   "exact": true
+  },
+  {
+   "user": "Heard: how big is your granddaughter these days\nTyped: taller t m n",
+   "heard_in_test": "how big is your granddaughter these days",
+   "reference": "taller than me now",
+   "answer": "taller than me now",
+   "exact": true
+  },
+  {
+   "user": "Heard: um what size does your little boy take in shoes\nTyped: s e n",
+   "heard_in_test": "um what size does your little boy take in shoes",
+   "reference": "size eight now",
+   "answer": "size eight now",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long are you willing to wait for a table by the window?\nTyped: n l t f m p",
+   "heard_in_test": "How long are you willing to wait for a table by the window?",
+   "reference": "no longer than five minutes please",
+   "answer": "no longer than five minutes please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um which cereal do you want this morning\nTyped: t one w t currants p",
+   "heard_in_test": "um which cereal do you want this morning",
+   "reference": "the one with the currants please",
+   "answer": "the one with the currants please",
+   "exact": true
+  },
+  {
+   "user": "Heard: what kind of sandwich should i make you\nTyped: h a c o t p",
+   "heard_in_test": "what kind of sandwich should i make you",
+   "reference": "ham and cheese on toast please",
+   "answer": "ham and cheese on toast please",
+   "exact": true
+  },
+  {
+   "user": "Heard: so which jumper are you wearing today\nTyped: t g o o t door",
+   "heard_in_test": "so which jumper are you wearing today",
+   "reference": "the green one over the door",
+   "answer": "the green one on the door",
+   "exact": false
+  },
+  {
+   "user": "Heard: hi mum um what time should i call you back\nTyped: a h p s",
+   "heard_in_test": "hi mum um what time should i call you back",
+   "reference": "around half past six",
+   "answer": "after half past seven",
+   "exact": false
+  },
+  {
+   "user": "Heard: hey gran what time do you want me to ring tomorrow\nTyped: i t m p",
+   "heard_in_test": "hey gran what time do you want me to ring tomorrow",
+   "reference": "in the morning please",
+   "answer": "in the morning please",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long have you been living in this building?\nTyped: n f y",
+   "heard_in_test": "How long have you been living in this building?",
+   "reference": "nearly five years",
+   "answer": "nearly five years",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long does the bus take to the station?\nTyped: u t m o s",
+   "heard_in_test": "How long does the bus take to the station?",
+   "reference": "usually ten minutes or so",
+   "answer": "usually ten minutes or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: um what time is your appointment tomorrow\nTyped: q t t",
+   "heard_in_test": "um what time is your appointment tomorrow",
+   "reference": "quarter to ten",
+   "answer": "quarter to ten",
+   "exact": true
+  },
+  {
+   "user": "Heard: when are you seeing the physio again\nTyped: o friday m a n",
+   "heard_in_test": "when are you seeing the physio again",
+   "reference": "on friday morning at nine",
+   "answer": "on friday morning at nine",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how much bread should i get from the baker\nTyped: h a l",
+   "heard_in_test": "um how much bread should i get from the baker",
+   "reference": "half a loaf",
+   "answer": "half a loaf",
+   "exact": true
+  },
+  {
+   "user": "Heard: so who will be looking after you at home\nTyped: m d a n",
+   "heard_in_test": "so who will be looking after you at home",
+   "reference": "my daughter and niece",
+   "answer": "my daughter and nurse",
+   "exact": false
+  },
+  {
+   "user": "Heard: What's wrong? You look uncomfortable.\nTyped: m s i s t",
+   "heard_in_test": "What's wrong? You look uncomfortable.",
+   "reference": "my shoulder is stiff today",
+   "answer": "my side is sore today",
+   "exact": false
+  },
+  {
+   "user": "Heard: Who is coming to visit tomorrow?\nTyped: m b a h g",
+   "heard_in_test": "Who is coming to visit tomorrow?",
+   "reference": "my brother and his girlfriend",
+   "answer": "my brother and his girlfriend",
+   "exact": true
+  },
+  {
+   "user": "Heard: Who was on the phone just now?\nTyped: t nurse f t m",
+   "heard_in_test": "Who was on the phone just now?",
+   "reference": "the nurse from the morning",
+   "answer": "the nurse from the morning",
+   "exact": true
+  },
+  {
+   "user": "Heard: How many tablets do you need from the chemist?\nTyped: t t p",
+   "heard_in_test": "How many tablets do you need from the chemist?",
+   "reference": "two tablets please",
+   "answer": "two tablets please",
+   "exact": true
+  },
+  {
+   "user": "Heard: How much sugar should I put in your coffee?\nTyped: o s p",
+   "heard_in_test": "How much sugar should I put in your coffee?",
+   "reference": "one spoon please",
+   "answer": "one spoon please",
+   "exact": true
+  },
+  {
+   "user": "Heard: so what kind of bread do you want with your soup\nTyped: w b p",
+   "heard_in_test": "so what kind of bread do you want with your soup",
+   "reference": "wholegrain bread please",
+   "answer": "wholemeal bread please",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where did you put the crayons, sweetheart?\nTyped: i t b d",
+   "heard_in_test": "Where did you put the crayons, sweetheart?",
+   "reference": "in the bottom drawer",
+   "answer": "in the big drawer",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where should we sit at the show?\nTyped: n t g",
+   "heard_in_test": "Where should we sit at the show?",
+   "reference": "next to grandpa",
+   "answer": "near the gate",
+   "exact": false
+  },
+  {
+   "user": "Heard: Where is your water bottle, honey?\nTyped: i m b i t k",
+   "heard_in_test": "Where is your water bottle, honey?",
+   "reference": "in my bag in the kitchen",
+   "answer": "in my bag in the kitchen",
+   "exact": true
+  },
+  {
+   "user": "Heard: Where do you want the sticker?\nTyped: o t f o m n",
+   "heard_in_test": "Where do you want the sticker?",
+   "reference": "on the front of my notebook",
+   "answer": "on the front of my notebook",
+   "exact": true
+  },
+  {
+   "user": "Heard: How far can you walk without stopping?\nTyped: a half a m o s",
+   "heard_in_test": "How far can you walk without stopping?",
+   "reference": "about half a mile or so",
+   "answer": "a half a mile or so",
+   "exact": false
+  },
+  {
+   "user": "Heard: How old is your son now?\nTyped: h i n",
+   "heard_in_test": "How old is your son now?",
+   "reference": "he is nine",
+   "answer": "he is nine",
+   "exact": true
+  },
+  {
+   "user": "Heard: What size bandage do you need for that cut?\nTyped: t m size o p",
+   "heard_in_test": "What size bandage do you need for that cut?",
+   "reference": "the medium size one please",
+   "answer": "the medium size one please",
+   "exact": true
+  },
+  {
+   "user": "Heard: What time should I call you back?\nTyped: a s",
+   "heard_in_test": "What time should I call you back?",
+   "reference": "after supper",
+   "answer": "after supper",
+   "exact": true
+  },
+  {
+   "user": "Heard: Which day are you coming to visit us?\nTyped: s a",
+   "heard_in_test": "Which day are you coming to visit us?",
+   "reference": "saturday afternoon",
+   "answer": "saturday afternoon",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how often do you cook dinner yourself\nTyped: m e n d t w",
+   "heard_in_test": "um how often do you cook dinner yourself",
+   "reference": "maybe every night during the week",
+   "answer": "maybe every night during the week",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how often do you eat out these days\nTyped: o o t a m",
+   "heard_in_test": "so how often do you eat out these days",
+   "reference": "once or twice a month",
+   "answer": "once or twice a month",
+   "exact": true
+  },
+  {
+   "user": "Heard: so which day would you like your hair washed\nTyped: f m p",
+   "heard_in_test": "so which day would you like your hair washed",
+   "reference": "friday morning please",
+   "answer": "friday morning please",
+   "exact": true
+  },
+  {
+   "user": "Heard: what time should i come back with your lunch\nTyped: a q t t",
+   "heard_in_test": "what time should i come back with your lunch",
+   "reference": "a quarter to two",
+   "answer": "a quarter to twelve",
+   "exact": false
+  },
+  {
+   "user": "Heard: What time do you need to be at the station?\nTyped: b q t seven p",
+   "heard_in_test": "What time do you need to be at the station?",
+   "reference": "by quarter to seven please",
+   "answer": "by quarter to seven please",
+   "exact": true
+  },
+  {
+   "user": "Heard: How long will the meeting run?\nTyped: p h a h",
+   "heard_in_test": "How long will the meeting run?",
+   "reference": "probably half an hour",
+   "answer": "probably half an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: um so where would you like to sit while we wait?\nTyped: n t w p",
+   "heard_in_test": "um so where would you like to sit while we wait?",
+   "reference": "near the window please",
+   "answer": "near the window please",
+   "exact": true
+  },
+  {
+   "user": "Heard: so where do you want me to leave your flowers?\nTyped: b m b p",
+   "heard_in_test": "so where do you want me to leave your flowers?",
+   "reference": "by my bed please",
+   "answer": "by my bedside please",
+   "exact": false
+  },
+  {
+   "user": "Heard: When would you like your bath?\nTyped: a d tonight m",
+   "heard_in_test": "When would you like your bath?",
+   "reference": "after dinner tonight maybe",
+   "answer": "after dinner tonight maybe",
+   "exact": true
+  },
+  {
+   "user": "Heard: How soon do you want your medication?\nTyped: r n p",
+   "heard_in_test": "How soon do you want your medication?",
+   "reference": "right now please",
+   "answer": "right now please",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how long do you think the appointment will take\nTyped: p h a h",
+   "heard_in_test": "um how long do you think the appointment will take",
+   "reference": "probably half an hour",
+   "answer": "probably half an hour",
+   "exact": true
+  },
+  {
+   "user": "Heard: so how long are you staying at your sister's\nTyped: u t e o t w",
+   "heard_in_test": "so how long are you staying at your sister's",
+   "reference": "until the end of the week",
+   "answer": "until the end of the week",
+   "exact": true
+  },
+  {
+   "user": "Heard: how long does the train to the station take\nTyped: t m o s",
+   "heard_in_test": "how long does the train to the station take",
+   "reference": "ten minutes or so",
+   "answer": "ten minutes or so",
+   "exact": true
+  },
+  {
+   "user": "Heard: um how long has the doctor said you need to rest\nTyped: a few d a l",
+   "heard_in_test": "um how long has the doctor said you need to rest",
+   "reference": "a few days at least",
+   "answer": "a few days at least",
+   "exact": true
+  },
+  {
+   "user": "Heard: How much did you pay for that jumper?\nTyped: f p",
+   "heard_in_test": "How much did you pay for that jumper?",
+   "reference": "fifteen pounds",
+   "answer": "forty pounds",
+   "exact": false
+  }
+ ]
+}
