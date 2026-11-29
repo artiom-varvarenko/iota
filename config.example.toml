@@ -11,7 +11,8 @@ path = "~/.local/share/oneletter/phrases.sqlite"   # the user's own sentences
 
 [sentence]
 # Tuned Qwen3.5-4B on the GPU (models/runtime/serve_gpu.sh <runtime dir> 4b). The tuned 2B on the CPU
-# (models/runtime/serve.sh, port 8081) is the fallback: change the port to 8081 to use it.
+# (models/runtime/serve.sh, port 8081) is an alternative: change the port to 8081 to use it. The hub does not
+# switch by itself; when this server does not answer it offers only the user's own sentences.
 base_url = "http://127.0.0.1:8083/v1"   # local OpenAI-compatible model server (llama.cpp)
 model = "initials-expand"
 contract = "models/initials-expand/job_description.json"
