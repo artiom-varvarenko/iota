@@ -133,6 +133,14 @@ def _expand(path: str) -> str:
     return path if path.startswith(":") else str(Path(path).expanduser())
 
 
+def expand_path(path: str) -> str:
+    """A path as the config stores it (~ expanded, ':memory:' kept)."""
+    return _expand(path)
+
+
+DEFAULT_STORE_PATH = _expand(StoreConfig().path)
+
+
 def _contract_path(path: str) -> str:
     """Relative contract paths are relative to the repo, so the hub can start from any folder."""
     p = Path(path).expanduser()

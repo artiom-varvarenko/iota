@@ -1190,3 +1190,24 @@ def test_startup_printout_lists_every_address() -> None:
     local = "\n".join(startup_lines(8771, "http://127.0.0.1:8771/", False))
     assert "http://127.0.0.1:8771/ " in local and "--lan" in local
     assert "pair=1" not in local and "?t=" not in local
+
+
+def test_fake_model_runs_keep_the_phrase_store_in_memory() -> None:
+    from oneletter import config as config_mod
+    from oneletter.__main__ import choose_store, parse_args
+
+    cfg = config_mod.load(None)
+    choose_store(cfg, parse_args(["--fake-llm"]))
+    assert cfg.store.path == ":memory:"  # the fake sentences never reach the user's real store
+
+    cfg = config_mod.load(None)
+    choose_store(cfg, parse_args([]))
+    assert cfg.store.path == config_mod.DEFAULT_STORE_PATH  # the real models keep the real store
+
+    cfg = config_mod.from_dict({"store": {"path": "/tmp/test-phrases.sqlite"}})
+    choose_store(cfg, parse_args(["--fake-llm"]))
+    assert cfg.store.path == "/tmp/test-phrases.sqlite"  # a path set in the config is kept
+
+    cfg = config_mod.load(None)
+    choose_store(cfg, parse_args(["--fake-llm", "--store", "~/x.sqlite"]))
+    assert cfg.store.path.endswith("/x.sqlite") and "~" not in cfg.store.path

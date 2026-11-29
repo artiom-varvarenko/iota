@@ -1,4 +1,4 @@
-"""Start the hub: `python -m oneletter [--config PATH] [--fake-llm] [--no-mic] [--no-voice] [--lan]`.
+"""Start the hub: `python -m oneletter [--config PATH] [--fake-llm] [--no-mic] [--no-voice] [--lan] ...`.
 
 Each service is imported only when it is needed. When one is missing or fails to start, the hub logs one
 line and uses a stand-in, so the pages always come up.
@@ -51,6 +51,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--no-voice", action="store_true", help="do not speak (the text still appears)")
     p.add_argument("--lan", action="store_true", help="accept the phone on the local network (needs pairing)")
     p.add_argument("--port", type=int, help="port to listen on (overrides [hub] port)")
+    p.add_argument("--store", metavar="PATH",
+                   help="phrase store file, or :memory: (overrides [store] path; with --fake-llm and no"
+                        " path set, the store is kept in memory)")  # fmt: skip
     p.add_argument("--verbose", action="store_true", help="debug logging")
     return p.parse_args(argv)
 
@@ -75,6 +78,16 @@ def _contract(path: str, what: str) -> dict | None:
         log.warning("%s contract at %s has no task_description", what, path)
         return None
     return data
+
+
+def choose_store(cfg: Config, args: argparse.Namespace) -> None:
+    """--store wins. With --fake-llm and no store path set anywhere, keep the store in memory, so that the
+    fake model's nonsense sentences never reach the user's real store (they would rank first later)."""
+    if getattr(args, "store", None):
+        cfg.store.path = config.expand_path(args.store)
+    elif args.fake_llm and cfg.store.path == config.DEFAULT_STORE_PATH:
+        cfg.store.path = ":memory:"
+        log.info("--fake-llm: the phrase store is kept in memory for this run (--store PATH keeps a file)")
 
 
 def build_store(cfg: Config) -> PhraseStore:
@@ -343,6 +356,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg.hub.lan = True
     if args.port is not None:
         cfg.hub.port = args.port
+    choose_store(cfg, args)
     # LAN mode listens on every interface (host None); otherwise only where the config says, 127.0.0.1.
     host = None if cfg.hub.lan else cfg.hub.host
     app, store, phone, stage = make(cfg, args)
