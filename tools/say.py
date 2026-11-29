@@ -1,4 +1,4 @@
-"""Speak a sentence with One Letter's voice and report how long synthesis took.
+"""Speak a sentence with Iota's voice and report how long synthesis took.
 
 uv run python tools/say.py "I would like a cup of tea, please."
 uv run python tools/say.py --backend phonon --no-play --no-cache "Could you say that again?"

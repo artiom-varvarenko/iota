@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Gradium Phonon (phonon-31m-en, Apache-2.0) as One Letter's offline voice.
+# Install Gradium Phonon (phonon-31m-en, Apache-2.0) as Iota's offline voice.
 #
 # Usage: tools/setup_phonon.sh [TARGET]
 #   TARGET defaults to ../runtime/tts next to this repo, which is where oneletter/tts.py looks for
@@ -62,7 +62,7 @@ def main() -> int:
         ptts.set_num_threads(args.threads)
     tts = ptts.TTS(str(MODEL), lang="en", quant="q8_0")
     kwargs = {}
-    # "en" is One Letter's default voice setting; it means the checkpoint's own voice.
+    # "en" is Iota's default voice setting; it means the checkpoint's own voice.
     if args.voice and args.voice not in ("en", "default"):
         kwargs["voice"] = args.voice
     tts.save(args.out, args.text, **kwargs)
