@@ -115,12 +115,37 @@ def several_channels(seen: dict[str, tuple[Any, str, int]]) -> list[str]:
     return channels if len(channels) > 1 else []
 
 
+async def connected_arms() -> dict[str, tuple[Any, str, int]]:
+    """G1 arms the system's Bluetooth stack already holds a link to: {address: (device, name, 0)}.
+
+    A bonded arm that woke up in an open case reconnects to this laptop by itself; while that link is up it
+    stops advertising, so a scan never sees it. bleak can use such a link directly. RSSI is unknown, so 0
+    (stronger than any advertisement). Empty when the stack cannot be asked (older bleak, other systems)."""
+    try:
+        from bleak import BleakAdapter
+
+        adapter = await BleakAdapter.get()
+        devices = await adapter.get_connected_devices([UART_SERVICE])
+    except Exception as e:  # never let this stop the scan that follows
+        log.debug("glasses: could not list connected devices (%s)", e)
+        return {}
+    out: dict[str, tuple[Any, str, int]] = {}
+    for device in devices:
+        name = device.name or ""
+        if parse_name(name):
+            out[device.address] = (device, name, 0)
+    return out
+
+
 async def scan(seconds: float = SCAN_SECONDS, channel: str | None = None) -> dict[str, tuple[Any, str, int]]:
-    """Every G1 arm seen: {address: (device, name, rssi)}. With a channel the scan ends as soon as both
-    arms of that pair were seen, so a named pair is found in about a second instead of `seconds`."""
+    """Every G1 arm seen: {address: (device, name, rssi)}, including arms already connected to this laptop
+    (`connected_arms`). With a channel the scan ends as soon as both arms of that pair were seen, so a named
+    pair is found in about a second instead of `seconds`, and at once when both are already connected."""
     from bleak import BleakScanner
 
-    out: dict[str, tuple[Any, str, int]] = {}
+    out: dict[str, tuple[Any, str, int]] = await connected_arms()
+    if channel and choose_pair(out, channel) is not None:
+        return out
     both = asyncio.Event()
 
     def seen(device: Any, adv: Any) -> None:
