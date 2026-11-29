@@ -10,6 +10,7 @@
 > | Result (reviewed test sets) | Untouched | Tuned, platform | Tuned, this laptop |
 > |---|---|---|---|
 > | Sentences, exact on the first guess (198 rows) | 6.6% | 51.5% (+44.9 points) | 51.0%, the app's first suggestion (53.0% with the greedy check script) |
+> | Sentences, best run so far (B3, `5c33b67a`): trained on submission morning on 2.4 times the data; not the app's default, the app and the film use the 51.5% model (why: "What we tried on submission day" below) | 6.6% | 58.1% (+51.5 points) | 56.6% with the greedy check script |
 > | Sentences: untouched 4B on this laptop with the app's grammar and prompt (same server, adapter off) | 12.1% | | 53.0% (+40.9 points) |
 > | Sentences: the same, plus four worked examples from the training data in the prompt (the stronger untouched baseline) | 17.2% | | 53.0% (+35.9 points) |
 > | Answer buttons, exact JSON answer (346 rows) | 21.4% | 94.8% (+73.4 points) | 94.5% (94.8% with the rules for its 2 unusable answers) |
