@@ -493,6 +493,25 @@ def set_suggestions(state: State, version: int, suggestions: list[Suggestion]) -
     return True
 
 
+def add_suggestions(state: State, version: int, more: list[Suggestion], k: int = 3) -> bool:
+    """Add sentences below the ones already shown for `version` (the fill after an early list), up to `k`.
+
+    What is shown keeps its place, and the focus and an open correction stay as they are, because the
+    user may already be acting on them. False (and no change) if the typing has moved on."""
+    if version != state.version:
+        return False
+    shown = {tuple(g.words) for g in state.suggestions}
+    for g in more:
+        if len(state.suggestions) >= k:
+            break
+        if tuple(g.words) not in shown:
+            shown.add(tuple(g.words))
+            state.suggestions.append(g)
+    state.pending = False
+    fix_focus(state)
+    return True
+
+
 def set_buttons(state: State, version: int, buttons: Buttons | None) -> bool:
     """Apply answer buttons computed at `version`; False if something newer was heard since."""
     if version < state.heard_version or version > state.version:

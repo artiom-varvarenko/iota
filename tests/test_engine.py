@@ -132,6 +132,43 @@ async def test_suggest_phrase_first() -> None:
     assert [s.source for s in got] == ["phrase", "model", "phrase"]
 
 
+async def test_said_before_is_second_when_the_model_did_not_write_it_for_the_heard_line() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["the", "coffee", "please"], 1.0)
+    m = Scripted(default="the check please")
+    got = await make(m, store=store).suggest("Would you like the bill?", ["t", "c", "p"])
+    assert [g.text for g in got[:2]] == ["The check please.", "The coffee please."]
+    assert [g.source for g in got[:2]] == ["model", "phrase"]
+
+
+async def test_said_before_leads_when_the_model_also_wrote_it_for_the_heard_line() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["the", "coffee", "please"], 1.0)
+    m = Scripted(default="the check please", by_seed={1: "the coffee please"})
+    got = await make(m, store=store).suggest("What would you like?", ["t", "c", "p"])
+    assert got[0].words == ["the", "coffee", "please"] and got[0].source == "phrase"
+    assert got[1].words == ["the", "check", "please"]
+
+
+async def test_said_before_leads_when_nothing_was_heard() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["the", "coffee", "please"], 1.0)
+    m = Scripted(default="the check please")
+    got = await make(m, store=store).suggest(None, ["t", "c", "p"])
+    assert [g.source for g in got[:2]] == ["phrase", "model"]
+
+
+async def test_the_fill_keeps_the_early_list_in_place() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["i", "want", "lukewarm", "tea"], 1.0)
+    store.record(["i", "wish", "less", "talk"], 2.0)
+    m = Many("", [], hot=["i want lemon tea"])  # the first round writes nothing; the fill writes one
+    seen: list[list[str]] = []
+    got = await make(m, store=store).suggest(None, TOKENS, early=lambda s: seen.append([x.text for x in s]))
+    assert seen == [["I wish less talk.", "I want lukewarm tea."]]
+    assert [g.text for g in got] == ["I wish less talk.", "I want lukewarm tea.", "I want lemon tea."]
+
+
 async def test_suggest_without_model_gives_phrases_only() -> None:
     store = PhraseStore(":memory:")
     store.record(["i", "want", "lukewarm", "tea"], 1.0)

@@ -97,16 +97,21 @@ class SuggestionEngine:
             log.exception("phrase store failed")
             found = []
         ranked = await self._model_sentences(heard, tokens, self.suggest_budget)
-        out = self._compose(found, ranked, k)
+        out = self._compose(found, ranked, k, heard)
         left = deadline - time.monotonic()
         if early is None or len(out) >= k or self._sentence is None or left < FILL_MIN_SECONDS:
             return out
         early(list(out))
         extra = await self._fill(heard, tokens, left)
-        return self._compose(found, ranked + [w for w in extra if w not in ranked], k)
+        filled = self._compose(found, ranked + [w for w in extra if w not in ranked], k + len(out), heard)
+        # What is on screen keeps its place (a tap may already point at it); new sentences go below.
+        shown = {tuple(s.words) for s in out}
+        return (out + [s for s in filled if tuple(s.words) not in shown])[:k]
 
     @staticmethod
-    def _compose(found: list[list[str]], ranked: list[list[str]], k: int) -> list[Suggestion]:
+    def _compose(
+        found: list[list[str]], ranked: list[list[str]], k: int, heard: str | None = None
+    ) -> list[Suggestion]:
         out: list[Suggestion] = []
         seen: set[tuple[str, ...]] = set()
 
@@ -117,6 +122,10 @@ class SuggestionEngine:
                 out.append(Suggestion(words=list(words), text=text.display(words), source=source))
 
         if found:
+            # After something was heard, a sentence said before leads only if the model also wrote it for
+            # this line; otherwise the model's best guess leads and the said-before one is second.
+            if heard and heard.strip() and ranked and found[0] not in ranked:
+                add(ranked[0], "model")
             add(found[0], "phrase")
         for words in ranked:
             add(words, "model")
