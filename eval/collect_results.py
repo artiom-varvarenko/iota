@@ -1328,6 +1328,7 @@ SPECS += [
         LATER,
         f"students[{label}].tuned_model_performance.binary",
         later_run(label, "tuned"),
+        headline=label == "B3",  # the best run so far, its own row in the README summary table
     )
     for label, what in LATER_RUNS
 ]
@@ -1434,6 +1435,7 @@ SPECS += [
         "eval/results/sentences_4b-5c33b67a-vulkan_app-grammar.json",
         "summary.exact / summary.rows",
         sentences(),
+        headline=True,
     ),
 ]
 
