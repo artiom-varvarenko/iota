@@ -37,8 +37,9 @@ asked in the plain trained format, against the tuned one.
   [`models/quick-replies/platform/metrics.json`](../models/quick-replies/platform/metrics.json) (13 of 198
   and 74 of 346 rows). The platform publishes the per-row answers of tuned models and evaluations, but not of
   the untouched models, so these two numbers cannot be recounted row by row.
-- The untouched 4B was scored without the app's grammar, which forces one word per typed letter. How much of
-  its 6.6% is format and how much is the task was not measured; the command for that run is below.
+- The untouched 4B was scored there without the app's grammar, which forces one word per typed letter. On the
+  laptop it was also run with the grammar, and with worked examples on top: **12.1%** and **17.2%**, so the
+  tuned 4B is 40.9 and 35.9 points above them (the three untouched baselines are below).
 - For answer buttons the practical comparison is the app without the tuned model: the built-in rules alone
   score 83.2% (optimistic, see below) and an untouched qwen3.5:4b in JSON mode 82.1%. The tuned 0.8B adds
   **11.6 points** over the rules (328 against 288 of 346 rows).
@@ -123,18 +124,46 @@ script and not in the app's first place, none the other way round, and in 3 of t
 the app's second. The engine's ranking (`oneletter/engine.py`, `_rank`) was not changed, because a change
 could not be measured tonight.
 
-The untouched base models were not run on the laptop; their scores are the platform's. The run that would
-measure them as the app uses them (same server, no adapter, with and without the grammar) is:
+### Three untouched baselines on the laptop, and what each proves
+
+The servers the app uses switch the tuned adapter off for a single request (llama.cpp's per-request
+`"lora": [{"id": 0, "scale": 0}]`), so the untouched model runs with the same base file, chat template,
+system prompt and decoding as the tuned one, and only the adapter differs. Three rows were checked first: the
+untouched answers differ from the tuned ones ("my favorite song and jazz" against the tuned "mostly folk songs
+and jazz" for `m f s a j`), and over the whole run they differ in 172 of the 198 rows (182 without the grammar,
+161 with the examples; the untouched 0.8B's raw answers differ from the tuned 0.8B's in 265 of 346). Greedy,
+thinking off, one request at a time, at most 40 tokens per answer (the app allows 84), all 198 rows, per-row
+answers saved:
+
+| Untouched 4B on the laptop | Exact | Proves | Source |
+|---|---|---|---|
+| Contract prompt, no grammar | 6.6% (13 of 198) | the same count as the platform's untouched score (also 13 of 198; the platform's rows are not published, so only the count can be compared) | [`sentences_4b-untouched-vulkan_no-grammar.md`](../eval/results/sentences_4b-untouched-vulkan_no-grammar.md) |
+| With the app's grammar | **12.1%** (24 of 198) | the grammar alone is worth 5.6 points (11 rows); 16 answers are run-on text with fewer words than letters typed and count as wrong | [`sentences_4b-untouched-vulkan_app-grammar.md`](../eval/results/sentences_4b-untouched-vulkan_app-grammar.md) |
+| With the grammar and four worked examples from the training file in the prompt | **17.2%** (34 of 198) | the stronger baseline a sceptic asks for: prompting closes 5.1 of the 40.9 points (about an eighth) | [`sentences_4b-untouched-vulkan_app-grammar_fewshot4.md`](../eval/results/sentences_4b-untouched-vulkan_app-grammar_fewshot4.md) |
+| The same with a second set of four examples | 13.6% (27 of 198) | the few-shot score depends on the examples; the better set is the one quoted | [`..._fewshot4-set2.md`](../eval/results/sentences_4b-untouched-vulkan_app-grammar_fewshot4-set2.md) |
+| Tuned 4B, the same script | 53.0% (105 of 198) | 40.9 points over the untouched model with the grammar, 35.9 over the few-shot one; all 198 answers are the same as in the earlier saved check run (`check_4b-q6k-lora-vulkan_greedy-grammar.json`) | [`sentences_4b-tuned-vulkan_app-grammar.md`](../eval/results/sentences_4b-tuned-vulkan_app-grammar.md) |
+
+The worked examples are rows of the training file in the training format (earlier user and assistant turns),
+chosen by a fixed rule written in [`eval/fewshot_initials-expand.json`](../eval/fewshot_initials-expand.json):
+the first training row of each of four kinds (a question heard with five to seven letters, nothing heard, one
+whole word typed, a short answer), none whose first word is "i", none within one word of a test answer or input.
+The contract's system prompt already holds two examples of its own. For the answer buttons, the untouched
+0.8B run the same way scores 23.4% exact alone (81 of 346; the platform: 21.4%) and 41.9% with the rules for
+its 68 unusable answers ([`buttons_qr-0.8b-untouched-vulkan.md`](../eval/results/buttons_qr-0.8b-untouched-vulkan.md)).
 
 ```bash
-NO_LORA=1 PORT=8093 models/runtime/serve_gpu.sh <runtime dir> 4b
-python3 models/runtime/check.py --url http://127.0.0.1:8093/v1 --rows 198 --grammar \
-  --json eval/results/check_4b-q6k-untouched_greedy-grammar.json
-NO_LORA=1 PORT=8092 models/runtime/serve_gpu.sh <runtime dir> buttons
-uv run python eval/buttons_score.py --base-url http://127.0.0.1:8092/v1 --model quick-replies --label qr-0.8b-untouched-vulkan
+uv run python eval/sentence_baselines.py --lora-scale 0 --no-grammar --label 4b-untouched-vulkan_no-grammar
+uv run python eval/sentence_baselines.py --lora-scale 0 --label 4b-untouched-vulkan_app-grammar
+uv run python eval/sentence_baselines.py --lora-scale 0 --few-shot eval/fewshot_initials-expand.json \
+  --label 4b-untouched-vulkan_app-grammar_fewshot4
+uv run python eval/sentence_baselines.py --label 4b-tuned-vulkan_app-grammar
+uv run python eval/buttons_score.py --base-url http://127.0.0.1:8082/v1 --model quick-replies \
+  --lora-scale 0 --label qr-0.8b-untouched-vulkan
 ```
 
-It has not been run yet. The tuned, teacher and Gemini scores of the platform can be recounted from the
+Not measured: the untouched model through the app's suggestion engine (three suggestions, corrections).
+
+The tuned, teacher and Gemini scores of the platform can be recounted from the
 platform's per-row predictions in `models/*/platform/predictions_*.jsonl`, and the laptop numbers from the
 saved answers, without any model:
 
@@ -246,6 +275,14 @@ in-domain sentences, it does about as well overall (11.1 against 11.0 presses). 
 the other person spoke first and behind when the user starts. The simulation is a careful user who always
 spots the first wrong word; real users were not measured.
 
+**Type blind, look once.** Presses are not the only cost: with word completion the user must look at the
+suggestion bar at least once per word, while with One Letter the letters can be typed without looking, then
+one look, plus one per correction. [`eval/looks_count.py`](../eval/looks_count.py) counts both from the same
+saved rows, with no model ([`eval/results/looks_count.md`](../eval/results/looks_count.md)): **1.59** looks per
+sentence with One Letter (2.18 counting two per correction) against at least **5.65** with word completion
+(1.45 against 5.53 when the other person spoke first, 1.90 against 5.90 when the user starts); fewer looks in
+189 of the 198 sentences. It is a simulation, and the word-completion count is a lower bound in its favour.
+
 The phrase store is empty in this simulation, so the user's own earlier sentences never help: the numbers
 measure the model and the engine alone. A dry run of the simulator without a model:
 `uv run python eval/keypress_sim.py --fake --limit 10` (writes `eval/results/keypress_sim_fake.*`, which git
@@ -320,6 +357,21 @@ just said as context, and puts the options in the user's view on glasses.
   one-tap answer buttons; a grammar that forces one word per typed letter, so every suggestion fits what
   was typed; tap-to-fix one word while the rest re-forms; glasses plus a hand-held remote, so the user can
   answer while looking at the other person.
+- **What hearing the other person is worth, measured.** The tuned 4B on the 198 rows twice, once as they are
+  and once with every heard line replaced by `(nothing)`: on the 137 rows where the other person said
+  something, **63.5%** exact with the heard line and **18.2%** without it (45.3 points; all rows: 53.0%
+  against 21.7%;
+  [`sentences_4b-tuned-vulkan_app-grammar_heard-nothing.md`](../eval/results/sentences_4b-tuned-vulkan_app-grammar_heard-nothing.md)).
+- **Same letters, different question.** 30 minimal pairs
+  ([`models/initials-expand/context_pairs.jsonl`](../models/initials-expand/context_pairs.jsonl)): the same
+  letters after two different heard lines, two different wanted sentences. Written by an AI coding agent for
+  this check (not the teacher, not people); letters computed by code; none of the 60 sentences is a training
+  answer, 22 are within one word of one (`eval/leakage_check.py`'s rule; short sentences often are). Scored
+  as a set on the first guess ([`eval/context_check.py`](../eval/context_check.py)): tuned 4B both right 4,
+  one right 18, neither 8 (26 of 60 sentences; a different sentence for the two heard lines in 27 of 30);
+  untouched 4B with the grammar 2 / 7 / 21 (11 of 60)
+  ([`context_pairs_4b-tuned-vulkan.md`](../eval/results/context_pairs_4b-tuned-vulkan.md)). Exact match is
+  strict: "the brown boots" for "the black boots" counts as wrong.
 - **Honest about the limits.** Even the large cloud model gets the exact sentence on the first guess only
   about half the time on this test set (Gemini 3.8 Flash 52.0%, the tuned 4B 51.5%). The app is built
   around that: up to three suggestions instead of one (the right sentence is among them 62.1% of the time on
@@ -329,8 +381,8 @@ just said as context, and puts the options in the user's view on glasses.
 
 ## What is not done
 
-- The untouched base models were scored on the platform only, not on the laptop and not with the app's
-  grammar; the platform does not publish their per-row answers.
+- The untouched baselines on the laptop are greedy first guesses; the untouched model was not run through the
+  app's suggestion engine. The minimal pairs were written by an AI agent, not by people.
 - No test set written by people; the test rows come from the same teacher as the training rows, and 72 of
   the 198 sentence test answers are within one word of a training answer.
 - The training files are not published in this repo (their hashes are in the leakage results).
@@ -340,5 +392,7 @@ just said as context, and puts the options in the user's view on glasses.
   device.
 - Listening was checked on synthetic speech clips only; the time from the end of speech to the answer
   buttons was not measured with a microphone.
-- The hub's end-to-end timings were not saved as result files.
+- The hub's end-to-end timings were saved for scripted runs with the real models and a file-fed listener
+  ([`hub_timing_4b-q6k-lora-vulkan_2026-11-29.md`](../eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md)),
+  not with a real voice in a room.
 - The model runs on the laptop, not on the phone itself. English only.

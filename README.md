@@ -10,18 +10,28 @@
 > | Result (reviewed test sets) | Untouched | Tuned, platform | Tuned, this laptop |
 > |---|---|---|---|
 > | Sentences, exact on the first guess (198 rows) | 6.6% | 51.5% (+44.9 points) | 51.0%, the app's first suggestion (53.0% with the greedy check script) |
+> | Sentences: untouched 4B on this laptop with the app's grammar and prompt (same server, adapter off) | 12.1% | | 53.0% (+40.9 points) |
+> | Sentences: the same, plus four worked examples from the training data in the prompt (the stronger untouched baseline) | 17.2% | | 53.0% (+35.9 points) |
 > | Answer buttons, exact JSON answer (346 rows) | 21.4% | 94.8% (+73.4 points) | 94.5% (94.8% with the rules for its 2 unusable answers) |
 > | Answer buttons: first column the app's own fallback, the built-in rules alone (no model; optimistic, see below) | 83.2% | | 94.8% (+11.6 points) |
 > | Key presses saved against typing in full (simulated user, 198 rows) | | | 58.2% (a word-completion keyboard with no model: 57.6%) |
+> | Looks at the suggestions per sentence (same simulation): type the letters blind, look once | | | 1.59 (word completion: at least 5.65, one per word) |
+> | Hearing the other person: tuned 4B on the 137 rows where something was heard, heard line replaced by `(nothing)` | | | 18.2% (63.5% with it) |
 >
 > The right sentence is among the suggestions shown 62.1% of the time (up to three are shown; in 96 of the 198
 > rows only one). Of the sentences that were not, the simulated user fixed 35 of 76 by taps alone; the other
 > 41 needed at least one word typed in full.
 >
-> **Read with care.** The untouched scores are the platform's own (exported in
-> [`models/*/platform/metrics.json`](models/initials-expand/platform/metrics.json)); the platform publishes no
-> per-row answers for the untouched models, and the untouched 4B was never run with the app's grammar, so the
-> 44.9-point lift is the platform's definition, not the gain over the untouched model as the app would run it.
+> **Read with care.** The untouched scores in the first column are the platform's own (exported in
+> [`models/*/platform/metrics.json`](models/initials-expand/platform/metrics.json), no grammar). On the laptop
+> the same server answers as the untouched model when the adapter is switched off for a request: without the
+> grammar it scores 6.6% there too (13 of 198, the same count as the platform's; the platform publishes no
+> per-row answers for it, so only the count can be compared); the app's grammar alone lifts it to 12.1%, and
+> four worked examples from the training data on top to 17.2% (a second set of four: 13.6%; the better set is
+> the one quoted). So the grammar is worth 5.6 points and the examples 5.1 more, and the tuned 4B stays 35.9
+> points above the strongest untouched baseline we ran. These are greedy first guesses from a script, not the
+> app's three suggestions. Answer buttons: the untouched 0.8B, run the same way, gets 23.4% (the platform:
+> 21.4%).
 > 72 of the 198 sentence test answers are within one word of a training answer; without those rows the tuned
 > 4B scores 45.2% with the greedy check script (57 of 126) and 42.1% in the platform's own predictions (53 of
 > 126). A keyboard with word completion built from the same training
@@ -30,7 +40,7 @@
 >
 > Every headline number links to its file in [docs/EVALUATION.md](docs/EVALUATION.md) (how to check the
 > project in ten minutes) and is collected in [results.json](results.json); the few numbers that were only
-> printed and not saved (the hub's end-to-end timings, listening, the glasses' drawing times, graphics memory)
+> printed and not saved (`tools/listen_check.py`, the glasses' drawing times, graphics memory)
 > say so where they appear. Agents: see [AGENTS.md](AGENTS.md).
 >
 > Quick start with fakes (no model, microphone, voice or glasses; about a minute). With `--fake-llm` the
@@ -116,7 +126,10 @@ to no keys at all when the other person asked a yes/no question or offered choic
 
 The glasses show what was heard and the reply options in the user's view. The Flipper Zero, held at the
 side, moves the focus and picks an option. A quick row is always there: Yes, No, Thanks, One moment ("One
-moment, please."), Not that ("Sorry, that is not what I meant.") and Say again.
+moment, please."), Not that ("Sorry, that is not what I meant.") and Say again: one tap holds the turn,
+takes back a wrong sentence, or asks the other person to repeat.
+
+A new question that arrives while letters are typed re-forms the suggestions for it, with no new key.
 
 More detail: [docs/architecture.md](docs/architecture.md). How to check every claim:
 [docs/EVALUATION.md](docs/EVALUATION.md).
@@ -130,6 +143,13 @@ More detail: [docs/architecture.md](docs/architecture.md). How to check every cl
 | Phone | A web page served by the laptop: the keyboard, the suggestions, tap-to-correct, the answer buttons, the quick row. No app to install, no model on the phone in this version |
 | Even Realities G1 glasses, on Glassly's custom firmware | The display and a second selector: they draw the scene the laptop sends (text and boxes on a 640 x 200 canvas) and report temple taps over Bluetooth LE |
 | Flipper Zero | Its stock Bluetooth remote app, which acts as a keyboard with arrows, OK and back |
+
+The microphone is muted while the voice plays, so the app does not hear itself (`oneletter/hub.py`), and the
+listener cuts utterances against an adaptive noise floor that follows the room (`oneletter/stt.py`). The
+stage page shows a 640 x 200 mirror of the glasses and the measured delays, from heard to buttons. The
+"Local only" badge on the stage ("Local" on the phone) is green when every model address in the config is on
+this machine (loopback); it does not check the speech and voice commands, and it is not a network monitor. `tools/record_session.py`
+saves a running session's state stream as a replayable JSON-lines log.
 
 ## Scores
 
@@ -159,8 +179,46 @@ base model on the test set before it tunes it. They are exported unchanged, with
 of the tuned models and of the evaluations, which are in the same folders
 (`predictions_*.jsonl`; `tests/test_model_scores.py` recounts every tuned, teacher and Gemini score and the
 by-situation splits above from them), but not those of the untouched models. The untouched models were scored
-without the app's grammar, and the untouched 4B has not been run on the laptop with it, so how much of the
-untouched model's low score is format and how much is the task is not measured.
+there without the app's grammar.
+
+So the untouched models were also run on the laptop, asked the way the app asks (prompt, grammar, thinking
+off), with per-row answers saved.
+The running llama.cpp servers switch the tuned adapter off for a single request (`"lora": [{"id": 0,
+"scale": 0}]`), so the untouched model is the same base file, prompt and chat template, and only the adapter
+differs (`eval/sentence_baselines.py`, `eval/buttons_score.py --lora-scale 0`; greedy, thinking off, one
+request at a time, at most 40 tokens per answer where the app allows 84). The adapter really was off: the
+untouched answers differ from the tuned ones in 172 of the 198 rows (182 without the grammar, 161 with the
+examples), and the untouched 0.8B's raw answers differ from the tuned 0.8B's in 265 of 346:
+
+| Sentences, 198 rows, on the laptop GPU | Exact | What it shows |
+|---|---|---|
+| Untouched 4B, contract prompt, no grammar | 6.6% (13) | the same count as the platform's untouched score (13 of 198; its rows are not published, so they cannot be compared) |
+| Untouched 4B with the app's grammar | 12.1% (24) | what the grammar alone is worth: +5.6 points |
+| Untouched 4B with the grammar and four worked examples from the training file (`eval/fewshot_initials-expand.json`) | 17.2% (34) | the stronger untouched baseline; a second set of four gives 13.6% (27) |
+| Tuned 4B, the same script and grammar | 53.0% (105) | 40.9 points over the untouched model with the grammar, 35.9 over the few-shot one |
+
+The worked examples close 5.1 of the 40.9 points between the untouched model with the grammar and the tuned
+one (about an eighth); 35.9 points remain. 16 of the 198 untouched answers with the grammar (11 with the
+examples) are run-on text with fewer words than letters typed (the answer stopped before the grammar finished); they count as wrong. The examples are training rows in the training format,
+chosen by a fixed rule (the file says which and why), none within one word of a test answer or input. For
+the answer buttons the untouched 0.8B run the same way gets 23.4% exact (81 of 346; 41.9% with the rules for
+its 68 unusable answers), against 94.5% tuned (`eval/results/buttons_qr-0.8b-untouched-vulkan.md`).
+
+**What hearing the other person is worth.** The same tuned 4B on the same rows, once as they are and once with
+every heard line replaced by `(nothing)`: on the 137 rows where the other person said something, 63.5% exact
+with the heard line and 18.2% without it (87 against 25), 45.3 points; on all 198 rows 53.0% against 21.7%
+(`eval/results/sentences_4b-tuned-vulkan_app-grammar_heard-nothing.md`).
+
+**Same letters, different question.** 30 minimal pairs (`models/initials-expand/context_pairs.jsonl`): the
+same typed letters after two different heard lines, with two different wanted sentences ("t b b": "the black
+boots" after "Which shoes are you wearing tonight?", "the brown beagle" after "Which dog is yours?"). They were
+written by an AI coding agent for this check, not by the teacher and not by people; the letters are computed
+from the sentences by code, and none of the 60 sentences is a training answer (22 are within one word of one,
+as short sentences often are). Scored as a set on the first guess: the tuned 4B gets both right in 4 pairs,
+one in 18, neither in 8 (26 of 60 sentences), and writes a different sentence for the two heard lines in 27
+of 30; the untouched 4B with the grammar gets both right in 2, one in 7, neither in 21 (11 of 60)
+(`eval/context_check.py`, `eval/results/context_pairs_4b-tuned-vulkan.md`). Exact match is strict here:
+"the brown boots" for "the black boots" counts as wrong.
 
 On the laptop GPU (llama.cpp Vulkan, Q6_K base plus the tuned LoRA, greedy, with the app's grammar) the
 greedy check script got 105 of the 198 rows exact, 53.0%; the platform's own predictions for the same model,
@@ -238,6 +296,14 @@ full, against 11.0 for the tuned 4B. One Letter needs fewer presses when the oth
 against 10.8) and more when the user starts (13.4 against 11.9). The keyboard's counts come from the same
 in-domain training sentences, which favours it; a keyboard's general English counts would do worse here, but
 that was not measured.
+
+Presses are not the only cost. With word completion the user must look at the suggestion bar at least once
+per word to see whether the wanted word is offered; with One Letter the letters can be typed without looking,
+then one look at the suggestions, plus one per correction. Counted from the same saved rows
+(`eval/looks_count.py`, `eval/results/looks_count.md`, a simulation): 1.59 looks per sentence with One Letter
+(2.18 if each correction counts twice: the alternatives, then the re-formed sentences) against at least 5.65
+with word completion (one per word: this is the sentences' word count, a rule, not a simulated user); 1.45 against 5.53 when the other person spoke first, 1.90 against 5.90 when the user
+starts. One Letter needed fewer looks in 189 of the 198 sentences.
 
 Earlier (28 November, before the app moved to the 4B on the GPU), with the tuned 2B, 8-bit, on the CPU (one greedy and six
 sampled answers per round, each forced by a grammar to fit the typed letters; empty phrase store), on the
@@ -490,9 +556,9 @@ The tuned 2B on the CPU: one request 0.37 s. See `models/README.md` and `eval/RE
 - The Flipper Zero has not been tried on the real device.
 - Listening has been checked on synthetic speech clips only, not yet on a live voice in a room.
 - The phone page has been checked in a desktop browser only, not yet on the phone.
-- The untouched base models were scored on the distil labs platform only, not on the laptop, and without the
-  app's grammar; the platform does not publish their per-row answers. The command for the missing run is in
-  `docs/EVALUATION.md`.
+- The untouched baselines on the laptop are greedy first guesses only; the untouched model was not put
+  through the app's suggestion engine (three suggestions, corrections), and the minimal pairs were written by
+  an AI agent, not by people.
 - The tuned adapters can only be downloaded with the author's distil labs account; they are not published
   anywhere else yet.
 - No test set written by people: both test sets come from the same teacher as the training data, and 72 of
