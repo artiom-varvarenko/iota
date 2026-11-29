@@ -10,7 +10,7 @@
 > | Result (reviewed test sets) | Untouched | Tuned, platform | Tuned, this laptop |
 > |---|---|---|---|
 > | Sentences, exact on the first guess (198 rows) | 6.6% | 51.5% (+44.9 points) | 51.0%, the app's first suggestion (53.0% with the greedy check script) |
-> | Sentences, best run so far (B3, `5c33b67a`): trained on submission morning on 2.4 times the data; not the app's default, the app and the film use the 51.5% model (why: "What we tried on submission day" below) | 6.6% | 58.1% (+51.5 points) | 56.6% with the greedy check script |
+> | Sentences, best run so far (B3, `5c33b67a`): trained on submission morning on 2.4 times the data; a second seed scored 55.1%; not the app's default, the app and the film use the 51.5% model (why: "What we tried on submission day" below) | 6.6% | 58.1% (+51.5 points) | 56.6% with the greedy check script |
 > | Sentences: untouched 4B on this laptop with the app's grammar and prompt (same server, adapter off) | 12.1% | | 53.0% (+40.9 points) |
 > | Sentences: the same, plus four worked examples from the training data in the prompt (the stronger untouched baseline) | 17.2% | | 53.0% (+35.9 points) |
 > | Answer buttons, exact JSON answer (346 rows) | 21.4% | 94.8% (+73.4 points) | 94.5% (94.8% with the rules for its 2 unusable answers) |
@@ -428,7 +428,9 @@ The models were trained on the [distil labs](https://www.distillabs.ai/) platfor
   (round 1's rows less the 40 whose answer is in the short-answer test, 8,277 short-answer rows and 19,046
   new general rows) gave 58.1% on the same 198 rows (B3,
   `5c33b67a`), against 51.5% for the app's model; the learning rate, the LoRA rank, the batch size and another
-  4B student did not (49.0% to 52.5% against a control at 51.0%; Qwen3-4B-Instruct-2507 47.5%). The untouched
+  4B student did not (49.0% to 52.5% against a control at 51.0%; Qwen3-4B-Instruct-2507 47.5%). The same
+  recipe with a second random seed scored 55.1% (`0994a87a`), so the recipe is worth 55 to 58% and the gain
+  over the app's 51.5% model is 4 to 7 points. The untouched
   4B's own platform score moved between 4.5% and 8.1% across these jobs. On a second, short-answer test (255
   rows, `models/initials-expand/test_short_v1.jsonl`) the app's model gets 41.2% (teacher 46.7%, Gemini 3.8
   Flash 61.2%, untouched 4B 5.1%) and the round 2 4B 69.0%. B3 also scores higher on this laptop (56.6%
