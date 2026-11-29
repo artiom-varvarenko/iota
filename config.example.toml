@@ -66,3 +66,12 @@ head = false                # g1cfw: head gestures
 
 [remote]
 evdev_name = ""             # substring of the input device name; empty = off
+
+[translate]
+other = ""                  # live translation: the other person's language ("de", "fr", ...); "" = off
+user = "en"                 # the user's language; only English (Whisper translates speech into English)
+server = "http://127.0.0.1:8086"   # multilingual recogniser (docs/translation.md)
+base_url = "http://127.0.0.1:8083/v1"   # the sentence server; translation sends its adapter off per request
+model = "initials-expand"
+timeout = 2.0               # seconds a choice waits for a translation not prepared ahead; then English
+voice = "espeak"            # "espeak" or "phonon" (tools/setup_phonon_lang.sh; CC BY-NC 4.0, not bundled)

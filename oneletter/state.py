@@ -144,6 +144,10 @@ class State:
     services: dict = field(default_factory=_services_default)
     # Measured delays of the last round of each kind, in milliseconds (int or None); the hub writes them.
     timing: dict = field(default_factory=_timing_default)
+    # Live translation (oneletter/translate.py), None when it is off. When on: {"lang": "de", "name":
+    # "German", "heard": {English text: the other person's own words}, "said": {English text: what was
+    # spoken}}. The English text is what every other field holds; these maps add the other language.
+    translation: dict | None = None
     # The version at which `heard` last changed. Answer buttons belong to what was heard, so typing must not
     # make them stale; only a newer `heard` does. Not sent to the pages.
     heard_version: int = 0
@@ -207,6 +211,16 @@ def _to_json(state: State) -> dict:
         },
         "services": dict(s.services),
         "timing": {k: _ms(s.timing.get(k)) for k in TIMING_KEYS},
+        **({} if s.translation is None else {"translation": _translation_json(s.translation)}),
+    }
+
+
+def _translation_json(t: dict) -> dict:
+    return {
+        "lang": t.get("lang"),
+        "name": t.get("name"),
+        "heard": dict(t.get("heard") or {}),
+        "said": dict(t.get("said") or {}),
     }
 
 
@@ -690,3 +704,30 @@ def spoken(  # noqa: ARG001
 def done_speaking(state: State) -> None:
     """Called when the voice has finished."""
     state.speaking = None
+
+
+TRANSLATION_KEEP = MAX_HISTORY  # entries kept in each translation map
+
+
+def _remember(table: dict, key: str, value: str | None) -> None:
+    table.pop(key, None)
+    table[key] = value
+    while len(table) > TRANSLATION_KEEP:
+        del table[next(iter(table))]
+
+
+def set_heard_original(state: State, english: str, original: str) -> bool:
+    """With translation on: the other person's own words for the English line `english`. False when off."""
+    if state.translation is None or not english or not original:
+        return False
+    _remember(state.translation.setdefault("heard", {}), english, original)
+    return True
+
+
+def set_said(state: State, english: str, spoken: str | None) -> bool:
+    """With translation on: what was spoken for the chosen English sentence (None: the translation failed,
+    so the English was spoken). False when off."""
+    if state.translation is None or not english:
+        return False
+    _remember(state.translation.setdefault("said", {}), english, spoken)
+    return True

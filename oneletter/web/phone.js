@@ -4,6 +4,7 @@
 // phone.html?demo=1 runs a built-in sample conversation locally, with no hub.
 
 import { bindKeys, connect, el, fiveWay, isLetter, padSlots } from './shared.js';
+import { drawPhoneTranslation } from './translate.js';
 
 const APP_NAME = 'One Letter';
 const SLOTS = 3;
@@ -176,6 +177,7 @@ function tidy(raw) {
         }
       : null,
     focus: f ? { row: str(f.row), index: Number(f.index) } : null,
+    translation: s.translation && typeof s.translation === 'object' ? s.translation : null,
     speaking: typeof s.speaking === 'string' && s.speaking ? s.speaking : null,
     glasses: s.glasses && typeof s.glasses === 'object' ? s.glasses : {},
     services: s.services && typeof s.services === 'object' ? s.services : {},
@@ -195,6 +197,7 @@ function render() {
   renderCards();
   renderTyped();
   renderQuick();
+  drawPhoneTranslation(state);
 }
 
 function renderLink() {

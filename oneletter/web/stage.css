@@ -440,3 +440,8 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
+
+/* Live translation (translate.js): the other language under the English, smaller and dimmer. */
+.tr-line { margin-top: 0.25em; font-size: 0.85em; opacity: 0.8; }
+.tr-lang { display: inline-block; margin-right: 0.5em; font-size: 0.75em; letter-spacing: 0.05em; opacity: 0.7; }
+.tr-failed { font-style: italic; }

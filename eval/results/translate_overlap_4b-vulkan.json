@@ -1,0 +1,108 @@
+{
+ "kind": "overlap",
+ "label": "4b-vulkan",
+ "started": "2026-11-29 11:36:03 +0100",
+ "note": "the running sentence server (Qwen3.5-4B Q6_K + tuned adapter, RX 7700S, Vulkan); per row: one warm-up tuned request, one tuned request alone, then one translation request (adapter off) and 10 ms later the same tuned request",
+ "lang": "de",
+ "server": "http://127.0.0.1:8083/v1",
+ "summary": {
+  "rows": 10,
+  "median_seconds": 3.26,
+  "max_seconds": 7.433,
+  "judged": "by nobody",
+  "median_alone_seconds": 1.621,
+  "same_text": 10
+ },
+ "rows": [
+  {
+   "heard": "Would you like something to drink?",
+   "typed": "y a c o t p",
+   "tuned_alone": "yes a cup of tea please",
+   "tuned_with_translation": "yes a cup of tea please",
+   "alone_seconds": 1.753,
+   "with_translation_seconds": 1.331,
+   "seconds": 1.331
+  },
+  {
+   "heard": "How many spoons of sugar would you like?",
+   "typed": "t s p",
+   "tuned_alone": "two spoons please",
+   "tuned_with_translation": "two spoons please",
+   "alone_seconds": 2.478,
+   "with_translation_seconds": 4.862,
+   "seconds": 4.862
+  },
+  {
+   "heard": "Did you sleep well?",
+   "typed": "n r i w u t",
+   "tuned_alone": "not really i woke up twice",
+   "tuned_with_translation": "not really i woke up twice",
+   "alone_seconds": 4.882,
+   "with_translation_seconds": 0.941,
+   "seconds": 0.941
+  },
+  {
+   "heard": "Do you want tea or coffee?",
+   "typed": "c",
+   "tuned_alone": "coffee",
+   "tuned_with_translation": "coffee",
+   "alone_seconds": 1.0,
+   "with_translation_seconds": 4.857,
+   "seconds": 4.857
+  },
+  {
+   "heard": "When is your brother coming today?",
+   "typed": "h c a l",
+   "tuned_alone": "he comes at lunch",
+   "tuned_with_translation": "he comes at lunch",
+   "alone_seconds": 1.519,
+   "with_translation_seconds": 0.742,
+   "seconds": 0.742
+  },
+  {
+   "heard": "Does your back still hurt?",
+   "typed": "a l b i i b t y",
+   "tuned_alone": "a little better it is better than yesterday",
+   "tuned_with_translation": "a little better it is better than yesterday",
+   "alone_seconds": 1.798,
+   "with_translation_seconds": 4.532,
+   "seconds": 4.532
+  },
+  {
+   "heard": "Shall we sit by the window?",
+   "typed": "y l s b t w",
+   "tuned_alone": "yes let's sit by the window",
+   "tuned_with_translation": "yes let's sit by the window",
+   "alone_seconds": 1.723,
+   "with_translation_seconds": 7.433,
+   "seconds": 7.433
+  },
+  {
+   "heard": "What did you do at the weekend?",
+   "typed": "i v m s i h",
+   "tuned_alone": "i visited my sister in holland",
+   "tuned_with_translation": "i visited my sister in holland",
+   "alone_seconds": 1.236,
+   "with_translation_seconds": 3.348,
+   "seconds": 3.348
+  },
+  {
+   "heard": "Are you cold?",
+   "typed": "n i a f t y",
+   "tuned_alone": "no i am fine thank you",
+   "tuned_with_translation": "no i am fine thank you",
+   "alone_seconds": 1.171,
+   "with_translation_seconds": 1.468,
+   "seconds": 1.468
+  },
+  {
+   "heard": "Would you like the bill now?",
+   "typed": "c y s t a p",
+   "tuned_alone": "can you send the account please",
+   "tuned_with_translation": "can you send the account please",
+   "alone_seconds": 1.355,
+   "with_translation_seconds": 3.172,
+   "seconds": 3.172
+  }
+ ]
+}

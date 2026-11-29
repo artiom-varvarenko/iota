@@ -1,0 +1,107 @@
+{
+ "kind": "hear",
+ "label": "medium-q5_0-cpu",
+ "started": "2026-11-29 10:23:01 +0100",
+ "note": "CPU (no graphics card), 4 threads, whisper.cpp v1.9.6 whisper-server, ggml-medium-q5_0.bin (multilingual), espeak-ng German voice as the speaker",
+ "lang": "de",
+ "server": "http://127.0.0.1:8086",
+ "summary": {
+  "rows": 10,
+  "median_seconds": 2.893,
+  "max_seconds": 3.033,
+  "judged": "by nobody",
+  "median_own_words_seconds": 2.939
+ },
+ "rows": [
+  {
+   "de_spoken": "Möchtest du etwas trinken?",
+   "en_reference_by_hand": "Would you like something to drink?",
+   "en_from_whisper": "Would you like to drink something?",
+   "de_from_whisper": "Möchtest du etwas trinken?",
+   "audio_seconds": 1.77,
+   "english_seconds": 3.033,
+   "own_words_seconds": 2.797
+  },
+  {
+   "de_spoken": "Wie viele Löffel Zucker möchtest du?",
+   "en_reference_by_hand": "How many spoons of sugar would you like?",
+   "en_from_whisper": "How many spoons of sugar do you want?",
+   "de_from_whisper": "Wie viele Löffel Zucker möchtest du?",
+   "audio_seconds": 2.01,
+   "english_seconds": 2.891,
+   "own_words_seconds": 3.144
+  },
+  {
+   "de_spoken": "Hast du gut geschlafen?",
+   "en_reference_by_hand": "Did you sleep well?",
+   "en_from_whisper": "Did you sleep well?",
+   "de_from_whisper": "Hast du gut geschlafen?",
+   "audio_seconds": 1.51,
+   "english_seconds": 2.791,
+   "own_words_seconds": 2.942
+  },
+  {
+   "de_spoken": "Willst du Tee oder Kaffee?",
+   "en_reference_by_hand": "Do you want tea or coffee?",
+   "en_from_whisper": "Do you want tea or coffee?",
+   "de_from_whisper": "Willst du Tee oder Kaffee?",
+   "audio_seconds": 1.66,
+   "english_seconds": 2.905,
+   "own_words_seconds": 3.017
+  },
+  {
+   "de_spoken": "Wann kommt dein Bruder heute?",
+   "en_reference_by_hand": "When is your brother coming today?",
+   "en_from_whisper": "When will your brother arrive today?",
+   "de_from_whisper": "Wann kommt dein Bluder heute?",
+   "audio_seconds": 1.79,
+   "english_seconds": 2.91,
+   "own_words_seconds": 2.936
+  },
+  {
+   "de_spoken": "Tut dir der Rücken noch weh?",
+   "en_reference_by_hand": "Does your back still hurt?",
+   "en_from_whisper": "Does the back still hurt?",
+   "de_from_whisper": "Tut dir die Bücken noch weh?",
+   "audio_seconds": 1.68,
+   "english_seconds": 2.943,
+   "own_words_seconds": 2.925
+  },
+  {
+   "de_spoken": "Sollen wir am Fenster sitzen?",
+   "en_reference_by_hand": "Shall we sit by the window?",
+   "en_from_whisper": "Let's close the window.",
+   "de_from_whisper": "Mollen wir am Fenster sitzen?",
+   "audio_seconds": 1.75,
+   "english_seconds": 2.871,
+   "own_words_seconds": 2.865
+  },
+  {
+   "de_spoken": "Was hast du am Wochenende gemacht?",
+   "en_reference_by_hand": "What did you do at the weekend?",
+   "en_from_whisper": "What did you do on the weekend?",
+   "de_from_whisper": "Was hast du am Wochenende gemacht?",
+   "audio_seconds": 1.93,
+   "english_seconds": 2.894,
+   "own_words_seconds": 2.884
+  },
+  {
+   "de_spoken": "Ist dir kalt?",
+   "en_reference_by_hand": "Are you cold?",
+   "en_from_whisper": "Is it cold?",
+   "de_from_whisper": "Ist die kalt?",
+   "audio_seconds": 1.0,
+   "english_seconds": 2.814,
+   "own_words_seconds": 3.112
+  },
+  {
+   "de_spoken": "Möchtest du die Rechnung jetzt?",
+   "en_reference_by_hand": "Would you like the bill now?",
+   "en_from_whisper": "Do you want me now?",
+   "de_from_whisper": "Möchtest du die Echelon jetzt?",
+   "audio_seconds": 1.72,
+   "english_seconds": 2.845,
+   "own_words_seconds": 3.017
+  }
+ ]
+}

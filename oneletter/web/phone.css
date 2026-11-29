@@ -521,3 +521,6 @@ body.is-ready .no-script { display: none; }
 @media (min-width: 600px) {
   .key { max-width: 64px; height: calc(var(--key) + 6px); }
 }
+
+/* Live translation (translate.js): the small "translation on" pill beside "They said". */
+.bubble-head .tr-badge { height: 22px; padding: 0 8px; font-size: 11px; margin-right: auto; }

@@ -172,6 +172,17 @@ def build_listener(cfg: Config, no_mic: bool, fwd: _Forward) -> tuple[Any, str |
     def real() -> Any:
         from .stt import Listener
 
+        if cfg.translate.other:
+            # Live translation: the multilingual recogniser answers in English (docs/translation.md).
+            from .stt import _is_local
+            from .translate import listener_fields
+
+            english, own = listener_fields(cfg.translate.other)
+            url = cfg.translate.server.strip().rstrip("/")
+            if not _is_local(url):
+                log.warning("[translate] server %r is not on this laptop; not used", url)
+                url = ""
+            return Listener(cfg, fwd.utterance, server=url, fields=english, original=own)
         return Listener(cfg, fwd.utterance)
 
     listener, ok = _attempt("microphone", real, hub.NullListener)
@@ -192,6 +203,23 @@ def build_speaker(cfg: Config, no_voice: bool) -> tuple[Any, str | None]:
         return speaker, None
     name = getattr(speaker, "name", None) or f"{cfg.tts.backend} ({cfg.tts.voice})"
     return speaker, str(name)
+
+
+def build_translation(cfg: Config, speaker: Any, no_voice: bool, fake: bool) -> tuple[Any, str | None]:
+    """With `[translate] other` set: the speaker wrapped so it speaks the other language. Off: unchanged."""
+    if not cfg.translate.other:
+        return speaker, None
+
+    def real() -> Any:
+        from . import translate
+
+        llm = translate.FakeTranslationLLM() if fake else translate.build_llm(cfg)
+        translator = translate.Translator(llm, cfg.translate.other, timeout=cfg.translate.timeout)
+        other = hub.SilentSpeaker() if no_voice else translate.make_voice(cfg)
+        return translate.TranslatingSpeaker(translator, speaker, other, wait=cfg.translate.timeout)
+
+    wrapped, ok = _attempt("translation", real, lambda: speaker)
+    return wrapped, (wrapped.name if ok else None)
 
 
 def build_glasses(cfg: Config) -> Any:
@@ -270,6 +298,9 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
     engine, models = build_engine(cfg, store, args.fake_llm)
     listener, stt_name = build_listener(cfg, args.no_mic, fwd)
     speaker, tts_name = build_speaker(cfg, args.no_voice)
+    speaker, translated = build_translation(cfg, speaker, args.no_voice, args.fake_llm)
+    if translated:
+        tts_name = translated
     glasses = build_glasses(cfg)
     remote = build_remote(cfg, fwd)
 
@@ -284,6 +315,8 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
     by_role = models
     urls = [cfg.sentence.base_url if cfg.sentence.enabled and not args.fake_llm else None]
     urls.append(cfg.buttons.base_url if cfg.buttons.enabled and not args.fake_llm else None)
+    if translated:
+        urls += [cfg.translate.base_url if not args.fake_llm else None, cfg.translate.server]
     services = {
         "sentence_model": None,
         "buttons_model": None if cfg.buttons.enabled else "rules",
@@ -315,6 +348,10 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
         fuller=build_fuller(cfg, args.fake_llm),
     )
     fwd.hub = app[hub.HUB]
+    if translated:
+        from . import translate
+
+        translate.attach(fwd.hub, speaker, listener, cfg.translate.other)
 
     watched = {k: m for k, m in by_role.items() if m is not None and not args.fake_llm}
 
@@ -336,6 +373,15 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
 
     app.on_startup.append(start_watch)
     app.on_cleanup.append(stop_watch)
+    if translated:
+
+        async def stop_translation(app: web.Application) -> None:
+            close = getattr(getattr(getattr(speaker, "translator", None), "llm", None), "close", None)
+            if close is not None:
+                with contextlib.suppress(Exception):
+                    await close()
+
+        app.on_cleanup.append(stop_translation)
     return app, store, phone, stage
 
 

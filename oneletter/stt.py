@@ -454,8 +454,12 @@ class WhisperServer:
     costs one refused connection, not a wait, before the per-utterance command takes over.
     """
 
-    def __init__(self, url: str, *, timeout: float = 10.0, retry_seconds: float = 20.0) -> None:
+    def __init__(
+        self, url: str, *, timeout: float = 10.0, retry_seconds: float = 20.0, fields: dict | None = None
+    ) -> None:
         self.url = url.rstrip("/")
+        # Extra form fields for every request, e.g. {"language": "de", "translate": "true"} (translation).
+        self.fields = {str(k): str(v) for k, v in (fields or {}).items()}
         self.timeout = timeout
         self.retry_seconds = retry_seconds
         self._down_until = 0.0
@@ -502,6 +506,8 @@ class WhisperServer:
             form.add_field("file", wav_bytes(pcm), filename="utterance.wav", content_type="audio/wav")
             form.add_field("temperature", "0.0")
             form.add_field("response_format", "json")
+            for key, value in self.fields.items():
+                form.add_field(key, value)
             try:
                 async with self._session.post(f"{self.url}/inference", data=form) as resp:
                     if resp.status != 200:
@@ -569,12 +575,19 @@ class Listener:
         segmenter: Segmenter | None = None,
         transcribe_timeout: float = 30.0,
         server: str | None = None,
+        fields: dict | None = None,
+        original: dict | None = None,
+        on_original: Callable[[str, str], None] | None = None,
     ) -> None:
         stt = _stt_config(cfg)
         self.capture: list[str] = list(stt.capture)
         self.transcribe: list[str] = list(stt.transcribe)
         url = server_url(stt) if server is None else server
-        self.server = WhisperServer(url) if url else None
+        self.server = WhisperServer(url, fields=fields) if url else None
+        # Live translation: `fields` make the server answer in English; `original` are the fields of a second
+        # request for the speaker's own words, passed to on_original(english, original) after on_utterance.
+        self.original = WhisperServer(url, fields=original) if url and original else None
+        self.on_original = on_original
         self.segmenter = segmenter or Segmenter(
             min_seconds=stt.min_seconds,
             max_seconds=stt.max_seconds,
@@ -630,6 +643,8 @@ class Listener:
                 early.task.cancel()
         if self.server is not None:
             await self.server.close()
+        if self.original is not None:
+            await self.original.close()
 
     async def _kill(self) -> None:
         proc, self._proc = self._proc, None
@@ -779,6 +794,11 @@ class Listener:
             self.on_result(result)
         if text is not None:
             await self.on_utterance(text, ended)
+            if self.original is not None and self.on_original is not None and via != "command":
+                own = await self.original.transcribe(utt.pcm)
+                own = clean_transcript(own or "")
+                if own:
+                    self.on_original(text, own)
         return result
 
 

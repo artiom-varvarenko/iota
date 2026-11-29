@@ -564,6 +564,16 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
 
 The pages load no fonts, scripts or styles from the internet.
 
+**Live translation (optional, off by default).** With `[translate] other = "de"` the other person can speak
+German: Whisper's multilingual small model, in a second whisper.cpp server, turns their speech into English
+text, which the app uses exactly as before; the user answers in English, and the chosen sentence is
+translated by the untouched Qwen3.5-4B (the sentence server with the tuned adapter switched off for that
+request) and spoken with espeak-ng's German voice (or Gradium's `phonon-40m-de`, CC BY-NC 4.0, not bundled).
+When a translation fails its checks or is late, the English is spoken. None of this is the tuned model and no
+score covers it; hearing was measured only on synthetic German speech on the CPU, a translated reply took
+4.256 s (median of 10) on the busy sentence server and slowed the suggestions sent next to it, and nobody
+has judged the texts. See [docs/translation.md](docs/translation.md).
+
 ## Hardware used
 
 - Framework 16 laptop with a Radeon RX 7700S GPU: runs everything.
