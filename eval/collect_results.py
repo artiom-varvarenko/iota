@@ -1029,7 +1029,8 @@ SPECS: list[Spec] = [
                 "the next day",
                 "said_before_first_with_rule_right",
                 "said_before_first_with_rule",
-                "... and it is the sentence the user wants",
+                "The next day, with the rule: the sentence said before in first place is the one the user "
+                "wants",
             ),
             (
                 "next_day.rule_moves_right_sentence_second",
