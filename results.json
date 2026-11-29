@@ -6,9 +6,10 @@
       "criterion": "lift",
       "value": 6.6,
       "unit": "percent",
-      "wording": "Sentences, untouched Qwen3.5-4B, exact on the first guess (platform)",
-      "source": "models/initials-expand/scores.json",
-      "field": "students[Qwen3.5-4B].untouched",
+      "wording": "Sentences, untouched Qwen3.5-4B, exact on the first guess (platform, no grammar; the platform publishes the score of the untouched model but not its per-row answers)",
+      "source": "models/initials-expand/platform/metrics.json",
+      "field": "students[6c3bc265].base_model_performance.binary",
+      "count": "13 of 198",
       "headline": true
     },
     {
@@ -16,9 +17,10 @@
       "criterion": "lift",
       "value": 51.5,
       "unit": "percent",
-      "wording": "Sentences, tuned Qwen3.5-4B (the app's model), exact on the first guess (platform)",
-      "source": "models/initials-expand/scores.json",
-      "field": "students[Qwen3.5-4B].tuned",
+      "wording": "Sentences, tuned Qwen3.5-4B (the app's model), exact on the first guess (platform; per-row answers in models/initials-expand/platform/predictions_tuned-qwen3.5-4b_6c3bc265.jsonl)",
+      "source": "models/initials-expand/platform/metrics.json",
+      "field": "students[6c3bc265].tuned_model_performance.binary",
+      "count": "102 of 198",
       "headline": true
     },
     {
@@ -89,9 +91,9 @@
       "criterion": "lift",
       "value": 44.9,
       "unit": "points",
-      "wording": "Sentences, tuned minus untouched Qwen3.5-4B (platform)",
-      "source": "models/initials-expand/scores.json",
-      "field": "students[Qwen3.5-4B].tuned - .untouched"
+      "wording": "Sentences, tuned minus untouched Qwen3.5-4B (platform; the untouched model without the app's grammar, the tuned one too)",
+      "source": "models/initials-expand/platform/metrics.json",
+      "field": "students[6c3bc265]: tuned binary - base binary"
     },
     {
       "id": "sentences.laptop.qwen3.5-4b.tuned.greedy",
@@ -119,30 +121,135 @@
       "criterion": "lift",
       "value": 51.0,
       "unit": "percent",
-      "wording": "Sentences, tuned 4B through the app's suggestion engine, exact first suggestion",
+      "wording": "Sentences, tuned 4B through the app's suggestion engine, exact first suggestion (what the app shows first; time limits raised to 20 s)",
       "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
       "field": "summary.overall.exact1",
-      "count": "101 of 198"
+      "count": "101 of 198",
+      "headline": true
     },
     {
       "id": "sentences.laptop.qwen3.5-4b.tuned.app.exact3",
       "criterion": "usefulness",
       "value": 62.1,
       "unit": "percent",
-      "wording": "Sentences, tuned 4B through the app's suggestion engine, exact sentence among the three shown",
+      "wording": "Sentences, tuned 4B through the app's suggestion engine, exact sentence among the suggestions shown (up to three; time limits raised to 20 s, so an upper bound for the app's 1.5 s limit)",
       "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
       "field": "summary.overall.exact3",
       "count": "123 of 198",
       "headline": true
     },
     {
+      "id": "sentences.laptop.app.rows_with_one_suggestion",
+      "criterion": "usefulness",
+      "value": 96,
+      "unit": "rows",
+      "wording": "Rows where the engine showed only one suggestion (the samples agreed, even after the fill request)",
+      "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.shown.1"
+    },
+    {
+      "id": "sentences.laptop.app.rows_with_two_suggestions",
+      "criterion": "usefulness",
+      "value": 39,
+      "unit": "rows",
+      "wording": "Rows where the engine showed two suggestions",
+      "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.shown.2"
+    },
+    {
+      "id": "sentences.laptop.app.rows_with_three_suggestions",
+      "criterion": "usefulness",
+      "value": 63,
+      "unit": "rows",
+      "wording": "Rows where the engine showed three suggestions",
+      "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.shown.3"
+    },
+    {
+      "id": "sentences.laptop.app.rows_over_app_budget",
+      "criterion": "usefulness",
+      "value": 66,
+      "unit": "rows",
+      "wording": "Rows whose whole round (with the fill request) took longer than the app's limit of 1.5 s",
+      "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.rows_over_app_budget"
+    },
+    {
+      "id": "sentences.laptop.app.exact3_hits_below_first_in_slow_rows",
+      "criterion": "usefulness",
+      "value": 8,
+      "unit": "rows",
+      "wording": "Exact@3 hits in the second or third place of a row that took longer than 1.5 s (the app might not have shown them in time)",
+      "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.exact3_hits_below_first_in_rows_over_app_budget"
+    },
+    {
+      "id": "sentences.laptop.median_first_list_seconds",
+      "criterion": "usefulness",
+      "value": 0.946,
+      "unit": "seconds",
+      "wording": "Median time to the first list of suggestions in the app-path run (concurrency 1)",
+      "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.median_first_seconds"
+    },
+    {
+      "id": "sentences.laptop.median_round_seconds",
+      "criterion": "usefulness",
+      "value": 1.332,
+      "unit": "seconds",
+      "wording": "Median time to the full round, with the fill request where it was sent, in the app-path run",
+      "source": "eval/results/local_score_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.median_seconds"
+    },
+    {
+      "id": "sentences.laptop.greedy.without_near_duplicates",
+      "criterion": "lift",
+      "value": 45.2,
+      "unit": "percent",
+      "wording": "Sentences, tuned 4B on the laptop, greedy, on the test rows whose answer is not within one word of a training answer",
+      "source": "eval/results/leakage_initials-expand.json",
+      "field": "scores_without_near_answers[check file].local_exact_without_near / rows_without_near",
+      "count": "57 of 126"
+    },
+    {
+      "id": "sentences.platform.tuned.without_near_duplicates",
+      "criterion": "lift",
+      "value": 42.1,
+      "unit": "percent",
+      "wording": "Sentences, the platform's predictions of the tuned 4B, on the same rows without near copies",
+      "source": "eval/results/leakage_initials-expand.json",
+      "field": "scores_without_near_answers[check file].platform_exact_without_near / rows_without_near",
+      "count": "53 of 126"
+    },
+    {
+      "id": "sentences.laptop.app.exact3.without_near_duplicates",
+      "criterion": "usefulness",
+      "value": 51.6,
+      "unit": "percent",
+      "wording": "Sentences, tuned 4B through the app's engine, exact among the suggestions shown, without near copies",
+      "source": "eval/results/leakage_initials-expand.json",
+      "field": "scores_without_near_answers[local_score file].exact3_without_near / rows_without_near",
+      "count": "65 of 126"
+    },
+    {
+      "id": "sentences.laptop.greedy.without_same_typed_near_duplicates",
+      "criterion": "lift",
+      "value": 53.0,
+      "unit": "percent",
+      "wording": "Sentences, tuned 4B on the laptop, greedy, without the test rows that are within one word of a training answer under the same Typed line",
+      "source": "eval/results/leakage_initials-expand.json",
+      "field": "scores_without_same_typed_near_answers[check file].local_exact_without_near / rows_without_near",
+      "count": "97 of 183"
+    },
+    {
       "id": "buttons.platform.qwen3.5-0.8b.untouched",
       "criterion": "lift",
       "value": 21.4,
       "unit": "percent",
-      "wording": "Answer buttons, untouched Qwen3.5-0.8B, exact JSON answer (platform)",
-      "source": "models/quick-replies/scores.json",
-      "field": "students[Qwen3.5-0.8B, 3 epochs].untouched",
+      "wording": "Answer buttons, untouched Qwen3.5-0.8B, exact JSON answer (platform; score only, no per-row answers)",
+      "source": "models/quick-replies/platform/metrics.json",
+      "field": "students[fae7eb3c].base_model_performance.binary",
+      "count": "74 of 346",
       "headline": true
     },
     {
@@ -150,9 +257,10 @@
       "criterion": "lift",
       "value": 94.8,
       "unit": "percent",
-      "wording": "Answer buttons, tuned Qwen3.5-0.8B, 3 epochs (the app's model), exact JSON answer (platform)",
-      "source": "models/quick-replies/scores.json",
-      "field": "students[Qwen3.5-0.8B, 3 epochs].tuned",
+      "wording": "Answer buttons, tuned Qwen3.5-0.8B, 3 epochs (the app's model), exact JSON answer (platform; per-row answers in models/quick-replies/platform/predictions_tuned-qwen3.5-0.8b-e3_fae7eb3c.jsonl)",
+      "source": "models/quick-replies/platform/metrics.json",
+      "field": "students[fae7eb3c].tuned_model_performance.binary",
+      "count": "328 of 346",
       "headline": true
     },
     {
@@ -160,9 +268,20 @@
       "criterion": "lift",
       "value": 73.4,
       "unit": "points",
-      "wording": "Answer buttons, tuned minus untouched Qwen3.5-0.8B, 3 epochs (platform)",
-      "source": "models/quick-replies/scores.json",
-      "field": "students[Qwen3.5-0.8B, 3 epochs].tuned - .untouched"
+      "wording": "Answer buttons, tuned minus untouched Qwen3.5-0.8B, 3 epochs (platform's definition of lift; the untouched model often fails the JSON format)",
+      "source": "models/quick-replies/platform/metrics.json",
+      "field": "students[fae7eb3c]: tuned binary - base binary"
+    },
+    {
+      "id": "buttons.laptop.gain_over_rules",
+      "criterion": "lift",
+      "value": 11.6,
+      "unit": "points",
+      "wording": "Answer buttons: what the tuned 0.8B adds over the app's own fallback, the built-in rules alone (tuned 0.8B with the rules for its unusable answers minus the rules alone, both on the laptop; the rules were tuned on this test set, so the gain is if anything understated)",
+      "source": "eval/results/buttons_qr-0.8b-tuned-vulkan.json",
+      "field": "tables[tuned 0.8B, rules where unusable].exact - (also) tables[built-in rules].exact, of 346",
+      "also_source": "eval/results/buttons_rules.json",
+      "count": "40 of 346 rows"
     },
     {
       "id": "buttons.platform.qwen3.5-0.8b-e5.tuned",
@@ -293,9 +412,30 @@
       "criterion": "usefulness",
       "value": 38.4,
       "unit": "percent",
-      "wording": "Sentences reached by tapping a wrong word and picking another",
+      "wording": "Sentences reached by correcting words (by taps only or with a word typed in full)",
       "source": "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json",
-      "field": "summary.overall.corrected"
+      "field": "summary.overall.corrected",
+      "count": "76 of 198"
+    },
+    {
+      "id": "keys.corrected_taps_only",
+      "criterion": "usefulness",
+      "value": 17.7,
+      "unit": "percent",
+      "wording": "Sentences fixed by tapping wrong words and picking alternatives only, no word typed in full",
+      "source": "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.corrected_taps_only",
+      "count": "35 of 198"
+    },
+    {
+      "id": "keys.corrected_with_typed_word",
+      "criterion": "usefulness",
+      "value": 20.7,
+      "unit": "percent",
+      "wording": "Sentences that needed at least one word typed in full during the correction",
+      "source": "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.overall.corrected_with_typed_word",
+      "count": "41 of 198"
     },
     {
       "id": "keys.typed_in_full",
@@ -316,6 +456,60 @@
       "field": "summary.heard.other spoke first.saved"
     },
     {
+      "id": "keys.wordcomplete.presses_per_sentence",
+      "criterion": "usefulness",
+      "value": 11.1,
+      "unit": "presses",
+      "wording": "Key presses per sentence with word completion (three suggestions, bigram counts of the training answers, no model, the heard sentence not used)",
+      "source": "eval/results/wordcomplete_baseline.json",
+      "field": "summary.overall.presses_per_sentence"
+    },
+    {
+      "id": "keys.wordcomplete.saved",
+      "criterion": "usefulness",
+      "value": 57.6,
+      "unit": "percent",
+      "wording": "Key presses saved by that word-completion keyboard against typing in full",
+      "source": "eval/results/wordcomplete_baseline.json",
+      "field": "summary.overall.saved"
+    },
+    {
+      "id": "keys.wordcomplete.other_spoke_first.presses_per_sentence",
+      "criterion": "usefulness",
+      "value": 10.8,
+      "unit": "presses",
+      "wording": "Key presses per sentence with word completion when the other person spoke first",
+      "source": "eval/results/wordcomplete_baseline.json",
+      "field": "summary.heard.other spoke first.presses_per_sentence"
+    },
+    {
+      "id": "keys.other_spoke_first.presses_per_sentence",
+      "criterion": "usefulness",
+      "value": 9.9,
+      "unit": "presses",
+      "wording": "Key presses per sentence with the tuned 4B when the other person spoke first",
+      "source": "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.heard.other spoke first.presses_per_sentence"
+    },
+    {
+      "id": "keys.user_starts.presses_per_sentence",
+      "criterion": "usefulness",
+      "value": 13.4,
+      "unit": "presses",
+      "wording": "Key presses per sentence with the tuned 4B when the user speaks first (nothing heard)",
+      "source": "eval/results/keypress_sim_4b-q6k-lora-vulkan_final.json",
+      "field": "summary.heard.user starts.presses_per_sentence"
+    },
+    {
+      "id": "keys.wordcomplete.user_starts.presses_per_sentence",
+      "criterion": "usefulness",
+      "value": 11.9,
+      "unit": "presses",
+      "wording": "Key presses per sentence with word completion when the user speaks first",
+      "source": "eval/results/wordcomplete_baseline.json",
+      "field": "summary.heard.user starts.presses_per_sentence"
+    },
+    {
       "id": "speed.suggestion_round",
       "criterion": "usefulness",
       "value": 0.611,
@@ -323,6 +517,15 @@
       "wording": "One round of suggestions as the app asks (greedy request plus one request with n = 6), median of 24",
       "source": "eval/results/speed_bench_4b-q6k-lora-vulkan.json",
       "field": "greedy+n6.median_s"
+    },
+    {
+      "id": "speed.suggestion_round.with_fill",
+      "criterion": "usefulness",
+      "value": 1.063,
+      "unit": "seconds",
+      "wording": "One round of suggestions plus the fill request (sent when fewer than three different sentences came back), median of 24",
+      "source": "eval/results/speed_bench_4b-q6k-lora-vulkan.json",
+      "field": "greedy+n6+fill3.median_s"
     },
     {
       "id": "speed.suggestion_round.separate",
@@ -377,6 +580,60 @@
       "wording": "Sentence test rows whose input and answer both occur together in training",
       "source": "eval/results/leakage_initials-expand.json",
       "field": "test_pairs_in_train"
+    },
+    {
+      "id": "leakage.sentences.near_answers_in_train",
+      "criterion": "leakage",
+      "value": 72,
+      "unit": "rows",
+      "wording": "Sentence test rows whose answer is within one word (replaced, added or dropped) of a training answer",
+      "source": "eval/results/leakage_initials-expand.json",
+      "field": "near_answers_in_train"
+    },
+    {
+      "id": "leakage.sentences.near_answers_same_typed_in_train",
+      "criterion": "leakage",
+      "value": 15,
+      "unit": "rows",
+      "wording": "Sentence test rows within one word of a training answer that has the same Typed line",
+      "source": "eval/results/leakage_initials-expand.json",
+      "field": "near_answers_same_typed_in_train"
+    },
+    {
+      "id": "leakage.buttons.near_inputs_in_train",
+      "criterion": "leakage",
+      "value": 56,
+      "unit": "rows",
+      "wording": "Answer-button test rows whose Heard line is within one word of a training Heard line",
+      "source": "eval/results/leakage_quick-replies.json",
+      "field": "near_inputs_in_train"
+    },
+    {
+      "id": "data.sentences.training_rows",
+      "criterion": "data",
+      "value": 19907,
+      "unit": "rows",
+      "wording": "Training rows of the sentence model, written by fix_rows.py from the teacher's generated rows",
+      "source": "models/initials-expand/data_provenance.json",
+      "field": "train.rows_written"
+    },
+    {
+      "id": "data.sentences.generated_rows",
+      "criterion": "data",
+      "value": 11396,
+      "unit": "rows",
+      "wording": "Rows the teacher generated for training (six generation runs) before fix_rows.py",
+      "source": "models/initials-expand/data_provenance.json",
+      "field": "train.generated_rows"
+    },
+    {
+      "id": "data.sentences.test_rows_read",
+      "criterion": "data",
+      "value": 279,
+      "unit": "rows",
+      "wording": "Generated test rows read by hand (after fix_rows.py); 198 were kept",
+      "source": "models/initials-expand/data_provenance.json",
+      "field": "test.after_fix_rows"
     },
     {
       "id": "leakage.buttons.test_inputs_in_train",

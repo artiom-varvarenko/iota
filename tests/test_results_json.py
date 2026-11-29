@@ -30,6 +30,9 @@ def test_every_number_comes_from_a_file_in_the_repo() -> None:
     for entry in RESULTS["results"]:
         assert entry["source"].startswith(("models/", "eval/results/")), entry["id"]
         assert (ROOT / entry["source"]).is_file(), entry["source"]
+        if "also_source" in entry:
+            assert entry["also_source"].startswith(("models/", "eval/results/")), entry["id"]
+            assert (ROOT / entry["also_source"]).is_file(), entry["also_source"]
         assert entry["unit"] and entry["wording"] and entry["field"], entry["id"]
 
 
@@ -91,3 +94,14 @@ def test_the_rules_file_matches_the_rules_in_the_code() -> None:
     rows = load_rows(str(ROOT / "models/quick-replies/test.jsonl"))
     exact = sum(_exact(rule_buttons(h), w.__dict__) for h, w in rows)
     assert exact == data["tables"][0]["exact"], "run: uv run python eval/buttons_score.py"
+
+
+def test_the_keypress_split_and_the_suggestion_counts_recount_from_the_saved_rows() -> None:
+    keys = json.loads((ROOT / collect_results.KEYS).read_text(encoding="utf-8"))
+    corrected = [r for r in keys["rows"] if r["outcome"] == "corrected"]
+    typed = [r for r in corrected if any(s["action"] == "type_word" for s in r["steps"])]
+    assert (len(corrected), len(corrected) - len(typed), len(typed)) == (76, 35, 41)
+    app = json.loads((ROOT / collect_results.SENT_APP).read_text(encoding="utf-8"))
+    shown = [len(r["suggestions"]) for r in app["rows"]]
+    assert [shown.count(k) for k in (1, 2, 3)] == [96, 39, 63]
+    assert sum(r["seconds"] > 1.5 for r in app["rows"]) == 66
