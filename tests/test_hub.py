@@ -15,6 +15,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from oneletter import config, net, text
 from oneletter import hub as hub_module
+from oneletter.engine import scale_buttons
 from oneletter.glasses.scene import render_scene
 from oneletter.glasses.sim import SimGlasses
 from oneletter.hub import HUB, MAX_FRAME, MAX_QUEUED_SPEECH, Hub, create_app, plain_render
@@ -61,6 +62,8 @@ class FakeEngine:
         await asyncio.sleep(self.delay)
         if " or " in heard:
             return Buttons("choice", ["tea", "coffee"])
+        if heard.lower().startswith(("how ", "when ")):
+            return scale_buttons(heard) or Buttons("open", [])  # what Engine.buttons adds to an "open"
         if heard.endswith("?"):
             return Buttons("yes_no", ["yes", "no"])
         return Buttons("open", [])
@@ -376,7 +379,7 @@ async def test_heard_buttons_and_button(make_kit) -> None:
     ws, _, _ = await connect(kit)
     await send(ws, {"type": "heard", "text": "Tea or coffee?"})
     s = await until(ws, lambda s: s["buttons"] is not None)
-    assert s["buttons"] == {"kind": "choice", "options": ["tea", "coffee"]}
+    assert s["buttons"] == {"kind": "choice", "options": ["tea", "coffee"], "pad": ["ok", "right"]}
     assert s["focus"] == {"row": "buttons", "index": 0}
     assert s["heard"]["text"] == "Tea or coffee?" and s["history"][-1]["who"] == "other"
 
@@ -426,7 +429,8 @@ async def test_nav_first_press_only_focuses_then_ok_speaks(make_kit) -> None:
     kit = await make_kit()
     ws, _, _ = await connect(kit)
     await send(ws, {"type": "heard", "text": "Are you cold?"})
-    await until(ws, lambda s: s["buttons"] == {"kind": "yes_no", "options": ["yes", "no"]})
+    yes_no = {"kind": "yes_no", "options": ["yes", "no"], "pad": ["ok", "right"]}
+    await until(ws, lambda s: s["buttons"] == yes_no)
     await send(ws, {"type": "nav", "dir": "right"})
     s = await until(ws, lambda s: s["focus"] == {"row": "buttons", "index": 1})
     await send(ws, {"type": "nav", "dir": "down"})
@@ -453,6 +457,42 @@ async def test_glasses_tap_and_remote_go_through_nav(make_kit) -> None:
     kit.hub.nav("right")
     await until(ws, lambda s: s["focus"] == {"row": "quick", "index": 1})
     kit.hub.nav("sideways")  # ignored
+    await ws.close()
+
+
+async def test_remote_pad_picks_a_five_way_answer_in_one_press(make_kit) -> None:
+    kit = await make_kit()
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "How many spoons of sugar would you like?"})
+    s = await until(ws, lambda s: s["buttons"] is not None)
+    assert s["buttons"] == {
+        "kind": "scale",
+        "options": ["one", "none", "two", "three", "four"],
+        "pad": ["ok", "left", "right", "up", "down"],
+    }
+    assert s["focus"] == {"row": "buttons", "index": 0}
+    kit.hub.pad("left")  # as remote.py delivers the Flipper's left key: says "None" at once
+    s = await until(ws, lambda s: s["stats"]["sentences"] == 1)
+    kit.hub.pad("left")  # the same key bouncing: ignored
+    await asyncio.sleep(0.05)
+    assert kit.hub.speaker.said == ["None"]
+    kit.hub.pad("sideways")  # not a key: ignored
+    kit.hub.pad("back")  # back stays nav (nothing typed: nothing to undo)
+    await ws.close()
+
+
+async def test_page_pad_picks_and_glasses_taps_still_move(make_kit) -> None:
+    kit = await make_kit()
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "How long would you like to stay?"})
+    s = await until(ws, lambda s: s["buttons"] is not None)
+    assert s["buttons"]["options"] == ["an hour", "a few minutes", "a couple of hours", "all day"]
+    kit.hub.glasses.handler("right")  # a temple tap: the focus moves, nothing is said
+    s = await until(ws, lambda s: s["focus"] == {"row": "buttons", "index": 1})
+    assert kit.hub.speaker.said == []
+    await send(ws, {"type": "pad", "dir": "right"})  # the page's key handler: the right box
+    await until(ws, lambda s: s["stats"]["sentences"] == 1)
+    assert kit.hub.speaker.said == ["A couple of hours"]
     await ws.close()
 
 
@@ -488,6 +528,7 @@ async def test_listen_toggle_and_microphone(make_kit) -> None:
         '{"type": "choose", "index": 5}',
         '{"type": "choose", "index": true}',
         '{"type": "nav", "dir": "sideways"}',
+        '{"type": "pad", "dir": "back"}',
         '{"type": "heard", "text": ""}',
         '{"type": "word", "text": "two words"}',
         '{"letter": "a"}',

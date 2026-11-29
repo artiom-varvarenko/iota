@@ -24,7 +24,10 @@ QUICK_KEEP = frozenset({"hold", "again"})
 
 MAX_HISTORY = 40
 MAX_TEXT = 300
-BUTTON_KINDS = ("yes_no", "choice", "open")
+BUTTON_KINDS = ("yes_no", "choice", "open")  # the tuned answer-buttons model's three kinds (its contract)
+# Options the built-in rules add to an "open" question about an amount, a time or a feeling ("How many spoons
+# of sugar?"): never written by the tuned model, so the pages can label them as rules.
+SCALE = "scale"
 ROWS = ("alternatives", "buttons", "suggestions", "quick")
 DIRS = ("left", "right", "up", "down", "ok", "back")
 ACTIONS = (
@@ -33,6 +36,13 @@ ACTIONS = (
 )  # fmt: skip
 
 Effect = tuple
+
+# A direct pick from a five-button remote (the Flipper Zero's up, down, left, right and OK): its own action,
+# so the glasses' temple taps stay `nav`. The answer options take the keys in this order: the first, most
+# likely, in the centre (OK), then left, right, up, down. See `pad_slots`.
+PAD = ("ok", "left", "right", "up", "down")
+PAD_GUARD = 0.5  # seconds: a press this soon after a direct pick is a repeat or a bounce, and is ignored
+ACTIONS = (*ACTIONS, "pad")
 
 
 @dataclass
@@ -43,7 +53,7 @@ class Heard:
 
 @dataclass
 class Buttons:
-    kind: str  # "yes_no" | "choice" | "open"
+    kind: str  # "yes_no" | "choice" | "open" from the model or the rules; "scale" from the rules only
     options: list[str]
 
 
@@ -137,6 +147,8 @@ class State:
     # The version at which `heard` last changed. Answer buttons belong to what was heard, so typing must not
     # make them stale; only a newer `heard` does. Not sent to the pages.
     heard_version: int = 0
+    # When the last direct pick (`pad`) was made, in the reducer's `now`; guards against repeats. Not sent.
+    pad_at: float = float("-inf")
 
 
 def new_state() -> State:
@@ -151,7 +163,11 @@ def to_json(state: State) -> dict:
         "listening": s.listening,
         "buttons": None
         if s.buttons is None
-        else {"kind": s.buttons.kind, "options": list(s.buttons.options)},
+        else {
+            "kind": s.buttons.kind,
+            "options": list(s.buttons.options),
+            "pad": pad_slots(len(s.buttons.options)),
+        },
         "typed": list(s.typed),
         "suggestions": [{"words": list(g.words), "text": g.text, "source": g.source} for g in s.suggestions],
         "pending": s.pending,
@@ -248,6 +264,47 @@ def fix_focus(state: State) -> None:
     f.index = max(0, min(f.index, row_size(state, f.row) - 1))
 
 
+def pad_slots(n: int) -> list[str]:
+    """The pad key of each of `n` answer options (PAD order), or [] when they do not fit on five keys.
+
+    One option sits in the centre. Two take the centre and the right, so they still read in order ("Yes No")
+    and OK is the most likely answer, as with every other count. Three to five fill left, right, up, down."""
+    if not 0 < n <= len(PAD):
+        return []
+    if n == 2:
+        return ["ok", "right"]
+    return list(PAD[:n])
+
+
+def five_way(state: State) -> bool:
+    """The answer options are on screen as a direction pad and a pad key picks one directly: they fit on the
+    five keys, nothing is typed, no word is being corrected, and the focus is on them (not moved away to the
+    quick replies)."""
+    b = state.buttons
+    if b is None or b.kind == "open" or not pad_slots(len(b.options)):
+        return False
+    if state.typed or state.alternatives is not None:
+        return False
+    return state.focus is None or state.focus.row == "buttons"
+
+
+def _pad(state: State, direction: str, now: float) -> list[Effect]:
+    """A key of a five-button remote. On the five-way answers it says the option in that position at once
+    (it is the user's choice, so rule 3 holds); an empty position does nothing. Anywhere else it is `nav`."""
+    if now - state.pad_at < PAD_GUARD:
+        return []  # the same press again: a key that repeats or bounces must not answer twice
+    if not five_way(state):
+        return _nav(state, direction)
+    slots = pad_slots(len(state.buttons.options))  # type: ignore[union-attr]
+    if direction not in slots:
+        return []
+    index = slots.index(direction)
+    effects = reduce(state, {"type": "button", "index": index}, now)
+    state.focus = Focus("buttons", index)  # the pages show which one was said
+    state.pad_at = now
+    return effects
+
+
 def _close_alternatives(state: State) -> None:
     alt = state.alternatives
     if alt is None:
@@ -265,6 +322,10 @@ def _nav(state: State, direction: str) -> list[Effect]:
             return []
         if state.typed:
             return _backspace(state)
+        if state.focus is not None and state.focus.row == "buttons":
+            # Nothing to undo: step off the answers to the quick replies ("One moment", "Say again"), which
+            # a five-button remote could not reach otherwise; up comes back.
+            state.focus = Focus("quick", 0)
         return []
 
     present = rows(state)
@@ -447,6 +508,12 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         if direction not in DIRS:
             raise ValueError("dir must be one of " + ", ".join(DIRS))
         return _nav(state, direction)
+
+    if kind == "pad":
+        direction = action.get("dir")
+        if direction not in PAD:
+            raise ValueError("dir must be one of " + ", ".join(PAD))
+        return _pad(state, direction, now)
 
     if kind == "heard":
         said = _str(action, "text", 1, MAX_TEXT)
