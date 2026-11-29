@@ -13,6 +13,16 @@ Exit code 0 means every check passed.
 plays the same conversation ten times and prints, for each key of the hub's own `state.timing`
 (suggest_ms, alternatives_ms, buttons_ms, speak_ms, glasses_ms, heard_ms), the median and the slowest value
 it reported. Every new value the hub sends counts once.
+
+    uv run python tools/demo_drive.py --port 8790 --timing 10 --json timing.json
+
+also writes every reported value, the median and the slowest of each key, demo_drive's own step times and the
+services the hub reported, as JSON (for a result file under eval/results/).
+
+    uv run python tools/demo_drive.py --port 8790 --watch 90 --json heard.json
+
+drives nothing: it only collects the timing values the hub reports for 90 seconds, for example heard_ms while
+the listener is fed (by the microphone, or by a capture command that plays a file at real-time speed).
 """
 
 from __future__ import annotations
@@ -25,6 +35,7 @@ import statistics
 import sys
 import time
 from collections.abc import Callable
+from pathlib import Path
 
 import aiohttp
 
@@ -329,6 +340,9 @@ async def run(args: argparse.Namespace) -> int:
             d.start_sentences = d.state["stats"]["sentences"]  # the hub may have spoken before
             print(f"hello: {json.dumps(d.hello)}", flush=True)  # noqa: T201
             print(f"services: {d.state['services']}  glasses: {d.state['glasses']['driver']}", flush=True)  # noqa: T201
+            about = {"services": d.state.get("services"), "glasses": d.state["glasses"].get("driver")}
+            if args.watch:
+                return await watch(d, args.watch, args.json, about)
             runs = max(1, args.timing or 1)
             for n in range(runs):
                 if runs > 1:
@@ -348,8 +362,47 @@ async def run(args: argparse.Namespace) -> int:
                 print(f"time, {what}: {secs * 1000:.0f} ms", flush=True)  # noqa: T201
             if args.timing:
                 print(timing_table(d.reported, runs), flush=True)  # noqa: T201
+            if args.json:
+                Path(args.json).write_text(json.dumps(timing_record(d, runs, about), indent=2) + "\n")
+                print(f"wrote {args.json}", flush=True)  # noqa: T201
     print("ALL CHECKS PASSED", flush=True)  # noqa: T201
     return 0
+
+
+async def watch(d: Drive, seconds: float, json_path: str | None, about: dict) -> int:
+    """--watch: send nothing, only collect the hub's new timing values (e.g. heard_ms from the listener)."""
+    with contextlib.suppress(Failed):
+        await d.until("watching", lambda s: False, seconds)
+    print(timing_table(d.reported, 0), flush=True)  # noqa: T201
+    if json_path:
+        record = {"watched_seconds": seconds, **timing_record(d, 0, about)}
+        Path(json_path).write_text(json.dumps(record, indent=2) + "\n")
+        print(f"wrote {json_path}", flush=True)  # noqa: T201
+    return 0
+
+
+def timing_summary(reported: dict[str, list[int]]) -> dict[str, dict]:
+    """{key: {count, median_ms, slowest_ms, values_ms}} for every timing key (count 0 when not reported)."""
+    out: dict[str, dict] = {}
+    for key in TIMING_KEYS:
+        values = reported.get(key) or []
+        out[key] = {
+            "count": len(values),
+            "median_ms": statistics.median(values) if values else None,
+            "slowest_ms": max(values) if values else None,
+            "values_ms": list(values),
+        }
+    return out
+
+
+def timing_record(d: Drive, runs: int, about: dict) -> dict:
+    """What --json writes: the hub's timing values and demo_drive's own step times of all runs."""
+    return {
+        "runs": runs,
+        **about,
+        "timing": timing_summary(d.reported),
+        "steps_ms": [{"step": what, "ms": round(secs * 1000)} for what, secs in d.timings],
+    }
 
 
 def timing_table(reported: dict[str, list[int]], runs: int) -> str:
@@ -375,6 +428,14 @@ def main(argv: list[str] | None = None) -> int:
         metavar="N",
         default=0,
         help="play the conversation N times and print the median and slowest of each state.timing key",
+    )
+    p.add_argument("--json", metavar="PATH", help="also write the timing values and step times as JSON")
+    p.add_argument(
+        "--watch",
+        type=float,
+        metavar="SECONDS",
+        default=0.0,
+        help="drive nothing: collect the hub's new timing values for SECONDS (heard_ms from the listener)",
     )
     return asyncio.run(run(p.parse_args(argv)))
 
