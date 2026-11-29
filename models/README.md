@@ -12,9 +12,18 @@ Each folder holds:
 
 - `job_description.json`: the contract. Its `task_description` is the system prompt the model was trained
   with, verbatim. The app sends exactly this text; changing it voids every score below.
-- `config.yaml`: the training configuration sent to the platform.
+- `config.yaml`: the configuration the training data was generated with on the platform (its `student` and
+  `tuning` lines are those of one of the trainings, the 2B; `train_generation_target` is per generation run).
 - `test.jsonl`: the reviewed test set (198 rows for sentences, 346 for answer buttons).
-- `scores.json`: the scores the platform measured on that test set.
+- `scores.json`: the scores the platform measured on that test set, as a short table.
+- `platform/`: what the platform itself recorded, unchanged. `metrics.json` is the export of every training
+  job (its id, its dataset id, the untouched model's and the tuned model's scores) and of the teacher and
+  Gemini evaluations; `scores.json` must equal it (`tests/test_model_scores.py`). `predictions_*.jsonl` are the
+  platform's per-row answers of the tuned models and of the evaluations (the platform publishes none for the
+  untouched models). `config_tuned-*.yaml` is the platform's record of the training settings of each model
+  the app uses (and of the 2B), as it comes with the downloaded model.
+- `initials-expand/data_provenance.json`: where the sentence model's training and test rows came from, with
+  every count `fix_rows.py` printed and the SHA-256 of the training file it wrote.
 
 ## How they were trained
 
@@ -25,8 +34,13 @@ Each folder holds:
    `initials-expand/fix_rows.py` then threw away the teacher's own `Typed:` line and computed it from the
    sentence by rule (the first letter of every word; in some rows one or two content words typed in full), so
    every label is exact. Any answer that appears in the test set is removed from the training data.
-3. **Fine-tuning.** LoRA fine-tuning of Qwen3.5 students on the platform (`config.yaml`: 5 epochs on 19,907
-   rows for the sentence model, learning rate 2e-4, batch 16).
+3. **Fine-tuning.** LoRA fine-tuning of Qwen3.5 students on the platform: 5 epochs on 19,907 rows for the
+   sentence model, learning rate 2e-4, batch 16 (the 4B: batch 4 with 4 accumulation steps); 3 epochs on
+   4,000 rows for the answer-buttons 0.8B. The exact settings of each shipped model are in
+   `*/platform/config_tuned-*.yaml`. The 19,907 rows came from six generation runs (11,396 rows), from which
+   `fix_rows.py` dropped 930 repeated pairs, 143 rows whose answer is in the test set and 99 answers outside 2
+   to 9 words, and wrote each of the 10,224 remaining pairs once as letters only and, for answers of four or
+   more words, once more with one or two words typed in full (`initials-expand/data_provenance.json`).
 4. **Evaluation.** The platform scores the untouched student, the tuned student and the teacher on the same
    test set.
 
@@ -37,7 +51,7 @@ Sentence model, 198 reviewed test rows, exact sentence on the first guess:
 | Model | Untouched | Tuned |
 |---|---|---|
 | Qwen3.5-0.8B | 0.0% | 38.9% (5 epochs, 19,907 training rows) |
-| Qwen3.5-2B (the CPU fallback) | 2.0% | 44.4% (5 epochs, 19,907 training rows) |
+| Qwen3.5-2B (can run on the CPU instead) | 2.0% | 44.4% (5 epochs, 19,907 training rows) |
 | **Qwen3.5-4B** (the model the app uses, on the GPU) | 6.6% | **51.5%** (5 epochs, 19,907 training rows) |
 | Teacher, zai.glm-5.3-low-thinking | | 44.9% and 42.9% (two runs) |
 | Gemini 3.8 Flash | | 52.0% |
@@ -51,7 +65,7 @@ letters only 38.9%; one or two whole words typed 61.2%; 2 to 4 words 51.1%; 5 to
 words 30.9%.
 
 Exact match on the first guess is a strict score: many sentences fit the same letters. That is why the app
-shows three suggestions and lets the user tap a wrong word to correct it.
+shows up to three suggestions and lets the user tap a wrong word to correct it.
 
 Answer buttons, 346 reviewed test rows, exact kind and options: tuned Qwen3.5-0.8B (3 epochs, 4,000 rows,
 `fae7eb3c-...`) 94.8%, against 21.4% untouched; tuned 0.8B, 5 epochs 94.5%; tuned 2B 94.2%; teacher 92.5%
@@ -91,7 +105,7 @@ The scripts keep every downloaded or generated file in a runtime folder outside 
 
 ```bash
 export ONELETTER_RUNTIME=$HOME/oneletter-runtime
-models/runtime/fetch.sh      # llama.cpp release + source, base GGUFs, base configs, tuned adapters (distil CLI)
+models/runtime/fetch.sh      # llama.cpp CPU + Vulkan builds + source, base GGUFs and configs, tuned adapters
 models/runtime/convert.sh    # adapters -> GGUF LoRA files (CPU-only torch in a venv in the runtime folder)
 models/runtime/serve.sh      # CPU: llama-server on 127.0.0.1:8081, 8 parallel slots, thinking off (2B)
 models/runtime/serve_gpu.sh "$ONELETTER_RUNTIME" 4b       # GPU (Vulkan): tuned 4B sentences on 127.0.0.1:8083
@@ -113,9 +127,25 @@ The app uses it to force one word per typed token, with the right first letter.
 reference exactly, how many agree with the platform's own predictions, and the time per request alone and
 with several in parallel.
 
-The GPU servers need llama.cpp's Vulkan release unpacked under `dl/vulkan/` in the runtime folder (the header
-of `serve_gpu.sh` lists the expected files). `DEVICE` picks the GPU (`--list-devices` shows them). The two
-GPU servers took 5.3 of 8.2 GB of graphics memory; the recogniser server about 0.7 GB more.
+`fetch.sh` unpacks llama.cpp's Vulkan release under `dl/vulkan/` in the runtime folder, where `serve_gpu.sh`
+looks for it. `DEVICE` picks the GPU (`--list-devices` shows them); `NO_LORA=1` serves the untouched base
+model, for the untouched baseline (use another `PORT`). The two GPU servers took 5.3 of 8.2 GB of graphics
+memory; the recogniser server about 0.7 GB more (read from the graphics driver, not saved as a file).
+
+The tuned adapters come from `distil slm download`, which needs a signed-in distil labs account; they are
+not published elsewhere yet. Everything else `fetch.sh` downloads is public and pinned by SHA-256. To check
+that a rebuilt runtime is the one the laptop scores were measured with, compare these SHA-256 values (a
+rerun of `fetch.sh` and `convert.sh` on 29 Nov 2026 gave exactly these GGUF LoRA files):
+
+| File in the runtime folder | SHA-256 |
+|---|---|
+| `models/initials-expand-4b/model-adapter/adapter_model.safetensors` (`6c3bc265`) | `95bf6484c9581a4e41cc98903c7800be4b9a176d9a44be276a7aef7bce83e415` |
+| `models/quick-replies-0.8b/model-adapter/adapter_model.safetensors` (`fae7eb3c`) | `0226d145f8f2af27160066dd2e139576c1bc3928e2781411bf2c0457f71d27bd` |
+| `gguf/initials-expand-4b-lora-f16.gguf` | `ccd5b18a2a986e8e0b43609b94c8053251220bb9b2e5d7df130316c548d7ba36` |
+| `gguf/quick-replies-0.8b-lora-f16.gguf` | `823c1637dd0e3374e3acd4a14994d03f86eb1e8562c9100f1094d0a2cfbb7c2c` |
+| `gguf/initials-expand-2b-lora-f16.gguf` | `f2d8a2a9670cef241cfd2679bf57b1130965bbf3a580315c69c44527327ba5ea` |
+| `gguf/initials-expand-0.8b-lora-f16.gguf` | `daa45191e9d6f4f0e2050a3634934f6d90b1e14f59457ff067f9a9052d8397f9` |
+| `base/Qwen3.5-4B-Q6_K.gguf` (also checked by `fetch.sh`) | `fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66` |
 
 ### Measured on the laptop (GPU, 29 Nov 2026)
 
