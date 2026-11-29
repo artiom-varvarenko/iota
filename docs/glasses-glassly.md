@@ -233,7 +233,9 @@ arm's own: the link comes up and is dropped at the security step (BlueZ reports
 `le-connection-abort-by-local`), so every connect of that arm fails while the other arm works. It came back
 only after the laptop's record for that arm was removed and the arm was paired afresh. The driver now does
 this itself: when a connect fails with that error text, or when a bonded arm fails to connect
-`STALE_AFTER` (3) times in a row while the other arm is ready, it removes the record with bleak's `unpair()`
+`STALE_AFTER` (3) times in a row while the other arm is ready and a short scan still sees the arm (an arm
+that is out of range, asleep or out of battery is not seen, and keeps its bond), it removes the record with
+bleak's `unpair()`
 (BlueZ `RemoveDevice`, no connection needed), scans for the arm again and pairs afresh, at most once per arm
 every `REPAIR_EVERY` (300) seconds. It logs one line: `glasses L: pairing looked stale (...); removed the
 laptop's record for this arm, pairing afresh`. Failures after the arm has answered (a dropped link, the

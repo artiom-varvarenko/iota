@@ -117,3 +117,12 @@ def test_the_phone_address_is_printed_and_logged(
         announce(8765, phone, lan=True)
     assert phone in capsys.readouterr().out
     assert f"phone address: {phone}" in caplog.text  # with a time stamp in the log file
+
+
+def test_an_existing_folder_open_to_others_is_closed(tmp_path: Path) -> None:
+    folder = tmp_path / "oneletter"
+    folder.mkdir(mode=0o755)
+    folder.chmod(0o755)
+    token, reused = net.kept_token(folder / net.TOKEN_FILE)
+    assert not reused and (folder / net.TOKEN_FILE).read_text().strip() == token
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700

@@ -198,7 +198,11 @@ def pairing_token(cfg: Config, args: argparse.Namespace, folder: Path | None = N
     does not make the phone scan again. Without --lan only this laptop connects and the code is not kept."""
     if not cfg.hub.lan:
         return net.new_token()
-    path = (folder or net.state_dir()) / net.TOKEN_FILE
+    try:
+        path = (folder or net.state_dir()) / net.TOKEN_FILE
+    except (RuntimeError, KeyError) as exc:  # no home folder to keep it in
+        log.warning("pairing code: no state folder (%s); a new code for this run only", exc)
+        return net.new_token()
     fresh = bool(getattr(args, "new_pairing", False))
     token, reused = net.kept_token(path, fresh=fresh)
     if reused:

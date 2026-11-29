@@ -75,6 +75,12 @@ STALE_AFTER = 3  # failed connects in a row on a bonded arm, while the other arm
 REPAIR_EVERY = 300.0
 UNPAIR_TIMEOUT = 10.0
 STALE_TEXT = ("le-connection-abort-by-local",)
+STALE_BY_TEXT = "BlueZ: le-connection-abort-by-local"
+# Failed connects alone also happen when an arm is out of range, asleep or out of battery while the other
+# works (seen 29 Nov: three timeouts in a row, then the arm stopped advertising). So before a bond is removed
+# for that reason, a short scan must see the arm: a stale-bond arm in range advertises, an absent one
+# does not.
+PRESENT_SCAN_SECONDS = 4.0
 
 
 def bonded(device: Any) -> bool | None:
@@ -352,6 +358,7 @@ class _Arm:
     state: str = "idle"
     failures: int = 0  # failed sessions in a row; after FORGET_AFTER this arm's address is scanned again
     connect_failures: int = 0  # sessions in a row that failed before the arm answered PING
+    answered: bool = False  # this session's PING was answered (a later failure is not a pairing problem)
     repaired_at: float | None = None  # when this arm's stale bond was last removed (time.monotonic)
     refused: int = 0  # refused scenes in a row; each is retried once after RETRY_DELAY, up to MAX_RETRIES
 
@@ -505,7 +512,7 @@ class G1Cfw:
         if arm.repaired_at is not None and now - arm.repaired_at < REPAIR_EVERY:
             return None
         if says_stale(error):
-            return "BlueZ: le-connection-abort-by-local"
+            return STALE_BY_TEXT
         other = self._arms["R" if arm.side == "L" else "L"]
         if (
             arm.connect_failures >= STALE_AFTER
@@ -515,6 +522,22 @@ class G1Cfw:
         ):
             return f"{arm.connect_failures} failed connects in a row while {other.side} is fine"
         return None
+
+    async def _present(self, arm: _Arm, device: Any) -> bool:
+        """Whether a short scan sees this arm now (advertising, or linked to the laptop). An arm that is
+        asleep, out of range or out of battery is not seen, and its good bond must not be removed."""
+        try:
+            async with self._scan_lock:
+                seen = await scan(PRESENT_SCAN_SECONDS, self.channel)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # noqa: BLE001 - no scan, no removal
+            log.debug("glasses %s: presence scan failed (%s)", arm.side, e)
+            return False
+        address = getattr(device, "address", None)
+        if address is not None and address in seen:
+            return True
+        return bool(self.channel) and arm_on_channel(seen, str(self.channel), arm.side) is not None
 
     async def _repair(self, arm: _Arm, device: Any, reason: str) -> bool:
         """Remove the laptop's record of this arm so the next connect pairs afresh. One log line."""
@@ -540,6 +563,7 @@ class G1Cfw:
             started = time.monotonic()
             device: Any = None
             stale: str | None = None
+            arm.answered = False
             try:
                 self._set_state(arm, "searching")
                 device = await self._locate(arm.side)
@@ -550,7 +574,8 @@ class G1Cfw:
                 arm.connect_failures = 0  # the link and the pairing held; only the command channel is silent
                 self._set_state(arm, "asleep", "no reply: take the glasses out of the case or open the lid")
             except Exception as e:  # the radio in a crowded hall: log, back off, try again
-                failed_connecting = arm.state == "connecting"  # before PING answered (pairing included)
+                # before PING answered (pairing included); a failure after it is not a pairing problem
+                failed_connecting = arm.state == "connecting" and not arm.answered
                 self._set_state(arm, "disconnected", type(e).__name__ + (f": {e}" if str(e) else ""))
                 arm.failures += 1
                 if failed_connecting:
@@ -565,6 +590,11 @@ class G1Cfw:
                 arm.streaming_imu = False
             if self._stopping:
                 break
+            if stale is not None and device is not None and stale != STALE_BY_TEXT:
+                if not await self._present(arm, device):
+                    log.info("glasses %s: %s, but the arm is not in range now; its pairing is kept", arm.side,
+                             stale)  # fmt: skip
+                    stale = None
             if stale is not None and device is not None and await self._repair(arm, device, stale):
                 backoff = BACKOFF_START  # pair afresh at once
             if time.monotonic() - started > 30:
@@ -587,6 +617,7 @@ class G1Cfw:
             link = CfwLink(client, arm.side, self._on_unsolicited)
             paired = await link.prepare()
             identity = await link.ping()
+            arm.answered = True
             arm.failures = 0
             arm.connect_failures = 0
             info = await link.request(p.info())

@@ -236,8 +236,9 @@ async def test_repeated_failed_connects_on_a_bonded_arm_while_the_other_is_fine(
         await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
     assert _FakeClient.unpaired == [left]
     assert f"{g1cfw.STALE_AFTER} failed connects in a row while R is fine" in caplog.text
-    # The record is gone, so the round after the repair finds the arm by a new scan.
-    assert len(glasses.scans) == 2  # type: ignore[attr-defined]
+    # One scan to find the pair, one to see that the arm is in range, and, the record being gone, one more
+    # to find it again after the repair.
+    assert len(glasses.scans) == 3  # type: ignore[attr-defined]
 
 
 async def test_a_fresh_pairing_follows_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -332,3 +333,37 @@ def test_bond_and_error_text_are_read_from_bluez() -> None:
     assert g1cfw.says_stale(TimeoutError("LE-Connection-Abort-By-Local"))
     assert not g1cfw.says_stale(TimeoutError())
     assert not g1cfw.says_stale(ConnectionError("connection lost"))
+
+
+async def test_an_arm_that_is_away_keeps_its_bond(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Out of range, asleep or out of battery: connects time out while the other arm works, as on 29 Nov.
+    glasses, left = _setup_stale(monkeypatch)
+    away: dict = {}
+    _fake_scan(monkeypatch, away)  # from now on no scan sees the left arm
+    glasses._pair = {"L": left, "R": object(), "channel": "47"}
+    _failing_session(glasses, [TimeoutError()], stop_after=g1cfw.STALE_AFTER + 1)
+    with caplog.at_level("INFO", logger="oneletter.glasses.g1cfw"):
+        await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == []
+    assert "not in range now; its pairing is kept" in caplog.text
+
+
+async def test_a_failure_after_ping_does_not_count_even_with_the_abort_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    glasses, _left = _setup_stale(monkeypatch, other_ready=False)
+    runs: list[int] = []
+
+    async def session(arm: Any, device: Any) -> None:
+        runs.append(1)
+        glasses._set_state(arm, "connecting")
+        arm.answered = True  # PING answered, then the info request or the set-up fails
+        if len(runs) >= 3:
+            glasses._stopping = True
+        raise ConnectionError(STALE_ERROR)
+
+    glasses._session = session  # type: ignore[method-assign]
+    await asyncio.wait_for(glasses._run_arm(glasses._arms["L"]), 2.0)
+    assert _FakeClient.unpaired == [] and glasses._arms["L"].connect_failures == 0

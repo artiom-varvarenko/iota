@@ -77,6 +77,9 @@ def _write_token(path: Path, token: str) -> bool:
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        folder = path.parent.lstat()
+        if folder.st_uid == os.getuid() and stat.S_IMODE(folder.st_mode) != 0o700:
+            path.parent.chmod(0o700)  # a folder made earlier by something else: this user only, too
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
         try:
             os.fchmod(fd, 0o600)
