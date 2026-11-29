@@ -328,10 +328,10 @@ the other person spoke first and behind when the user starts. The simulation is 
 spots the first wrong word; real users were not measured.
 
 **Type blind, look once.** Presses are not the only cost: with word completion the user must look at the
-suggestion bar at least once per word, while with One Letter the letters can be typed without looking, then
+suggestion bar at least once per word, while with Iota the letters can be typed without looking, then
 one look, plus one per correction. [`eval/looks_count.py`](../eval/looks_count.py) counts both from the same
 saved rows, with no model ([`eval/results/looks_count.md`](../eval/results/looks_count.md)): **1.59** looks per
-sentence with One Letter (2.18 counting two per correction) against at least **5.65** with word completion
+sentence with Iota (2.18 counting two per correction) against at least **5.65** with word completion
 (1.45 against 5.53 when the other person spoke first, 1.90 against 5.90 when the user starts); fewer looks in
 189 of the 198 sentences. It is a simulation, and the word-completion count is a lower bound in its favour.
 
@@ -432,7 +432,7 @@ A LAN client (the phone) needs the pairing token the hub prints; the laptop itse
 
 ## 3. Creativity
 
-**Claim.** Unlike the related work we know of, One Letter expands one letter per word into a sentence with
+**Claim.** Unlike the related work we know of, Iota expands one letter per word into a sentence with
 a model of 4 billion parameters or fewer, on the device and with no internet, uses what the other person
 just said as context, and puts the options in the user's view on glasses.
 

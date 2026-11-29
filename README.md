@@ -1,6 +1,6 @@
-# One Letter
+# Iota
 
-[![CI](https://github.com/artiom-varvarenko/one-letter/actions/workflows/ci.yml/badge.svg)](https://github.com/artiom-varvarenko/one-letter/actions/workflows/ci.yml)
+[![CI](https://github.com/artiom-varvarenko/iota/actions/workflows/ci.yml/badge.svg)](https://github.com/artiom-varvarenko/iota/actions/workflows/ci.yml)
 ![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)
 
 > **In short.** People who cannot speak type one letter per word; a tuned Qwen3.5-4B on the laptop GPU,
@@ -41,7 +41,7 @@
 > 72 of the 198 sentence test answers are within one word of a training answer; without those rows the tuned
 > 4B scores 45.2% with the greedy check script (57 of 126) and 42.1% in the platform's own predictions (53 of
 > 126). A keyboard with word completion built from the same training
-> answers needs 11.1 presses per sentence against 11.0 for the tuned 4B: One Letter saves more when the other
+> answers needs 11.1 presses per sentence against 11.0 for the tuned 4B: Iota saves more when the other
 > person spoke first (9.9 against 10.8 presses) and fewer when the user starts (13.4 against 11.9).
 >
 > Every headline number links to its file in [docs/EVALUATION.md](docs/EVALUATION.md) (how to check the
@@ -56,7 +56,7 @@
 > ```
 > Then open `http://127.0.0.1:8765/stage` (or `/stage?demo=1` for a scripted demo).
 
-One Letter is for people who cannot speak. The user types only the first letter of each word. A small
+Iota is for people who cannot speak. The user types only the first letter of each word. A small
 language model running on the laptop has also heard what the other person just said, and it writes the
 sentence the user most likely means. Nothing is said until the user picks a sentence, and then the laptop
 speaks it.
@@ -68,13 +68,14 @@ Everything runs with no internet. The only network traffic is the local model se
 Bluetooth to the glasses and the remote, and the phone talking to the laptop on the local network.
 
 Built at BIG BERLIN HACK, 28 and 29 November 2026, for the distil labs track "Going Offline". English
-only in this version. "One Letter" is a working title.
+only in this version. The name: an iota is the smallest letter, and one letter per word is all the user
+types. The code package is still called `oneletter`, from the working title "One Letter".
 
 ## Who it is for
 
 People who understand speech and can read, but cannot speak: for example after a stroke, with ALS or
 motor neurone disease, after a laryngectomy, or with a tracheostomy. Typing a full sentence letter by
-letter is slow, and conversations do not wait. One Letter cuts the typing down to one key per word, and
+letter is slow, and conversations do not wait. Iota cuts the typing down to one key per word, and
 to no keys at all when the other person asked a yes/no question or offered choices.
 
 ## How it works
@@ -347,18 +348,18 @@ Typing in full is a weak baseline: phone keyboards complete words. `eval/wordcom
 same sentences on a keyboard that offers three words after every letter, ranked by how often they follow the
 previous word in the training answers (no model, and the heard sentence is not used;
 `eval/results/wordcomplete_baseline.md`). It needs 11.1 presses per sentence, 57.6% fewer than typing in
-full, against 11.0 for the tuned 4B. One Letter needs fewer presses when the other person spoke first (9.9
+full, against 11.0 for the tuned 4B. Iota needs fewer presses when the other person spoke first (9.9
 against 10.8) and more when the user starts (13.4 against 11.9). The keyboard's counts come from the same
 in-domain training sentences, which favours it; a keyboard's general English counts would do worse here, but
 that was not measured.
 
 Presses are not the only cost. With word completion the user must look at the suggestion bar at least once
-per word to see whether the wanted word is offered; with One Letter the letters can be typed without looking,
+per word to see whether the wanted word is offered; with Iota the letters can be typed without looking,
 then one look at the suggestions, plus one per correction. Counted from the same saved rows
-(`eval/looks_count.py`, `eval/results/looks_count.md`, a simulation): 1.59 looks per sentence with One Letter
+(`eval/looks_count.py`, `eval/results/looks_count.md`, a simulation): 1.59 looks per sentence with Iota
 (2.18 if each correction counts twice: the alternatives, then the re-formed sentences) against at least 5.65
 with word completion (one per word: this is the sentences' word count, a rule, not a simulated user); 1.45 against 5.53 when the other person spoke first, 1.90 against 5.90 when the user
-starts. One Letter needed fewer looks in 189 of the 198 sentences.
+starts. Iota needed fewer looks in 189 of the 198 sentences.
 
 Earlier (28 November, before the app moved to the 4B on the GPU), with the tuned 2B, 8-bit, on the CPU (one greedy and six
 sampled answers per round, each forced by a grammar to fit the typed letters; empty phrase store), on the
@@ -442,7 +443,7 @@ Needs: Linux with PipeWire (`pw-record`, `pw-play`), [uv](https://docs.astral.sh
 
 1. Install (checked from a clean copy: `uv sync`, then the whole test suite passes):
    ```bash
-   git clone https://github.com/artiom-varvarenko/one-letter.git && cd one-letter
+   git clone https://github.com/artiom-varvarenko/iota.git && cd iota
    uv sync                      # aiohttp, bleak, segno, plus the dev tools
    uv sync --extra remote       # optional: evdev, for reading a Bluetooth remote on the laptop
    uv run pytest -q             # the test suite

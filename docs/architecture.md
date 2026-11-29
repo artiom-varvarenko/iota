@@ -1,6 +1,6 @@
 # Architecture
 
-One Letter is one Python process on the laptop (the hub) plus two web pages it serves (the phone page and
+Iota is one Python process on the laptop (the hub) plus two web pages it serves (the phone page and
 the stage page). The hub owns a single conversation state. Every input, from a page, the remote, the
 glasses or the microphone, becomes an **action**. A pure reducer applies the action to the state and
 returns a list of **effects**: slow work the hub has to start (ask the model, speak, listen). When that
@@ -14,7 +14,7 @@ The G1 driver, the remote and live listening have not been tried on the real dev
 
 ```
 oneletter/
-├── __init__.py    APP_NAME = "One Letter" (the one place the name is set), __version__
+├── __init__.py    APP_NAME = "Iota" (the one place the name is set), __version__
 ├── __main__.py    python -m oneletter [--config PATH] [--fake-llm] [--no-mic] [--no-voice] [--lan]
 ├── config.py      one dataclass per TOML section, built-in defaults, strict validation
 ├── text.py        letters, matching, the trained input format, the display form
@@ -252,7 +252,7 @@ QR code.
 Server to page:
 
 ```json
-{"type": "hello", "app": "One Letter", "quick": [{"id": "yes", "label": "Yes"}, ...], "keyboard": "qwerty"}
+{"type": "hello", "app": "Iota", "quick": [{"id": "yes", "label": "Yes"}, ...], "keyboard": "qwerty"}
 {"type": "state", "state": { ...to_json(state)... }}
 {"type": "error", "message": "letter must be one of a-z"}
 ```
