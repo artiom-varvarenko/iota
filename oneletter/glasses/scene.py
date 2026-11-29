@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 
-from ..state import QUICK, State
+from ..state import QUICK, State, five_way, pad_slots
 
 log = logging.getLogger(__name__)
 
@@ -29,6 +29,11 @@ ROW_H = 32  # one suggestion row with its outline
 THICK, THIN = 3, 1
 RADIUS = 8
 BOTTOM_Y = H - CELL - 2  # the spoken sentence
+# The five-way answers: a plus of boxes on a grid of three equal columns, the centre one emphasised.
+PAD_COL_W = 204  # (640 - 2 * MARGIN - 2 * PAD_GAP) / 3, so 17 characters fit at the CHAR_W estimate
+PAD_GAP = 6
+PAD_INSET = 8  # text inset inside a five-way box
+PAD_MIN_H = 28  # a box is squeezed down to this when the plus does not fit at BOX_H
 
 
 def _even(v: float) -> int:
@@ -150,6 +155,33 @@ def _boxes(labels: list[str], focus: int | None, top: int, bottom: int) -> list[
     return items
 
 
+def _pad_boxes(labels: list[str], focus: int | None, top: int, bottom: int) -> list[dict]:
+    """Up to five answers laid out like the keys of a direction pad (state.pad_slots): the first in the
+    centre with a double outline, the next left, right, up and down. A thick outline marks the focus."""
+    slots = pad_slots(len(labels))
+    col = {"left": 0, "ok": 1, "right": 2, "up": 1, "down": 1}
+    rows = [r for r in ("up", "mid", "down") if r == "mid" or r in slots]
+    room = max(0, bottom - top)
+    box_h = max(PAD_MIN_H, min(BOX_H, (room - PAD_GAP * (len(rows) - 1)) // len(rows)))
+    row_y = {r: top + i * (box_h + PAD_GAP) for i, r in enumerate(rows)}
+    chars = (PAD_COL_W - 2 * PAD_INSET) // CHAR_W
+    items: list[dict] = []
+    for i, (label, slot) in enumerate(zip(labels, slots, strict=False)):
+        x = MARGIN + col[slot] * (PAD_COL_W + PAD_GAP)
+        y = row_y[slot if slot in ("up", "down") else "mid"]
+        shown = _fit(label, chars)
+        roomy = box_h >= BOX_H - 2
+        stroke = THICK if focus == i else (2 if slot == "ok" and not roomy else THIN)
+        items.append(_rect(x, y, PAD_COL_W, box_h, stroke))
+        if slot == "ok" and roomy:  # squeezed, the inner outline would cross the text: a firmer one instead
+            items.append(_rect(x + 4, y + 4, PAD_COL_W - 8, box_h - 8, THIN, RADIUS - 3))
+        # Centred by the (wide) estimate; never closer to the edge than the inset.
+        tx = max(x + PAD_INSET, x + (PAD_COL_W - len(shown) * CHAR_W) // 2)
+        tw = x + PAD_COL_W - 4 - _even(tx)  # up to just inside the outline, for the proportional face
+        items.append(_text(tx, y + (box_h - CELL) // 2, tw, shown))
+    return items
+
+
 def _suggestions(state: State, top: int, bottom: int) -> list[dict]:
     focus = _focus_index(state, "suggestions")
     room = max(1, (bottom - top) // ROW_H)
@@ -222,7 +254,11 @@ def _scene(state: State) -> list[dict]:
     elif row == "quick":
         items += _boxes([label for _id, label, _spoken in QUICK], _focus_index(state, "quick"), top, bottom)
     elif button_labels and (row == "buttons" or not state.suggestions):
-        items += _boxes(button_labels, _focus_index(state, "buttons"), top, bottom)
+        focus = _focus_index(state, "buttons")
+        if five_way(state):  # as the pages: a plus only while a pad key picks; typing keeps the plain row
+            items += _pad_boxes(button_labels, focus, top, bottom)
+        else:
+            items += _boxes(button_labels, focus, top, bottom)
     elif state.suggestions:
         items += _suggestions(state, top, bottom)
     elif state.typed:
