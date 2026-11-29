@@ -113,3 +113,61 @@ advertising, but nothing was sent to them. Still unverified on the device:
 - that the `0x71` text screens appear as laid out, and how many characters really fit on a line;
 - which touch events the glasses send while a text screen is showing, and whether a double tap closes it;
 - how long it takes to send one screen, and how the connection behaves over a whole demo.
+
+## Before a demo
+
+### The preflight check
+
+Run this before every run of the app in front of people, and again just before a live demo:
+
+```bash
+uv run python tools/preflight.py                 # one line per item: OK, WARN or FAIL, and a fix after "->"
+uv run python tools/preflight.py --take final --json preflight-final.json   # name the run, keep the result
+```
+
+It changes nothing, plays no sound and never prints the pairing code. It exits 1 when any item is FAIL.
+Each check has its own time limit, and the whole run ends within ten seconds. It reads the settings of the
+hub that is running (its command line and config file), or `--config` when no hub runs.
+
+| Item | What it looks at |
+|---|---|
+| sentence model, buttons model | one GET of llama.cpp's `/lora-adapters` each: the server answers, and which adapter is loaded at which scale (no adapter, or scale 0, is FAIL: that is the untouched model) |
+| recogniser | one GET of the whisper.cpp server's `/health` (no audio is sent) |
+| voice | the configured voice writes a short WAV into a temporary folder; nothing is played |
+| hub | `/api/health`, then the state over `/ws` the way a page gets it, without sending an action: which models, voice and glasses driver the hub has |
+| phone link | the phone address the hub printed, fetched from the laptop's own network address with the kept pairing code (and refused without it); FAIL when the laptop's address changed since the hub started, because the QR code then points at the old one |
+| glasses | connected, searching or absent, from the hub's state: no Bluetooth, no waiting |
+| phrase store | where the user's sentences are kept and how many it holds; WARN when it is not empty, because those sentences rank first (`--store :memory:` starts empty) |
+| firewall | whether the hub's port is open to the local network, from ufw's rule files (readable without root); otherwise "cannot tell" |
+| internet | the routing table, then one TCP connection attempt to 1.1.1.1:443 with a one-second limit; WARN when it answers (the app needs no internet, so this is never FAIL) |
+| battery | level, charger, and the minutes left at the present draw |
+| clock | the time against `--deadline` (default 13:30) |
+
+`--skip voice,internet` leaves items out.
+
+### The phone on a hotspot
+
+The phone and the laptop must be on the same network. A hall's Wi-Fi often keeps devices apart, so use the
+phone's own hotspot:
+
+1. On the phone, switch the hotspot on. Switch mobile data off if the demo shows that nothing uses the
+   internet (the preflight's internet line then says "absent" or "did not answer").
+2. Connect the laptop to the hotspot's Wi-Fi, before starting the hub.
+3. Start the hub with `--lan`. It prints the phone address for the network it finds at start, and the QR
+   code on the stage page holds that address. If the hub was already running on another network, restart it:
+   the pairing code is kept, but the phone still has to scan the QR code once, because the address is new.
+4. Scan the QR code on the stage page with the phone. Run the preflight: the phone link line must be OK.
+
+### The USB fallback
+
+If no network works, connect the phone with a USB cable (USB debugging switched on in the phone's developer
+options) and run on the laptop:
+
+```bash
+adb reverse tcp:8765 tcp:8765
+```
+
+The phone then opens `http://127.0.0.1:8765/`. That address reaches the hub through the cable, and the
+hub sees a client on the laptop itself, so no pairing code and no `--lan` are needed, and the laptop's
+Wi-Fi can stay off (Bluetooth for the glasses and the remote stays on). The QR code is not used in this
+case. `adb reverse --remove-all` undoes it. This fallback has not yet been tried with the phone.
