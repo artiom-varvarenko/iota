@@ -1278,6 +1278,7 @@ LATER_RUNS = [
     ("B1", "Qwen3.5-4B, 2 epochs, 32,873 rows"),
     ("B2", "Qwen3.5-4B, 2 epochs, 47,190 rows"),
     ("B3", "Qwen3.5-4B, 1 epoch, 47,190 rows"),
+    ("B3.2", "Qwen3.5-4B, 1 epoch, 47,190 rows (as B3, another random seed)"),
     ("B4", "Qwen3.5-2B, 5 epochs, 47,190 rows"),
 ]
 
