@@ -163,9 +163,11 @@ untouched base model that writes them. Each answer must be one sentence of at mo
 words, start with yes (or no / not), use plain characters only and contain no blocked word; a category with
 fewer than two good answers keeps the file's phrases. The answers fill "Yes >" and "No >" first and the
 file's phrases fill the rest, answers are cached per question, a category that is open is never changed
-under the user, and a late or failed request changes nothing. The pages say how many were "written by the
-untouched model, not measured". Not measured: their quality, and how much the request slows suggestions
-typed at the same moment (it shares the sentence server).
+under the user, and a late or failed request changes nothing (`[tree] fuller_timeout`, 12 s by default:
+the request writes about a hundred tokens of JSON, so it takes seconds, not the fraction of a second a
+suggestion takes). The pages say how many were "written by the untouched model, not measured". Not measured:
+their quality, and how much the request slows suggestions typed at the same moment (it shares the sentence
+server).
 
 **Safeguards.** Nothing is said until a press chooses it; opening a category or stepping the counter never
 speaks. A press within 0.5 s of a level change is ignored (`state.PAD_GUARD`), whether it comes as `pad`,

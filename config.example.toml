@@ -38,7 +38,7 @@ enabled = true
 enabled = false             # false = the five-way answers exactly as without it
 phrases = ""                # the phrase file; empty = oneletter/answer_tree.toml (edit it, or point to a copy)
 fuller = false              # "Yes >" / "No >" filled for the question by the untouched base model (not measured)
-fuller_timeout = 4.0        # seconds; when it is late the file's phrases stay
+fuller_timeout = 12.0       # seconds; background only; when it is late the file's phrases stay
 
 [stt]
 enabled = false

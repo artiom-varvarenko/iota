@@ -89,7 +89,7 @@ class TreeConfig:
     # Fuller "Yes ..." / "No ..." answers written for the question by the untouched base model (the sentence
     # server with its adapter switched off for that request; oneletter/fuller.py). Not measured.
     fuller: bool = False
-    fuller_timeout: float = 4.0
+    fuller_timeout: float = 12.0  # background only: level one never waits for it
 
 
 @dataclass

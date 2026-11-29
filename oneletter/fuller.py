@@ -102,7 +102,7 @@ class Writer:
     """Asks a chat model (llm.LlamaServer built with `extra=ADAPTER_OFF`, or a fake) and keeps the checked
     answers per question."""
 
-    def __init__(self, llm: Any, timeout: float = 4.0) -> None:
+    def __init__(self, llm: Any, timeout: float = 12.0) -> None:
         self.llm = llm
         self.timeout = timeout
         self._cache: dict[str, dict[str, list[str]]] = {}
