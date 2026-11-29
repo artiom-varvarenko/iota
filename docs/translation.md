@@ -81,7 +81,20 @@ want to kill them?" with small). The app uses small by default because it fits w
 runs now; medium is the better choice if its time on the graphics card and its memory turn out to fit
 (neither measured).
 
-Answering: not measured yet.
+Answering, on the running sentence server (RX 7700S, Vulkan), adapter off per request, one request at a
+time, ten English replies, judged by nobody (the file holds a German reference written by hand beside each):
+all 10 passed the checks; median 4.256 s, longest 9.76 s per translation
+([`eval/results/translate_reply_4b-untouched-vulkan.md`](../eval/results/translate_reply_4b-untouched-vulkan.md)).
+That is longer than the 2.0 s a choice waits, so a sentence whose translation was not prepared ahead will
+often be spoken in English.
+
+Cost to the suggestions, same server, ten rows
+([`eval/results/translate_overlap_4b-vulkan.md`](../eval/results/translate_overlap_4b-vulkan.md)): the tuned
+sentence request took 1.621 s alone and 3.26 s when sent 10 ms after a translation request (medians); the
+sentences were the same in all 10 rows. Both runs were made while the server was also serving the running
+app, whose load was not controlled (the same request alone measured 0.211 s earlier, in
+`eval/results/speed_bench_4b-q6k-lora-vulkan.json`), so these times are for that moment only. They say that
+translations prepared ahead do slow the suggestions down.
 
 ## Not measured
 
@@ -89,6 +102,5 @@ Answering: not measured yet.
   graphics memory the multilingual model takes.
 - Whether the German replies are correct: nobody who speaks German has judged them.
 - The German voice (espeak-ng or Phonon) in use: nothing was played aloud while this was built.
-- Whether translations prepared ahead slow down the suggestions: they share the sentence server, and
-  requests with the adapter off are sent next to requests with it on.
+- The cost to the suggestions on a quiet server (the measurement above ran next to the live app).
 - End to end, from their speech to the spoken answer.

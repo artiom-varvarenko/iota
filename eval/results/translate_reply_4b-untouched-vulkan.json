@@ -1,0 +1,87 @@
+{
+ "kind": "reply",
+ "label": "4b-untouched-vulkan",
+ "started": "2026-11-29 11:35:15 +0100",
+ "note": "the running sentence server (Qwen3.5-4B Q6_K + tuned adapter, RX 7700S, Vulkan) with the adapter off per request; one request at a time; the app's prompt and checks",
+ "lang": "de",
+ "server": "http://127.0.0.1:8083/v1",
+ "summary": {
+  "rows": 10,
+  "median_seconds": 4.256,
+  "max_seconds": 9.76,
+  "judged": "by nobody",
+  "failed_checks": 0
+ },
+ "rows": [
+  {
+   "en": "Yes, a cup of tea, please.",
+   "de_reference_by_hand": "Ja, eine Tasse Tee, bitte.",
+   "model_answer": "Ja, bitte einen Tee.",
+   "after_checks": "Ja, bitte einen Tee.",
+   "seconds": 5.481
+  },
+  {
+   "en": "Two spoons, please.",
+   "de_reference_by_hand": "Zwei Löffel, bitte.",
+   "model_answer": "Zwei Löffel, bitte.",
+   "after_checks": "Zwei Löffel, bitte.",
+   "seconds": 4.254
+  },
+  {
+   "en": "Not really, I woke up twice.",
+   "de_reference_by_hand": "Nicht wirklich, ich bin zweimal aufgewacht.",
+   "model_answer": "Nein, ich habe zweimal aufgewacht.",
+   "after_checks": "Nein, ich habe zweimal aufgewacht.",
+   "seconds": 3.797
+  },
+  {
+   "en": "Coffee.",
+   "de_reference_by_hand": "Kaffee.",
+   "model_answer": "Kaffee.",
+   "after_checks": "Kaffee.",
+   "seconds": 5.281
+  },
+  {
+   "en": "He comes after lunch.",
+   "de_reference_by_hand": "Er kommt nach dem Mittagessen.",
+   "model_answer": "Er kommt nach dem Mittagessen.",
+   "after_checks": "Er kommt nach dem Mittagessen.",
+   "seconds": 4.259
+  },
+  {
+   "en": "A little, but it is better than yesterday.",
+   "de_reference_by_hand": "Ein bisschen, aber besser als gestern.",
+   "model_answer": "Ein bisschen, aber es ist besser als gestern.",
+   "after_checks": "Ein bisschen, aber es ist besser als gestern.",
+   "seconds": 1.312
+  },
+  {
+   "en": "Yes, let's sit by the window.",
+   "de_reference_by_hand": "Ja, setzen wir uns ans Fenster.",
+   "model_answer": "Ja, lass uns neben dem Fenster sitzen.",
+   "after_checks": "Ja, lass uns neben dem Fenster sitzen.",
+   "seconds": 0.903
+  },
+  {
+   "en": "I visited my sister in Hamburg.",
+   "de_reference_by_hand": "Ich habe meine Schwester in Hamburg besucht.",
+   "model_answer": "Ich habe meine Schwester in Hamburg besucht.",
+   "after_checks": "Ich habe meine Schwester in Hamburg besucht.",
+   "seconds": 9.76
+  },
+  {
+   "en": "No, I am fine, thank you.",
+   "de_reference_by_hand": "Nein, mir geht es gut, danke.",
+   "model_answer": "Nein, danke, ich bin gut.",
+   "after_checks": "Nein, danke, ich bin gut.",
+   "seconds": 4.271
+  },
+  {
+   "en": "Could you say that again, please?",
+   "de_reference_by_hand": "Könnten Sie das bitte wiederholen?",
+   "model_answer": "Könnten Sie das bitte noch einmal sagen?",
+   "after_checks": "Könnten Sie das bitte noch einmal sagen?",
+   "seconds": 0.978
+  }
+ ]
+}
