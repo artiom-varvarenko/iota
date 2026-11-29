@@ -106,6 +106,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 | Model request times | [`eval/results/speed_bench_4b-q6k-lora-vulkan.json`](eval/results/speed_bench_4b-q6k-lora-vulkan.json) |
 | End-to-end timings through the running hub | [`eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md`](eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md) |
 | Train/test overlap | [`eval/results/leakage_initials-expand.json`](eval/results/leakage_initials-expand.json), [`leakage_quick-replies.json`](eval/results/leakage_quick-replies.json) |
+| Tried on submission day, not in the app: 14 more trainings, the short-answer test (255 rows) and its scores, the B3 adapter (`5c33b67a`) on the laptop | [`models/initials-expand/platform/later_runs.json`](models/initials-expand/platform/later_runs.json), [`models/README.md`](models/README.md), `eval/results/*5c33b67a*`, `eval/results/*_short-v1.*`, `eval/results/film_lines_*` |
 | Earlier runs (2B on the CPU, other sampling settings) | the other files in [`eval/results/`](eval/results/), described in [`eval/README.md`](eval/README.md) |
 
 Numbers that are not in a file (the glasses' drawing times from `tools/glasses_cfw_check.py --bench`) are

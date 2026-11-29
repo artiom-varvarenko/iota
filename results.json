@@ -1137,6 +1137,274 @@
       "source": "eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.json",
       "field": "listening.timing.heard_ms.slowest_ms",
       "count": "16 values"
+    },
+    {
+      "id": "tried.platform.s2.1.tuned",
+      "criterion": "lift",
+      "value": 51.5,
+      "unit": "percent",
+      "wording": "Tried, not in the app: S2.1, Qwen3.5-4B, 2 epochs, 28,144 rows (round 1 + short-answer rows), exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[S2.1].tuned_model_performance.binary",
+      "count": "102 of 198"
+    },
+    {
+      "id": "tried.platform.s2.2.tuned",
+      "criterion": "lift",
+      "value": 49.5,
+      "unit": "percent",
+      "wording": "Tried, not in the app: S2.2, Qwen3.5-4B, 3 epochs, 28,144 rows, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[S2.2].tuned_model_performance.binary",
+      "count": "98 of 198"
+    },
+    {
+      "id": "tried.platform.s2.3.tuned",
+      "criterion": "lift",
+      "value": 46.0,
+      "unit": "percent",
+      "wording": "Tried, not in the app: S2.3, Qwen3.5-2B, 4 epochs, 28,144 rows, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[S2.3].tuned_model_performance.binary",
+      "count": "91 of 198"
+    },
+    {
+      "id": "tried.platform.s2.4.tuned",
+      "criterion": "lift",
+      "value": 71.0,
+      "unit": "percent",
+      "wording": "Tried, not in the app: S2.4, Qwen3.5-4B, 2 epochs, 28,144 rows (as S2.1), scored on the short-answer test, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[S2.4].tuned_model_performance.binary",
+      "count": "181 of 255"
+    },
+    {
+      "id": "tried.platform.w1.tuned",
+      "criterion": "lift",
+      "value": 47.5,
+      "unit": "percent",
+      "wording": "Tried, not in the app: W1, Qwen3-4B-Instruct-2507, 3 epochs, 19,907 rows (other student), exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[W1].tuned_model_performance.binary",
+      "count": "94 of 198"
+    },
+    {
+      "id": "tried.platform.w2.tuned",
+      "criterion": "lift",
+      "value": 52.0,
+      "unit": "percent",
+      "wording": "Tried, not in the app: W2, Qwen3.5-4B, 3 epochs, 19,907 rows, learning rate 1e-4, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[W2].tuned_model_performance.binary",
+      "count": "103 of 198"
+    },
+    {
+      "id": "tried.platform.w3.tuned",
+      "criterion": "lift",
+      "value": 49.0,
+      "unit": "percent",
+      "wording": "Tried, not in the app: W3, Qwen3.5-4B, 3 epochs, 19,907 rows, learning rate 4e-4, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[W3].tuned_model_performance.binary",
+      "count": "97 of 198"
+    },
+    {
+      "id": "tried.platform.w4.tuned",
+      "criterion": "lift",
+      "value": 50.0,
+      "unit": "percent",
+      "wording": "Tried, not in the app: W4, Qwen3.5-4B, 3 epochs, 19,907 rows, LoRA rank 128, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[W4].tuned_model_performance.binary",
+      "count": "99 of 198"
+    },
+    {
+      "id": "tried.platform.w5.tuned",
+      "criterion": "lift",
+      "value": 52.5,
+      "unit": "percent",
+      "wording": "Tried, not in the app: W5, Qwen3.5-4B, 3 epochs, 19,907 rows, effective batch 32, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[W5].tuned_model_performance.binary",
+      "count": "104 of 198"
+    },
+    {
+      "id": "tried.platform.w6.tuned",
+      "criterion": "lift",
+      "value": 51.0,
+      "unit": "percent",
+      "wording": "Tried, not in the app: W6, Qwen3.5-4B, 3 epochs, 19,907 rows (control), exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[W6].tuned_model_performance.binary",
+      "count": "101 of 198"
+    },
+    {
+      "id": "tried.platform.b1.tuned",
+      "criterion": "lift",
+      "value": 55.6,
+      "unit": "percent",
+      "wording": "Tried, not in the app: B1, Qwen3.5-4B, 2 epochs, 32,873 rows, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[B1].tuned_model_performance.binary",
+      "count": "110 of 198"
+    },
+    {
+      "id": "tried.platform.b2.tuned",
+      "criterion": "lift",
+      "value": 56.1,
+      "unit": "percent",
+      "wording": "Tried, not in the app: B2, Qwen3.5-4B, 2 epochs, 47,190 rows, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[B2].tuned_model_performance.binary",
+      "count": "111 of 198"
+    },
+    {
+      "id": "tried.platform.b3.tuned",
+      "criterion": "lift",
+      "value": 58.1,
+      "unit": "percent",
+      "wording": "Tried, not in the app: B3, Qwen3.5-4B, 1 epoch, 47,190 rows, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[B3].tuned_model_performance.binary",
+      "count": "115 of 198"
+    },
+    {
+      "id": "tried.platform.b4.tuned",
+      "criterion": "lift",
+      "value": 49.0,
+      "unit": "percent",
+      "wording": "Tried, not in the app: B4, Qwen3.5-2B, 5 epochs, 47,190 rows, exact on the first guess (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[B4].tuned_model_performance.binary",
+      "count": "97 of 198"
+    },
+    {
+      "id": "tried.platform.qwen3.5-4b.untouched.lowest",
+      "criterion": "lift",
+      "value": 4.5,
+      "unit": "percent",
+      "wording": "Untouched Qwen3.5-4B on the 198 rows, lowest of the platform's scores in the later 4B jobs",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "min students[Qwen3.5-4B, test.jsonl].base_model_performance.binary"
+    },
+    {
+      "id": "tried.platform.qwen3.5-4b.untouched.highest",
+      "criterion": "lift",
+      "value": 8.1,
+      "unit": "percent",
+      "wording": "Untouched Qwen3.5-4B on the 198 rows, highest of the platform's scores in the later 4B jobs",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "max students[Qwen3.5-4B, test.jsonl].base_model_performance.binary"
+    },
+    {
+      "id": "tried.short.platform.qwen3.5-4b.untouched",
+      "criterion": "lift",
+      "value": 5.1,
+      "unit": "percent",
+      "wording": "Short-answer test (255 rows): untouched Qwen3.5-4B (platform, S2.4's job)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "students[S2.4].base_model_performance.binary",
+      "count": "13 of 255"
+    },
+    {
+      "id": "tried.short.platform.teacher.run1",
+      "criterion": "lift",
+      "value": 46.7,
+      "unit": "percent",
+      "wording": "Short-answer test: teacher zai.glm-5.3-low-thinking, run 1 (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "short_test_evaluations[teacher, run 1].teacher_performance.binary",
+      "count": "119 of 255"
+    },
+    {
+      "id": "tried.short.platform.teacher.run2",
+      "criterion": "lift",
+      "value": 46.7,
+      "unit": "percent",
+      "wording": "Short-answer test: teacher zai.glm-5.3-low-thinking, run 2 (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "short_test_evaluations[teacher, run 2].teacher_performance.binary",
+      "count": "119 of 255"
+    },
+    {
+      "id": "tried.short.platform.gemini",
+      "criterion": "lift",
+      "value": 61.2,
+      "unit": "percent",
+      "wording": "Short-answer test: Gemini 3.8 Flash (platform)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "short_test_evaluations[Gemini 3.8 Flash].teacher_performance.binary",
+      "count": "156 of 255"
+    },
+    {
+      "id": "tried.short.deployed.s12",
+      "criterion": "lift",
+      "value": 41.2,
+      "unit": "percent",
+      "wording": "Short-answer test: S1.2 hosted on the platform, every row at temperature 0 (the app's model)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "deployments[S1.2].short_exact / short_rows",
+      "count": "105 of 255"
+    },
+    {
+      "id": "tried.short.deployed.s21",
+      "criterion": "lift",
+      "value": 69.0,
+      "unit": "percent",
+      "wording": "Short-answer test: S2.1 hosted on the platform, every row at temperature 0, not in the app",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "deployments[S2.1].short_exact / short_rows",
+      "count": "176 of 255"
+    },
+    {
+      "id": "tried.short.deployed.b3",
+      "criterion": "lift",
+      "value": 67.8,
+      "unit": "percent",
+      "wording": "Short-answer test: B3 hosted on the platform, every row at temperature 0, not in the app",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "deployments[B3].short_exact / short_rows",
+      "count": "173 of 255"
+    },
+    {
+      "id": "tried.deployed.b3.test_v1",
+      "criterion": "lift",
+      "value": 56.6,
+      "unit": "percent",
+      "wording": "B3 hosted on the platform, the 198 rows at temperature 0 (its training job's own score: 58.1%)",
+      "source": "models/initials-expand/platform/later_runs.json",
+      "field": "deployments[B3].v1_exact / v1_rows",
+      "count": "112 of 198"
+    },
+    {
+      "id": "tried.laptop.short.6c3bc265",
+      "criterion": "usefulness",
+      "value": 41.6,
+      "unit": "percent",
+      "wording": "Short-answer test on the laptop: the app's tuned 4B (6c3bc265), greedy with the app's grammar",
+      "source": "eval/results/sentences_4b-6c3bc265-vulkan_app-grammar_short-v1.json",
+      "field": "summary.exact / summary.rows",
+      "count": "106 of 255"
+    },
+    {
+      "id": "tried.laptop.short.5c33b67a",
+      "criterion": "usefulness",
+      "value": 67.5,
+      "unit": "percent",
+      "wording": "Short-answer test on the laptop: B3 (5c33b67a, not in the app), greedy with the app's grammar",
+      "source": "eval/results/sentences_4b-5c33b67a-vulkan_app-grammar_short-v1.json",
+      "field": "summary.exact / summary.rows",
+      "count": "172 of 255"
+    },
+    {
+      "id": "tried.laptop.test_v1.5c33b67a",
+      "criterion": "usefulness",
+      "value": 56.6,
+      "unit": "percent",
+      "wording": "The 198 rows on the laptop: B3 (5c33b67a, not in the app), greedy with the app's grammar",
+      "source": "eval/results/sentences_4b-5c33b67a-vulkan_app-grammar.json",
+      "field": "summary.exact / summary.rows",
+      "count": "112 of 198"
     }
   ]
 }
