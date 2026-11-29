@@ -1,0 +1,255 @@
+{"messages": [{"role": "user", "content": "Heard: Is it raining outside or just cloudy?\nTyped: o c w s r"}, {"role": "assistant", "content": "only cloudy with some rain"}]}
+{"messages": [{"role": "user", "content": "Heard: How many bags are you checking in?\nTyped: o s p"}, {"role": "assistant", "content": "one suitcase please"}]}
+{"messages": [{"role": "user", "content": "Heard: Where would you like to sit?\nTyped: b t w p"}, {"role": "assistant", "content": "by the window please"}]}
+{"messages": [{"role": "user", "content": "Heard: Where should I put your coffee?\nTyped: h o t r s"}, {"role": "assistant", "content": "here on the right side"}]}
+{"messages": [{"role": "user", "content": "Heard: Where do you want the receipt left?\nTyped: i t b p"}, {"role": "assistant", "content": "in the bag please"}]}
+{"messages": [{"role": "user", "content": "Heard: Where are the others sitting tonight?\nTyped: a t back o t room"}, {"role": "assistant", "content": "at the back of the room"}]}
+{"messages": [{"role": "user", "content": "Heard: How long will the appointment take?\nTyped: h a h"}, {"role": "assistant", "content": "half an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: How long are you staying at the physiotherapist?\nTyped: f t q o a h"}, {"role": "assistant", "content": "for three quarters of an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: How long does the train to the clinic take?\nTyped: o f m"}, {"role": "assistant", "content": "only five minutes"}]}
+{"messages": [{"role": "user", "content": "Heard: Which day works best for your haircut?\nTyped: f m p"}, {"role": "assistant", "content": "friday morning please"}]}
+{"messages": [{"role": "user", "content": "Heard: um who is calling you on the phone\nTyped: m s"}, {"role": "assistant", "content": "my sister"}]}
+{"messages": [{"role": "user", "content": "Heard: so who took the remote control\nTyped: m b"}, {"role": "assistant", "content": "my brother"}]}
+{"messages": [{"role": "user", "content": "Heard: Where are you right now?\nTyped: i a i t k"}, {"role": "assistant", "content": "i am in the kitchen"}]}
+{"messages": [{"role": "user", "content": "Heard: Where should I put your birthday present?\nTyped: i m b o t s"}, {"role": "assistant", "content": "in my bedroom on the shelf"}]}
+{"messages": [{"role": "user", "content": "Heard: so when are you coming in tomorrow\nTyped: i t m a eleven"}, {"role": "assistant", "content": "in the morning around eleven"}]}
+{"messages": [{"role": "user", "content": "Heard: so what size box do you need for those\nTyped: t m o"}, {"role": "assistant", "content": "the medium one"}]}
+{"messages": [{"role": "user", "content": "Heard: What time shall I come back to help you get dressed?\nTyped: a q t eight"}, {"role": "assistant", "content": "a quarter to eight"}]}
+{"messages": [{"role": "user", "content": "Heard: Which day do you want your bath this week?\nTyped: o f m p"}, {"role": "assistant", "content": "on friday morning please"}]}
+{"messages": [{"role": "user", "content": "Heard: When should I prepare your tablets tomorrow?\nTyped: r a s"}, {"role": "assistant", "content": "right after supper"}]}
+{"messages": [{"role": "user", "content": "Heard: um which coat are you wearing today the thick one or the thin one\nTyped: t t o i i f"}, {"role": "assistant", "content": "the thick one it is freezing"}]}
+{"messages": [{"role": "user", "content": "Heard: um when does the football match start\nTyped: i t m"}, {"role": "assistant", "content": "in ten minutes"}]}
+{"messages": [{"role": "user", "content": "Heard: um so how much is a ticket to the station\nTyped: f e t"}, {"role": "assistant", "content": "five euros total"}]}
+{"messages": [{"role": "user", "content": "Heard: so what did the taxi cost you\nTyped: t e f"}, {"role": "assistant", "content": "twelve euros fifty"}]}
+{"messages": [{"role": "user", "content": "Heard: so how much was the bus fare\nTyped: o e e"}, {"role": "assistant", "content": "one euro eighty"}]}
+{"messages": [{"role": "user", "content": "Heard: um where did you leave the shopping bags\nTyped: b t f d"}, {"role": "assistant", "content": "by the front door"}]}
+{"messages": [{"role": "user", "content": "Heard: um where would you like to sit in the waiting room\nTyped: n t t window p"}, {"role": "assistant", "content": "next to the window please"}]}
+{"messages": [{"role": "user", "content": "Heard: Which soup would you like with your bread?\nTyped: t v o p"}, {"role": "assistant", "content": "the vegetable one please"}]}
+{"messages": [{"role": "user", "content": "Heard: um what time would you like your breakfast\nTyped: a h p e p"}, {"role": "assistant", "content": "at half past eight please"}]}
+{"messages": [{"role": "user", "content": "Heard: which day is the district nurse coming\nTyped: saturday m i t"}, {"role": "assistant", "content": "saturday morning i think"}]}
+{"messages": [{"role": "user", "content": "Heard: um what time do you usually get up\nTyped: h p s i t m"}, {"role": "assistant", "content": "half past seven in the morning"}]}
+{"messages": [{"role": "user", "content": "Heard: what time did you say the shop closes\nTyped: a quarter t s"}, {"role": "assistant", "content": "a quarter to six"}]}
+{"messages": [{"role": "user", "content": "Heard: um when are you usually free\nTyped: i t a o t e"}, {"role": "assistant", "content": "in the afternoon or the evening"}]}
+{"messages": [{"role": "user", "content": "Heard: How long does the bus take to the station?\nTyped: a q o a h"}, {"role": "assistant", "content": "a quarter of an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: How long is the taxi ride from the airport?\nTyped: half a h o s"}, {"role": "assistant", "content": "half an hour or so"}]}
+{"messages": [{"role": "user", "content": "Heard: um how much would you like to take out today\nTyped: f h e"}, {"role": "assistant", "content": "five hundred euros"}]}
+{"messages": [{"role": "user", "content": "Heard: so how many centimetres should i trim off\nTyped: t o t top p"}, {"role": "assistant", "content": "two off the top please"}]}
+{"messages": [{"role": "user", "content": "Heard: how many copies of the form do you want\nTyped: o c i e"}, {"role": "assistant", "content": "one copy is enough"}]}
+{"messages": [{"role": "user", "content": "Heard: um so how much did the pharmacy charge you for those dressings?\nTyped: s e"}, {"role": "assistant", "content": "seven euros"}]}
+{"messages": [{"role": "user", "content": "Heard: how much is that cream the doctor prescribed?\nTyped: t e f"}, {"role": "assistant", "content": "twelve euros fifty"}]}
+{"messages": [{"role": "user", "content": "Heard: so what did you pay the hairdresser for the home visit?\nTyped: f e"}, {"role": "assistant", "content": "fifteen euros"}]}
+{"messages": [{"role": "user", "content": "Heard: um how much do we owe the chemist for the delivery?\nTyped: n e t"}, {"role": "assistant", "content": "nine euros total"}]}
+{"messages": [{"role": "user", "content": "Heard: what size shoes does your little girl take\nTyped: a s e"}, {"role": "assistant", "content": "a size eight"}]}
+{"messages": [{"role": "user", "content": "Heard: um who is coming to help you with the bath today\nTyped: m d a t n"}, {"role": "assistant", "content": "my daughter and the nurse"}]}
+{"messages": [{"role": "user", "content": "Heard: who do you want to call about the pain\nTyped: t doctor a m s"}, {"role": "assistant", "content": "the doctor and my son"}]}
+{"messages": [{"role": "user", "content": "Heard: When do you want to do the video call?\nTyped: a l p"}, {"role": "assistant", "content": "after lunch please"}]}
+{"messages": [{"role": "user", "content": "Heard: um where did you leave your glasses\nTyped: o t t i t k"}, {"role": "assistant", "content": "on the table in the kitchen"}]}
+{"messages": [{"role": "user", "content": "Heard: um how long do you need the phone for\nTyped: o f m"}, {"role": "assistant", "content": "only five minutes"}]}
+{"messages": [{"role": "user", "content": "Heard: so how long will you be watching tv\nTyped: u t end o t match"}, {"role": "assistant", "content": "until the end of the match"}]}
+{"messages": [{"role": "user", "content": "Heard: um where did you leave your walking stick\nTyped: b t b"}, {"role": "assistant", "content": "beside the bed"}]}
+{"messages": [{"role": "user", "content": "Heard: so where does it hurt\nTyped: l s o m s"}, {"role": "assistant", "content": "lower side of my stomach"}]}
+{"messages": [{"role": "user", "content": "Heard: where should we put your flowers\nTyped: o t table b t window"}, {"role": "assistant", "content": "on the table by the window"}]}
+{"messages": [{"role": "user", "content": "Heard: When will the soup be ready?\nTyped: i f m"}, {"role": "assistant", "content": "in five minutes"}]}
+{"messages": [{"role": "user", "content": "Heard: When should I put the cake in the oven?\nTyped: i half a h"}, {"role": "assistant", "content": "in half an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: When do you want me to make the tea?\nTyped: r n p"}, {"role": "assistant", "content": "right now please"}]}
+{"messages": [{"role": "user", "content": "Heard: um how often do you go swimming these days\nTyped: twice a m o s"}, {"role": "assistant", "content": "twice a month or so"}]}
+{"messages": [{"role": "user", "content": "Heard: um how often are you on that thing anyway\nTyped: h t d a m"}, {"role": "assistant", "content": "half the day at most"}]}
+{"messages": [{"role": "user", "content": "Heard: um who was that on the phone\nTyped: m s"}, {"role": "assistant", "content": "my sister"}]}
+{"messages": [{"role": "user", "content": "Heard: so who should i call back on your phone\nTyped: t d"}, {"role": "assistant", "content": "the doctor"}]}
+{"messages": [{"role": "user", "content": "Heard: who do you want to text on the computer\nTyped: m b a m"}, {"role": "assistant", "content": "my brother and mum"}]}
+{"messages": [{"role": "user", "content": "Heard: um who took the tv remote\nTyped: t n"}, {"role": "assistant", "content": "the nurse"}]}
+{"messages": [{"role": "user", "content": "Heard: How often do you come here for lunch?\nTyped: o a w"}, {"role": "assistant", "content": "once a week"}]}
+{"messages": [{"role": "user", "content": "Heard: How long does this medicine take to work?\nTyped: u t a d o s"}, {"role": "assistant", "content": "usually takes a day or so"}]}
+{"messages": [{"role": "user", "content": "Heard: Who would you like to stay with you during the visit?\nTyped: j m b p"}, {"role": "assistant", "content": "just my brother please"}]}
+{"messages": [{"role": "user", "content": "Heard: um so which jumper do you want me to bring tomorrow\nTyped: t g o p"}, {"role": "assistant", "content": "the grey one please"}]}
+{"messages": [{"role": "user", "content": "Heard: Where did you leave your glasses?\nTyped: o t t i t k"}, {"role": "assistant", "content": "on the table in the kitchen"}]}
+{"messages": [{"role": "user", "content": "Heard: How frequently do you and your family eat out?\nTyped: m t a month"}, {"role": "assistant", "content": "maybe twice a month"}]}
+{"messages": [{"role": "user", "content": "Heard: How often do you treat yourself to dessert?\nTyped: o o s d"}, {"role": "assistant", "content": "only on special days"}]}
+{"messages": [{"role": "user", "content": "Heard: What time do you need to be at the station?\nTyped: b q t s"}, {"role": "assistant", "content": "by quarter to six"}]}
+{"messages": [{"role": "user", "content": "Heard: Which day are you taking the train to the coast?\nTyped: o f m"}, {"role": "assistant", "content": "on friday morning"}]}
+{"messages": [{"role": "user", "content": "Heard: What time should the taxi pick you up tomorrow?\nTyped: h p s i t e"}, {"role": "assistant", "content": "half past seven in the evening"}]}
+{"messages": [{"role": "user", "content": "Heard: How long do you usually sleep in the afternoon?\nTyped: a h a a h"}, {"role": "assistant", "content": "an hour and a half"}]}
+{"messages": [{"role": "user", "content": "Heard: How long should I leave the heat pad on your shoulder?\nTyped: t minutes s b e"}, {"role": "assistant", "content": "ten minutes should be enough"}]}
+{"messages": [{"role": "user", "content": "Heard: How much storage is left on your computer?\nTyped: f g o s"}, {"role": "assistant", "content": "forty gigabytes or so"}]}
+{"messages": [{"role": "user", "content": "Heard: Who should I say is with you today?\nTyped: j m s a n"}, {"role": "assistant", "content": "just my son and nephew"}]}
+{"messages": [{"role": "user", "content": "Heard: um so when do you think you'll be ready to go\nTyped: i f m"}, {"role": "assistant", "content": "in five minutes"}]}
+{"messages": [{"role": "user", "content": "Heard: when will the painkillers start working\nTyped: a a a h"}, {"role": "assistant", "content": "after about an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: so how soon can you eat something\nTyped: o l i h"}, {"role": "assistant", "content": "once lunch is here"}]}
+{"messages": [{"role": "user", "content": "Heard: So how much is the repair going to cost you?\nTyped: n e s f"}, {"role": "assistant", "content": "ninety euros so far"}]}
+{"messages": [{"role": "user", "content": "Heard: What price are they asking for the flat now?\nTyped: e h a m"}, {"role": "assistant", "content": "eight hundred a month"}]}
+{"messages": [{"role": "user", "content": "Heard: How many sugars do you take in your coffee?\nTyped: t s p"}, {"role": "assistant", "content": "two sugars please"}]}
+{"messages": [{"role": "user", "content": "Heard: How much did the bus fare cost you?\nTyped: f e"}, {"role": "assistant", "content": "four euros"}]}
+{"messages": [{"role": "user", "content": "Heard: How much milk should I put in the bowl?\nTyped: h a glass p"}, {"role": "assistant", "content": "half a glass please"}]}
+{"messages": [{"role": "user", "content": "Heard: um who is coming for dinner tonight\nTyped: m s a h s"}, {"role": "assistant", "content": "my sister and her son"}]}
+{"messages": [{"role": "user", "content": "Heard: who was at the door earlier\nTyped: t p d m"}, {"role": "assistant", "content": "the parcel delivery man"}]}
+{"messages": [{"role": "user", "content": "Heard: um who wants the last slice of cake\nTyped: g i t m p"}, {"role": "assistant", "content": "give it to mum please"}]}
+{"messages": [{"role": "user", "content": "Heard: um how much sugar do you take in your coffee\nTyped: t s p"}, {"role": "assistant", "content": "two spoons please"}]}
+{"messages": [{"role": "user", "content": "Heard: When does the match start?\nTyped: i half a h"}, {"role": "assistant", "content": "in half an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: When will you finish that model plane you are building?\nTyped: b t e o t w"}, {"role": "assistant", "content": "by the end of the week"}]}
+{"messages": [{"role": "user", "content": "Heard: When is your mum coming over?\nTyped: o s m"}, {"role": "assistant", "content": "on saturday morning"}]}
+{"messages": [{"role": "user", "content": "Heard: When should we leave for the station?\nTyped: q a e"}, {"role": "assistant", "content": "quarter after eleven"}]}
+{"messages": [{"role": "user", "content": "Heard: Which soup would you like today?\nTyped: t v o p"}, {"role": "assistant", "content": "the vegetable one please"}]}
+{"messages": [{"role": "user", "content": "Heard: What kind of bread do you want for your sandwich?\nTyped: w b p"}, {"role": "assistant", "content": "wholemeal brown please"}]}
+{"messages": [{"role": "user", "content": "Heard: Which size coffee did you want?\nTyped: a l o w s"}, {"role": "assistant", "content": "a large one with soy"}]}
+{"messages": [{"role": "user", "content": "Heard: What kind of pasta should I get for you?\nTyped: s w s tomato s"}, {"role": "assistant", "content": "spaghetti with spicy tomato sauce"}]}
+{"messages": [{"role": "user", "content": "Heard: so how long has the nurse been gone today\nTyped: s m"}, {"role": "assistant", "content": "since morning"}]}
+{"messages": [{"role": "user", "content": "Heard: how long will the bath take you think\nTyped: forty m o s"}, {"role": "assistant", "content": "forty minutes or so"}]}
+{"messages": [{"role": "user", "content": "Heard: How long have you lived in this building now?\nTyped: n y"}, {"role": "assistant", "content": "nine years"}]}
+{"messages": [{"role": "user", "content": "Heard: How long does it take you to get to the station from here?\nTyped: ten m o f"}, {"role": "assistant", "content": "ten minutes on foot"}]}
+{"messages": [{"role": "user", "content": "Heard: That dog of yours was barking a lot last night. How long did it go on for?\nTyped: q a w h"}, {"role": "assistant", "content": "quite a while honestly"}]}
+{"messages": [{"role": "user", "content": "Heard: so how much soup would you like\nTyped: h t b p"}, {"role": "assistant", "content": "half the bowl please"}]}
+{"messages": [{"role": "user", "content": "Heard: What's the fare to the station?\nTyped: o e f t r t"}, {"role": "assistant", "content": "one euro for the return trip"}]}
+{"messages": [{"role": "user", "content": "Heard: um how are you feeling right now\nTyped: m s h q a b"}, {"role": "assistant", "content": "my stomach hurts quite a bit"}]}
+{"messages": [{"role": "user", "content": "Heard: How long did the meeting run today?\nTyped: n t h"}, {"role": "assistant", "content": "nearly two hours"}]}
+{"messages": [{"role": "user", "content": "Heard: How long are you staying at your daughter's?\nTyped: until t e o m"}, {"role": "assistant", "content": "until the end of may"}]}
+{"messages": [{"role": "user", "content": "Heard: um how many sugars do you want in your coffee\nTyped: t p"}, {"role": "assistant", "content": "two please"}]}
+{"messages": [{"role": "user", "content": "Heard: how many slices of toast would you like\nTyped: t w b"}, {"role": "assistant", "content": "two with butter"}]}
+{"messages": [{"role": "user", "content": "Heard: how much is the soup of the day\nTyped: s e"}, {"role": "assistant", "content": "six euros"}]}
+{"messages": [{"role": "user", "content": "Heard: um how many sugars do you want in your coffee\nTyped: t s p"}, {"role": "assistant", "content": "two sugars please"}]}
+{"messages": [{"role": "user", "content": "Heard: so how much bread would you like\nTyped: j one s p"}, {"role": "assistant", "content": "just one slice please"}]}
+{"messages": [{"role": "user", "content": "Heard: How long does the train to the station take?\nTyped: h a h"}, {"role": "assistant", "content": "half an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: How long has your grandson been learning the violin?\nTyped: s m"}, {"role": "assistant", "content": "six months"}]}
+{"messages": [{"role": "user", "content": "Heard: How long will you watch the children this afternoon?\nTyped: t o t h"}, {"role": "assistant", "content": "two or three hours"}]}
+{"messages": [{"role": "user", "content": "Heard: How soon will the news be on?\nTyped: i t m"}, {"role": "assistant", "content": "in ten minutes"}]}
+{"messages": [{"role": "user", "content": "Heard: When are you going to practise the guitar?\nTyped: a l"}, {"role": "assistant", "content": "after lunch"}]}
+{"messages": [{"role": "user", "content": "Heard: When shall we put the album on?\nTyped: r n"}, {"role": "assistant", "content": "right now"}]}
+{"messages": [{"role": "user", "content": "Heard: so what did the plumber charge you\nTyped: f f e i t e"}, {"role": "assistant", "content": "fifty five euros in the end"}]}
+{"messages": [{"role": "user", "content": "Heard: um where did you put my school bag\nTyped: b t stairs i t k"}, {"role": "assistant", "content": "by the stairs in the kitchen"}]}
+{"messages": [{"role": "user", "content": "Heard: where did your granddaughter leave her bike\nTyped: b t garage i t yard"}, {"role": "assistant", "content": "behind the garage in the yard"}]}
+{"messages": [{"role": "user", "content": "Heard: Where did you put the projector remote?\nTyped: i t d o m d"}, {"role": "assistant", "content": "in the drawer of my desk"}]}
+{"messages": [{"role": "user", "content": "Heard: How much is that new phone you wanted?\nTyped: n m t a h e"}, {"role": "assistant", "content": "not more than a hundred euros"}]}
+{"messages": [{"role": "user", "content": "Heard: Where did you put my glasses? I need them right now.\nTyped: i t drawer b t b"}, {"role": "assistant", "content": "in the drawer by the bed"}]}
+{"messages": [{"role": "user", "content": "Heard: Where are the spare batteries? This remote is dying.\nTyped: t s i t k c"}, {"role": "assistant", "content": "top shelf in the kitchen cupboard"}]}
+{"messages": [{"role": "user", "content": "Heard: Where is your inhaler? You look like you need it now.\nTyped: i m j p"}, {"role": "assistant", "content": "inside my jacket pocket"}]}
+{"messages": [{"role": "user", "content": "Heard: Where are the keys? We have to leave right now.\nTyped: h b t f d"}, {"role": "assistant", "content": "hanging by the front door"}]}
+{"messages": [{"role": "user", "content": "Heard: um what time does your son need picking up from school\nTyped: q t f"}, {"role": "assistant", "content": "quarter to four"}]}
+{"messages": [{"role": "user", "content": "Heard: so when is your granddaughter's birthday party\nTyped: o s m"}, {"role": "assistant", "content": "on saturday morning"}]}
+{"messages": [{"role": "user", "content": "Heard: what time do the kids usually go to bed\nTyped: h p s"}, {"role": "assistant", "content": "half past seven"}]}
+{"messages": [{"role": "user", "content": "Heard: um which day is your daughter coming to visit\nTyped: s a t"}, {"role": "assistant", "content": "sunday afternoon then"}]}
+{"messages": [{"role": "user", "content": "Heard: so how many layers are you wearing for the walk\nTyped: t l a a j"}, {"role": "assistant", "content": "two layers and a jacket"}]}
+{"messages": [{"role": "user", "content": "Heard: um how many minutes does it take to wheel to the station\nTyped: f m o s"}, {"role": "assistant", "content": "five minutes or so"}]}
+{"messages": [{"role": "user", "content": "Heard: um what time would you like your evening tablet\nTyped: a e p"}, {"role": "assistant", "content": "at eight please"}]}
+{"messages": [{"role": "user", "content": "Heard: which day is your check up with the consultant\nTyped: o f m"}, {"role": "assistant", "content": "on friday morning"}]}
+{"messages": [{"role": "user", "content": "Heard: Where are you meeting your friends?\nTyped: o a t c t"}, {"role": "assistant", "content": "outside at the corner table"}]}
+{"messages": [{"role": "user", "content": "Heard: What would you like on your sandwich?\nTyped: c a a l m p"}, {"role": "assistant", "content": "cheese and a little mayonnaise please"}]}
+{"messages": [{"role": "user", "content": "Heard: How much did those shoes set you back?\nTyped: f e n"}, {"role": "assistant", "content": "forty euros ninety"}]}
+{"messages": [{"role": "user", "content": "Heard: How much is the train ticket to your mum's place?\nTyped: t p f t r"}, {"role": "assistant", "content": "twelve pounds for the return"}]}
+{"messages": [{"role": "user", "content": "Heard: How much do I owe you for this week?\nTyped: one h f p"}, {"role": "assistant", "content": "one hundred fifty pounds"}]}
+{"messages": [{"role": "user", "content": "Heard: Did the nurse say what the home visit would cost?\nTyped: n i i f"}, {"role": "assistant", "content": "nothing it is free"}]}
+{"messages": [{"role": "user", "content": "Heard: Who was at the door?\nTyped: t p"}, {"role": "assistant", "content": "the postman"}]}
+{"messages": [{"role": "user", "content": "Heard: How many episodes are left of that series?\nTyped: t m o t"}, {"role": "assistant", "content": "three more of them"}]}
+{"messages": [{"role": "user", "content": "Heard: How much storage is left on your phone?\nTyped: a f g l"}, {"role": "assistant", "content": "a few gigabytes left"}]}
+{"messages": [{"role": "user", "content": "Heard: um who is coming to dinner tonight\nTyped: m s a h s"}, {"role": "assistant", "content": "my sister and her son"}]}
+{"messages": [{"role": "user", "content": "Heard: who was on the phone just now\nTyped: y b a m m"}, {"role": "assistant", "content": "your brother and my mum"}]}
+{"messages": [{"role": "user", "content": "Heard: so how long has this account been inactive\nTyped: n t y"}, {"role": "assistant", "content": "nearly two years"}]}
+{"messages": [{"role": "user", "content": "Heard: um how long will you need to fill in this form\nTyped: f m o s"}, {"role": "assistant", "content": "five minutes or so"}]}
+{"messages": [{"role": "user", "content": "Heard: when should we leave if the rain clears up\nTyped: r a l"}, {"role": "assistant", "content": "right after lunch"}]}
+{"messages": [{"role": "user", "content": "Heard: how soon do you need the taxi to the station\nTyped: i h a h o s"}, {"role": "assistant", "content": "in half an hour or so"}]}
+{"messages": [{"role": "user", "content": "Heard: How long do you need to stay in the bath?\nTyped: a q o a h"}, {"role": "assistant", "content": "a quarter of an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: How long should I leave the heating pad on your back?\nTyped: t m i e"}, {"role": "assistant", "content": "ten minutes is enough"}]}
+{"messages": [{"role": "user", "content": "Heard: um what do you want on your toast\nTyped: b a c jam"}, {"role": "assistant", "content": "butter and cherry jam"}]}
+{"messages": [{"role": "user", "content": "Heard: do you want ice cream with that and which flavour\nTyped: o s o vanilla p"}, {"role": "assistant", "content": "one scoop of vanilla please"}]}
+{"messages": [{"role": "user", "content": "Heard: How far is the walk to the station?\nTyped: t m b t s"}, {"role": "assistant", "content": "ten minutes by the shortcut"}]}
+{"messages": [{"role": "user", "content": "Heard: What time does the chemist open tomorrow?\nTyped: a e i t m"}, {"role": "assistant", "content": "at eight in the morning"}]}
+{"messages": [{"role": "user", "content": "Heard: um how long do you think you will stay on the phone tonight\nTyped: m h a h"}, {"role": "assistant", "content": "maybe half an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: so how long will it take you to get here\nTyped: t minutes o s"}, {"role": "assistant", "content": "ten minutes or so"}]}
+{"messages": [{"role": "user", "content": "Heard: how long has grandma been on the line with you\nTyped: q a w honestly"}, {"role": "assistant", "content": "quite a while honestly"}]}
+{"messages": [{"role": "user", "content": "Heard: who is coming to fix the boiler tomorrow\nTyped: t p f t g service"}, {"role": "assistant", "content": "the plumber from the gas service"}]}
+{"messages": [{"role": "user", "content": "Heard: um how many messages should i read out to you\nTyped: j t l one p"}, {"role": "assistant", "content": "just the last one please"}]}
+{"messages": [{"role": "user", "content": "Heard: so how much volume do you want on the tv\nTyped: t i t h p"}, {"role": "assistant", "content": "turn it to half please"}]}
+{"messages": [{"role": "user", "content": "Heard: um how often do you water the plants\nTyped: t a d"}, {"role": "assistant", "content": "twice a day"}]}
+{"messages": [{"role": "user", "content": "Heard: so how often does mum call you\nTyped: e s d"}, {"role": "assistant", "content": "every single day"}]}
+{"messages": [{"role": "user", "content": "Heard: how often do you need your medicine\nTyped: o e four h"}, {"role": "assistant", "content": "once every four hours"}]}
+{"messages": [{"role": "user", "content": "Heard: how often should we change the sheets love\nTyped: o a w i t s"}, {"role": "assistant", "content": "once a week in the summer"}]}
+{"messages": [{"role": "user", "content": "Heard: Do you want the big mug or the small one?\nTyped: t s o p"}, {"role": "assistant", "content": "the small one please"}]}
+{"messages": [{"role": "user", "content": "Heard: What kind of sandwich should I make you?\nTyped: c a salad w m"}, {"role": "assistant", "content": "cheese and salad with mayo"}]}
+{"messages": [{"role": "user", "content": "Heard: um so how much is the soup of the day\nTyped: s e f p"}, {"role": "assistant", "content": "six euros fifty please"}]}
+{"messages": [{"role": "user", "content": "Heard: um how much do i owe you for the coffee and the cake\nTyped: t e s"}, {"role": "assistant", "content": "twelve euros seventy"}]}
+{"messages": [{"role": "user", "content": "Heard: Who should I call on the phone?\nTyped: m s a h b"}, {"role": "assistant", "content": "my sister and her boyfriend"}]}
+{"messages": [{"role": "user", "content": "Heard: Who do you want to video call on the computer?\nTyped: m b a t g"}, {"role": "assistant", "content": "my brother and the grandkids"}]}
+{"messages": [{"role": "user", "content": "Heard: When do you need the report by?\nTyped: b t end o t d"}, {"role": "assistant", "content": "by the end of the day"}]}
+{"messages": [{"role": "user", "content": "Heard: um which jumper do you want me to pack for you\nTyped: t g w o p"}, {"role": "assistant", "content": "the grey woolly one please"}]}
+{"messages": [{"role": "user", "content": "Heard: um how big a slice of cake do you want\nTyped: a v t s p"}, {"role": "assistant", "content": "a very thin slice please"}]}
+{"messages": [{"role": "user", "content": "Heard: so how much rice should i put in\nTyped: o c f t people"}, {"role": "assistant", "content": "one cup for two people"}]}
+{"messages": [{"role": "user", "content": "Heard: how big is the fish you caught\nTyped: a a f l"}, {"role": "assistant", "content": "about a foot long"}]}
+{"messages": [{"role": "user", "content": "Heard: um what size coffee do you want\nTyped: t l o p"}, {"role": "assistant", "content": "the large one please"}]}
+{"messages": [{"role": "user", "content": "Heard: so what do you want on your sandwich\nTyped: c a tomato p"}, {"role": "assistant", "content": "cheese and tomato please"}]}
+{"messages": [{"role": "user", "content": "Heard: Which of these designs should we show the client?\nTyped: t s o o t l"}, {"role": "assistant", "content": "the second one on the left"}]}
+{"messages": [{"role": "user", "content": "Heard: What sort of report does the manager expect?\nTyped: a s s w t f"}, {"role": "assistant", "content": "a short summary with the figures"}]}
+{"messages": [{"role": "user", "content": "Heard: Who should I send the report to?\nTyped: o m a t p d"}, {"role": "assistant", "content": "our manager and the project director"}]}
+{"messages": [{"role": "user", "content": "Heard: Which mug do you want for your coffee?\nTyped: t r one w t h"}, {"role": "assistant", "content": "the red one with the heart"}]}
+{"messages": [{"role": "user", "content": "Heard: where should i put these coins\nTyped: i m c purse p"}, {"role": "assistant", "content": "in my coin purse please"}]}
+{"messages": [{"role": "user", "content": "Heard: um where do you need to sign\nTyped: a t b o t f"}, {"role": "assistant", "content": "at the bottom of the form"}]}
+{"messages": [{"role": "user", "content": "Heard: what's the price for the big bag?\nTyped: f f e"}, {"role": "assistant", "content": "fifty five euros"}]}
+{"messages": [{"role": "user", "content": "Heard: how much were you thinking of spending on the present?\nTyped: u t f e"}, {"role": "assistant", "content": "up to forty euros"}]}
+{"messages": [{"role": "user", "content": "Heard: How much louder should I turn the television?\nTyped: a l bit m"}, {"role": "assistant", "content": "a little bit more"}]}
+{"messages": [{"role": "user", "content": "Heard: um how much are we paying for the new software licence?\nTyped: f h a y"}, {"role": "assistant", "content": "five hundred a year"}]}
+{"messages": [{"role": "user", "content": "Heard: when would you like breakfast tomorrow\nTyped: a h p seven p"}, {"role": "assistant", "content": "around half past seven please"}]}
+{"messages": [{"role": "user", "content": "Heard: How many sugars do you want in your coffee?\nTyped: t s p"}, {"role": "assistant", "content": "two spoons please"}]}
+{"messages": [{"role": "user", "content": "Heard: How much is the soup of the day?\nTyped: s e f"}, {"role": "assistant", "content": "six euros fifty"}]}
+{"messages": [{"role": "user", "content": "Heard: What time shall I bring your soup?\nTyped: half p s p"}, {"role": "assistant", "content": "half past six please"}]}
+{"messages": [{"role": "user", "content": "Heard: where shall we meet tomorrow\nTyped: o t e o t s"}, {"role": "assistant", "content": "outside the entrance of the station"}]}
+{"messages": [{"role": "user", "content": "Heard: How much is the fare to the airport?\nTyped: f e fifty p"}, {"role": "assistant", "content": "five euros fifty please"}]}
+{"messages": [{"role": "user", "content": "Heard: um which blanket do you want on you\nTyped: t t o"}, {"role": "assistant", "content": "the thick one"}]}
+{"messages": [{"role": "user", "content": "Heard: do you need to pee or something else\nTyped: i n t p"}, {"role": "assistant", "content": "i need to poo"}]}
+{"messages": [{"role": "user", "content": "Heard: which side should i roll you onto\nTyped: t r o p"}, {"role": "assistant", "content": "the right one please"}]}
+{"messages": [{"role": "user", "content": "Heard: um which jumper do you want to wear today\nTyped: t g o"}, {"role": "assistant", "content": "the grey one"}]}
+{"messages": [{"role": "user", "content": "Heard: um how much did you pay for that jacket\nTyped: f e"}, {"role": "assistant", "content": "forty euros"}]}
+{"messages": [{"role": "user", "content": "Heard: so what did the train ticket cost you in the end\nTyped: t p"}, {"role": "assistant", "content": "twelve pounds"}]}
+{"messages": [{"role": "user", "content": "Heard: how much are they asking for the flat\nTyped: s h a m"}, {"role": "assistant", "content": "six hundred a month"}]}
+{"messages": [{"role": "user", "content": "Heard: How long have you been waiting for your order?\nTyped: q o a h s f"}, {"role": "assistant", "content": "quarter of an hour so far"}]}
+{"messages": [{"role": "user", "content": "Heard: so how much milk should i add\nTyped: j a splash p"}, {"role": "assistant", "content": "just a splash please"}]}
+{"messages": [{"role": "user", "content": "Heard: how many slices of bread would you like\nTyped: t s w b"}, {"role": "assistant", "content": "two slices with butter"}]}
+{"messages": [{"role": "user", "content": "Heard: how much is the soup today\nTyped: s e f"}, {"role": "assistant", "content": "seven euros fifty"}]}
+{"messages": [{"role": "user", "content": "Heard: um how often do you back up the files\nTyped: n e s d"}, {"role": "assistant", "content": "nearly every single day"}]}
+{"messages": [{"role": "user", "content": "Heard: How much are these batteries?\nTyped: f euros n e"}, {"role": "assistant", "content": "four euros ninety each"}]}
+{"messages": [{"role": "user", "content": "Heard: What's your budget for the shampoo?\nTyped: n m t s e"}, {"role": "assistant", "content": "not more than six euros"}]}
+{"messages": [{"role": "user", "content": "Heard: um which charger do you need for your phone?\nTyped: t s b o"}, {"role": "assistant", "content": "the small black one"}]}
+{"messages": [{"role": "user", "content": "Heard: so what kind of remote are we looking for?\nTyped: t o w b b"}, {"role": "assistant", "content": "the one with big buttons"}]}
+{"messages": [{"role": "user", "content": "Heard: which computer do you want to use today?\nTyped: m l p"}, {"role": "assistant", "content": "my laptop please"}]}
+{"messages": [{"role": "user", "content": "Heard: um what kind of voice does your speaking device have?\nTyped: a w w a i a"}, {"role": "assistant", "content": "a woman with an irish accent"}]}
+{"messages": [{"role": "user", "content": "Heard: um how old is your grandson now\nTyped: h i s m"}, {"role": "assistant", "content": "he is seven months"}]}
+{"messages": [{"role": "user", "content": "Heard: how big is your granddaughter these days\nTyped: taller t m n"}, {"role": "assistant", "content": "taller than me now"}]}
+{"messages": [{"role": "user", "content": "Heard: um what size does your little boy take in shoes\nTyped: s e n"}, {"role": "assistant", "content": "size eight now"}]}
+{"messages": [{"role": "user", "content": "Heard: How long are you willing to wait for a table by the window?\nTyped: n l t f m p"}, {"role": "assistant", "content": "no longer than five minutes please"}]}
+{"messages": [{"role": "user", "content": "Heard: um which cereal do you want this morning\nTyped: t one w t currants p"}, {"role": "assistant", "content": "the one with the currants please"}]}
+{"messages": [{"role": "user", "content": "Heard: what kind of sandwich should i make you\nTyped: h a c o t p"}, {"role": "assistant", "content": "ham and cheese on toast please"}]}
+{"messages": [{"role": "user", "content": "Heard: so which jumper are you wearing today\nTyped: t g o o t door"}, {"role": "assistant", "content": "the green one over the door"}]}
+{"messages": [{"role": "user", "content": "Heard: hi mum um what time should i call you back\nTyped: a h p s"}, {"role": "assistant", "content": "around half past six"}]}
+{"messages": [{"role": "user", "content": "Heard: hey gran what time do you want me to ring tomorrow\nTyped: i t m p"}, {"role": "assistant", "content": "in the morning please"}]}
+{"messages": [{"role": "user", "content": "Heard: How long have you been living in this building?\nTyped: n f y"}, {"role": "assistant", "content": "nearly five years"}]}
+{"messages": [{"role": "user", "content": "Heard: How long does the bus take to the station?\nTyped: u t m o s"}, {"role": "assistant", "content": "usually ten minutes or so"}]}
+{"messages": [{"role": "user", "content": "Heard: um what time is your appointment tomorrow\nTyped: q t t"}, {"role": "assistant", "content": "quarter to ten"}]}
+{"messages": [{"role": "user", "content": "Heard: when are you seeing the physio again\nTyped: o friday m a n"}, {"role": "assistant", "content": "on friday morning at nine"}]}
+{"messages": [{"role": "user", "content": "Heard: um how much bread should i get from the baker\nTyped: h a l"}, {"role": "assistant", "content": "half a loaf"}]}
+{"messages": [{"role": "user", "content": "Heard: so who will be looking after you at home\nTyped: m d a n"}, {"role": "assistant", "content": "my daughter and niece"}]}
+{"messages": [{"role": "user", "content": "Heard: What's wrong? You look uncomfortable.\nTyped: m s i s t"}, {"role": "assistant", "content": "my shoulder is stiff today"}]}
+{"messages": [{"role": "user", "content": "Heard: Who is coming to visit tomorrow?\nTyped: m b a h g"}, {"role": "assistant", "content": "my brother and his girlfriend"}]}
+{"messages": [{"role": "user", "content": "Heard: Who was on the phone just now?\nTyped: t nurse f t m"}, {"role": "assistant", "content": "the nurse from the morning"}]}
+{"messages": [{"role": "user", "content": "Heard: How many tablets do you need from the chemist?\nTyped: t t p"}, {"role": "assistant", "content": "two tablets please"}]}
+{"messages": [{"role": "user", "content": "Heard: How much sugar should I put in your coffee?\nTyped: o s p"}, {"role": "assistant", "content": "one spoon please"}]}
+{"messages": [{"role": "user", "content": "Heard: so what kind of bread do you want with your soup\nTyped: w b p"}, {"role": "assistant", "content": "wholegrain bread please"}]}
+{"messages": [{"role": "user", "content": "Heard: Where did you put the crayons, sweetheart?\nTyped: i t b d"}, {"role": "assistant", "content": "in the bottom drawer"}]}
+{"messages": [{"role": "user", "content": "Heard: Where should we sit at the show?\nTyped: n t g"}, {"role": "assistant", "content": "next to grandpa"}]}
+{"messages": [{"role": "user", "content": "Heard: Where is your water bottle, honey?\nTyped: i m b i t k"}, {"role": "assistant", "content": "in my bag in the kitchen"}]}
+{"messages": [{"role": "user", "content": "Heard: Where do you want the sticker?\nTyped: o t f o m n"}, {"role": "assistant", "content": "on the front of my notebook"}]}
+{"messages": [{"role": "user", "content": "Heard: How far can you walk without stopping?\nTyped: a half a m o s"}, {"role": "assistant", "content": "about half a mile or so"}]}
+{"messages": [{"role": "user", "content": "Heard: How old is your son now?\nTyped: h i n"}, {"role": "assistant", "content": "he is nine"}]}
+{"messages": [{"role": "user", "content": "Heard: What size bandage do you need for that cut?\nTyped: t m size o p"}, {"role": "assistant", "content": "the medium size one please"}]}
+{"messages": [{"role": "user", "content": "Heard: What time should I call you back?\nTyped: a s"}, {"role": "assistant", "content": "after supper"}]}
+{"messages": [{"role": "user", "content": "Heard: Which day are you coming to visit us?\nTyped: s a"}, {"role": "assistant", "content": "saturday afternoon"}]}
+{"messages": [{"role": "user", "content": "Heard: um how often do you cook dinner yourself\nTyped: m e n d t w"}, {"role": "assistant", "content": "maybe every night during the week"}]}
+{"messages": [{"role": "user", "content": "Heard: so how often do you eat out these days\nTyped: o o t a m"}, {"role": "assistant", "content": "once or twice a month"}]}
+{"messages": [{"role": "user", "content": "Heard: so which day would you like your hair washed\nTyped: f m p"}, {"role": "assistant", "content": "friday morning please"}]}
+{"messages": [{"role": "user", "content": "Heard: what time should i come back with your lunch\nTyped: a q t t"}, {"role": "assistant", "content": "a quarter to two"}]}
+{"messages": [{"role": "user", "content": "Heard: What time do you need to be at the station?\nTyped: b q t seven p"}, {"role": "assistant", "content": "by quarter to seven please"}]}
+{"messages": [{"role": "user", "content": "Heard: How long will the meeting run?\nTyped: p h a h"}, {"role": "assistant", "content": "probably half an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: um so where would you like to sit while we wait?\nTyped: n t w p"}, {"role": "assistant", "content": "near the window please"}]}
+{"messages": [{"role": "user", "content": "Heard: so where do you want me to leave your flowers?\nTyped: b m b p"}, {"role": "assistant", "content": "by my bed please"}]}
+{"messages": [{"role": "user", "content": "Heard: When would you like your bath?\nTyped: a d tonight m"}, {"role": "assistant", "content": "after dinner tonight maybe"}]}
+{"messages": [{"role": "user", "content": "Heard: How soon do you want your medication?\nTyped: r n p"}, {"role": "assistant", "content": "right now please"}]}
+{"messages": [{"role": "user", "content": "Heard: um how long do you think the appointment will take\nTyped: p h a h"}, {"role": "assistant", "content": "probably half an hour"}]}
+{"messages": [{"role": "user", "content": "Heard: so how long are you staying at your sister's\nTyped: u t e o t w"}, {"role": "assistant", "content": "until the end of the week"}]}
+{"messages": [{"role": "user", "content": "Heard: how long does the train to the station take\nTyped: t m o s"}, {"role": "assistant", "content": "ten minutes or so"}]}
+{"messages": [{"role": "user", "content": "Heard: um how long has the doctor said you need to rest\nTyped: a few d a l"}, {"role": "assistant", "content": "a few days at least"}]}
+{"messages": [{"role": "user", "content": "Heard: How much did you pay for that jumper?\nTyped: f p"}, {"role": "assistant", "content": "fifteen pounds"}]}
