@@ -299,12 +299,16 @@ class Hub:
         self._acted = time.monotonic()
         self._action_kind = str(action.get("type", ""))
         version = self.state.version
+        t = self.state.tree
+        level = (t.open, t.count) if t is not None else None
         effects = state.reduce(self.state, action, self.clock())
         if self.state.version != version or self._action_kind == "clear":
             self._cancel_prepare()  # the options being prepared are gone; never let it pile up
         self._prune()
         for effect in effects:
             self._run(effect)
+        if t is not None and not effects and level != (t.open, t.count):
+            self._prepare_shown()  # the answer tree opened a category or stepped its counter
         self.changed()
 
     def nav(self, direction: str) -> None:
@@ -513,7 +517,7 @@ class Hub:
         """What a single tap could speak now, in the order it is likely to be chosen."""
         buttons: list[str] = []
         b = self.state.buttons
-        if self.state.tree is not None and tree.slots(self.state.tree):
+        if self.state.tree is not None and b is not None and tree.slots(self.state.tree):
             buttons = tree.spoken_texts(self.state.tree)  # a category label is never spoken
         elif b is not None and b.kind != "open":
             buttons = [o[:1].upper() + o[1:] for o in b.options]  # as state.reduce speaks a button

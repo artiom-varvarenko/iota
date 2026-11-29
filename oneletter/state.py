@@ -385,6 +385,7 @@ def _nav(state: State, direction: str, now: float = 0.0) -> list[Effect]:
 def _typed_changed(state: State) -> None:
     state.version += 1
     _close_alternatives(state)
+    tree.on_typed(state)  # the answer tree's phrase board steps aside while letters are typed
 
 
 def _append(state: State, token: str) -> list[Effect]:

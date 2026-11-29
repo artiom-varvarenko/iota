@@ -239,3 +239,17 @@ def test_a_new_question_lifts_the_guard_of_an_earlier_back(s: State) -> None:
 def test_a_good_file_parses() -> None:
     p = tree.parse_phrases({"category": [{"name": "A", "phrases": ["x"] * 5}] * 4, **YN})
     assert p.idle == "Okay" and len(p.categories) == 4
+
+
+def test_typing_hides_the_phrase_board_and_backspace_brings_it_back(s: State) -> None:
+    pad(s, "up", 1.0)  # a board category open
+    state.reduce(s, {"type": "key", "letter": "i"}, 2.0)
+    assert s.buttons is None and "buttons" not in state.rows(s)
+    state.reduce(s, {"type": "backspace"}, 3.0)
+    assert labels(s)[0] == "Okay" and state.to_json(s)["tree"]["level"] == 1
+
+
+def test_typing_keeps_a_questions_own_answers(s: State) -> None:
+    heard(s, "Tea or coffee?", Buttons("choice", ["tea", "coffee"]))
+    state.reduce(s, {"type": "key", "letter": "t"}, 2.0)
+    assert labels(s)[0] == "Tea"  # as without the tree: the answers stay above the suggestions

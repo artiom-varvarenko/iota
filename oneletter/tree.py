@@ -264,8 +264,22 @@ def spoken_texts(t: Tree) -> list[str]:
 
 def _show(state: st.State) -> None:
     t = state.tree
-    if t is not None:
-        state.buttons = view(t)
+    if t is None:
+        return
+    if state.typed and t.kind == "phrases" and not t.waiting and t.plain is None:
+        # Typing: the phrase board steps aside for the suggestions (a question's own answers stay, as
+        # without the tree), and comes back at level one when the letters are gone.
+        t.open = None
+        state.buttons = None
+        return
+    state.buttons = view(t)
+
+
+def on_typed(state: st.State) -> None:
+    """The typed letters changed."""
+    if state.tree is not None:
+        _show(state)
+        st.fix_focus(state)
 
 
 # ---------------------------------------------------------------- hooks called by the reducer
