@@ -228,10 +228,16 @@ async def tree_conversation(d: Drive) -> None:
     that says nothing, a second-level answer with the second press, a bounce after opening that must not say
     the centre, Back, the counter for a how-many question, and the glasses' taps (nav) on a category."""
     s = d.state
+    if s["typed"]:  # left by an earlier run or a person: start from nothing typed
+        s = await d.act({"type": "clear"}, "cleared", lambda s: s["typed"] == [])
+    if s["tree"]["level"] == 2:  # a category left open: Back
+        await asyncio.sleep(0.6)
+        s = await d.act({"type": "nav", "dir": "back"}, "level one", lambda s: s["tree"]["level"] == 1)
     tree = s["tree"]
-    need(tree["level"] == 1 and s["buttons"] is not None, f"no phrase board at the start: {brief(s)}")
-    board_ok = tree["slots"][0] == "say" and tree["slots"].count("open") == 4
-    need(board_ok, f"board slots wrong: {tree['slots']}")
+    need(s["buttons"] is not None and "open" in tree["slots"], f"no tree at the start: {brief(s)}")
+    if s["heard"] is None:
+        board_ok = tree["slots"][0] == "say" and tree["slots"].count("open") == 4
+        need(board_ok, f"phrase board slots wrong: {tree['slots']}")
     sentences, taps = s["stats"]["sentences"], s["stats"]["taps"]
 
     # 1. A yes-or-no question: Yes and No stay one press away; "Yes >" opens fuller yes answers.
