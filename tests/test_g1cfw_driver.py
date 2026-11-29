@@ -113,3 +113,32 @@ async def test_stop_does_not_wait_for_a_scan(monkeypatch: pytest.MonkeyPatch) ->
     started = asyncio.get_running_loop().time()
     await asyncio.wait_for(glasses.stop(), 2.0)
     assert asyncio.get_running_loop().time() - started < 0.5
+
+
+async def test_arms_already_connected_are_found_without_a_scan(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A bonded arm that woke up reconnects to the laptop by itself and stops advertising: use that link.
+    async def connected() -> dict:
+        return dict(BOTH)
+
+    import bleak
+
+    class NoScanner:
+        def __init__(self, *a: Any, **k: Any) -> None:
+            raise AssertionError("no radio scan when both arms are already connected")
+
+    monkeypatch.setattr(g1cfw, "connected_arms", connected)
+    monkeypatch.setattr(bleak, "BleakScanner", NoScanner)
+    seen = await g1cfw.scan(seconds=0.01, channel="47")
+    assert g1cfw.choose_pair(seen, "47") == {"L": "devL", "R": "devR", "channel": "47"}
+
+
+async def test_connected_arms_is_empty_when_the_stack_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    import bleak
+
+    class Broken:
+        @classmethod
+        async def get(cls) -> Any:
+            raise OSError("no system bus")
+
+    monkeypatch.setattr(bleak, "BleakAdapter", Broken)
+    assert await g1cfw.connected_arms() == {}
