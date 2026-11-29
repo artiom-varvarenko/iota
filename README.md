@@ -155,6 +155,19 @@ One moment and Say again leave the letters, the suggestions and the buttons wher
 
 A new question that arrives while letters are typed re-forms the suggestions for it, with no new key.
 
+**Answer tree (optional, `[tree] enabled = true`, off by default).** The five keys reach up to 21 answers
+within two presses. Level one keeps the question's own answers where they are (Yes in the centre, No on the
+right) and fills every free position with a category, drawn dashed with a ">" ("Yes >", "No >", "Answers >",
+"Needs >"); one press opens it and says nothing, the second press says one of its five phrases, and Back
+returns. With nothing to answer the pad is a phrase board: the centre is the most likely thing to say (what
+the user said last time the same words were heard, else "Okay" or "Let me think") and the four directions
+are categories. "How many ...?" gets a counter: left and right change the number, OK says "Two, please.".
+The phrases are one editable file, `oneletter/answer_tree.toml`. With `fuller = true` the base model, with
+the tuned adapter switched off for that one request, writes fuller "Yes, ..." and "No, ..." answers for the
+question in the background; each is checked strictly, the file's phrases stay when it is late or fails, and
+the pages say these answers were written by the untouched model and are not measured. Nothing about the
+tree has been measured. Details: [docs/remote.md](docs/remote.md), section 1c.
+
 More detail: [docs/architecture.md](docs/architecture.md). How to check every claim:
 [docs/EVALUATION.md](docs/EVALUATION.md).
 
