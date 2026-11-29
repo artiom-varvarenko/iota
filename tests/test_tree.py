@@ -54,7 +54,7 @@ def test_phrase_board_at_start(s: State) -> None:
     j = state.to_json(s)
     assert j["buttons"]["pad"] == ["ok", "left", "right", "up", "down"]
     assert j["tree"] == {
-        "level": 1, "title": None, "by_model": False, "slots": ["say", "open", "open", "open", "open"],
+        "level": 1, "title": None, "by_model": 0, "slots": ["say", "open", "open", "open", "open"],
         "counter": False,
     }  # fmt: skip
     assert pad(s, "ok", 1.0) == [("speak", "Okay.", None)]
@@ -208,18 +208,19 @@ def test_drop_heard_returns_to_the_board(s: State) -> None:
     assert labels(s)[0] == "Okay"
 
 
-YN = {"yes": {"phrases": ["y"]}, "no": {"phrases": ["n"]}}
+YN = {"yes": {"phrases": ["y"] * 5}, "no": {"phrases": ["n"] * 5}}
 
 
 @pytest.mark.parametrize(
     "data",
     [
         {},
-        {"category": [{"name": "A", "phrases": ["x"]}] * 3, **YN},
+        {"category": [{"name": "A", "phrases": ["x"] * 5}] * 3, **YN},
+        {"category": [{"name": "A", "phrases": ["x"] * 4}] * 4, **YN},
         {"category": [{"name": "A", "phrases": ["x"] * 6}] * 4, **YN},
-        {"category": [{"name": "A", "phrases": [""]}] * 4, **YN},
-        {"category": [{"name": "A", "phrases": ["x" * 41]}] * 4, **YN},
-        {"category": [{"name": "A", "phrases": ["x"]}] * 4, "no": {"phrases": ["n"]}},
+        {"category": [{"name": "A", "phrases": ["x"] * 4 + [""]}] * 4, **YN},
+        {"category": [{"name": "A", "phrases": ["x"] * 4 + ["x" * 41]}] * 4, **YN},
+        {"category": [{"name": "A", "phrases": ["x"] * 5}] * 4, "no": {"phrases": ["n"] * 5}},
     ],
 )
 def test_bad_phrase_files_are_refused(data: dict) -> None:
@@ -233,3 +234,8 @@ def test_a_new_question_lifts_the_guard_of_an_earlier_back(s: State) -> None:
     sugar = Buttons("scale", ["one", "none", "two", "three", "four"])
     heard(s, "How many sugars would you like?", sugar, 2.1)
     assert pad(s, "right", 2.2) == [] and labels(s)[0] == "2"
+
+
+def test_a_good_file_parses() -> None:
+    p = tree.parse_phrases({"category": [{"name": "A", "phrases": ["x"] * 5}] * 4, **YN})
+    assert p.idle == "Okay" and len(p.categories) == 4

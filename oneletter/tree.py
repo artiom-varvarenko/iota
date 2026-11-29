@@ -58,7 +58,7 @@ class Slot:
     title: str = ""  # "open": the category's name
     items: list[str] = field(default_factory=list)  # "open": its phrases
     step: int = 0  # "step": -1 or +1
-    by_model: bool = False  # "open": its phrases were written for this question by the untouched model
+    by_model: int = 0  # "open": how many of its phrases the untouched model wrote for this question
 
 
 @dataclass
@@ -86,8 +86,9 @@ def _phrase(value: object, where: str) -> str:
 
 
 def _phrase_list(value: object, where: str) -> list[str]:
-    if not isinstance(value, list) or not 1 <= len(value) <= PER_CATEGORY:
-        raise ValueError(f"{where}: give 1 to {PER_CATEGORY} phrases")
+    # Exactly five: the second level then always fills the pad, so it looks the same everywhere.
+    if not isinstance(value, list) or len(value) != PER_CATEGORY:
+        raise ValueError(f"{where}: give exactly {PER_CATEGORY} phrases")
     return [_phrase(v, where) for v in value]
 
 
@@ -246,7 +247,7 @@ def view(t: Tree) -> st.Buttons | None:
 def to_json(t: Tree) -> dict:
     shown = slots(t)
     title = t.level[t.open].title if t.open in t.level else None
-    by_model = t.level[t.open].by_model if t.open in t.level else False
+    by_model = t.level[t.open].by_model if t.open in t.level else 0
     return {
         "level": 2 if t.open else 1,
         "title": title,
@@ -324,8 +325,12 @@ def set_fuller(state: st.State, heard: str, answers: dict[str, list[str]]) -> bo
     for slot in state.tree.level.values():
         found = answers.get(slot.title.lower()) if slot.kind == "open" else None
         if found and slot.title in ("Yes", "No"):
-            slot.items = list(found)[:PER_CATEGORY]
-            slot.by_model = True
+            # The model's answers first (its first in the centre), then the static ones: the pad stays full.
+            own = list(found)[:PER_CATEGORY]
+            seen = {a.lower().rstrip(".!?") for a in own}
+            rest = [p for p in slot.items if p.lower().rstrip(".!?") not in seen]
+            slot.items = (own + rest)[:PER_CATEGORY]
+            slot.by_model = len(own)
             changed = True
     return changed
 

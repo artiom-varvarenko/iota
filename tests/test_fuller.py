@@ -100,10 +100,17 @@ def test_set_fuller_fills_yes_and_no_only_while_closed() -> None:
     assert tree.set_fuller(s, "Do you want sugar?", answers) is True
     assert s.buttons.options == ["Yes", "No >", "No", "Yes >", "Answers >"]  # level one is unchanged
     state.reduce(s, {"type": "pad", "dir": "up"}, 2.0)
-    assert s.buttons.options == ["Yes, one spoon", "Yes, two spoons"]
-    assert state.to_json(s)["tree"]["by_model"] is True
+    # The model's two first, then the static ones: the pad stays full.
+    assert s.buttons.options == [
+        "Yes, one spoon",
+        "Yes, two spoons",
+        "Yes, please",
+        "Yes, thank you",
+        "Yes, a little",
+    ]
+    assert state.to_json(s)["tree"]["by_model"] == 2
     assert tree.set_fuller(s, "Do you want sugar?", answers) is False  # open: never changes under the user
-    assert state.reduce(s, {"type": "pad", "dir": "right"}, 3.0) == [("speak", "Yes, two spoons.", None)]
+    assert state.reduce(s, {"type": "pad", "dir": "left"}, 3.0) == [("speak", "Yes, two spoons.", None)]
 
 
 def test_no_fuller_for_other_questions() -> None:

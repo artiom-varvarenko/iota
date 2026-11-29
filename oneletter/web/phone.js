@@ -146,7 +146,7 @@ function tidyButtons(b) {
 // The answer tree (oneletter/tree.py), sent only when it is on: which answers open a category.
 function tidyTree(t) {
   if (!t || typeof t !== 'object') return null;
-  return { level: t.level === 2 ? 2 : 1, title: str(t.title), slots: arr(t.slots).map(str), byModel: t.by_model === true };
+  return { level: t.level === 2 ? 2 : 1, title: str(t.title), slots: arr(t.slots).map(str), byModel: Number.isInteger(t.by_model) ? t.by_model : 0 };
 }
 
 // Accept only the shape of section 5; anything missing gets a calm default instead of a broken page.
@@ -323,7 +323,8 @@ function renderPad(b, tree) {
   const kinds = tree && tree.slots.length === b.options.length ? tree.slots : null;
   const level2 = !!kinds && tree.level === 2;
   const pad = el('div', {
-    class: 'pad' + (slots.includes('up') ? ' has-up' : '') + (slots.includes('down') ? ' has-down' : '') + (b.kind === 'scale' ? ' has-note' : '') + (kinds ? ' tree' : '') + (level2 ? ' level2' : ''),
+    // The tree always takes the three rows, so its layout does not jump between levels.
+    class: 'pad' + (kinds || slots.includes('up') ? ' has-up' : '') + (kinds || slots.includes('down') ? ' has-down' : '') + (b.kind === 'scale' ? ' has-note' : '') + (kinds ? ' tree' : '') + (level2 ? ' level2' : ''),
     role: 'group',
     'aria-label': 'Answers: OK, left, right, up, down on the remote',
   });
@@ -347,7 +348,8 @@ function renderPad(b, tree) {
   });
   if (level2) {
     // Fuller yes / no answers written for this question by the untouched base model: no score covers them.
-    const by = tree.byModel ? el('span', { class: 'pad-by' }, 'written by the untouched model, not measured') : '';
+    const n = tree.byModel;
+    const by = n > 0 ? el('span', { class: 'pad-by' }, (n < b.options.length ? `${n} of ${b.options.length} ` : '') + 'written by the untouched model, not measured') : '';
     pad.appendChild(el('p', { class: 'pad-note' }, tree.title + ':', by));
     pad.appendChild(el('button', { type: 'button', class: 'answer-btn pad-back', onclick: () => send({ type: 'nav', dir: 'back' }) }, '\u2190 Back'));
   } else if (b.kind === 'scale') {

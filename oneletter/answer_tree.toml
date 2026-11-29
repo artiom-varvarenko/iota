@@ -1,8 +1,8 @@
 # The answer tree's phrases (used only when [tree] enabled = true in the config).
 #
 # Edit freely. Keep each phrase short: a box on the glasses shows about 17 characters. The first phrase of
-# each list goes in the centre (OK), then left, right, up and down. At most four categories, five phrases
-# each. A phrase is spoken as written, with a full stop added when it has no closing mark.
+# each list goes in the centre (OK), then left, right, up and down. Exactly four categories and five
+# phrases in every list. A phrase is spoken as written, with a full stop added when it has no closing mark.
 
 [board]
 # The centre of the phrase board when nothing specific can be answered.

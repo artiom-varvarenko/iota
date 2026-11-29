@@ -1378,8 +1378,8 @@ async def test_answer_tree_fuller_answers_fill_yes_after_level_one(make_kit) -> 
     await asyncio.sleep(0.3)  # the fake model answers
     await send(ws, {"type": "pad", "dir": "up"})
     s = await until(ws, lambda s: s["tree"]["level"] == 2)
-    assert s["tree"]["by_model"] is True and s["buttons"]["options"][0] == "Yes, some milk, please"
-    assert first["tree"]["by_model"] is False
+    assert s["tree"]["by_model"] == 3 and s["buttons"]["options"][0] == "Yes, some milk, please"
+    assert first["tree"]["by_model"] == 0
     await ws.close()
 
 
@@ -1393,5 +1393,5 @@ async def test_answer_tree_fuller_failing_keeps_the_static_phrases(make_kit) -> 
     await asyncio.sleep(0.1)
     await send(ws, {"type": "pad", "dir": "up"})
     s = await until(ws, lambda s: s["tree"]["level"] == 2)
-    assert s["tree"]["by_model"] is False and s["buttons"]["options"][0] == "Yes, please"
+    assert s["tree"]["by_model"] == 0 and s["buttons"]["options"][0] == "Yes, please"
     await ws.close()

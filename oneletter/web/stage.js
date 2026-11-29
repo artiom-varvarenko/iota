@@ -175,7 +175,8 @@ function drawButtons(state) {
     const t = state.tree && typeof state.tree === "object" ? state.tree : null;
     const kinds = t && arr(t.slots).length === options.length ? arr(t.slots).map(str) : null;
     const level2 = !!kinds && t.level === 2;
-    box.className = "buttons pad" + (pad.includes("up") ? " has-up" : "") + (pad.includes("down") ? " has-down" : "") + (kinds ? " tree" : "");
+    // The tree always takes the three rows, so its layout does not jump between levels.
+    box.className = "buttons pad" + (kinds || pad.includes("up") ? " has-up" : "") + (kinds || pad.includes("down") ? " has-down" : "") + (kinds ? " tree" : "");
     const items = options.map((o, i) => {
       const btn = tap(`answer pad-${pad[i]}`, upperFirst(str(o)), { type: "button", index: i });
       btn.prepend(h("span", "pad-key", PAD_KEY[pad[i]] || ""));
@@ -186,7 +187,9 @@ function drawButtons(state) {
     if (level2) {
       const note = h("p", "pad-note", `${str(t.title)}:`);
       // Fuller yes / no answers written for this question by the untouched base model: no score covers them.
-      if (t.by_model === true) note.append(h("span", "pad-by", "written for this question by the untouched model, not measured"));
+      const n = Number.isInteger(t.by_model) ? t.by_model : 0;
+      const part = n < options.length ? `${n} of ${options.length} ` : "";
+      if (n > 0) note.append(h("span", "pad-by", `${part}written for this question by the untouched model, not measured`));
       items.push(note);
       items.push(tap("answer pad-back", "\u2190 Back", { type: "nav", dir: "back" }));
     } else if (str(b.kind) === "scale") {
