@@ -143,6 +143,12 @@ function tidyButtons(b) {
   return { kind: str(b.kind), options, pad: pad.length === options.length ? pad : padSlots(options.length) };
 }
 
+// The answer tree (oneletter/tree.py), sent only when it is on: which answers open a category.
+function tidyTree(t) {
+  if (!t || typeof t !== 'object') return null;
+  return { level: t.level === 2 ? 2 : 1, title: str(t.title), slots: arr(t.slots).map(str) };
+}
+
 // Accept only the shape of section 5; anything missing gets a calm default instead of a broken page.
 function tidy(raw) {
   const s = raw && typeof raw === 'object' ? raw : {};
@@ -173,6 +179,7 @@ function tidy(raw) {
     speaking: typeof s.speaking === 'string' && s.speaking ? s.speaking : null,
     glasses: s.glasses && typeof s.glasses === 'object' ? s.glasses : {},
     services: s.services && typeof s.services === 'object' ? s.services : {},
+    tree: tidyTree(s.tree),
   };
 }
 
@@ -277,7 +284,7 @@ function renderAnswer() {
       ),
     );
   } else if (fiveWay(state)) {
-    nodes.push(renderPad(b));
+    nodes.push(renderPad(b, state.tree));
   } else if (b && b.kind !== 'open' && b.options.length) {
     const row = el('div', { class: 'answers' + (b.options.length > 3 ? ' answers-many' : '') });
     b.options.forEach((option, i) => {
@@ -310,30 +317,41 @@ const PAD_KEY = { ok: 'OK', left: '\u25C0', right: '\u25B6', up: '\u25B2', down:
 
 // Five large targets laid out like the remote's direction pad: the first, most likely answer in the centre
 // (OK), the others left, right, up and down. A tap, or that key on the remote, says it.
-function renderPad(b) {
+function renderPad(b, tree) {
   const slots = b.pad.length === b.options.length ? b.pad : padSlots(b.options.length);
+  // With the answer tree, what each answer does: "say", "open" (a category), "count" or "step".
+  const kinds = tree && tree.slots.length === b.options.length ? tree.slots : null;
+  const level2 = !!kinds && tree.level === 2;
   const pad = el('div', {
-    class: 'pad' + (slots.includes('up') ? ' has-up' : '') + (slots.includes('down') ? ' has-down' : '') + (b.kind === 'scale' ? ' has-note' : ''),
+    class: 'pad' + (slots.includes('up') ? ' has-up' : '') + (slots.includes('down') ? ' has-down' : '') + (b.kind === 'scale' ? ' has-note' : '') + (kinds ? ' tree' : '') + (level2 ? ' level2' : ''),
     role: 'group',
     'aria-label': 'Answers: OK, left, right, up, down on the remote',
   });
   b.options.forEach((option, i) => {
     const slot = slots[i];
+    const kind = kinds ? kinds[i] : 'say';
+    const yesNo = b.kind === 'yes_no' && kind === 'say' && (!kinds || i === 0 || slot === 'right');
     pad.appendChild(
       el(
         'button',
         {
           type: 'button',
-          class: 'answer-btn pad-' + slot + (b.kind === 'yes_no' ? ' answer-' + (i === 0 ? 'yes' : 'no') : '') + (focused('buttons', i) ? ' focus' : ''),
-          onclick: () => sendSpeaking({ type: 'button', index: i }),
+          class: 'answer-btn pad-' + slot + (yesNo ? ' answer-' + (i === 0 ? 'yes' : 'no') : '') + (kind !== 'say' ? ' tree-' + kind : '') + (focused('buttons', i) ? ' focus' : ''),
+          // Opening a category or stepping the counter says nothing, so the next tap is not held back.
+          onclick: () => (kind === 'open' || kind === 'step' ? send : sendSpeaking)({ type: 'button', index: i }),
         },
         el('span', { class: 'pad-key', 'aria-hidden': 'true' }, PAD_KEY[slot] || ''),
         upperFirst(option),
       ),
     );
   });
-  // These come from built-in rules, not from the tuned answer-buttons model: say so.
-  if (b.kind === 'scale') pad.appendChild(el('p', { class: 'pad-note' }, 'Likely answers from built-in rules'));
+  if (level2) {
+    pad.appendChild(el('p', { class: 'pad-note' }, tree.title + ':'));
+    pad.appendChild(el('button', { type: 'button', class: 'answer-btn pad-back', onclick: () => send({ type: 'nav', dir: 'back' }) }, '\u2190 Back'));
+  } else if (b.kind === 'scale') {
+    // These come from built-in rules, not from the tuned answer-buttons model: say so.
+    pad.appendChild(el('p', { class: 'pad-note' }, 'Likely answers from built-in rules'));
+  }
   return pad;
 }
 

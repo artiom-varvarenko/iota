@@ -138,9 +138,12 @@ async def make_kit(web_dir: Path):
         glasses: Any = None,
         speaker: Any = None,
         render: Any = plain_render,
+        tree: bool = False,
     ) -> Kit:
+        cfg = config.load(None)
+        cfg.tree.enabled = tree
         app = create_app(
-            config.load(None),
+            cfg,
             engine=FakeEngine(delay),
             listener=FakeListener(),
             speaker=speaker or FakeSpeaker(),
@@ -1314,3 +1317,48 @@ def test_fake_model_runs_keep_the_phrase_store_in_memory() -> None:
     cfg = config_mod.load(None)
     choose_store(cfg, parse_args(["--fake-llm", "--store", "~/x.sqlite"]))
     assert cfg.store.path.endswith("/x.sqlite") and "~" not in cfg.store.path
+
+
+async def test_answer_tree_two_presses_over_the_socket(make_kit) -> None:
+    kit = await make_kit(tree=True)
+    ws, _, first = await connect(kit)
+    assert first["tree"]["level"] == 1 and first["buttons"]["options"][0] == "Okay"  # the phrase board
+    await send(ws, {"type": "heard", "text": "Do you want sugar?"})
+    s = await until(ws, lambda s: s["buttons"] is not None and s["buttons"]["options"][0] == "Yes")
+    assert s["buttons"]["options"] == ["Yes", "No >", "No", "Yes >", "Answers >"]
+    assert s["tree"]["slots"] == ["say", "open", "say", "open", "open"]
+    await send(ws, {"type": "pad", "dir": "up"})  # opens "Yes >": nothing is said
+    s = await until(ws, lambda s: s["tree"]["level"] == 2)
+    assert s["tree"]["title"] == "Yes" and kit.hub.speaker.said == []
+    await send(ws, {"type": "pad", "dir": "ok"})  # within the guard: ignored
+    await asyncio.sleep(0.55)
+    await send(ws, {"type": "pad", "dir": "right"})
+    s = await until(ws, lambda s: s["stats"]["sentences"] == 1)
+    assert kit.hub.speaker.said == ["Yes, a little."]
+    assert s["stats"]["taps"] == 2
+    assert s["tree"]["level"] == 1 and s["buttons"]["options"][0] == "Okay"  # back to the board
+    await ws.close()
+
+
+async def test_answer_tree_counter_over_the_socket(make_kit) -> None:
+    kit = await make_kit(tree=True)
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "How many spoons of sugar would you like?"})
+    s = await until(ws, lambda s: s["buttons"] is not None and s["tree"]["counter"])
+    assert s["buttons"]["options"][:3] == ["1", "-1", "+1"]
+    await send(ws, {"type": "pad", "dir": "right"})
+    await until(ws, lambda s: s["buttons"]["options"][0] == "2")
+    await asyncio.sleep(0.2)
+    await send(ws, {"type": "pad", "dir": "right"})
+    await until(ws, lambda s: s["buttons"]["options"][0] == "3")
+    await send(ws, {"type": "pad", "dir": "ok"})
+    await until(ws, lambda s: s["stats"]["sentences"] == 1)
+    assert kit.hub.speaker.said == ["Three, please."]
+    await ws.close()
+
+
+async def test_answer_tree_off_sends_no_tree(make_kit) -> None:
+    kit = await make_kit()
+    ws, _, first = await connect(kit)
+    assert "tree" not in first and first["buttons"] is None
+    await ws.close()
