@@ -65,12 +65,12 @@ and every option are right.
 
 | Answer buttons | Kind right | Exact | Yes/no exact | Choice exact | Open exact | Median time |
 |---|---|---|---|---|---|---|
-| Built-in rules (`oneletter/engine.py`) | 97.1% | 82.9% | 99.3% | 49.1% | 99.0% | no model call |
+| Built-in rules (`oneletter/engine.py`, current code; `eval/results/buttons_rules.md`) | 97.4% | 83.2% | 99.3% | 50.0% | 99.0% | no model call |
 | Tuned 0.8B, llama.cpp Vulkan on the GPU, JSON mode | 98.6% | 94.5% | 98.6% | 85.7% | 99.0% | 0.144 s |
 | The same, with the rules for its 2 unusable answers (what the app does) | 99.1% | 94.8% | 98.6% | 86.6% | 99.0% | 0.144 s |
 
 The rules were corrected after reading their mistakes on this same test set, so their number is
-optimistic; before that correction they scored 94.5% kind right and 77.2% exact. The app asks the tuned 0.8B
+optimistic (the two model runs above were scored with the rules of that time: 82.9%, one choice row fewer); before that correction they scored 94.5% kind right and 77.2% exact. The app asks the tuned 0.8B
 on port 8082 (`[buttons]` in `config.example.toml` and the built-in defaults) and falls back to the rules
 when it does not answer within `[buttons] timeout`.
 
@@ -120,7 +120,7 @@ GPU servers took 5.3 of 8.2 GB of graphics memory; the recogniser server about 0
 
 | Port | Model | One request | Notes |
 |---|---|---|---|
-| 8083 | tuned 4B, Q6_K base + LoRA | 0.211 s | 8 requests at once 1.010 s; one request with `"n": 6` 0.515 s |
+| 8083 | tuned 4B, Q6_K base + LoRA | 0.211 s | 8 requests at once 1.010 s; one request with `"n": 6` 0.515 s; all 198 test rows greedy with the app's grammar: 105 exact, 53.0% (the platform's own predictions: 102, 51.5%), `eval/results/check_4b-q6k-lora-vulkan_greedy-grammar.json` |
 | 8082 | tuned 0.8B answer buttons, Q8_0 base + LoRA | 0.144 s (346 rows) | `eval/results/buttons_qr-0.8b-tuned-vulkan.md` |
 
 One round of suggestions as the app sends it (a greedy request plus one request with `"n": 6`, in

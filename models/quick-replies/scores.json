@@ -1,7 +1,34 @@
 {
   "measured_on": "distil labs platform, 28 Nov 2026",
   "test_set": "test.jsonl (346 reviewed rows)",
-  "metric": "exact JSON answer",
+  "metric": "exact JSON answer (kind and every option)",
+  "students": [
+    {
+      "model": "Qwen3.5-0.8B",
+      "untouched": 21.4,
+      "tuned": 94.8,
+      "epochs": 3,
+      "training_rows": 4000,
+      "platform_id": "fae7eb3c-3846-40b2-8643-3ab4e49533c5",
+      "note": "the one the app uses"
+    },
+    {
+      "model": "Qwen3.5-0.8B",
+      "untouched": 22.0,
+      "tuned": 94.5,
+      "epochs": 5,
+      "training_rows": 4000,
+      "platform_id": "c1a7cc4d-3257-4651-8373-ad8e30515181"
+    },
+    {
+      "model": "Qwen3.5-2B",
+      "untouched": 35.0,
+      "tuned": 94.2,
+      "epochs": 3,
+      "training_rows": 4000,
+      "platform_id": "749187d2-3b99-4c63-a579-3fa8dabd374f"
+    }
+  ],
   "references": [
     {
       "model": "teacher zai.glm-5.3-low-thinking",
@@ -13,7 +40,5 @@
       "score": 90.2
     }
   ],
-  "students": [],
-  "note": "no tuned student yet; the app uses built-in rules for the answer buttons",
   "unit": "percent"
 }
