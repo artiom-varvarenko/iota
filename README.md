@@ -133,10 +133,12 @@ to no keys at all when the other person asked a yes/no question or offered choic
    were shown. The sentence is stored, so it ranks first the next time. Measured by replaying the test rows
    with the store filling up (`eval/phrase_day.py`, no model, from the saved suggestions): after another
    question with the same letters (the 30 minimal pairs, both orders), the sentence said before would be
-   first, and wrong, in 60 of 60 turns without the heard-line rule and in 3 of 60 with it; the model's own
-   guess is then first and right in 26. On a second day of the same 198 turns the store puts the user's
-   sentence among the three in all 198 (123 without it), and presses per sentence drop from 10.96 to 8.08;
-   the rule's cost there is 43 of the 137 heard turns where the right sentence said before comes second.
+   first, and wrong, in 60 of 60 turns without the heard-line rule and in 3 of 60 with it (at least 3: the
+   saved runs hold only the model's top three); the model's own guess is then first and right in 26. On a
+   second day of exactly the same 198 turns (the store's best case) the store puts the user's sentence among
+   the three in all 198 (123 without it), and presses per sentence drop from 10.96 to 8.08 in the
+   simulation; the rule's cost there is up to 43 of the 137 heard turns, where the right sentence said
+   before comes second instead of first.
 
 The glasses show what was heard and the reply options in the user's view. The Flipper Zero, held at the
 side, moves the focus and picks an option. Answer buttons (up to five) are laid out like the Flipper's
@@ -301,7 +303,7 @@ about an amount, a time or a feeling. That runs after the model, so its score ca
 saved answers with the current code, 327 of 346 alone and 328 with the rules, as before
 (`eval/buttons_scale_check.py`, no model). The rules add options on 10 of the 96 rows labelled open and on no
 row labelled yes/no or choice (the rules without a model: the same 10 rows), so what the app shows equals
-the label in 318 rows and carries scale options in 10. The test set labels open questions with no options,
+the label in 318 rows and carries scale options in 10 (the other 18 are the model's own misses). The test set labels open questions with no options,
 so those 10 are judged instead of scored: by an AI coding agent reading each question, 7 helpful (how are
 you feeling, how was your weekend, when to run the bath), 1 harmless (the weather) and 2 wrong (pain
 compared to yesterday, when a bus arrives); every row and the reason are in

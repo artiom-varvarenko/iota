@@ -128,8 +128,9 @@ standing in for it, says `open` to a question about an amount, a time or a feeli
 and only on `open`, so the model's score cannot change, and the recount confirms it.
 [`eval/buttons_scale_check.py`](../eval/buttons_scale_check.py) applies the app's whole path to the saved
 answers: the scale rules fire on 10 of the 96 rows labelled open, on no row labelled yes/no or choice, and on
-the same 10 rows with no model at all. What the app shows therefore equals the label in 318 of 346 rows; in the
-other 10 the label says "open, no options" and the app offers options. The test set has no labels for those,
+the same 10 rows with no model at all. What the app shows therefore equals the label in 318 of 346 rows. Of
+the other 28, 18 are the model's own misses (346 − 328), and in 10 the model was right that the question is
+open but the app offers options where the label has none. The test set has no labels for those,
 so each was judged by reading it (by an AI coding agent; the verdicts and reasons are in
 [`eval/buttons_scale_judgements.json`](../eval/buttons_scale_judgements.json)): 7 helpful (how are you feeling,
 how was your weekend, when to run the bath or order the main, when to head out), 1 harmless (how the weather
@@ -329,7 +330,8 @@ minimal pairs, the saved greedy answers. Source:
 
 - **One day** of the test set barely touches the store: its 198 sentences are all different, and only one
   turn fits a sentence said earlier ("could you turn me over" after "can you turn me over", with nothing
-  heard, so the rule does not apply and the stored one is first and wrong).
+  heard, so the rule does not apply and the stored one is first and wrong; the model's own first guess was
+  that same sentence, and the wanted one is second either way).
 - **After another question** the rule does its job: without it, the sentence said before is first and wrong
   in all 60 turns; with it, in 3 (the model itself wrote the other side's sentence), and the model's own first
   guess is right in 26, as in the pairs check.
@@ -338,7 +340,9 @@ minimal pairs, the saved greedy answers. Source:
   presses over the day: 10.96 presses per sentence without the store, 8.08 with it (7.6 per helped turn). Here
   the rule has a cost: in 43 of the 137 turns after a heard line the right said-before sentence comes second,
   because the model did not write it among its top three, so the first suggestion is right in 153 turns with
-  the rule against 196 without it. Both sentences are on screen either way, so the presses are the same.
+  the rule against 196 without it. Both sentences are on screen either way, so in this count (one tap on
+  any suggestion, as on the phone) the presses are the same; with the remote, the second place costs one
+  more press.
 - **What needs the model.** The engine lets a said-before sentence lead when the model wrote it anywhere in
   its ranked list (up to seven sentences), and the saved runs kept only the top three. So the 3 above is a
   lower bound and the 43 an upper bound. `uv run python eval/phrase_day.py --ask --base-url
