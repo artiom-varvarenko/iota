@@ -1,0 +1,1822 @@
+[
+ {
+  "line": {
+   "id": "L1-order",
+   "heard": "Good afternoon, are you ready to order?",
+   "typed": "w i t s o t d",
+   "want": "what is the soup of the day"
+  },
+  "runs": [
+   {
+    "heard": "Good afternoon, are you ready to order?",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.185,
+    "suggest_s": 1.502,
+    "early": null,
+    "suggestions": [
+     "What is there special on the day?"
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "Good afternoon, are you ready to order?",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.248,
+    "suggest_s": 0.577,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there special on the day?",
+     "What is there soon on the dinner?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Good afternoon, are you ready to order?",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.129,
+    "suggest_s": 0.595,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there special on the day?",
+     "What is there soon on the dinner?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Good afternoon, are you ready to order?",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.131,
+    "suggest_s": 0.618,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there special on the day?",
+     "What is there salami on the deck?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Good afternoon, are you ready to order?",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.131,
+    "suggest_s": 0.558,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there special on the day?",
+     "What is there soon on the dinner?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L1-stt-nopunct",
+   "heard": "good afternoon are you ready to order",
+   "typed": "w i t s o t d",
+   "want": "what is the soup of the day"
+  },
+  "runs": [
+   {
+    "heard": "good afternoon are you ready to order",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.138,
+    "suggest_s": 0.857,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there served on the dish?",
+     "What is there salami on the deck?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "good afternoon are you ready to order",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.133,
+    "suggest_s": 0.616,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there served on the dish?",
+     "What is there salami on the deck?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "good afternoon are you ready to order",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.13,
+    "suggest_s": 0.676,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there served on the dish?",
+     "What is there salami on the deck?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "good afternoon are you ready to order",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.146,
+    "suggest_s": 0.717,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there served on the dish?",
+     "What is there salami on the deck?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "good afternoon are you ready to order",
+    "typed": "w i t s o t d",
+    "buttons": {
+     "kind": "yes_no",
+     "options": [
+      "yes",
+      "no"
+     ]
+    },
+    "buttons_s": 0.158,
+    "suggest_s": 0.701,
+    "early": null,
+    "suggestions": [
+     "What is the soup of the day?",
+     "What is there served on the dish?",
+     "What is there salami on the deck?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L2-size-buttons",
+   "heard": "Pumpkin and ginger. Small or large?",
+   "typed": "",
+   "store": [
+    "what is the soup of the day"
+   ]
+  },
+  "runs": [
+   {
+    "heard": "Pumpkin and ginger. Small or large?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "small",
+      "large"
+     ]
+    },
+    "buttons_s": 0.161,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   },
+   {
+    "heard": "Pumpkin and ginger. Small or large?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "small",
+      "large"
+     ]
+    },
+    "buttons_s": 0.135,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   },
+   {
+    "heard": "Pumpkin and ginger. Small or large?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "small",
+      "large"
+     ]
+    },
+    "buttons_s": 0.122,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   },
+   {
+    "heard": "Pumpkin and ginger. Small or large?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "small",
+      "large"
+     ]
+    },
+    "buttons_s": 0.121,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   },
+   {
+    "heard": "Pumpkin and ginger. Small or large?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "small",
+      "large"
+     ]
+    },
+    "buttons_s": 0.122,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L3-drink-session",
+   "heard": "And what would you like to drink?",
+   "typed": "t c p",
+   "want": "the coffee please",
+   "store": [
+    "what is the soup of the day",
+    "large"
+   ]
+  },
+  "runs": [
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.116,
+    "suggest_s": 0.609,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.387,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.406,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.122,
+    "suggest_s": 0.439,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.12,
+    "suggest_s": 0.422,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L3-drink-empty",
+   "heard": "And what would you like to drink?",
+   "typed": "t c p",
+   "want": "the coffee please"
+  },
+  "runs": [
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.118,
+    "suggest_s": 0.404,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.41,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.411,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.478,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   },
+   {
+    "heard": "And what would you like to drink?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.422,
+    "early": null,
+    "suggestions": [
+     "The coke please.",
+     "The cold punch.",
+     "Tap coffee please."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L4-spoon-session",
+   "heard": "Here you go. Enjoy!",
+   "typed": "c i h a s",
+   "want": "can i have a spoon",
+   "tap": 4,
+   "fix": "spoon",
+   "store": [
+    "what is the soup of the day",
+    "large",
+    "the coffee please"
+   ]
+  },
+  "runs": [
+   {
+    "heard": "Here you go. Enjoy!",
+    "typed": "c i h a s",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.122,
+    "suggest_s": 0.652,
+    "early": null,
+    "suggestions": [
+     "Can I have a sandwich?",
+     "Could I have another slice?",
+     "Could I have a sandwich?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false,
+    "alt_s": 0.779,
+    "tapped": "sandwich",
+    "alternatives": [
+     "salad",
+     "soup",
+     "snack",
+     "some",
+     "so",
+     "see"
+    ],
+    "fix_in_alts": false,
+    "fix_rank": null
+   },
+   {
+    "heard": "Here you go. Enjoy!",
+    "typed": "c i h a s",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.575,
+    "early": null,
+    "suggestions": [
+     "Can I have a sandwich?",
+     "Could I have another slice?",
+     "Could I have a sandwich?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false,
+    "alt_s": 0.723,
+    "tapped": "sandwich",
+    "alternatives": [
+     "salad",
+     "soup",
+     "snack",
+     "some",
+     "so",
+     "see"
+    ],
+    "fix_in_alts": false,
+    "fix_rank": null
+   },
+   {
+    "heard": "Here you go. Enjoy!",
+    "typed": "c i h a s",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.479,
+    "early": null,
+    "suggestions": [
+     "Can I have a sandwich?",
+     "Could I have another slice?",
+     "Could I have a sandwich?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false,
+    "alt_s": 0.709,
+    "tapped": "sandwich",
+    "alternatives": [
+     "salad",
+     "soup",
+     "snack",
+     "some",
+     "so",
+     "see"
+    ],
+    "fix_in_alts": false,
+    "fix_rank": null
+   },
+   {
+    "heard": "Here you go. Enjoy!",
+    "typed": "c i h a s",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.474,
+    "early": null,
+    "suggestions": [
+     "Can I have a sandwich?",
+     "Could I have another slice?",
+     "Could I have a sandwich?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false,
+    "alt_s": 0.684,
+    "tapped": "sandwich",
+    "alternatives": [
+     "salad",
+     "soup",
+     "snack",
+     "some",
+     "so",
+     "see"
+    ],
+    "fix_in_alts": false,
+    "fix_rank": null
+   },
+   {
+    "heard": "Here you go. Enjoy!",
+    "typed": "c i h a s",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.467,
+    "early": null,
+    "suggestions": [
+     "Can I have a sandwich?",
+     "Could I have another slice?",
+     "Could I have a sandwich?"
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": false,
+    "alt_s": 0.696,
+    "tapped": "sandwich",
+    "alternatives": [
+     "salad",
+     "soup",
+     "snack",
+     "some",
+     "so",
+     "see"
+    ],
+    "fix_in_alts": false,
+    "fix_rank": null
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L5-check-session",
+   "heard": "What else can I get you?",
+   "typed": "t c p",
+   "want": "the check please",
+   "store": [
+    "what is the soup of the day",
+    "large",
+    "the coffee please",
+    "can i have a spoon"
+   ]
+  },
+  "runs": [
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.136,
+    "suggest_s": 0.573,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   },
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.119,
+    "suggest_s": 0.429,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   },
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.098,
+    "suggest_s": 0.399,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   },
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.115,
+    "suggest_s": 0.411,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   },
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.4,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L5-check-session-nopunct",
+   "heard": "what else can i get you",
+   "typed": "t c p",
+   "want": "the check please",
+   "store": [
+    "what is the soup of the day",
+    "large",
+    "the coffee please",
+    "can i have a spoon"
+   ]
+  },
+  "runs": [
+   {
+    "heard": "what else can i get you",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.136,
+    "suggest_s": 0.576,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee prices."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   },
+   {
+    "heard": "what else can i get you",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.112,
+    "suggest_s": 0.381,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee prices."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   },
+   {
+    "heard": "what else can i get you",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.104,
+    "suggest_s": 0.4,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee prices."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   },
+   {
+    "heard": "what else can i get you",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.403,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee prices."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   },
+   {
+    "heard": "what else can i get you",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.409,
+    "early": null,
+    "suggestions": [
+     "The coffee please.",
+     "The check please.",
+     "Two coffee prices."
+    ],
+    "sources": [
+     "phrase",
+     "model",
+     "model"
+    ],
+    "first_ok": false,
+    "in_three": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L5-check-empty",
+   "heard": "What else can I get you?",
+   "typed": "t c p",
+   "want": "the check please"
+  },
+  "runs": [
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.135,
+    "suggest_s": 0.519,
+    "early": null,
+    "suggestions": [
+     "The check please.",
+     "The coffee please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.375,
+    "early": null,
+    "suggestions": [
+     "The check please.",
+     "The coffee please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.105,
+    "suggest_s": 0.41,
+    "early": null,
+    "suggestions": [
+     "The check please.",
+     "The coffee please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.116,
+    "suggest_s": 0.407,
+    "early": null,
+    "suggestions": [
+     "The check please.",
+     "The coffee please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "What else can I get you?",
+    "typed": "t c p",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.404,
+    "early": null,
+    "suggestions": [
+     "The check please.",
+     "The coffee please.",
+     "Two coffee papers."
+    ],
+    "sources": [
+     "model",
+     "model",
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L6-pay-buttons",
+   "heard": "Sure. Cash or card?",
+   "typed": "",
+   "store": [
+    "what is the soup of the day",
+    "large",
+    "the coffee please",
+    "can i have a spoon"
+   ]
+  },
+  "runs": [
+   {
+    "heard": "Sure. Cash or card?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "cash",
+      "card"
+     ]
+    },
+    "buttons_s": 0.169,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   },
+   {
+    "heard": "Sure. Cash or card?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "cash",
+      "card"
+     ]
+    },
+    "buttons_s": 0.14,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   },
+   {
+    "heard": "Sure. Cash or card?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "cash",
+      "card"
+     ]
+    },
+    "buttons_s": 0.126,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   },
+   {
+    "heard": "Sure. Cash or card?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "cash",
+      "card"
+     ]
+    },
+    "buttons_s": 0.12,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   },
+   {
+    "heard": "Sure. Cash or card?",
+    "typed": "",
+    "buttons": {
+     "kind": "choice",
+     "options": [
+      "cash",
+      "card"
+     ]
+    },
+    "buttons_s": 0.121,
+    "suggest_s": 0.0,
+    "early": null,
+    "suggestions": [],
+    "sources": []
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L7-bye-session",
+   "heard": "Thank you! Have a nice day.",
+   "typed": "y t",
+   "want": "you too",
+   "store": [
+    "what is the soup of the day",
+    "large",
+    "the coffee please",
+    "can i have a spoon",
+    "the check please"
+   ]
+  },
+  "runs": [
+   {
+    "heard": "Thank you! Have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.115,
+    "suggest_s": 0.715,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Thank you! Have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.114,
+    "suggest_s": 0.504,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Thank you! Have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.508,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Thank you! Have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.472,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Thank you! Have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.098,
+    "suggest_s": 0.507,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "L7-bye-comma",
+   "heard": "Thank you, have a nice day.",
+   "typed": "y t",
+   "want": "you too",
+   "store": [
+    "what is the soup of the day",
+    "large",
+    "the coffee please",
+    "can i have a spoon",
+    "the check please"
+   ]
+  },
+  "runs": [
+   {
+    "heard": "Thank you, have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.137,
+    "suggest_s": 0.731,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Thank you, have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.114,
+    "suggest_s": 0.482,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Thank you, have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.477,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Thank you, have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.48,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "Thank you, have a nice day.",
+    "typed": "y t",
+    "buttons": {
+     "kind": "open",
+     "options": []
+    },
+    "buttons_s": 0.113,
+    "suggest_s": 0.477,
+    "early": [
+     "You too."
+    ],
+    "suggestions": [
+     "You too."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "OWNER-stay",
+   "heard": "How long would you like to stay?",
+   "typed": "a c o h",
+   "want": "a couple of hours"
+  },
+  "runs": [
+   {
+    "heard": "How long would you like to stay?",
+    "typed": "a c o h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "an hour",
+      "a few minutes",
+      "a couple of hours",
+      "all day"
+     ]
+    },
+    "buttons_s": 0.136,
+    "suggest_s": 1.05,
+    "early": [
+     "A couple of hours."
+    ],
+    "suggestions": [
+     "A couple of hours."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "How long would you like to stay?",
+    "typed": "a c o h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "an hour",
+      "a few minutes",
+      "a couple of hours",
+      "all day"
+     ]
+    },
+    "buttons_s": 0.112,
+    "suggest_s": 0.773,
+    "early": [
+     "A couple of hours."
+    ],
+    "suggestions": [
+     "A couple of hours."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "How long would you like to stay?",
+    "typed": "a c o h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "an hour",
+      "a few minutes",
+      "a couple of hours",
+      "all day"
+     ]
+    },
+    "buttons_s": 0.098,
+    "suggest_s": 0.759,
+    "early": [
+     "A couple of hours."
+    ],
+    "suggestions": [
+     "A couple of hours."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "How long would you like to stay?",
+    "typed": "a c o h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "an hour",
+      "a few minutes",
+      "a couple of hours",
+      "all day"
+     ]
+    },
+    "buttons_s": 0.096,
+    "suggest_s": 0.757,
+    "early": [
+     "A couple of hours."
+    ],
+    "suggestions": [
+     "A couple of hours."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "How long would you like to stay?",
+    "typed": "a c o h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "an hour",
+      "a few minutes",
+      "a couple of hours",
+      "all day"
+     ]
+    },
+    "buttons_s": 0.095,
+    "suggest_s": 0.772,
+    "early": [
+     "A couple of hours."
+    ],
+    "suggestions": [
+     "A couple of hours."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   }
+  ]
+ },
+ {
+  "line": {
+   "id": "OWNER-leave",
+   "heard": "When do you want to leave?",
+   "typed": "i a h",
+   "want": "in an hour"
+  },
+  "runs": [
+   {
+    "heard": "When do you want to leave?",
+    "typed": "i a h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "in an hour",
+      "now",
+      "later",
+      "tomorrow"
+     ]
+    },
+    "buttons_s": 0.115,
+    "suggest_s": 0.821,
+    "early": [
+     "In an hour."
+    ],
+    "suggestions": [
+     "In an hour."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "When do you want to leave?",
+    "typed": "i a h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "in an hour",
+      "now",
+      "later",
+      "tomorrow"
+     ]
+    },
+    "buttons_s": 0.098,
+    "suggest_s": 0.578,
+    "early": [
+     "In an hour."
+    ],
+    "suggestions": [
+     "In an hour."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "When do you want to leave?",
+    "typed": "i a h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "in an hour",
+      "now",
+      "later",
+      "tomorrow"
+     ]
+    },
+    "buttons_s": 0.095,
+    "suggest_s": 0.569,
+    "early": [
+     "In an hour."
+    ],
+    "suggestions": [
+     "In an hour."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "When do you want to leave?",
+    "typed": "i a h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "in an hour",
+      "now",
+      "later",
+      "tomorrow"
+     ]
+    },
+    "buttons_s": 0.094,
+    "suggest_s": 0.569,
+    "early": [
+     "In an hour."
+    ],
+    "suggestions": [
+     "In an hour."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   },
+   {
+    "heard": "When do you want to leave?",
+    "typed": "i a h",
+    "buttons": {
+     "kind": "scale",
+     "options": [
+      "in an hour",
+      "now",
+      "later",
+      "tomorrow"
+     ]
+    },
+    "buttons_s": 0.095,
+    "suggest_s": 0.574,
+    "early": [
+     "In an hour."
+    ],
+    "suggestions": [
+     "In an hour."
+    ],
+    "sources": [
+     "model"
+    ],
+    "first_ok": true,
+    "in_three": true
+   }
+  ]
+ }
+]
