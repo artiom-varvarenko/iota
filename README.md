@@ -437,21 +437,24 @@ The pages load no fonts, scripts or styles from the internet.
 
 ## Speed, measured on this laptop
 
-Measured on 29 November 2026 through the running hub (tuned 4B and 0.8B on the GPU, Phonon voice, the
-Glassly glasses connected on both arms but not worn, so the firmware reported the panel off), with
-`uv run python tools/demo_drive.py --port 8765 --timing 10`: the scripted conversation played ten times,
-median and slowest of what the hub wrote into `state.timing`. Other programs shared the GPU during the run.
-The printout of this run was not saved as a file, so the table is reported, not checkable here; the
-model-request times further down are in `eval/results/`.
+Measured on 29 November 2026 through the running hub (tuned 4B and 0.8B on the GPU, Phonon voice with a
+silent play command, the Glassly glasses connected on both arms but not worn, so the firmware reported the
+panel off), with `uv run python tools/demo_drive.py --port 8771 --timing 10 --json <file>`: the scripted
+conversation played ten times, median and slowest of what the hub wrote into `state.timing`. The last row is
+`tools/demo_drive.py --watch 150` while the listener was fed three synthetic questions from a file at
+real-time speed (a capture command instead of the microphone). All values: [`eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md`](eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md) and its JSON.
 
 | Step | Median | Slowest | Values | Target |
 |---|---|---|---|---|
-| Key press to suggestions shown (`suggest_ms`, includes the 80 ms typing pause) | 628 ms | 762 ms | 30 | about 0.5 s |
-| Tap on a word to its alternatives (`alternatives_ms`) | 611 ms | 760 ms | 10 | |
-| Heard sentence to answer buttons (`buttons_ms`) | 174 ms | 293 ms | 20 | |
-| Choice to the start of the voice (`speak_ms`, audio prepared while the options were shown) | 5 ms | 422 ms | 18 | under 0.2 s |
-| Scene handed to the glasses until both arms acknowledged it (`glasses_ms`) | 548 ms | 1175 ms | 75 | 0.15 s focus move, 0.3 s new screen |
-| End of speech to answer buttons (`heard_ms`) | not measured (no microphone in this run) | | | about 1 s |
+| Key press to suggestions shown (`suggest_ms`, includes the 80 ms typing pause) | 609 ms | 1071 ms | 30 | about 0.5 s |
+| Tap on a word to its alternatives (`alternatives_ms`) | 668 ms | 772 ms | 10 | |
+| Heard sentence to answer buttons (`buttons_ms`) | 168.5 ms | 201 ms | 20 | |
+| Choice to the start of the voice (`speak_ms`, audio prepared while the options were shown; no player start-up) | 1 ms | 2 ms | 11 | under 0.2 s |
+| Scene handed to the glasses until both arms acknowledged it (`glasses_ms`) | 527 ms | 941 ms | 71 | 0.15 s focus move, 0.3 s new screen |
+| End of speech to answer buttons (`heard_ms`, synthetic voice fed at real-time speed, 0.5 s silence wait) | 830 ms | 892 ms | 16 | about 1 s |
+
+The slowest suggestion round is the first of the ten runs (the others: 589 to 625 ms). A human voice through
+the laptop microphone has not been timed.
 
 The script sends its steps back to back, so a scene often waited for the one before it to be acknowledged;
 `glasses_ms` above includes that wait. Measured on the glasses alone, one scene at a time
@@ -496,7 +499,8 @@ The tuned 2B on the CPU: one request 0.37 s. See `models/README.md` and `eval/RE
   the 198 sentence test answers are within one word of a training answer.
 - The app-path scores were measured with the time limits raised to 20 s; a run under the app's own 1.5 s
   limit (`--app-budget`) has not been made.
-- The hub's end-to-end timings above were printed by `tools/demo_drive.py --timing` and not saved as files.
+- The hub's end-to-end timings were measured with the glasses in their case (panel off) and a synthetic voice
+  fed from a file; a human speaker through the microphone has not been timed.
 - The model runs on the laptop, not on the phone itself.
 - English only.
 - The Aikido scan has not been run yet.

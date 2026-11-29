@@ -268,9 +268,10 @@ in the second or third place of such a row. So 62.1% is an upper bound for what 
 `eval/local_score.py --app-budget` keeps the app's limits, and that run has not been made yet.
 
 Other programs shared the GPU during these runs. The end-to-end times through the running hub in the
-README's speed table (for example 628 ms median from the last key to the suggestions) come from
-`uv run python tools/demo_drive.py --port 8765 --timing 10`; that printout was not saved as a file, so
-treat them as reported, not as checkable here. The glasses' own drawing times are in
+README's speed table (for example 609 ms median from the last key to the suggestions, 830 ms median from the
+end of speech to the answer buttons) are in [`hub_timing_4b-q6k-lora-vulkan_2026-11-29.md`](../eval/results/hub_timing_4b-q6k-lora-vulkan_2026-11-29.md) and its
+JSON, which holds every value; `uv run python tools/demo_drive.py --port <port> --timing 10 --json <file>`
+and `--watch <seconds>` reproduce them against a running hub. The glasses' own drawing times are in
 [`docs/glasses-glassly.md`](glasses-glassly.md) and were printed by `tools/glasses_cfw_check.py --bench`.
 
 ### What runs offline, and on which hardware
