@@ -267,7 +267,8 @@ def test_tree_level_two_has_title_and_back(speaking: bool) -> None:
     scene = render_scene(s)
     check_rules(scene)
     shown = texts(scene)
-    assert "Yes:" in shown and "< back" in shown and "Yes, please" in shown
+    # The title says yes, so the boxes leave out "Yes, " to fit; the voice still says "Yes, please."
+    assert "Yes:" in shown and "< back" in shown and "Please" in shown and "Yes, please" not in shown
     no_overlap(outer(scene))
     # The title and the back hint sit in the free corners, clear of every box.
     boxes = outer(scene)

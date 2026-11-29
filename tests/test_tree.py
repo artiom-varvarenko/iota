@@ -54,7 +54,8 @@ def test_phrase_board_at_start(s: State) -> None:
     j = state.to_json(s)
     assert j["buttons"]["pad"] == ["ok", "left", "right", "up", "down"]
     assert j["tree"] == {
-        "level": 1, "title": None, "slots": ["say", "open", "open", "open", "open"], "counter": False,
+        "level": 1, "title": None, "by_model": False, "slots": ["say", "open", "open", "open", "open"],
+        "counter": False,
     }  # fmt: skip
     assert pad(s, "ok", 1.0) == [("speak", "Okay.", None)]
 

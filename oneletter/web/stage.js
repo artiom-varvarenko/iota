@@ -184,7 +184,10 @@ function drawButtons(state) {
       return btn;
     });
     if (level2) {
-      items.push(h("p", "pad-note", `${str(t.title)}:`));
+      const note = h("p", "pad-note", `${str(t.title)}:`);
+      // Fuller yes / no answers written for this question by the untouched base model: no score covers them.
+      if (t.by_model === true) note.append(h("span", "pad-by", "written for this question by the untouched model, not measured"));
+      items.push(note);
       items.push(tap("answer pad-back", "\u2190 Back", { type: "nav", dir: "back" }));
     } else if (str(b.kind) === "scale") {
       // Kind "scale" comes from built-in rules, not from the tuned answer-buttons model.

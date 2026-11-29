@@ -230,6 +230,7 @@ h2 {
 .buttons.pad .tree-count { font-size: 2em; font-weight: 700; }
 .buttons.pad .tree-step { font-weight: 700; }
 .buttons.pad .pad-back { grid-area: back; font-size: 1em; }
+.buttons.pad .pad-by { display: block; font-size: 0.75em; color: var(--muted); }
 .pad-key { position: absolute; top: 4px; left: 9px; font-size: 0.45em; color: var(--muted); letter-spacing: 0.05em; }
 .pad-note { grid-area: note; margin: 0; align-self: center; color: var(--muted); font-size: 0.85em; }
 

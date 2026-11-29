@@ -215,6 +215,7 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pad .tree-count { font-size: 30px; font-weight: 700; }
 .pad .pad-back { grid-area: back; font-size: 15px; }
 .pad.level2 .pad-note { font-size: 16px; font-weight: 700; color: var(--muted); }
+.pad .pad-by { display: block; font-size: 10px; font-weight: 400; color: var(--faint); line-height: 1.15; }
 .pad-key {
   position: absolute; top: 3px; left: 7px;
   font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em;

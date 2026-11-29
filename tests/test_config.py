@@ -80,3 +80,24 @@ def test_glassly_driver_and_its_keys_load() -> None:
         config.from_dict({"glasses": {"driver": "g2"}})
     with pytest.raises(ValueError):
         config.from_dict({"glasses": {"head": "yes"}})
+
+
+def test_answer_tree_is_off_by_default_and_can_be_switched_on() -> None:
+    cfg = config.load(None)
+    assert cfg.tree.enabled is False and cfg.tree.fuller is False and cfg.tree.phrases == ""
+    cfg = config.from_dict({"tree": {"enabled": True, "fuller": True, "fuller_timeout": 2}})
+    assert cfg.tree.enabled and cfg.tree.fuller and cfg.tree.fuller_timeout == 2.0
+    with pytest.raises(ValueError):
+        config.from_dict({"tree": {"enabled": "yes"}})
+
+
+def test_fuller_writer_is_built_only_when_asked() -> None:
+    from oneletter import __main__ as main
+    from oneletter import fuller
+
+    assert main.build_fuller(config.load(None), fake=True) is None
+    cfg = config.from_dict({"tree": {"enabled": True, "fuller": True}})
+    assert isinstance(main.build_fuller(cfg, fake=True).llm, fuller.FakeWriterLLM)
+    real = main.build_fuller(cfg, fake=False).llm
+    assert isinstance(real, LlamaServer) and real.extra == fuller.ADAPTER_OFF
+    assert real.base_url == cfg.sentence.base_url.rstrip("/")  # the sentence server, adapter off

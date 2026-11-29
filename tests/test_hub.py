@@ -139,6 +139,7 @@ async def make_kit(web_dir: Path):
         speaker: Any = None,
         render: Any = plain_render,
         tree: bool = False,
+        fuller: Any = None,
     ) -> Kit:
         cfg = config.load(None)
         cfg.tree.enabled = tree
@@ -152,6 +153,7 @@ async def make_kit(web_dir: Path):
             token=TOKEN,
             render=render,
             web_dir=web_dir,
+            fuller=fuller,
         )
         if remote_ip is not None:
 
@@ -1361,4 +1363,35 @@ async def test_answer_tree_off_sends_no_tree(make_kit) -> None:
     kit = await make_kit()
     ws, _, first = await connect(kit)
     assert "tree" not in first and first["buttons"] is None
+    await ws.close()
+
+
+async def test_answer_tree_fuller_answers_fill_yes_after_level_one(make_kit) -> None:
+    from oneletter import fuller
+
+    llm = fuller.FakeWriterLLM(delay=0.1)
+    kit = await make_kit(tree=True, fuller=fuller.Writer(llm))
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "Do you want milk?"})
+    first = await until(ws, lambda s: s["buttons"] is not None and s["buttons"]["options"][0] == "Yes")
+    assert llm.calls == [] or len(llm.calls) == 1  # level one came first; the request runs behind it
+    await asyncio.sleep(0.3)  # the fake model answers
+    await send(ws, {"type": "pad", "dir": "up"})
+    s = await until(ws, lambda s: s["tree"]["level"] == 2)
+    assert s["tree"]["by_model"] is True and s["buttons"]["options"][0] == "Yes, some milk, please"
+    assert first["tree"]["by_model"] is False
+    await ws.close()
+
+
+async def test_answer_tree_fuller_failing_keeps_the_static_phrases(make_kit) -> None:
+    from oneletter import fuller
+
+    kit = await make_kit(tree=True, fuller=fuller.Writer(fuller.FakeWriterLLM(answer="no json here")))
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "Do you want milk?"})
+    await until(ws, lambda s: s["buttons"] is not None and s["buttons"]["options"][0] == "Yes")
+    await asyncio.sleep(0.1)
+    await send(ws, {"type": "pad", "dir": "up"})
+    s = await until(ws, lambda s: s["tree"]["level"] == 2)
+    assert s["tree"]["by_model"] is False and s["buttons"]["options"][0] == "Yes, please"
     await ws.close()

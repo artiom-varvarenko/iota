@@ -86,6 +86,10 @@ class RemoteConfig:
 class TreeConfig:
     enabled: bool = False  # the answer tree (oneletter/tree.py); off = the pad as without it
     phrases: str = ""  # the phrase file; empty = oneletter/answer_tree.toml
+    # Fuller "Yes ..." / "No ..." answers written for the question by the untouched base model (the sentence
+    # server with its adapter switched off for that request; oneletter/fuller.py). Not measured.
+    fuller: bool = False
+    fuller_timeout: float = 4.0
 
 
 @dataclass

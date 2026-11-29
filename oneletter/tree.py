@@ -58,6 +58,7 @@ class Slot:
     title: str = ""  # "open": the category's name
     items: list[str] = field(default_factory=list)  # "open": its phrases
     step: int = 0  # "step": -1 or +1
+    by_model: bool = False  # "open": its phrases were written for this question by the untouched model
 
 
 @dataclass
@@ -245,9 +246,11 @@ def view(t: Tree) -> st.Buttons | None:
 def to_json(t: Tree) -> dict:
     shown = slots(t)
     title = t.level[t.open].title if t.open in t.level else None
+    by_model = t.level[t.open].by_model if t.open in t.level else False
     return {
         "level": 2 if t.open else 1,
         "title": title,
+        "by_model": by_model,
         "slots": [s.kind for s in shown],
         "counter": any(s.kind == "count" for s in shown),
     }
@@ -299,6 +302,32 @@ def on_reset(state: st.State) -> None:
     t.waiting = False
     _build(t, None, None, state.history)
     _show(state)
+
+
+def wants_fuller(state: st.State) -> str | None:
+    """The question whose fuller yes and no answers are worth asking for now (the tree shows "Yes >" and
+    "No >" for it), or None."""
+    t = state.tree
+    if t is None or t.kind != "yes_no" or state.heard is None:
+        return None
+    if any(s.kind == "open" and s.title in ("Yes", "No") for s in t.level.values()):
+        return state.heard.text
+    return None
+
+
+def set_fuller(state: st.State, heard: str, answers: dict[str, list[str]]) -> bool:
+    """Put checked model answers into "Yes >" and "No >" for `heard`; False (no change) when something newer
+    was heard, the tree moved on, or a category is open right now (it must not change under the user)."""
+    if wants_fuller(state) != heard or state.tree is None or state.tree.open is not None:
+        return False
+    changed = False
+    for slot in state.tree.level.values():
+        found = answers.get(slot.title.lower()) if slot.kind == "open" else None
+        if found and slot.title in ("Yes", "No"):
+            slot.items = list(found)[:PER_CATEGORY]
+            slot.by_model = True
+            changed = True
+    return changed
 
 
 def press(state: st.State, index: int, now: float) -> list | None:

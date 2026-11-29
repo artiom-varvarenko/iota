@@ -234,8 +234,10 @@ class Hub:
         phone_url: str | None = None,
         listen_on_start: bool = False,
         clock: Callable[[], float] = time.time,
+        fuller: Any = None,
     ) -> None:
         self.cfg = cfg
+        self.fuller = fuller  # fuller.Writer for the answer tree's "Yes >" / "No >", or None (off)
         self.engine = engine
         self.listener = listener
         self.speaker = speaker
@@ -469,6 +471,25 @@ class Hub:
             self._timed("heard_ms", ended)
             self.changed()
             self._prepare_shown()
+            self._ask_fuller()
+
+    def _ask_fuller(self) -> None:
+        """Answer tree, `[tree] fuller`: fuller yes and no answers for this question, in the background, after
+        level one is already on screen. A cached question is filled at once."""
+        heard = tree.wants_fuller(self.state) if self.fuller is not None else None
+        if heard is None:
+            return
+        cached = self.fuller.cached(heard)
+        if cached is not None:
+            if cached and tree.set_fuller(self.state, heard, cached):
+                self.changed()
+            return
+        self._replace("fuller", self._fuller(heard))
+
+    async def _fuller(self, heard: str) -> None:
+        found = await self.fuller.write(heard)
+        if found and tree.set_fuller(self.state, heard, found):
+            self.changed()
 
     async def _alternatives(self, s: int, w: int, since: float | None = None) -> None:
         version = self.state.version
@@ -820,6 +841,10 @@ class Hub:
                     await _maybe_await(device.stop())
             except Exception:
                 log.exception("%s did not stop cleanly", what)
+        close = getattr(getattr(self.fuller, "llm", None), "close", None)
+        if close is not None:
+            with contextlib.suppress(Exception):
+                await _maybe_await(close())
 
     def qr(self) -> bytes:
         if self._qr is None:
@@ -1008,6 +1033,7 @@ def create_app(
     phone_url: str | None = None,
     listen_on_start: bool = False,
     web_dir: Path | None = None,
+    fuller: Any = None,
 ) -> web.Application:
     """Build the aiohttp app. Every service is passed in, so tests and --fake-* runs inject stand-ins."""
     hub = Hub(
@@ -1024,6 +1050,7 @@ def create_app(
         scene=scene,
         phone_url=phone_url,
         listen_on_start=listen_on_start,
+        fuller=fuller,
     )
     app = web.Application(middlewares=[headers, pairing], client_max_size=64 * 1024)
     app[HUB] = hub
