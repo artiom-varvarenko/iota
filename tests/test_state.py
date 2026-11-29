@@ -82,8 +82,12 @@ def test_to_json_shape_and_serialisable(typed_state, with_buttons) -> None:
         assert json.loads(json.dumps(data)) == data
         assert set(data) == {
             "heard", "listening", "buttons", "typed", "suggestions", "pending", "alternatives", "focus",
-            "speaking", "history", "stats", "version", "glasses", "services",
+            "speaking", "history", "stats", "version", "glasses", "services", "timing",
         }  # fmt: skip
+        assert data["timing"] == dict.fromkeys(
+            ("suggest_ms", "alternatives_ms", "buttons_ms", "speak_ms", "glasses_ms", "heard_ms")
+        )
+        assert data["glasses"]["scene"] == []
         assert set(data["stats"]) == {"keys", "taps", "chars_spoken", "sentences", "saved"}
     data = to_json(s)
     assert data["heard"]["text"] == "Tea or coffee?"
@@ -233,10 +237,57 @@ def test_word(state: State) -> None:
     assert state.pending and state.version == 1
 
 
-def test_word_of_one_char_is_a_letter(state: State) -> None:
-    act(state, type="word", text="A")
-    assert state.typed == ["a"] and text.is_letter(state.typed[0])
+def test_word_of_one_char_is_a_locked_word(state: State) -> None:
+    # Decision 1: a one-letter word typed in full is the whole word, stored in upper case.
+    act(state, type="word", text="a")
+    assert state.typed == ["A"] and not text.is_letter(state.typed[0])
     assert state.stats.keys == 1
+    act(state, type="key", letter="b")
+    assert state.typed == ["A", "b"] and text.is_letter(state.typed[1])
+
+
+def test_word_while_correcting_locks_one_letter_words(typed_state) -> None:
+    s = typed_state("iwt", ("i want tea", "i would try", "i will take"))
+    open_alternatives(s, 0, 1, ("would", "will"))
+    act(s, type="word", text="i")  # odd, but the word typed replaces "want"
+    assert s.typed == ["I", "I", "t"]
+
+
+def test_timing_is_sent_as_ints_or_none() -> None:
+    s = new_state()
+    s.timing["suggest_ms"] = 412.7
+    s.timing["heard_ms"] = 980
+    s.timing["speak_ms"] = "x"  # never sent as anything but an int or None
+    data = to_json(s)["timing"]
+    assert data["suggest_ms"] == 412 and data["heard_ms"] == 980
+    assert data["speak_ms"] is None and data["glasses_ms"] is None
+
+
+def test_scene_is_sent_with_the_glasses() -> None:
+    s = new_state()
+    s.glasses["scene"] = [{"t": "fill", "x": 0, "y": 0, "w": 640, "h": 200, "level": 0}]
+    assert to_json(s)["glasses"]["scene"] == s.glasses["scene"]
+    del s.glasses["scene"]
+    assert to_json(s)["glasses"]["scene"] == []
+
+
+def test_correction_locks_i_and_a(typed_state) -> None:
+    # "i w l a c o t p": correcting "cup" keeps "i" and "a" as the words shown, never as first letters,
+    # so the re-formed sentence cannot turn "I" into "is" or "a" into "an".
+    s = typed_state()
+    open_alternatives(s, 0, 4, ("cake", "can"))
+    act(s, type="alt", index=1)
+    assert s.typed == ["I", "would", "like", "A", "can", "o", "t", "p"]
+    assert text.matches(s.typed, "i would like a can of tea please".split())
+    assert not text.matches(s.typed, "is would like an can of tea please".split())
+    assert text.user_message(None, s.typed).endswith("Typed: i would like a can o t p")
+
+
+def test_alt_to_a_one_letter_word_is_locked(typed_state) -> None:
+    s = typed_state("iwlac", ("i would like an cake", "i will love all cats", "i was late at class"))
+    open_alternatives(s, 0, 3, ("a", "any"))
+    act(s, type="alt", index=0)
+    assert s.typed == ["I", "would", "like", "A", "c"]
 
 
 def test_word_while_correcting_replaces_the_corrected_word(typed_state) -> None:
@@ -431,7 +482,7 @@ def test_alt_replaces_tokens(typed_state) -> None:
     open_alternatives(s, 0, 2, ("love", "loathe"))
     version, taps = s.version, s.stats.taps
     assert act(s, type="alt", index=0) == [("suggest",)]
-    assert s.typed == ["i", "would", "love", "a", "c", "o", "tea", "p"]
+    assert s.typed == ["I", "would", "love", "a", "c", "o", "tea", "p"]
     assert s.alternatives is None
     assert s.pending
     assert s.version == version + 1
@@ -449,7 +500,7 @@ def test_alt_on_last_word_uses_other_suggestion(typed_state) -> None:
     s = typed_state()
     open_alternatives(s, 2, 7, ("please", "probably"))
     act(s, type="alt", index=1)
-    assert s.typed == "i will leave a can of tuna probably".split()
+    assert s.typed == "I will leave A can of tuna probably".split()
 
 
 def test_alt_result_is_stale_after_new_suggestions(typed_state) -> None:
@@ -781,7 +832,7 @@ def test_ok_on_alternative(typed_state) -> None:
     s = open_alternatives(typed_state())
     act(s, type="nav", dir="right")
     assert act(s, type="nav", dir="ok") == [("suggest",)]
-    assert s.typed[:2] == ["i", "will"]
+    assert s.typed[:2] == ["I", "will"]
     assert s.alternatives is None
     assert s.focus is None  # not on the uncorrected sentence; the re-formed list takes it when it arrives
     assert set_suggestions(s, s.version, [make_suggestion("i will like a cup of tea please")])
@@ -801,14 +852,14 @@ def test_ok_after_alt_before_new_suggestions_does_not_speak(typed_state) -> None
     s = typed_state("iwc", ("i want coffee", "i would come", "i was cold"))
     open_alternatives(s, 0, 2, ("cup", "cake"))
     act(s, type="nav", dir="ok")  # takes "cup"
-    assert s.typed == ["i", "want", "cup"] and s.pending
+    assert s.typed == ["I", "want", "cup"] and s.pending
     taps = s.stats.taps
     assert act(s, type="nav", dir="ok") == []  # the focus was dropped: this press only shows it
     with pytest.raises(ValueError):  # the next one lands on the old "I want coffee." and must not speak it
         act(s, type="nav", dir="ok")
     with pytest.raises(ValueError):
         act(s, type="choose", index=0)
-    assert s.typed == ["i", "want", "cup"] and s.stats.taps == taps
+    assert s.typed == ["I", "want", "cup"] and s.stats.taps == taps
 
 
 def test_ok_while_pending_does_not_speak(typed_state) -> None:

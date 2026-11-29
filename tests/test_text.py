@@ -143,3 +143,44 @@ def test_constants() -> None:
     assert text.NOTHING == "(nothing)"
     assert text.MAX_TOKENS == 12
     assert text.MAX_WORD == 24
+
+
+# ---------------------------------------------------------------- decision 1: locked one-letter words
+
+
+def test_upper_case_letter_is_not_a_letter() -> None:
+    assert text.is_letter("i") and text.is_letter("a")
+    assert not text.is_letter("I") and not text.is_letter("A")
+
+
+def test_locked() -> None:
+    assert text.locked("i") == "I" and text.locked("a") == "A"
+    assert text.locked("is") == "is" and text.locked("I") == "I"
+
+
+@pytest.mark.parametrize(
+    ("tokens", "words", "ok"),
+    [
+        (["I", "w"], ["i", "want"], True),
+        (["I", "w"], ["is", "want"], False),  # a locked "I" never becomes "is"
+        (["i", "w"], ["is", "want"], True),  # a lower-case letter still may
+        (["l", "A", "c"], ["like", "a", "cup"], True),
+        (["l", "A", "c"], ["like", "an", "cup"], False),
+        (["Coffee"], ["coffee"], True),
+    ],
+)
+def test_matches_locked(tokens: list[str], words: list[str], ok: bool) -> None:
+    assert text.matches(tokens, words) is ok
+
+
+def test_user_message_lower_cases_locked_words() -> None:
+    assert text.user_message("Hi", ["I", "w", "A", "c"]) == "Heard: Hi\nTyped: i w a c"
+
+
+def test_display_of_locked_words() -> None:
+    assert text.display(["A", "cup", "for", "I"]) == "A cup for I."
+    assert text.display(["i", "want", "A", "cup"]) == "I want a cup."
+
+
+def test_keys_cost_locked_word_is_one_press() -> None:
+    assert text.keys_cost(["I", "w", "coffee"]) == 8

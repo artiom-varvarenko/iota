@@ -11,12 +11,13 @@ import asyncio
 import json
 import logging
 import re
+import time
 from collections import Counter
-from collections.abc import Awaitable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 
 from . import text
 from .config import Config
-from .llm import LLM, WORDS, build_grammar
+from .llm import LLM, WORDS, MultiLLM, build_grammar
 from .phrases import PhraseStore
 from .state import BUTTON_KINDS, Buttons, Suggestion
 
@@ -30,6 +31,14 @@ ALT_TEMPERATURE = 1.0
 ALT_TIMEOUT = 2.0  # seconds; the user is waiting with the chips open, and a normal sample takes 1.3-1.6 s
 ALT_ENOUGH = 5  # return once this many samples are in; the rest are cancelled
 ALT_MIN_COUNT = 2  # a model word not in a word list must come back this often ("oalted" came once)
+# Suggestions. Measured on the tuned 4B (GPU, eval/results/speed_bench_*.json): six sampled requests
+# beside the greedy one took 1.21 s a round (median); the same samples as ONE request with "n" 0.61 s.
+SAMPLING = ("greedy+n", "n", "separate")
+SUGGEST_BUDGET = 1.5  # seconds a round may take at most; on the limit, what has arrived is used
+FILL_TEMPERATURE = 1.2  # when every sample said the same sentence, one hotter request fills the empty slots
+FILL_SAMPLES = 4
+FILL_MIN_SECONDS = 0.25  # do not start the fill request with less time than this left
+ONE_LETTER_WORDS = ("a", "i")  # can be offered as alternatives: `alt` stores them locked ("A", "I")
 MAX_OPTION_CHARS = 60
 MAX_OPTION_WORDS = 7
 MAX_OPTIONS = 5
@@ -56,18 +65,48 @@ class SuggestionEngine:
         self._buttons = buttons if cfg.buttons.enabled and self._buttons_system else None
         self._phrases = phrases
         self._cfg = cfg
+        # How the samples are asked for (see SAMPLING): "greedy+n" = a greedy request and one request with
+        # "n" samples in parallel; "n" = one request with samples + 1 and no greedy one; "separate" = one
+        # request per sample (the old way, for comparison).
+        self.sampling = "greedy+n"
+        self.suggest_budget = SUGGEST_BUDGET
+        self.alt_budget = ALT_TIMEOUT
 
     # ---------------------------------------------------------------- suggestions
 
-    async def suggest(self, heard: str | None, tokens: Sequence[str], k: int = 3) -> list[Suggestion]:
+    async def suggest(
+        self,
+        heard: str | None,
+        tokens: Sequence[str],
+        k: int = 3,
+        *,
+        early: Callable[[list[Suggestion]], None] | None = None,
+    ) -> list[Suggestion]:
+        """Up to `k` suggestions, within `suggest_budget` seconds.
+
+        With `early`, the engine may answer twice: when the first round gave fewer than `k` sentences it
+        calls `early(first list)` at once, then asks once more at a higher temperature for the empty slots
+        and returns the filled list. Without `early` it never spends that extra time."""
         tokens = list(tokens)
         if not tokens or k <= 0:
             return []
+        deadline = time.monotonic() + self.suggest_budget
         try:
             found = self._phrases.match(tokens, limit=k)
         except Exception:
             log.exception("phrase store failed")
             found = []
+        ranked = await self._model_sentences(heard, tokens, self.suggest_budget)
+        out = self._compose(found, ranked, k)
+        left = deadline - time.monotonic()
+        if early is None or len(out) >= k or self._sentence is None or left < FILL_MIN_SECONDS:
+            return out
+        early(list(out))
+        extra = await self._fill(heard, tokens, left)
+        return self._compose(found, ranked + [w for w in extra if w not in ranked], k)
+
+    @staticmethod
+    def _compose(found: list[list[str]], ranked: list[list[str]], k: int) -> list[Suggestion]:
         out: list[Suggestion] = []
         seen: set[tuple[str, ...]] = set()
 
@@ -79,14 +118,14 @@ class SuggestionEngine:
 
         if found:
             add(found[0], "phrase")
-        for words in await self._model_sentences(heard, tokens):
+        for words in ranked:
             add(words, "model")
         for words in found[1:]:
             add(words, "phrase")
         return out
 
-    async def _model_sentences(self, heard: str | None, tokens: list[str]) -> list[list[str]]:
-        """Greedy plus sampled completions, in parallel; valid ones ranked by how often they came back."""
+    async def _model_sentences(self, heard: str | None, tokens: list[str], budget: float) -> list[list[str]]:
+        """Greedy plus sampled completions; valid ones ranked by how often they came back."""
         if self._sentence is None:
             return []
         sc = self._cfg.sentence
@@ -95,15 +134,50 @@ class SuggestionEngine:
         except ValueError:
             return []
         user = text.user_message(heard, tokens)
-        calls = [self._complete(user, grammar, 0.0, 0)]
-        calls += [self._complete(user, grammar, sc.temperature, seed) for seed in range(1, sc.samples + 1)]
-        answers = await _gather_within(calls, sc.timeout)
+        n = max(0, sc.samples)
+        batched = isinstance(self._sentence, MultiLLM) and self.sampling != "separate"
+        calls: list[Awaitable[str | list[str]]]
+        if batched and self.sampling == "n":
+            calls = [self._many(user, grammar, n + 1, sc.temperature, 1)]
+        elif batched:
+            calls = [self._complete(user, grammar, 0.0, 0)]
+            if n:
+                calls.append(self._many(user, grammar, n, sc.temperature, 1))
+        else:
+            calls = [self._complete(user, grammar, 0.0, 0)]
+            calls += [self._complete(user, grammar, sc.temperature, seed) for seed in range(1, n + 1)]
+        answers = await _gather_answers(calls, min(sc.timeout, budget))
+        return _rank(answers, tokens)
+
+    async def _fill(self, heard: str | None, tokens: list[str], budget: float) -> list[list[str]]:
+        """One more sampled round at a higher temperature, for slots the first round left empty."""
+        if self._sentence is None:
+            return []
+        try:
+            grammar = build_grammar(tokens)
+        except ValueError:
+            return []
+        user = text.user_message(heard, tokens)
+        if isinstance(self._sentence, MultiLLM) and self.sampling != "separate":
+            calls: list[Awaitable[str | list[str]]] = [
+                self._many(user, grammar, FILL_SAMPLES, FILL_TEMPERATURE, 50)
+            ]
+        else:
+            calls = [self._complete(user, grammar, FILL_TEMPERATURE, 50 + i) for i in range(FILL_SAMPLES)]
+        answers = await _gather_answers(calls, min(self._cfg.sentence.timeout, budget))
         return _rank(answers, tokens)
 
     def _complete(self, user: str, grammar: str, temperature: float, seed: int) -> Awaitable[str]:
         assert self._sentence is not None
         return self._sentence.complete(
             self._system, user, grammar=grammar, temperature=temperature, seed=seed,
+            max_tokens=12 + 6 * text.MAX_TOKENS,
+        )  # fmt: skip
+
+    def _many(self, user: str, grammar: str, n: int, temperature: float, seed: int) -> Awaitable[list[str]]:
+        assert isinstance(self._sentence, MultiLLM)
+        return self._sentence.complete_many(
+            self._system, user, n, grammar=grammar, temperature=temperature, seed=seed,
             max_tokens=12 + 6 * text.MAX_TOKENS,
         )  # fmt: skip
 
@@ -119,7 +193,8 @@ class SuggestionEngine:
         current = words[index]
         # Words before the position are fixed as shown; the position itself is open to any word with the
         # same first letter, even when the user typed it in full.
-        asked = words[:index] + [current[0]] + tokens[index + 1 :]
+        # Words before it are locked whole words, so a shown "i" or "a" stays "I" / "A" (text.locked).
+        asked = [text.locked(w) for w in words[:index]] + [current[0]] + tokens[index + 1 :]
         counts: Counter[str] = Counter()
         if self._sentence is not None:
             try:
@@ -130,21 +205,21 @@ class SuggestionEngine:
                 grammar = None
             if grammar is not None:
                 user = text.user_message(heard, asked)
-                calls = [
-                    self._sentence.complete(
-                        self._system,
-                        user,
-                        grammar=grammar,
-                        temperature=ALT_TEMPERATURE,
-                        seed=100 + i,
-                        # About 4 tokens a word: a sample pushed off its favourite word can run on without
-                        # a space ("amultigrainowl..."); this ends it early instead of at the timeout.
-                        max_tokens=4 + 4 * len(asked),
+                # About 4 tokens a word: a sample pushed off its favourite word can run on without a space
+                # ("amultigrainowl..."); this ends it early instead of at the time limit.
+                max_tokens = 4 + 4 * len(asked)
+                timeout = min(self._cfg.sentence.timeout, self.alt_budget)
+                if isinstance(self._sentence, MultiLLM) and self.sampling != "separate":
+                    # One request with "n": measured 0.66 s against 1.32 s for eight requests (tuned 4B).
+                    answers = await _gather_answers(
+                        [self._sentence.complete_many(self._system, user, ALT_SAMPLES, grammar=grammar,
+                                                      temperature=ALT_TEMPERATURE, seed=100,
+                                                      max_tokens=max_tokens)],
+                        timeout,
                     )  # fmt: skip
-                    for i in range(ALT_SAMPLES)
-                ]
-                timeout = min(self._cfg.sentence.timeout, ALT_TIMEOUT)
-                for answer in await _gather_within(calls, timeout, enough=ALT_ENOUGH):
+                else:
+                    answers = await self._alt_separate(user, grammar, max_tokens, timeout)
+                for answer in answers:
                     got = text.normalise(answer)
                     if len(got) == len(asked) and got[:index] == words[:index] and text.matches(asked, got):
                         w = got[index]
@@ -159,12 +234,26 @@ class SuggestionEngine:
         if len(ranked) < k:
             # Fill from the user's own sentences and then common words, so the row is never empty.
             for extra in self._phrase_words(asked, index) + WORDS.get(current[0], []):
-                # One-letter words ("a", "i", "x") are left out: in `typed` a one-character token is a
-                # letter again, so choosing one would change nothing.
-                fits = len(extra) > 1 and extra.startswith(current[0])
+                # One-letter words other than "a" and "i" are left out ("x"); `alt` locks those two.
+                fits = (len(extra) > 1 or extra in ONE_LETTER_WORDS) and extra.startswith(current[0])
                 if fits and extra != current and extra not in ranked:
                     ranked.append(extra)
         return ranked[:k]
+
+    async def _alt_separate(self, user: str, grammar: str, max_tokens: int, timeout: float) -> list[str]:
+        assert self._sentence is not None
+        calls = [
+            self._sentence.complete(
+                self._system,
+                user,
+                grammar=grammar,
+                temperature=ALT_TEMPERATURE,
+                seed=100 + i,
+                max_tokens=max_tokens,
+            )  # fmt: skip
+            for i in range(ALT_SAMPLES)
+        ]
+        return await _gather_within(calls, timeout, enough=ALT_ENOUGH)
 
     def _known_words(self) -> set[str]:
         known = {w for ws in WORDS.values() for w in ws}
@@ -211,6 +300,18 @@ class SuggestionEngine:
         return rule_buttons(heard)
 
 
+async def _gather_answers(calls: list[Awaitable[str | list[str]]], timeout: float) -> list[str]:
+    """Like _gather_within, with requests that return one answer or a list of them; flattened in call order.
+    On the time limit, the requests that have answered are used and the rest are dropped."""
+    out: list[str] = []
+    for got in await _gather_within(calls, timeout):  # type: ignore[arg-type]
+        if isinstance(got, list):
+            out.extend(a for a in got if isinstance(a, str))
+        else:
+            out.append(got)
+    return out
+
+
 async def _gather_within(calls: list[Awaitable[str]], timeout: float, enough: int | None = None) -> list[str]:
     """Run all calls at once under one total timeout. Returns the answers in call order, with "" for a call
     that failed or did not finish; never raises except on cancellation. With `enough`, returns as soon as that
@@ -245,7 +346,7 @@ async def _gather_within(calls: list[Awaitable[str]], timeout: float, enough: in
             answers.append("")
         else:
             result = t.result()
-            answers.append(result if isinstance(result, str) else "")
+            answers.append(result if isinstance(result, (str, list)) else "")
     if late:
         why = f"within {timeout:.1f} s" + ("" if enough is None else f" or before {enough} did")
         log.info("%d of %d model calls did not finish %s", late, len(tasks), why)

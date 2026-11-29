@@ -27,15 +27,26 @@ from .head import HeadGestures
 log = logging.getLogger(__name__)
 
 # (arm, gesture code) -> nav direction; arm None matches either arm. Codes: 1 single, 2 double, 3 triple tap.
-# A single tap only moves the focus: a brush of the arm or pushing the glasses up reads as one tap, so the one
-# action that speaks ("ok") needs a deliberate double tap.
+# The mapping agreed for round 2 (BUILD_SPEC section 13): one hand on the right temple speaks, the left one
+# steps through the options.
 GESTURES: dict[tuple[str | None, int], str] = {
-    ("R", 1): "right",  # next option
-    ("L", 1): "left",  # previous option
-    ("R", 2): "ok",  # say / pick the focused item
-    ("L", 2): "back",
+    ("R", 1): "ok",  # say the highlighted answer
+    ("L", 1): "right",  # next option
+    (None, 2): "back",
     (None, 3): "down",  # next row
 }
+GESTURE_TABLE = (
+    ("Right temple, single tap", "ok", "say the highlighted answer"),
+    ("Left temple, single tap", "right", "next option"),
+    ("Double tap, either temple", "back", "back"),
+    ("Triple tap, either temple", "down", "next row"),
+)
+
+
+def nav_for(side: str, code: int) -> str | None:
+    """The nav direction for a gesture code from one arm, or None."""
+    return GESTURES.get((side, code)) or GESTURES.get((None, code))
+
 
 UART_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 UART_WRITE = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
@@ -47,7 +58,9 @@ SCAN_SECONDS = 8.0
 CONNECT_TIMEOUT = 15.0
 REQUEST_TIMEOUT = 3.0
 ACK_TIMEOUT = 3.0
-MIN_INTERVAL = 0.25  # at most four scenes a second
+MIN_INTERVAL = 0.0  # no rate limit: each arm sends the newest scene as soon as the last one is acknowledged
+DRAW_MODE = "outline"  # cfwproto.compile_update mode: the fastest in the bench (docs/glasses-glassly.md)
+PAIR_TIMEOUT = 8.0
 BACKOFF_START, BACKOFF_MAX = 1.0, 30.0
 IMU_PERIOD_MS = 50
 STOP_TIMEOUT = 6.0
@@ -90,17 +103,58 @@ def several_channels(seen: dict[str, tuple[Any, str, int]]) -> list[str]:
     return channels if len(channels) > 1 else []
 
 
-async def scan(seconds: float = SCAN_SECONDS) -> dict[str, tuple[Any, str, int]]:
-    """Every G1 arm seen: {address: (device, name, rssi)}."""
+async def scan(seconds: float = SCAN_SECONDS, channel: str | None = None) -> dict[str, tuple[Any, str, int]]:
+    """Every G1 arm seen: {address: (device, name, rssi)}. With a channel the scan ends as soon as both
+    arms of that pair were seen, so a named pair is found in about a second instead of `seconds`."""
     from bleak import BleakScanner
 
-    found = await BleakScanner.discover(timeout=seconds, return_adv=True)
-    out = {}
-    for address, (device, adv) in found.items():
+    out: dict[str, tuple[Any, str, int]] = {}
+    both = asyncio.Event()
+
+    def seen(device: Any, adv: Any) -> None:
         name = adv.local_name or device.name or ""
-        if parse_name(name):
-            out[address] = (device, name, adv.rssi)
+        parsed = parse_name(name)
+        if not parsed:
+            return
+        out[device.address] = (device, name, adv.rssi)
+        if channel and choose_pair(out, channel) is not None:
+            both.set()
+
+    async with BleakScanner(detection_callback=seen):
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(both.wait(), seconds)
     return out
+
+
+async def secure(client: Any, timeout: float = PAIR_TIMEOUT) -> float:
+    """Pair (bond) with the arm; returns the seconds it took. A no-op when BlueZ already holds the bond.
+
+    The firmware asks for security level 2 about five seconds after connecting and hangs up when pairing
+    does not complete, and answers nothing before it. Pairing the laptop removes the phone's bond."""
+    started = time.monotonic()
+    pair = getattr(client, "pair", None)
+    if pair is not None:
+        await asyncio.wait_for(pair(), timeout)
+    return time.monotonic() - started
+
+
+async def acquire_packet_size(client: Any) -> int | None:
+    """The real write size of the link, or None when the backend cannot say.
+
+    On BlueZ the characteristic's own `max_write_without_response_size` keeps the default 20 (measured: it
+    never changed, even 1.5 s after connecting), because bleak only learns the negotiated MTU through
+    AcquireWrite; `_acquire_mtu()` does that (measured: MTU 498, so 495 bytes per write)."""
+    backend = getattr(client, "_backend", None)
+    acquire = getattr(backend, "_acquire_mtu", None)
+    if acquire is None:
+        return None
+    try:
+        await acquire()
+        mtu = int(backend.mtu_size)
+    except Exception as e:  # noqa: BLE001 - fall back to the characteristic's value
+        log.debug("could not read the MTU: %s", e)
+        return None
+    return mtu - 3 if mtu > 23 else None
 
 
 class CfwLink:
@@ -117,6 +171,7 @@ class CfwLink:
         if self.char is None or client.services.get_characteristic(UART_NOTIFY) is None:
             raise ConnectionError("no Nordic UART service on this arm")
         self.identity: p.Identity | None = None
+        self.write_size: int | None = None  # from the MTU, see acquire_packet_size
 
     @property
     def revision(self) -> int | None:
@@ -125,7 +180,15 @@ class CfwLink:
     @property
     def packet_size(self) -> int:
         size = getattr(self.char, "max_write_without_response_size", 20) or 20
-        return max(20, min(int(size), p.MAX_PACKET))
+        size = max(int(size), self.write_size or 0)
+        return max(20, min(size, p.MAX_PACKET))
+
+    async def prepare(self) -> float:
+        """Pair, learn the packet size and switch notifications on; returns the pairing seconds."""
+        took = await secure(self.client)
+        self.write_size = await acquire_packet_size(self.client)
+        await self.open()
+        return took
 
     def _on_notify(self, _sender: Any, data: bytearray) -> None:
         data = bytes(data)
@@ -207,7 +270,8 @@ class _Arm:
     wake: asyncio.Event = field(default_factory=asyncio.Event)
     link: CfwLink | None = None
     task: asyncio.Task | None = None
-    last_sent: bytes | None = None
+    last_scene: list[dict] | None = None  # what the frame holds; None = unknown, redraw it all
+    shown_gen: int = 0  # the newest scene generation this arm acknowledged
     panel_off: bool = False
     last_send_at: float = 0.0
     streaming_imu: bool = False
@@ -236,6 +300,11 @@ class G1Cfw:
         self._pair: dict[str, Any] | None = None
         self._scan_lock = asyncio.Lock()
         self._failures = 0
+        self._gen = 0  # scene generation, one per show_scene that changed something
+        self._handed: dict[int, float] = {}  # generation -> when it was handed over
+        self._timed = 0
+        self.last_ms: float | None = None  # seconds: scene handed over until every connected arm acknowledged
+        self.draw_mode = DRAW_MODE
 
     @classmethod
     def from_config(cls, cfg: Any) -> G1Cfw:
@@ -271,8 +340,21 @@ class G1Cfw:
         if scene == self._scene:
             return
         self._scene = list(scene)
+        self._gen += 1
+        self._handed[self._gen] = time.monotonic()
+        for old in [g for g in self._handed if g < self._gen - 16]:
+            del self._handed[old]
         for arm in self._arms.values():
             arm.wake.set()
+
+    def _acknowledged(self, arm: _Arm, gen: int) -> None:
+        """Record that `arm` shows generation `gen`; set last_ms once every connected arm shows it."""
+        arm.shown_gen = max(arm.shown_gen, gen)
+        live = [a for a in self._arms.values() if a.link is not None and a.state == "ready"] or [arm]
+        done = min(a.shown_gen for a in live)
+        if done > self._timed and done in self._handed:
+            self.last_ms = time.monotonic() - self._handed[done]
+            self._timed = done
 
     def on_tap(self, handler: Callable[[str], None]) -> None:
         self._handler = handler
@@ -303,7 +385,7 @@ class G1Cfw:
     async def _locate(self, side: str) -> Any:
         async with self._scan_lock:
             if self._pair is None:
-                seen = await scan(self.scan_seconds)
+                seen = await scan(self.scan_seconds, self.channel)
                 if not self.channel:
                     channels = several_channels(seen)
                     if channels:
@@ -363,16 +445,16 @@ class G1Cfw:
         client_cm = BleakClient(device, timeout=CONNECT_TIMEOUT, disconnected_callback=on_disconnect)
         async with client_cm as client:
             link = CfwLink(client, arm.side, self._on_unsolicited)
-            await link.open()
+            paired = await link.prepare()
             identity = await link.ping()
             self._failures = 0
             info = await link.request(p.info())
             details = p.parse_info(info.body) if info.ok else None
-            log.info("glasses %s: %s, packet %d bytes, panel %s", arm.side, identity, link.packet_size,
-                     "on" if details and details["powered"] else "off")  # fmt: skip
+            log.info("glasses %s: %s, pairing %.2f s, packet %d bytes, panel %s", arm.side, identity, paired,
+                     link.packet_size, "on" if details and details["powered"] else "off")  # fmt: skip
             await self._configure(arm, link)
             arm.link = link
-            arm.last_sent = None  # a new connection gets the scene again
+            arm.last_scene = None  # a new connection gets the whole scene again
             self._set_state(arm, "ready")
             arm.wake.set()
             while not self._stopping and not lost.is_set():
@@ -411,16 +493,24 @@ class G1Cfw:
         wait = arm.last_send_at + MIN_INTERVAL - time.monotonic()
         if wait > 0:
             await asyncio.sleep(wait)
-        message = p.compile_scene(self._scene, link.revision)
-        if message == arm.last_sent and not arm.panel_off:
+        # The newest scene only: scenes handed over while the last one was in flight are skipped.
+        scene, gen = list(self._scene), self._gen
+        message = p.compile_update(arm.last_scene, scene, link.revision, self.draw_mode)
+        if not message:
+            self._acknowledged(arm, gen)
             return
         arm.last_send_at = time.monotonic()
+        arm.last_scene = None  # unknown until acknowledged
         try:
             status = await link.send_message(message)
         except TimeoutError:
             # Resend once; from revision 41 the glasses answer a repeat without running it twice.
             status = await link.send_message(message, once=(link.revision or 0) >= p.REV_ONCE)
-        arm.last_sent = message
+        if status in (p.OK, p.PANEL_OFF):  # panel off: every record ran, the frame holds the scene
+            arm.last_scene = scene
+            self._acknowledged(arm, gen)
+        if self._gen != gen:
+            arm.wake.set()  # a newer scene arrived meanwhile
         if status == p.PANEL_OFF:
             if not arm.panel_off:
                 log.info("glasses %s: panel off (not worn?); the scene waits in the frame", arm.side)
@@ -464,7 +554,7 @@ class G1Cfw:
                 self._emit(direction)
 
     def _gesture(self, side: str, code: int) -> None:
-        direction = GESTURES.get((side, code)) or GESTURES.get((None, code))
+        direction = nav_for(side, code)
         if direction is not None:
             self._emit(direction)
 

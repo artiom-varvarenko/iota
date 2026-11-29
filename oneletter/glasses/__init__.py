@@ -15,7 +15,7 @@ from .layout import render
 from .sim import SimGlasses
 
 if TYPE_CHECKING:
-    from ..config import GlassesConfig
+    from ..config import Config, GlassesConfig
 
 __all__ = ["Glasses", "SimGlasses", "make_glasses", "render"]
 
@@ -31,8 +31,10 @@ class Glasses(Protocol):
     def on_tap(self, handler: Callable[[str], None]) -> None: ...  # "left" | "right" | "ok" | "back"
 
 
-def make_glasses(cfg: GlassesConfig | None = None) -> Glasses:
-    """The driver the config asks for. Importing bleak is deferred so the simulator never needs it."""
+def make_glasses(cfg: Config | GlassesConfig | None = None) -> Glasses:
+    """The driver `cfg.glasses.driver` asks for ("sim", "g1", "g1cfw"); the `[glasses]` section alone works
+    too. Importing bleak is deferred so the simulator never needs it. A driver may expose `last_ms`."""
+    cfg = getattr(cfg, "glasses", cfg)
     driver = getattr(cfg, "driver", "sim")
     if driver == "g1":
         from .g1 import G1Glasses

@@ -1,0 +1,2609 @@
+{
+  "model": "initials-expand",
+  "test": "test_v1.jsonl",
+  "settings": {
+    "base_url": "http://127.0.0.1:8083/v1",
+    "samples": 6,
+    "temperature": 0.8,
+    "timeout": 20.0,
+    "concurrency": 1,
+    "sampling": "separate",
+    "fill": false,
+    "phrase_store": "empty"
+  },
+  "summary": {
+    "overall": {
+      "rows": 198,
+      "exact1": 0.51010101010101,
+      "exact3": 0.6060606060606061,
+      "no_suggestion": 0,
+      "median_seconds": 1.1720000000000002,
+      "median_first_seconds": 1.1720000000000002,
+      "filled_rows": 0
+    },
+    "heard": {
+      "other spoke first": {
+        "rows": 137,
+        "exact1": 0.6131386861313869,
+        "exact3": 0.6715328467153284,
+        "no_suggestion": 0,
+        "median_seconds": 1.165,
+        "median_first_seconds": 1.165,
+        "filled_rows": 0
+      },
+      "user starts": {
+        "rows": 61,
+        "exact1": 0.2786885245901639,
+        "exact3": 0.45901639344262296,
+        "no_suggestion": 0,
+        "median_seconds": 1.185,
+        "median_first_seconds": 1.185,
+        "filled_rows": 0
+      }
+    },
+    "typed": {
+      "letters only": {
+        "rows": 149,
+        "exact1": 0.4697986577181208,
+        "exact3": 0.5906040268456376,
+        "no_suggestion": 0,
+        "median_seconds": 1.165,
+        "median_first_seconds": 1.165,
+        "filled_rows": 0
+      },
+      "with whole words": {
+        "rows": 49,
+        "exact1": 0.6326530612244898,
+        "exact3": 0.6530612244897959,
+        "no_suggestion": 0,
+        "median_seconds": 1.175,
+        "median_first_seconds": 1.175,
+        "filled_rows": 0
+      }
+    },
+    "length": {
+      "2-4 words": {
+        "rows": 45,
+        "exact1": 0.5555555555555556,
+        "exact3": 0.6444444444444445,
+        "no_suggestion": 0,
+        "median_seconds": 0.983,
+        "median_first_seconds": 0.983,
+        "filled_rows": 0
+      },
+      "5-6 words": {
+        "rows": 85,
+        "exact1": 0.5529411764705883,
+        "exact3": 0.6470588235294118,
+        "no_suggestion": 0,
+        "median_seconds": 1.153,
+        "median_first_seconds": 1.153,
+        "filled_rows": 0
+      },
+      "7-9 words": {
+        "rows": 68,
+        "exact1": 0.4264705882352941,
+        "exact3": 0.5294117647058824,
+        "no_suggestion": 0,
+        "median_seconds": 1.302,
+        "median_first_seconds": 1.302,
+        "filled_rows": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "reference": "mostly folk songs and jazz",
+      "suggestions": [
+        "mostly folk songs and jazz"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.139,
+      "first_seconds": 1.139,
+      "error": null
+    },
+    {
+      "index": 1,
+      "reference": "yes a drama about trains",
+      "suggestions": [
+        "yes a documentary about tigers",
+        "yes a documentary about turtles"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.309,
+      "first_seconds": 1.309,
+      "error": null
+    },
+    {
+      "index": 2,
+      "reference": "the movie sounds better",
+      "suggestions": [
+        "the movie sounds better"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.087,
+      "first_seconds": 1.087,
+      "error": null
+    },
+    {
+      "index": 3,
+      "reference": "pizza sounds good to me",
+      "suggestions": [
+        "pizza sounds good to me"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.175,
+      "first_seconds": 1.175,
+      "error": null
+    },
+    {
+      "index": 4,
+      "reference": "let's sit on the patio",
+      "suggestions": [
+        "let's sit on the patio",
+        "let's sit outside the patio"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.215,
+      "first_seconds": 1.215,
+      "error": null
+    },
+    {
+      "index": 5,
+      "reference": "something cold would be great",
+      "suggestions": [
+        "something cold would be great"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.143,
+      "first_seconds": 1.143,
+      "error": null
+    },
+    {
+      "index": 6,
+      "reference": "yes my left hip aches so much",
+      "suggestions": [
+        "yes my left hip aches so much",
+        "yes my left hip aches sorely morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.34,
+      "first_seconds": 1.34,
+      "error": null
+    },
+    {
+      "index": 7,
+      "reference": "yes but my feet are still cold",
+      "suggestions": [
+        "yes but my feet are still cold"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.262,
+      "first_seconds": 1.262,
+      "error": null
+    },
+    {
+      "index": 8,
+      "reference": "no please slide me onto the left",
+      "suggestions": [
+        "no please shift me onto the left"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.297,
+      "first_seconds": 1.297,
+      "error": null
+    },
+    {
+      "index": 9,
+      "reference": "good morning",
+      "suggestions": [
+        "get moving",
+        "go me",
+        "go missing"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.973,
+      "first_seconds": 0.973,
+      "error": null
+    },
+    {
+      "index": 10,
+      "reference": "i'm hungry",
+      "suggestions": [
+        "i'm hungry"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.903,
+      "first_seconds": 0.903,
+      "error": null
+    },
+    {
+      "index": 11,
+      "reference": "turn the tv on",
+      "suggestions": [
+        "turn the television on",
+        "turn the television off",
+        "turn the tv on"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.955,
+      "first_seconds": 0.955,
+      "error": null
+    },
+    {
+      "index": 12,
+      "reference": "no it is not",
+      "suggestions": [
+        "no it is not"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.013,
+      "first_seconds": 1.013,
+      "error": null
+    },
+    {
+      "index": 13,
+      "reference": "no one more",
+      "suggestions": [
+        "no one more"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.922,
+      "first_seconds": 0.922,
+      "error": null
+    },
+    {
+      "index": 14,
+      "reference": "yes very close",
+      "suggestions": [
+        "yes very close"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.92,
+      "first_seconds": 0.92,
+      "error": null
+    },
+    {
+      "index": 15,
+      "reference": "please call tonight instead",
+      "suggestions": [
+        "please call tonight instead"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.982,
+      "first_seconds": 0.982,
+      "error": null
+    },
+    {
+      "index": 16,
+      "reference": "sunday is good for me",
+      "suggestions": [
+        "saturday is good for me"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.214,
+      "first_seconds": 1.214,
+      "error": null
+    },
+    {
+      "index": 17,
+      "reference": "just water for now",
+      "suggestions": [
+        "just water for now"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.041,
+      "first_seconds": 1.041,
+      "error": null
+    },
+    {
+      "index": 18,
+      "reference": "i do not want morphine",
+      "suggestions": [
+        "i do not want milk"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.082,
+      "first_seconds": 1.082,
+      "error": null
+    },
+    {
+      "index": 19,
+      "reference": "no it is smith",
+      "suggestions": [
+        "no it is sarah",
+        "no it is sam"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.231,
+      "first_seconds": 1.231,
+      "error": null
+    },
+    {
+      "index": 20,
+      "reference": "they are not my type at all",
+      "suggestions": [
+        "that's a nice mistake they are awful",
+        "that's a nice misunderstanding thanks and apologies"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.339,
+      "first_seconds": 1.339,
+      "error": null
+    },
+    {
+      "index": 21,
+      "reference": "sorry i can not go out this weekend",
+      "suggestions": [
+        "sorry i can not go on the weekend"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.29,
+      "first_seconds": 1.29,
+      "error": null
+    },
+    {
+      "index": 22,
+      "reference": "can you buy some more when you go out",
+      "suggestions": [
+        "can you buy some more when you go out"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.343,
+      "first_seconds": 1.343,
+      "error": null
+    },
+    {
+      "index": 23,
+      "reference": "my back hurts too much",
+      "suggestions": [
+        "my back hurts this morning",
+        "my back hurts too much"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.009,
+      "first_seconds": 1.009,
+      "error": null
+    },
+    {
+      "index": 24,
+      "reference": "i need to go to the bathroom",
+      "suggestions": [
+        "i need to go to the bathroom"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.18,
+      "first_seconds": 1.18,
+      "error": null
+    },
+    {
+      "index": 25,
+      "reference": "probably not but the sky seems cloudy",
+      "suggestions": [
+        "probably not but the sky seems cloudy",
+        "probably not but the sky still clouds"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.447,
+      "first_seconds": 1.447,
+      "error": null
+    },
+    {
+      "index": 26,
+      "reference": "send me the meeting agenda first",
+      "suggestions": [
+        "send me the meeting agenda first"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.158,
+      "first_seconds": 1.158,
+      "error": null
+    },
+    {
+      "index": 27,
+      "reference": "no my back hurts too much",
+      "suggestions": [
+        "no my bath has to move",
+        "no my back hurts this morning"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.101,
+      "first_seconds": 1.101,
+      "error": null
+    },
+    {
+      "index": 28,
+      "reference": "actually the heat is fine thanks",
+      "suggestions": [
+        "actually the house is fine today",
+        "actually the heat is fine today",
+        "actually the heater is fine today"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.134,
+      "first_seconds": 1.134,
+      "error": null
+    },
+    {
+      "index": 29,
+      "reference": "my appointment is at nine",
+      "suggestions": [
+        "my appointment is at noon",
+        "my arm is aching now",
+        "my arm is a nightmare"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.165,
+      "first_seconds": 1.165,
+      "error": null
+    },
+    {
+      "index": 30,
+      "reference": "the dentist is booked",
+      "suggestions": [
+        "the door is broken",
+        "the dog is barking"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.031,
+      "first_seconds": 1.031,
+      "error": null
+    },
+    {
+      "index": 31,
+      "reference": "my back is hurting this morning",
+      "suggestions": [
+        "my back is hurting this morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.136,
+      "first_seconds": 1.136,
+      "error": null
+    },
+    {
+      "index": 32,
+      "reference": "please turn over my blanket",
+      "suggestions": [
+        "put this over my blanket",
+        "please turn off my blanket",
+        "put this on my bed"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.031,
+      "first_seconds": 1.031,
+      "error": null
+    },
+    {
+      "index": 33,
+      "reference": "can you turn me over",
+      "suggestions": [
+        "can you turn me over",
+        "could you turn me over"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.112,
+      "first_seconds": 1.112,
+      "error": null
+    },
+    {
+      "index": 34,
+      "reference": "i am too cold in here",
+      "suggestions": [
+        "i am too cold in here"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.161,
+      "first_seconds": 1.161,
+      "error": null
+    },
+    {
+      "index": 35,
+      "reference": "it is quite busy at the moment",
+      "suggestions": [
+        "it is quite busy at this moment"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.245,
+      "first_seconds": 1.245,
+      "error": null
+    },
+    {
+      "index": 36,
+      "reference": "could you put the volume on for me",
+      "suggestions": [
+        "can you put the volume on for me",
+        "could you put the volume on for me"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.376,
+      "first_seconds": 1.376,
+      "error": null
+    },
+    {
+      "index": 37,
+      "reference": "the dishes in the sink need washing",
+      "suggestions": [
+        "the door is too small not wide",
+        "the dishes in the sink need washing",
+        "the dinner is too salty no wine"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.324,
+      "first_seconds": 1.324,
+      "error": null
+    },
+    {
+      "index": 38,
+      "reference": "no i feel a little tired but thank you",
+      "suggestions": [
+        "no i feel a little tired but thank you"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.406,
+      "first_seconds": 1.406,
+      "error": null
+    },
+    {
+      "index": 39,
+      "reference": "yes a little but it will soon be alright",
+      "suggestions": [
+        "yes a little but it will soon be acceptable",
+        "yes a little but it will soon be acute",
+        "yes a little but it will soon be able"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.545,
+      "first_seconds": 1.545,
+      "error": null
+    },
+    {
+      "index": 40,
+      "reference": "the pillow is too cold",
+      "suggestions": [
+        "the pillow is too cold"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.273,
+      "first_seconds": 1.273,
+      "error": null
+    },
+    {
+      "index": 41,
+      "reference": "pain relief medicine",
+      "suggestions": [
+        "please refill medicine",
+        "prescribe renewal medicine",
+        "please refill me"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.07,
+      "first_seconds": 1.07,
+      "error": null
+    },
+    {
+      "index": 42,
+      "reference": "wholemeal sliced",
+      "suggestions": [
+        "whole sourdough",
+        "wheat sourdough",
+        "whole seed"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.294,
+      "first_seconds": 1.294,
+      "error": null
+    },
+    {
+      "index": 43,
+      "reference": "can you hear me on this call mum",
+      "suggestions": [
+        "can you hear me on the call mate",
+        "can you help me out the car mirror"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.41,
+      "first_seconds": 1.41,
+      "error": null
+    },
+    {
+      "index": 44,
+      "reference": "the ending was not as good as suggested",
+      "suggestions": [
+        "the ending was not as good as suggested",
+        "the ending was not as good as suspected",
+        "the ending was not as good as seen"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.463,
+      "first_seconds": 1.463,
+      "error": null
+    },
+    {
+      "index": 45,
+      "reference": "that was the silliest argument in our neighborhood",
+      "suggestions": [
+        "the weather turned sunny and i ordered nuts",
+        "the wind tom saw an inch of noise",
+        "the wind today started again i'm out nowhere"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 2.02,
+      "first_seconds": 2.02,
+      "error": null
+    },
+    {
+      "index": 46,
+      "reference": "we meet at three sharp",
+      "suggestions": [
+        "we meet at the studio",
+        "with me at the studio",
+        "with me at the station"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.227,
+      "first_seconds": 1.227,
+      "error": null
+    },
+    {
+      "index": 47,
+      "reference": "my appointment was friday i believe",
+      "suggestions": [
+        "my appointment was for i'm bored",
+        "my appointment was finished it's been",
+        "my appointment was for i'm busy"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.486,
+      "first_seconds": 1.486,
+      "error": null
+    },
+    {
+      "index": 48,
+      "reference": "can we book the next available time",
+      "suggestions": [
+        "can we book the next available table"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.272,
+      "first_seconds": 1.272,
+      "error": null
+    },
+    {
+      "index": 49,
+      "reference": "no leave it on so i can read",
+      "suggestions": [
+        "no light is on still i can't reach"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.675,
+      "first_seconds": 1.675,
+      "error": null
+    },
+    {
+      "index": 50,
+      "reference": "my left shoulder aches",
+      "suggestions": [
+        "my lower stomach aches",
+        "my lower stomach ache"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.126,
+      "first_seconds": 1.126,
+      "error": null
+    },
+    {
+      "index": 51,
+      "reference": "could someone please call my internist",
+      "suggestions": [
+        "can someone please check my iv",
+        "could someone please check my iv"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.272,
+      "first_seconds": 1.272,
+      "error": null
+    },
+    {
+      "index": 52,
+      "reference": "the pain is much better today",
+      "suggestions": [
+        "the pain is much better today"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.256,
+      "first_seconds": 1.256,
+      "error": null
+    },
+    {
+      "index": 53,
+      "reference": "i am feeling a bit tired",
+      "suggestions": [
+        "i am feeling a bit tired"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.181,
+      "first_seconds": 1.181,
+      "error": null
+    },
+    {
+      "index": 54,
+      "reference": "i am worried about the doctor",
+      "suggestions": [
+        "i am worried about the doctor"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.131,
+      "first_seconds": 1.131,
+      "error": null
+    },
+    {
+      "index": 55,
+      "reference": "i have a bad headache",
+      "suggestions": [
+        "i have a bad headache"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.086,
+      "first_seconds": 1.086,
+      "error": null
+    },
+    {
+      "index": 56,
+      "reference": "i slept most of the night",
+      "suggestions": [
+        "i spent most of the night",
+        "i slept most of the night",
+        "i slept mostly on the nurse"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.094,
+      "first_seconds": 1.094,
+      "error": null
+    },
+    {
+      "index": 57,
+      "reference": "no please call the nurse",
+      "suggestions": [
+        "no please call the nurse"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.093,
+      "first_seconds": 1.093,
+      "error": null
+    },
+    {
+      "index": 58,
+      "reference": "yes please get the doctor",
+      "suggestions": [
+        "yes please get the doctor",
+        "yes please go to doctor",
+        "yes please get the dog"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.031,
+      "first_seconds": 1.031,
+      "error": null
+    },
+    {
+      "index": 59,
+      "reference": "no i feel dizzy",
+      "suggestions": [
+        "no i feel dizzy",
+        "no i'm feeling dizzy"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.054,
+      "first_seconds": 1.054,
+      "error": null
+    },
+    {
+      "index": 60,
+      "reference": "no someone call my wife",
+      "suggestions": [
+        "no someone call my wife"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.074,
+      "first_seconds": 1.074,
+      "error": null
+    },
+    {
+      "index": 61,
+      "reference": "get me a large one please",
+      "suggestions": [
+        "get me a large one please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.135,
+      "first_seconds": 1.135,
+      "error": null
+    },
+    {
+      "index": 62,
+      "reference": "maybe a pasta salad and pizza",
+      "suggestions": [
+        "maybe a pasta salad and pizza"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.157,
+      "first_seconds": 1.157,
+      "error": null
+    },
+    {
+      "index": 63,
+      "reference": "i had a really good time",
+      "suggestions": [
+        "i had a really good time"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.144,
+      "first_seconds": 1.144,
+      "error": null
+    },
+    {
+      "index": 64,
+      "reference": "let's take the path by the river",
+      "suggestions": [
+        "let's take the path by the river"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.24,
+      "first_seconds": 1.24,
+      "error": null
+    },
+    {
+      "index": 65,
+      "reference": "morning please i wake early",
+      "suggestions": [
+        "morning please i want early",
+        "morning please it's way easier",
+        "morning please i'm well enough"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.243,
+      "first_seconds": 1.243,
+      "error": null
+    },
+    {
+      "index": 66,
+      "reference": "please turn me on my left side",
+      "suggestions": [
+        "please turn me onto my left side",
+        "please turn me on my left side"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.23,
+      "first_seconds": 1.23,
+      "error": null
+    },
+    {
+      "index": 67,
+      "reference": "the air is far too cold in here",
+      "suggestions": [
+        "the air is far too cold in here"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.333,
+      "first_seconds": 1.333,
+      "error": null
+    },
+    {
+      "index": 68,
+      "reference": "really good",
+      "suggestions": [
+        "really good"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.891,
+      "first_seconds": 0.891,
+      "error": null
+    },
+    {
+      "index": 69,
+      "reference": "the beach",
+      "suggestions": [
+        "the beach"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.878,
+      "first_seconds": 0.878,
+      "error": null
+    },
+    {
+      "index": 70,
+      "reference": "pretty tasty",
+      "suggestions": [
+        "pretty tasty"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.823,
+      "first_seconds": 0.823,
+      "error": null
+    },
+    {
+      "index": 71,
+      "reference": "old punk",
+      "suggestions": [
+        "old pop",
+        "old punk",
+        "old piano"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.885,
+      "first_seconds": 0.885,
+      "error": null
+    },
+    {
+      "index": 72,
+      "reference": "actually the concert starts at seven",
+      "suggestions": [
+        "actually the concert starts at seven"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.259,
+      "first_seconds": 1.259,
+      "error": null
+    },
+    {
+      "index": 73,
+      "reference": "no they lost the match yesterday",
+      "suggestions": [
+        "no they lost the match yesterday"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.151,
+      "first_seconds": 1.151,
+      "error": null
+    },
+    {
+      "index": 74,
+      "reference": "sorry i am too tired tonight",
+      "suggestions": [
+        "sorry i am too tired tonight"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.127,
+      "first_seconds": 1.127,
+      "error": null
+    },
+    {
+      "index": 75,
+      "reference": "could you help me get up",
+      "suggestions": [
+        "can you help me get up",
+        "could you help me get up"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.202,
+      "first_seconds": 1.202,
+      "error": null
+    },
+    {
+      "index": 76,
+      "reference": "please put my blanket on the sofa",
+      "suggestions": [
+        "please put my blanket over the sofa"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.185,
+      "first_seconds": 1.185,
+      "error": null
+    },
+    {
+      "index": 77,
+      "reference": "yes but a little tired",
+      "suggestions": [
+        "yes but a little tired"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.099,
+      "first_seconds": 1.099,
+      "error": null
+    },
+    {
+      "index": 78,
+      "reference": "yes that soup was delicious",
+      "suggestions": [
+        "yes the soup was delicious"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.121,
+      "first_seconds": 1.121,
+      "error": null
+    },
+    {
+      "index": 79,
+      "reference": "no i woke up again",
+      "suggestions": [
+        "no i woke up again"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.085,
+      "first_seconds": 1.085,
+      "error": null
+    },
+    {
+      "index": 80,
+      "reference": "yes she is very kind",
+      "suggestions": [
+        "yes she is very kind"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.12,
+      "first_seconds": 1.12,
+      "error": null
+    },
+    {
+      "index": 81,
+      "reference": "yes i arranged the appointment",
+      "suggestions": [
+        "yes i am there appointment",
+        "yes i am the appointment"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.112,
+      "first_seconds": 1.112,
+      "error": null
+    },
+    {
+      "index": 82,
+      "reference": "no sunday is busy",
+      "suggestions": [
+        "no sunday is busy",
+        "not sunday is better",
+        "no saturday is better"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.063,
+      "first_seconds": 1.063,
+      "error": null
+    },
+    {
+      "index": 83,
+      "reference": "can someone take my notes please",
+      "suggestions": [
+        "can someone turn my nurse pump",
+        "could someone turn my nurse pump",
+        "can someone take my notes please"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.338,
+      "first_seconds": 1.338,
+      "error": null
+    },
+    {
+      "index": 84,
+      "reference": "please send the report after four today",
+      "suggestions": [
+        "please send the report and fill the",
+        "please send the report around for tomorrow"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.408,
+      "first_seconds": 1.408,
+      "error": null
+    },
+    {
+      "index": 85,
+      "reference": "hi mom are you coming",
+      "suggestions": [
+        "hi mum are you calling"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.08,
+      "first_seconds": 1.08,
+      "error": null
+    },
+    {
+      "index": 86,
+      "reference": "can you hear me now",
+      "suggestions": [
+        "can you hear me now"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.043,
+      "first_seconds": 1.043,
+      "error": null
+    },
+    {
+      "index": 87,
+      "reference": "the video is not working",
+      "suggestions": [
+        "the volume is not working",
+        "the video is not working"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.074,
+      "first_seconds": 1.074,
+      "error": null
+    },
+    {
+      "index": 88,
+      "reference": "pasta sounds better for me",
+      "suggestions": [
+        "pasta sounds better for me"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.184,
+      "first_seconds": 1.184,
+      "error": null
+    },
+    {
+      "index": 89,
+      "reference": "tea would be good for me",
+      "suggestions": [
+        "tea would be good for me",
+        "tea would be great for me"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.165,
+      "first_seconds": 1.165,
+      "error": null
+    },
+    {
+      "index": 90,
+      "reference": "thank you for helping me with that",
+      "suggestions": [
+        "thank you for helping me with this"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.296,
+      "first_seconds": 1.296,
+      "error": null
+    },
+    {
+      "index": 91,
+      "reference": "please call mum because i am worried",
+      "suggestions": [
+        "please call my because i am worried"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.454,
+      "first_seconds": 1.454,
+      "error": null
+    },
+    {
+      "index": 92,
+      "reference": "i feel a little bit tired today",
+      "suggestions": [
+        "i feel a little better than tuesday",
+        "i feel a little bit tired today"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.306,
+      "first_seconds": 1.306,
+      "error": null
+    },
+    {
+      "index": 93,
+      "reference": "the game was awesome on saturday",
+      "suggestions": [
+        "the game was awful on sunday",
+        "the game was awful on saturday",
+        "the game was amazing on saturday"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.549,
+      "first_seconds": 1.549,
+      "error": null
+    },
+    {
+      "index": 94,
+      "reference": "do you want to watch the band",
+      "suggestions": [
+        "do you want to watch the basketball",
+        "do you want to watch the baseball",
+        "do you want to watch the ball"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.269,
+      "first_seconds": 1.269,
+      "error": null
+    },
+    {
+      "index": 95,
+      "reference": "she was so tired from the beach",
+      "suggestions": [
+        "someone was so tired for the bus",
+        "she was so tired for the bus"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.202,
+      "first_seconds": 1.202,
+      "error": null
+    },
+    {
+      "index": 96,
+      "reference": "please do not take that road",
+      "suggestions": [
+        "please do not take the route"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.144,
+      "first_seconds": 1.144,
+      "error": null
+    },
+    {
+      "index": 97,
+      "reference": "toast please",
+      "suggestions": [
+        "toast please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.89,
+      "first_seconds": 0.89,
+      "error": null
+    },
+    {
+      "index": 98,
+      "reference": "after breakfast",
+      "suggestions": [
+        "after breakfast"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.904,
+      "first_seconds": 0.904,
+      "error": null
+    },
+    {
+      "index": 99,
+      "reference": "the green one",
+      "suggestions": [
+        "the green one"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.961,
+      "first_seconds": 0.961,
+      "error": null
+    },
+    {
+      "index": 100,
+      "reference": "sit in the chair",
+      "suggestions": [
+        "sit in the chair",
+        "stay in the chair"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.084,
+      "first_seconds": 1.084,
+      "error": null
+    },
+    {
+      "index": 101,
+      "reference": "that sounds like a really great opportunity",
+      "suggestions": [
+        "that sounds like a really good one",
+        "that sounds like a real growth opportunity"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.248,
+      "first_seconds": 1.248,
+      "error": null
+    },
+    {
+      "index": 102,
+      "reference": "no the email says eleven",
+      "suggestions": [
+        "nine too early start early",
+        "no the early start excuses",
+        "no ten euros sound easier"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.409,
+      "first_seconds": 1.409,
+      "error": null
+    },
+    {
+      "index": 103,
+      "reference": "no it is ms jones",
+      "suggestions": [
+        "no it is mary john",
+        "no it is mr jones",
+        "no it is miss jones"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.335,
+      "first_seconds": 1.335,
+      "error": null
+    },
+    {
+      "index": 104,
+      "reference": "no the doctor said no meat",
+      "suggestions": [
+        "no this does so not meat",
+        "no the dough sits next me",
+        "no the dough smells not meat"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.519,
+      "first_seconds": 1.519,
+      "error": null
+    },
+    {
+      "index": 105,
+      "reference": "please do not turn on the tv",
+      "suggestions": [
+        "please do not turn on the tv"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.404,
+      "first_seconds": 1.404,
+      "error": null
+    },
+    {
+      "index": 106,
+      "reference": "no he is coming at eight",
+      "suggestions": [
+        "no he is coming at eight"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.169,
+      "first_seconds": 1.169,
+      "error": null
+    },
+    {
+      "index": 107,
+      "reference": "no keep them open please",
+      "suggestions": [
+        "no keep them open please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.146,
+      "first_seconds": 1.146,
+      "error": null
+    },
+    {
+      "index": 108,
+      "reference": "just the white tea thanks",
+      "suggestions": [
+        "just tea with two tomatoes",
+        "just tea with two tokens"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.134,
+      "first_seconds": 1.134,
+      "error": null
+    },
+    {
+      "index": 109,
+      "reference": "still water would be lovely",
+      "suggestions": [
+        "still water would be lovely"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.235,
+      "first_seconds": 1.235,
+      "error": null
+    },
+    {
+      "index": 110,
+      "reference": "can you bring me a coffee with two sugars",
+      "suggestions": [
+        "could you bring me another coffee with two sugars",
+        "can you bring me a coffee with two sugars",
+        "could you bring me a coffee with two sugars"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.319,
+      "first_seconds": 1.319,
+      "error": null
+    },
+    {
+      "index": 111,
+      "reference": "i finished a big project this morning",
+      "suggestions": [
+        "i finished a big project this morning",
+        "i finished a big part the morning"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.475,
+      "first_seconds": 1.475,
+      "error": null
+    },
+    {
+      "index": 112,
+      "reference": "the pain is slowly getting much better",
+      "suggestions": [
+        "the pain is so good much better"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.561,
+      "first_seconds": 1.561,
+      "error": null
+    },
+    {
+      "index": 113,
+      "reference": "i think it is on the table",
+      "suggestions": [
+        "i think it is on the table"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.225,
+      "first_seconds": 1.225,
+      "error": null
+    },
+    {
+      "index": 114,
+      "reference": "wait a minute",
+      "suggestions": [
+        "wait a moment",
+        "what a mess",
+        "warm a mug"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.009,
+      "first_seconds": 1.009,
+      "error": null
+    },
+    {
+      "index": 115,
+      "reference": "the blue one",
+      "suggestions": [
+        "the blue one"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.047,
+      "first_seconds": 1.047,
+      "error": null
+    },
+    {
+      "index": 116,
+      "reference": "close my blinds",
+      "suggestions": [
+        "close my blinds",
+        "call me back",
+        "close my blanket"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.968,
+      "first_seconds": 0.968,
+      "error": null
+    },
+    {
+      "index": 117,
+      "reference": "thank you so much",
+      "suggestions": [
+        "thank you so much"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.029,
+      "first_seconds": 1.029,
+      "error": null
+    },
+    {
+      "index": 118,
+      "reference": "i miss him",
+      "suggestions": [
+        "i miss home"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.934,
+      "first_seconds": 0.934,
+      "error": null
+    },
+    {
+      "index": 119,
+      "reference": "love you too",
+      "suggestions": [
+        "love you too",
+        "lovely you today",
+        "like you today"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.936,
+      "first_seconds": 0.936,
+      "error": null
+    },
+    {
+      "index": 120,
+      "reference": "downstairs please i feel sick upstairs",
+      "suggestions": [
+        "downstairs please i feel safer upstairs",
+        "down please i feel safer upstairs"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.318,
+      "first_seconds": 1.318,
+      "error": null
+    },
+    {
+      "index": 121,
+      "reference": "the highway i am in a hurry",
+      "suggestions": [
+        "the highway i am in a hurry"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.385,
+      "first_seconds": 1.385,
+      "error": null
+    },
+    {
+      "index": 122,
+      "reference": "that is great",
+      "suggestions": [
+        "that is good",
+        "that is great"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.092,
+      "first_seconds": 1.092,
+      "error": null
+    },
+    {
+      "index": 123,
+      "reference": "this hospital stinks",
+      "suggestions": [
+        "the hair smells",
+        "the hot soup",
+        "the heater stopped"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.967,
+      "first_seconds": 0.967,
+      "error": null
+    },
+    {
+      "index": 124,
+      "reference": "sounds good",
+      "suggestions": [
+        "sounds good"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.983,
+      "first_seconds": 0.983,
+      "error": null
+    },
+    {
+      "index": 125,
+      "reference": "i feel a lot better",
+      "suggestions": [
+        "i feel a little better"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.046,
+      "first_seconds": 1.046,
+      "error": null
+    },
+    {
+      "index": 126,
+      "reference": "please close the door for me",
+      "suggestions": [
+        "please close the door for me"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.143,
+      "first_seconds": 1.143,
+      "error": null
+    },
+    {
+      "index": 127,
+      "reference": "yes i am nervous a bit",
+      "suggestions": [
+        "yes i am nervous about bleeding"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.071,
+      "first_seconds": 1.071,
+      "error": null
+    },
+    {
+      "index": 128,
+      "reference": "this store is always ridiculous",
+      "suggestions": [
+        "the service is always rude",
+        "this service is always rude",
+        "this service is always rainy"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.153,
+      "first_seconds": 1.153,
+      "error": null
+    },
+    {
+      "index": 129,
+      "reference": "the price has gotten better",
+      "suggestions": [
+        "that price has got better",
+        "those please have green berries",
+        "that prices happen get better"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.388,
+      "first_seconds": 1.388,
+      "error": null
+    },
+    {
+      "index": 130,
+      "reference": "mostly old classical and jazz",
+      "suggestions": [
+        "mostly old classical and jazz",
+        "mostly old classics and jazz"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.221,
+      "first_seconds": 1.221,
+      "error": null
+    },
+    {
+      "index": 131,
+      "reference": "i have a doctor appointment tomorrow",
+      "suggestions": [
+        "i have a dentist appointment tomorrow",
+        "i have a doctor appointment tomorrow"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.161,
+      "first_seconds": 1.161,
+      "error": null
+    },
+    {
+      "index": 132,
+      "reference": "the meeting starts at two o clock",
+      "suggestions": [
+        "this movie starts at ten o'clock crazy",
+        "the menu says an tomato one coffee",
+        "this milk sounds a tad odd cold"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.378,
+      "first_seconds": 1.378,
+      "error": null
+    },
+    {
+      "index": 133,
+      "reference": "could i get sleeping pills for tonight",
+      "suggestions": [
+        "could i get some painkillers for the",
+        "can i get some painkillers for this",
+        "could i get some painkillers for tension"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.496,
+      "first_seconds": 1.496,
+      "error": null
+    },
+    {
+      "index": 134,
+      "reference": "do you have any small bags of bread",
+      "suggestions": [
+        "do you have a smaller bag of bread"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.335,
+      "first_seconds": 1.335,
+      "error": null
+    },
+    {
+      "index": 135,
+      "reference": "could you help me wash my hair",
+      "suggestions": [
+        "can you help me with my homework",
+        "could you help me wash my hands",
+        "could you help me with my homework"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.264,
+      "first_seconds": 1.264,
+      "error": null
+    },
+    {
+      "index": 136,
+      "reference": "i need a blanket right now",
+      "suggestions": [
+        "i need a blanket right now"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.207,
+      "first_seconds": 1.207,
+      "error": null
+    },
+    {
+      "index": 137,
+      "reference": "try clearing the memory and restarting it",
+      "suggestions": [
+        "try clearing the machine and restart it",
+        "try cutting the margins and reprint it",
+        "try cutting the margins and reinsert it"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.622,
+      "first_seconds": 1.622,
+      "error": null
+    },
+    {
+      "index": 138,
+      "reference": "yes bring tony",
+      "suggestions": [
+        "yes but tired"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.121,
+      "first_seconds": 1.121,
+      "error": null
+    },
+    {
+      "index": 139,
+      "reference": "pass my sunglasses",
+      "suggestions": [
+        "pass me salt"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.026,
+      "first_seconds": 1.026,
+      "error": null
+    },
+    {
+      "index": 140,
+      "reference": "choose something action",
+      "suggestions": [
+        "comedy sounds amazing",
+        "could someone act",
+        "comedy sounds awesome"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.094,
+      "first_seconds": 1.094,
+      "error": null
+    },
+    {
+      "index": 141,
+      "reference": "do you have small bags of carrots",
+      "suggestions": [
+        "do you have small bags of coffee"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.316,
+      "first_seconds": 1.316,
+      "error": null
+    },
+    {
+      "index": 142,
+      "reference": "could you tell me where the tills are",
+      "suggestions": [
+        "could you tell me where the taxi area",
+        "can you tell me where the taxi arrives",
+        "could you tell me where the taxi airport"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.402,
+      "first_seconds": 1.402,
+      "error": null
+    },
+    {
+      "index": 143,
+      "reference": "excuse me please tell me which stop is next",
+      "suggestions": [
+        "excuse me please to move with speed i need",
+        "excuse me please to move with safety i need",
+        "excuse me please to move with some intention now"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.78,
+      "first_seconds": 1.78,
+      "error": null
+    },
+    {
+      "index": 144,
+      "reference": "we should totally film a tiktok prank",
+      "suggestions": [
+        "we should totally fish at the park"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.298,
+      "first_seconds": 1.298,
+      "error": null
+    },
+    {
+      "index": 145,
+      "reference": "does anyone want to order some dumplings",
+      "suggestions": [
+        "do any windows tend on side doors",
+        "do anyone want to order some dinner",
+        "do any want to order some dinner"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.5,
+      "first_seconds": 1.5,
+      "error": null
+    },
+    {
+      "index": 146,
+      "reference": "no i am too hot",
+      "suggestions": [
+        "no i am too hot"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.206,
+      "first_seconds": 1.206,
+      "error": null
+    },
+    {
+      "index": 147,
+      "reference": "no i need to go",
+      "suggestions": [
+        "no i need to go"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.184,
+      "first_seconds": 1.184,
+      "error": null
+    },
+    {
+      "index": 148,
+      "reference": "how was your day",
+      "suggestions": [
+        "how was your day"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.088,
+      "first_seconds": 1.088,
+      "error": null
+    },
+    {
+      "index": 149,
+      "reference": "can you hear me aunt",
+      "suggestions": [
+        "can you hear me aunt"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.265,
+      "first_seconds": 1.265,
+      "error": null
+    },
+    {
+      "index": 150,
+      "reference": "what is the soup of the day",
+      "suggestions": [
+        "what is the soup of the day"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.258,
+      "first_seconds": 1.258,
+      "error": null
+    },
+    {
+      "index": 151,
+      "reference": "how much is the slice of lemon cake",
+      "suggestions": [
+        "how much is this strong one like coffee",
+        "how much is this stronger one like coffee"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.485,
+      "first_seconds": 1.485,
+      "error": null
+    },
+    {
+      "index": 152,
+      "reference": "no thank you i had enough",
+      "suggestions": [
+        "no thank you i have enough"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.266,
+      "first_seconds": 1.266,
+      "error": null
+    },
+    {
+      "index": 153,
+      "reference": "thank you so much for your help",
+      "suggestions": [
+        "thank you so much for your help"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.176,
+      "first_seconds": 1.176,
+      "error": null
+    },
+    {
+      "index": 154,
+      "reference": "no i said it was on wednesday",
+      "suggestions": [
+        "no i said it was on wednesday"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.169,
+      "first_seconds": 1.169,
+      "error": null
+    },
+    {
+      "index": 155,
+      "reference": "could you turn me over",
+      "suggestions": [
+        "can you turn me over",
+        "could you turn me over"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.008,
+      "first_seconds": 1.008,
+      "error": null
+    },
+    {
+      "index": 156,
+      "reference": "i am feeling too cold here",
+      "suggestions": [
+        "i am feeling too cold here"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.126,
+      "first_seconds": 1.126,
+      "error": null
+    },
+    {
+      "index": 157,
+      "reference": "no i only pay with cash",
+      "suggestions": [
+        "no i only pay with cash"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.083,
+      "first_seconds": 1.083,
+      "error": null
+    },
+    {
+      "index": 158,
+      "reference": "not tonight i am too tired sorry",
+      "suggestions": [
+        "not tonight i am too tired sorry",
+        "no thanks i am too tired sorry"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.165,
+      "first_seconds": 1.165,
+      "error": null
+    },
+    {
+      "index": 159,
+      "reference": "no i still live in boston",
+      "suggestions": [
+        "no i stayed last i boston",
+        "no i stayed late i'm boston",
+        "no i stay last i boston"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.237,
+      "first_seconds": 1.237,
+      "error": null
+    },
+    {
+      "index": 160,
+      "reference": "yes but my legs still ache a little",
+      "suggestions": [
+        "yes but my legs still ache a little",
+        "yes but my legs still ache a lot"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.353,
+      "first_seconds": 1.353,
+      "error": null
+    },
+    {
+      "index": 161,
+      "reference": "no i had a shower already",
+      "suggestions": [
+        "no i had a shower already"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.176,
+      "first_seconds": 1.176,
+      "error": null
+    },
+    {
+      "index": 162,
+      "reference": "tonight would suit better than tomorrow",
+      "suggestions": [
+        "tonight would suit better than tomorrow",
+        "tonight would sound better than tomorrow",
+        "tonight would seem better to them"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.438,
+      "first_seconds": 1.438,
+      "error": null
+    },
+    {
+      "index": 163,
+      "reference": "pizza sounds better to me for once",
+      "suggestions": [
+        "pizza sounds better to me for once",
+        "pasta sounds better to me for once",
+        "please send both the menu for october"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.424,
+      "first_seconds": 1.424,
+      "error": null
+    },
+    {
+      "index": 164,
+      "reference": "no it is at noon",
+      "suggestions": [
+        "no it is at nine"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.179,
+      "first_seconds": 1.179,
+      "error": null
+    },
+    {
+      "index": 165,
+      "reference": "sorry busy that day",
+      "suggestions": [
+        "sorry but too dirty",
+        "sorry but tied down",
+        "sorry busy till dinner"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.106,
+      "first_seconds": 1.106,
+      "error": null
+    },
+    {
+      "index": 166,
+      "reference": "can you restart the printer again",
+      "suggestions": [
+        "can you restart the printer again"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.249,
+      "first_seconds": 1.249,
+      "error": null
+    },
+    {
+      "index": 167,
+      "reference": "please send the report to mark first",
+      "suggestions": [
+        "please send the report to my friend"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.21,
+      "first_seconds": 1.21,
+      "error": null
+    },
+    {
+      "index": 168,
+      "reference": "get me a chicken sandwich please",
+      "suggestions": [
+        "get me a chicken sandwich please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.196,
+      "first_seconds": 1.196,
+      "error": null
+    },
+    {
+      "index": 169,
+      "reference": "no i am getting off at the station",
+      "suggestions": [
+        "no i am getting off at the station",
+        "no i am going out at the station"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.242,
+      "first_seconds": 1.242,
+      "error": null
+    },
+    {
+      "index": 170,
+      "reference": "yes the forty one is the right one",
+      "suggestions": [
+        "yes the forty one is the right one"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.282,
+      "first_seconds": 1.282,
+      "error": null
+    },
+    {
+      "index": 171,
+      "reference": "yes it takes about fifteen minutes to walk",
+      "suggestions": [
+        "yes it takes about fifteen minutes to walk",
+        "yes i think around fifteen minutes to walk",
+        "yes i take a fifteen minute taxi walk"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.274,
+      "first_seconds": 1.274,
+      "error": null
+    },
+    {
+      "index": 172,
+      "reference": "no i love company",
+      "suggestions": [
+        "no i love company",
+        "no i love coming",
+        "no i like company"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.099,
+      "first_seconds": 1.099,
+      "error": null
+    },
+    {
+      "index": 173,
+      "reference": "yes very delicious",
+      "suggestions": [
+        "yes very delicious"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 0.968,
+      "first_seconds": 0.968,
+      "error": null
+    },
+    {
+      "index": 174,
+      "reference": "the pain is in my side not back",
+      "suggestions": [
+        "the pain is in my stomach not back"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.259,
+      "first_seconds": 1.259,
+      "error": null
+    },
+    {
+      "index": 175,
+      "reference": "please help me sit up i am very tired",
+      "suggestions": [
+        "please help me sit up i am very tired"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.387,
+      "first_seconds": 1.387,
+      "error": null
+    },
+    {
+      "index": 176,
+      "reference": "i need to go now please come quickly",
+      "suggestions": [
+        "i need to go now please come quickly"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.257,
+      "first_seconds": 1.257,
+      "error": null
+    },
+    {
+      "index": 177,
+      "reference": "thank you for helping me so much",
+      "suggestions": [
+        "thank you for helping me so much"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.129,
+      "first_seconds": 1.129,
+      "error": null
+    },
+    {
+      "index": 178,
+      "reference": "that sounds wonderful but please less kale",
+      "suggestions": [
+        "that sounds wonderful but please leave kale"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.159,
+      "first_seconds": 1.159,
+      "error": null
+    },
+    {
+      "index": 179,
+      "reference": "i am worried about my doctor",
+      "suggestions": [
+        "i am worried about my daughter"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.11,
+      "first_seconds": 1.11,
+      "error": null
+    },
+    {
+      "index": 180,
+      "reference": "please raise it up my legs hurt",
+      "suggestions": [
+        "please raise it up my left hip"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.149,
+      "first_seconds": 1.149,
+      "error": null
+    },
+    {
+      "index": 181,
+      "reference": "it is more dull today and aching",
+      "suggestions": [
+        "it is more dull today and achy",
+        "it is more dull today and aching"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.281,
+      "first_seconds": 1.281,
+      "error": null
+    },
+    {
+      "index": 182,
+      "reference": "i need to go now can you help me",
+      "suggestions": [
+        "i need to go now can you help me"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.327,
+      "first_seconds": 1.327,
+      "error": null
+    },
+    {
+      "index": 183,
+      "reference": "what did you think of it",
+      "suggestions": [
+        "what did you think of it"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.118,
+      "first_seconds": 1.118,
+      "error": null
+    },
+    {
+      "index": 184,
+      "reference": "do you want to go to the beach tomorrow",
+      "suggestions": [
+        "do you want to go to the beach tomorrow"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.249,
+      "first_seconds": 1.249,
+      "error": null
+    },
+    {
+      "index": 185,
+      "reference": "i need to go to the bathroom now please",
+      "suggestions": [
+        "i need to go to the bathroom now please"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.275,
+      "first_seconds": 1.275,
+      "error": null
+    },
+    {
+      "index": 186,
+      "reference": "i am a little bit cold",
+      "suggestions": [
+        "i am a little bit cold"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.104,
+      "first_seconds": 1.104,
+      "error": null
+    },
+    {
+      "index": 187,
+      "reference": "the pain is in my stomach",
+      "suggestions": [
+        "the pain is in my stomach"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.066,
+      "first_seconds": 1.066,
+      "error": null
+    },
+    {
+      "index": 188,
+      "reference": "i need to go right now",
+      "suggestions": [
+        "i need to go right now"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.077,
+      "first_seconds": 1.077,
+      "error": null
+    },
+    {
+      "index": 189,
+      "reference": "no thank you i want a salad",
+      "suggestions": [
+        "no thank you i want a salad"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.142,
+      "first_seconds": 1.142,
+      "error": null
+    },
+    {
+      "index": 190,
+      "reference": "actually i ordered the soup dish",
+      "suggestions": [
+        "actually i ordered the soup dinner",
+        "actually i only told she didn't",
+        "actually i owe the server dinner"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 1.218,
+      "first_seconds": 1.218,
+      "error": null
+    },
+    {
+      "index": 191,
+      "reference": "yes now quickly",
+      "suggestions": [
+        "yes not quickly",
+        "yes not quite"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.959,
+      "first_seconds": 0.959,
+      "error": null
+    },
+    {
+      "index": 192,
+      "reference": "no too cold",
+      "suggestions": [
+        "no the cold",
+        "no too cold"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 0.887,
+      "first_seconds": 0.887,
+      "error": null
+    },
+    {
+      "index": 193,
+      "reference": "hello there",
+      "suggestions": [
+        "hi there",
+        "hey there"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.813,
+      "first_seconds": 0.813,
+      "error": null
+    },
+    {
+      "index": 194,
+      "reference": "good morning rachel",
+      "suggestions": [
+        "give me room",
+        "get my robe",
+        "give me rainbocks"
+      ],
+      "exact1": false,
+      "exact3": false,
+      "seconds": 0.912,
+      "first_seconds": 0.912,
+      "error": null
+    },
+    {
+      "index": 195,
+      "reference": "could you help me get to bed",
+      "suggestions": [
+        "can you help me get to bed",
+        "could you help me get to bed"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.175,
+      "first_seconds": 1.175,
+      "error": null
+    },
+    {
+      "index": 196,
+      "reference": "a little better than yesterday",
+      "suggestions": [
+        "a little bit tired yet",
+        "a little better than yesterday",
+        "a little bit tired yesterday"
+      ],
+      "exact1": false,
+      "exact3": true,
+      "seconds": 1.092,
+      "first_seconds": 1.092,
+      "error": null
+    },
+    {
+      "index": 197,
+      "reference": "yes but with water",
+      "suggestions": [
+        "yes but with water"
+      ],
+      "exact1": true,
+      "exact3": true,
+      "seconds": 1.067,
+      "first_seconds": 1.067,
+      "error": null
+    }
+  ]
+}

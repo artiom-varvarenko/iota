@@ -36,9 +36,10 @@ class _Forward:
         if self.hub is not None:
             self.hub.nav(direction)
 
-    async def utterance(self, said: str) -> None:
+    async def utterance(self, said: str, ended_at: float | None = None) -> None:
+        # ended_at: time.monotonic() at the end of the utterance's audio, for timing.heard_ms.
         if self.hub is not None:
-            await self.hub.heard(said)
+            await self.hub.heard(said, ended_at)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -100,10 +101,7 @@ def build_models(cfg: Config, fake: bool) -> tuple[Any, Any, dict | None, dict |
         log.warning("sentence model off: without its contract the prompt would be wrong")
     buttons = None
     if cfg.buttons.enabled and buttons_contract is not None:
-        extra = {"reasoning_effort": cfg.buttons.reasoning_effort} if cfg.buttons.reasoning_effort else None
-        buttons = LlamaServer(
-            cfg.buttons.base_url, cfg.buttons.model, timeout=cfg.buttons.timeout, extra=extra
-        )
+        buttons = LlamaServer(cfg.buttons.base_url, cfg.buttons.model, timeout=cfg.buttons.timeout)
     return sentence, buttons, sentence_contract or {"task_description": ""}, buttons_contract
 
 
@@ -161,7 +159,7 @@ def build_glasses(cfg: Config) -> Any:
     def real() -> Any:
         from .glasses import make_glasses
 
-        return make_glasses(cfg.glasses)
+        return make_glasses(cfg)  # the factory reads cfg.glasses and falls back to the simulator itself
 
     return _attempt("glasses", real, hub.NoGlasses)[0]
 
@@ -284,16 +282,38 @@ def make(cfg: Config, args: argparse.Namespace) -> tuple[web.Application, Phrase
 WATCH = web.AppKey("model_watch", asyncio.Task)
 
 
+def startup_lines(port: int, phone: str, lan: bool) -> list[str]:
+    """Every address a person needs, printed once the hub listens. `phone` carries the token in LAN mode."""
+    local = f"http://127.0.0.1:{port}"
+    lines = [f"{APP_NAME} is running."]
+    if lan and not phone.startswith(local):
+        lines += [
+            f"  Pair the phone:  open {local}/stage?pair=1 on this laptop and scan its QR code",
+            f"  Phone address:   {phone}",
+            "                   (or type it on the phone; it holds the pairing token: keep it off the video)",
+        ]
+    else:
+        lines += [
+            f"  Phone page:      {local}/  (this laptop only; start with --lan to use a real phone)",
+        ]
+    lines += [
+        f"  Stage:           {local}/stage  (the big screen; present and record from here)",
+        f"  Stage demo:      {local}/stage?demo=1  (scripted, no models needed)",
+        f"  QR code alone:   {local}/qr.svg",
+        f"  Health check:    {local}/api/health",
+    ]
+    return lines
+
+
 async def serve(app: web.Application, host: str | None, port: int, phone: str, stage: str) -> None:
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
     site = web.TCPSite(runner, host=host, port=port)
     try:
         await site.start()
-        print(f"{APP_NAME} is running.", flush=True)  # noqa: T201 - the URLs are for the person starting it
-        print(f"  Phone: {phone}", flush=True)  # noqa: T201
-        print(f"  Stage: {stage}", flush=True)  # noqa: T201
-        print(f"  QR code for the phone: http://127.0.0.1:{port}/qr.svg", flush=True)  # noqa: T201
+        lan = host is None
+        for line in startup_lines(port, phone, lan):
+            print(line, flush=True)  # noqa: T201 - the URLs are for the person starting it
         await asyncio.Event().wait()
     finally:
         await runner.cleanup()

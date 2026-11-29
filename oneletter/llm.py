@@ -42,6 +42,24 @@ class LLM(Protocol):
     async def healthy(self) -> bool: ...
 
 
+@runtime_checkable
+class MultiLLM(LLM, Protocol):
+    """A model that can return several sampled answers from one request (llama.cpp's "n"): the prompt is
+    processed once instead of once per sample."""
+
+    async def complete_many(
+        self,
+        system: str,
+        user: str,
+        n: int,
+        *,
+        grammar: str | None = None,
+        temperature: float = 0.8,
+        seed: int | None = None,
+        max_tokens: int = 40,
+    ) -> list[str]: ...
+
+
 def _gbnf_literal(word: str) -> str:
     """A GBNF string literal; quotes and backslashes are escaped so a word cannot break the grammar."""
     escaped = word.replace("\\", "\\\\").replace('"', '\\"')
@@ -49,8 +67,9 @@ def _gbnf_literal(word: str) -> str:
 
 
 def build_grammar(tokens: Sequence[str], avoid: dict[int, str] | None = None) -> str:
-    """GBNF that forces one lower-case word per token: a letter token must start its word, a whole word is
-    literal. Apostrophes are allowed inside a word ("don't", "o'clock") but not at its end.
+    """GBNF that forces one lower-case word per token: a lower-case letter token must start its word, a whole
+    word is literal, and so is a locked one-letter word in upper case ("I", "A"; text.is_letter).
+    Apostrophes are allowed inside a word ("don't", "o'clock") but not at its end.
 
     Example for ["i", "w", "coffee"]:
         root ::= w0 " " w1 " " w2
@@ -68,9 +87,10 @@ def build_grammar(tokens: Sequence[str], avoid: dict[int, str] | None = None) ->
         if not token:
             raise ValueError("empty token")
         word = avoid.get(i, "").lower()
-        if len(token) == 1 and len(word) > 1 and word[0] == token and _AVOIDABLE.fullmatch(word):
+        letter = len(raw) == 1 and raw.islower()
+        if letter and len(word) > 1 and word[0] == token and _AVOIDABLE.fullmatch(word):
             lines.extend(_avoid_rules(i, word))
-        elif len(token) == 1:
+        elif letter:
             lines.append(f"w{i} ::= {_gbnf_literal(token)} rest")
         else:
             lines.append(f"w{i} ::= {_gbnf_literal(token)}")
@@ -192,6 +212,42 @@ class LlamaServer:
             raise RuntimeError("model server answer content is not text")
         return _THINK.sub("", content).strip()
 
+    async def complete_many(
+        self,
+        system: str,
+        user: str,
+        n: int,
+        *,
+        grammar: str | None = None,
+        temperature: float = 0.8,
+        seed: int | None = None,
+        max_tokens: int = 40,
+    ) -> list[str]:
+        """`n` sampled answers from ONE request: llama-server processes the prompt once and decodes the
+        samples side by side. Answers with no text are left out, so the list can be shorter than `n`."""
+        body = self.payload(
+            system, user, grammar=grammar, temperature=temperature, seed=seed, max_tokens=max_tokens,
+            json_mode=False,
+        )  # fmt: skip
+        body["n"] = max(1, int(n))
+        timeout = aiohttp.ClientTimeout(total=self.timeout)
+        async with self._get_session().post(
+            f"{self.base_url}/chat/completions", json=body, timeout=timeout
+        ) as r:
+            if r.status != 200:
+                detail = (await r.text())[:200]
+                raise RuntimeError(f"model server answered {r.status}: {detail}")
+            data = await r.json(content_type=None)
+        choices = data.get("choices") if isinstance(data, dict) else None
+        if not isinstance(choices, list):
+            raise RuntimeError("model server answer has no choices")
+        out: list[str] = []
+        for choice in choices:
+            content = choice.get("message", {}).get("content") if isinstance(choice, dict) else None
+            if isinstance(content, str):
+                out.append(_THINK.sub("", content).strip())
+        return out
+
     async def healthy(self) -> bool:
         """Cheap: one short GET of /models, cached for a couple of seconds."""
         now = time.monotonic()
@@ -275,6 +331,9 @@ class FakeLLM:
                            "json_mode": json_mode})  # fmt: skip
         if self.delay:
             await asyncio.sleep(self.delay)
+        return self._answer(user, temperature, seed, json_mode)
+
+    def _answer(self, user: str, temperature: float, seed: int | None, json_mode: bool) -> str:
         if json_mode:
             m = _HEARD.search(user)
             heard = m.group(1).strip() if m else ""
@@ -293,6 +352,26 @@ class FakeLLM:
             choices = WORDS.get(token) or [token]
             words.append(choices[(variant * (pos + 1)) % len(choices)] if variant else choices[0])
         return " ".join(words)
+
+    async def complete_many(
+        self,
+        system: str,
+        user: str,
+        n: int,
+        *,
+        grammar: str | None = None,
+        temperature: float = 0.8,
+        seed: int | None = None,
+        max_tokens: int = 40,
+    ) -> list[str]:
+        """Like `n` calls of `complete` with seeds seed, seed+1, ...; recorded as one call, waits once."""
+        n = max(1, n)
+        base = 1 if seed is None else seed
+        self.calls.append({"user": user, "grammar": grammar, "temperature": temperature, "seed": base,
+                           "json_mode": False, "n": n})  # fmt: skip
+        if self.delay:
+            await asyncio.sleep(self.delay)
+        return [self._answer(user, temperature, base + i, False) for i in range(n)]
 
     async def healthy(self) -> bool:
         return True

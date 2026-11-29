@@ -9,8 +9,9 @@ const ACK_MS = 2500;
 
 // Opens the hub's WebSocket on the same origin and keeps it open. The venue network drops for minutes at a
 // time, so it retries with back-off and jitter, and retries at once when the page or the network comes back.
-// onStatus gets "connecting", "open" or "closed". send(action) returns false when there is no connection;
-// actions are not queued, because a late key press or a late "Say" is worse than a lost one.
+// onStatus gets "connecting", "open", "closed", or "unpaired" (the hub answered 403: it was restarted with a new
+// pairing token, so this device must scan the QR code again). send(action) returns false when there is no
+// connection; actions are not queued, because a late key press or a late "Say" is worse than a lost one.
 export function connect({ onHello, onState, onStatus, onError } = {}) {
   const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
   let ws = null;
@@ -37,6 +38,19 @@ export function connect({ onHello, onState, onStatus, onError } = {}) {
     } else if (msg.type === 'error' && typeof onError === 'function') {
       onError(typeof msg.message === 'string' ? msg.message : 'Something went wrong');
     }
+  }
+
+  // A browser never shows the status of a refused WebSocket upgrade, so a socket that closed before it opened
+  // asks /api/health, which passes the same pairing check.
+  function checkPairing() {
+    if (typeof fetch !== 'function') return;
+    fetch('/api/health', { cache: 'no-store', credentials: 'same-origin', redirect: 'manual' })
+      .then((r) => {
+        if (r.status === 403) status('unpaired');
+      })
+      .catch(() => {
+        // the laptop is out of reach: "closed" already says so
+      });
   }
 
   function retry() {
@@ -71,7 +85,9 @@ export function connect({ onHello, onState, onStatus, onError } = {}) {
       return;
     }
     ws = sock;
+    let opened = false;
     sock.addEventListener('open', () => {
+      opened = true;
       delay = RETRY_FIRST_MS;
       status('open');
     });
@@ -88,6 +104,7 @@ export function connect({ onHello, onState, onStatus, onError } = {}) {
       ackTimer = null;
       ws = null;
       status('closed');
+      if (!opened) checkPairing();
       retry();
     });
     sock.addEventListener('error', () => {
@@ -195,6 +212,12 @@ export function bindKeys(send) {
   };
   window.addEventListener('keydown', onKey);
   return () => window.removeEventListener('keydown', onKey);
+}
+
+// One token of `typed`: a lower-case single letter is the first letter of a word; anything else, including an
+// upper-case single letter (a locked one-letter word such as "I" or "A"), is a whole word.
+export function isLetter(token) {
+  return typeof token === 'string' && token.length === 1 && token !== token.toUpperCase();
 }
 
 // 0.734 -> "73%", null -> "-"

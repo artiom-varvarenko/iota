@@ -94,6 +94,24 @@ def _glasses_default() -> dict:
     return {"driver": "sim", "connected": False, "lines": [], "scene": []}
 
 
+TIMING_KEYS = ("suggest_ms", "alternatives_ms", "buttons_ms", "speak_ms", "glasses_ms", "heard_ms")
+
+
+def _timing_default() -> dict:
+    return dict.fromkeys(TIMING_KEYS)
+
+
+def _ms(value: object) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return int(value)
+
+
+def _locked_words(words: list[str]) -> list[str]:
+    """Words shown in a suggestion as tokens for `typed`: whole words, one-letter ones locked (upper case)."""
+    return [text.locked(w) for w in words]
+
+
 def _services_default() -> dict:
     return {"sentence_model": None, "buttons_model": None, "stt": None, "tts": None, "offline": False}
 
@@ -114,6 +132,8 @@ class State:
     version: int = 0  # +1 whenever typed or heard changes
     glasses: dict = field(default_factory=_glasses_default)
     services: dict = field(default_factory=_services_default)
+    # Measured delays of the last round of each kind, in milliseconds (int or None); the hub writes them.
+    timing: dict = field(default_factory=_timing_default)
     # The version at which `heard` last changed. Answer buttons belong to what was heard, so typing must not
     # make them stale; only a newer `heard` does. Not sent to the pages.
     heard_version: int = 0
@@ -161,6 +181,7 @@ def to_json(state: State) -> dict:
             "scene": list(s.glasses.get("scene") or []),
         },
         "services": dict(s.services),
+        "timing": {k: _ms(s.timing.get(k)) for k in TIMING_KEYS},
     }
 
 
@@ -339,11 +360,15 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
         token = text.clean_token(raw)
         if token is None:
             raise ValueError(f"word must be one word of 1 to {text.MAX_WORD} letters")
+        # Typed in full, a one-letter word ("I", "a") is locked: upper case, never a first letter.
+        token = text.locked(token)
         alt = state.alternatives
         if alt is not None and alt.suggestion < len(state.suggestions):
             # A word typed while correcting replaces the word being corrected, as `alt` does.
             words = state.suggestions[alt.suggestion].words
-            state.typed = (list(words[: alt.word]) + [token] + state.typed[alt.word + 1 :])[: text.MAX_TOKENS]
+            state.typed = (_locked_words(words[: alt.word]) + [token] + state.typed[alt.word + 1 :])[
+                : text.MAX_TOKENS
+            ]
             state.stats.keys += len(token)
             state.pending = True
             state.alternatives = None
@@ -408,9 +433,8 @@ def reduce(state: State, action: dict, now: float) -> list[Effect]:
             raise ValueError("no word is being corrected")
         _in_range(index, len(alt.options), "alternative")
         words = state.suggestions[alt.suggestion].words
-        state.typed = (list(words[: alt.word]) + [alt.options[index]] + state.typed[alt.word + 1 :])[
-            : text.MAX_TOKENS
-        ]
+        chosen = _locked_words(list(words[: alt.word]) + [alt.options[index]])
+        state.typed = (chosen + state.typed[alt.word + 1 :])[: text.MAX_TOKENS]
         state.stats.taps += 1
         state.pending = True
         state.alternatives = None

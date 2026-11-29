@@ -3,7 +3,7 @@
 // spoken except from a "Say" button, an answer button or a quick reply.
 // phone.html?demo=1 runs a built-in sample conversation locally, with no hub.
 
-import { bindKeys, connect, el } from './shared.js';
+import { bindKeys, connect, el, isLetter } from './shared.js';
 
 const APP_NAME = 'One Letter';
 const SLOTS = 3;
@@ -33,6 +33,12 @@ let everOpen = false;
 let speakLockUntil = 0;
 let transport = null;
 let hasState = false; // until the hub sends its state, an empty one is drawn so the layout is complete
+let unpaired = false; // the hub answered 403: it was restarted with a new pairing token
+// Letters sent but not yet in a state from the hub. They are drawn at once so a key press feels instant, and
+// dropped one by one as the hub's state shows them (or all at once when the hub's typing went another way).
+let ghost = [];
+let ghostTimer = null;
+const GHOST_MS = 2000; // a letter the hub never confirms is taken back after this long
 
 // ------------------------------------------------------------------ small helpers
 
@@ -60,6 +66,61 @@ function send(action) {
   buzz([30, 40, 30]);
   toast('Not connected to the laptop. Reconnecting.');
   return false;
+}
+
+// A key press shows its letter before the hub answers. The suggestions on show go stale at the same moment,
+// as they will in the hub's next state, so nothing jumps when that state arrives.
+function pressKey(letter) {
+  if (!state || state.typed.length + ghost.length >= MAX_TOKENS) {
+    send({ type: 'key', letter }); // the hub decides; nothing is drawn ahead of it
+    return;
+  }
+  // Into `ghost` before sending: the demo answers inside send(), and its state must find the letter there.
+  ghost.push(letter);
+  if (!send({ type: 'key', letter })) {
+    ghost.pop();
+    return;
+  }
+  if (!ghost.length) return; // already confirmed (the demo answers at once)
+  clearTimeout(ghostTimer);
+  ghostTimer = setTimeout(dropGhost, GHOST_MS);
+  state.pending = true;
+  if (state.alternatives) state.alternatives = null; // a key closes the correction in the hub too
+  renderTyped();
+  renderCards();
+  renderAnswer();
+}
+
+function dropGhost() {
+  clearTimeout(ghostTimer);
+  ghostTimer = null;
+  if (!ghost.length) return;
+  ghost = [];
+  if (state) render();
+}
+
+// Takes the letters the hub's new state shows off the front of `ghost`. Called with the typing of the state
+// drawn before and the typing of the new one.
+function reconcile(before, after) {
+  if (!ghost.length) return;
+  const same = before.length === after.length && before.every((t, i) => t === after[i]);
+  if (same) return; // a state about something else (suggestions arriving, the voice): the letters still count
+  const grew = after.length > before.length && before.every((t, i) => t === after[i]);
+  if (!grew) {
+    ghost = [];
+    return;
+  }
+  for (const tok of after.slice(before.length)) {
+    if (ghost.length && ghost[0] === tok) ghost.shift();
+    else {
+      ghost = [];
+      return;
+    }
+  }
+  if (!ghost.length) {
+    clearTimeout(ghostTimer);
+    ghostTimer = null;
+  }
 }
 
 // Actions that can make the device speak: one tap is one sentence, a second tap right after is dropped.
@@ -127,7 +188,11 @@ function renderLink() {
   if (DEMO || link === 'open') {
     banner.hidden = true;
   } else {
-    $('banner-text').textContent = everOpen ? 'Connection to the laptop lost. Reconnecting' : 'Connecting to the laptop';
+    $('banner-text').textContent = unpaired
+      ? 'The laptop restarted. Scan the QR code again'
+      : everOpen
+        ? 'Connection to the laptop lost. Reconnecting'
+        : 'Connecting to the laptop';
     banner.hidden = false;
   }
   document.body.classList.toggle('is-down', !DEMO && link !== 'open');
@@ -362,15 +427,19 @@ function renderCards() {
   box.replaceChildren(...slots);
 }
 
+// A lower-case letter is the first letter of a word and is shown as a capital key cap; anything else is a
+// whole word, including a locked one-letter word ("I", "A"), which is shown as typed.
+function tokenNode(tok) {
+  return isLetter(tok) ? el('span', { class: 'token' }, tok.toUpperCase()) : el('span', { class: 'token token-word' }, tok);
+}
+
 function renderTyped() {
   const box = $('tokens');
-  const t = state.typed;
+  const t = state.typed.concat(ghost);
   if (!t.length) {
     box.replaceChildren(el('span', { class: 'tokens-empty' }, 'Type the first letter of each word'));
   } else {
-    box.replaceChildren(
-      ...t.map((tok) => el('span', { class: 'token' + (tok.length > 1 ? ' token-word' : '') }, tok.length > 1 ? tok : tok.toUpperCase())),
-    );
+    box.replaceChildren(...t.map(tokenNode));
     box.scrollLeft = box.scrollWidth;
   }
   $('backspace').disabled = !t.length;
@@ -422,7 +491,7 @@ function buildKeyboard() {
       return;
     }
     buzz(8);
-    send({ type: 'key', letter: key.dataset.letter });
+    pressKey(key.dataset.letter);
   });
   box.addEventListener('animationend', (e) => e.target.classList.remove('is-hit'));
   box.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -519,7 +588,7 @@ function bindLetters() {
     if (!$('sheet').hidden) return;
     if (/^[a-zA-Z]$/.test(e.key)) {
       e.preventDefault();
-      send({ type: 'key', letter: e.key.toLowerCase() });
+      pressKey(e.key.toLowerCase());
     }
   });
 }
@@ -556,7 +625,7 @@ function display(words) {
 
 function matches(tokens, words) {
   if (tokens.length !== words.length) return false;
-  return tokens.every((t, i) => (t.length === 1 ? words[i].charAt(0) === t : words[i] === t));
+  return tokens.every((t, i) => (isLetter(t) ? words[i].charAt(0) === t : words[i] === t.toLowerCase()));
 }
 
 const DEMO_SCRIPT = [
@@ -675,7 +744,7 @@ function demoTransport(onHello, onState, onStatus) {
     for (let v = 0; v < 4 && out.length < SLOTS; v++) {
       add(
         tokens.map((t, j) => {
-          if (t.length > 1) return t;
+          if (!isLetter(t)) return t.toLowerCase();
           const list = DEMO_WORDS[t] || [t];
           return list[(j === tokens.length - 1 ? v : 0) % list.length];
         }),
@@ -810,11 +879,13 @@ function demoTransport(onHello, onState, onStatus) {
       case 'word': {
         const w = a.text.toLowerCase().replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '');
         if (!w || w.length > MAX_WORD) throw new Error('word must be one word');
+        // A one-letter word ("I", "a") is stored in upper case, so it stays that word (as the hub does).
+        const token = w.length === 1 ? w.toUpperCase() : w;
         const alt = st.alternatives;
         if (alt && st.suggestions[alt.suggestion]) {
           // A word typed while correcting replaces the word being corrected, as the hub does.
           const words = st.suggestions[alt.suggestion].words;
-          st.typed = [...words.slice(0, alt.word), w, ...st.typed.slice(alt.word + 1)].slice(0, MAX_TOKENS);
+          st.typed = [...words.slice(0, alt.word), token, ...st.typed.slice(alt.word + 1)].slice(0, MAX_TOKENS);
           st.stats.keys += w.length;
           st.pending = true;
           st.alternatives = null;
@@ -822,7 +893,7 @@ function demoTransport(onHello, onState, onStatus) {
           st.version += 1;
           return [['suggest']];
         }
-        return append(w);
+        return append(token);
       }
       case 'backspace':
         return backspace();
@@ -858,7 +929,8 @@ function demoTransport(onHello, onState, onStatus) {
         const alt = st.alternatives;
         if (!alt || !alt.options[a.index]) throw new Error('no alternative');
         const words = st.suggestions[alt.suggestion].words;
-        st.typed = [...words.slice(0, alt.word), alt.options[a.index], ...st.typed.slice(alt.word + 1)].slice(0, MAX_TOKENS);
+        const pick = alt.options[a.index];
+        st.typed = [...words.slice(0, alt.word), pick.length === 1 ? pick.toUpperCase() : pick, ...st.typed.slice(alt.word + 1)].slice(0, MAX_TOKENS);
         st.stats.taps += 1;
         st.pending = true;
         st.alternatives = null;
@@ -964,14 +1036,26 @@ function onHello(msg) {
 
 function onState(raw) {
   hasState = true;
-  state = tidy(raw);
+  const before = state ? state.typed : [];
+  const next = tidy(raw);
+  reconcile(before, next.typed);
+  // While letters are still on their way, the suggestions on show are about older typing.
+  if (ghost.length) next.pending = true;
+  state = next;
   render();
 }
 
 function onStatus(s) {
-  link = s;
-  if (s === 'open') everOpen = true;
-  if (s !== 'open') speakLockUntil = 0;
+  if (s === 'unpaired') unpaired = true;
+  else link = s;
+  if (s === 'open') {
+    everOpen = true;
+    unpaired = false;
+  }
+  if (s !== 'open') {
+    speakLockUntil = 0;
+    if (ghost.length) dropGhost();
+  }
   renderLink();
 }
 
@@ -986,6 +1070,9 @@ function start() {
   bindLetters();
   bindKeys((action) => {
     if (!$('sheet').hidden) return;
+    // OK on a suggestion while new ones are being written: the hub would refuse it ("still being written").
+    const f = state && state.focus;
+    if (!DEMO && action.dir === 'ok' && f && f.row === 'suggestions' && state.pending) return;
     send(action);
   });
   if (DEMO) {
@@ -994,7 +1081,15 @@ function start() {
   } else {
     state = tidy({});
     render();
-    transport = connect({ onHello, onState, onStatus, onError: (m) => toast(m) });
+    transport = connect({
+      onHello,
+      onState,
+      onStatus,
+      onError: (m) => {
+        dropGhost(); // the hub refused something; draw only what it holds
+        toast(m);
+      },
+    });
   }
   keepAwake();
   document.addEventListener('visibilitychange', keepAwake);

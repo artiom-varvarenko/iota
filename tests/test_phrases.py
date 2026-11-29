@@ -109,3 +109,13 @@ def test_persists_on_disk(tmp_path: Path) -> None:
         assert second.top() == [(w("see you later"), 1)]
     finally:
         second.close()
+
+
+def test_locked_one_letter_words() -> None:
+    store = PhraseStore(":memory:")
+    store.record(["I", "want", "A", "cup"], 1.0)
+    assert store.match(["I", "w", "A", "c"]) == [["i", "want", "a", "cup"]]
+    assert store.match(["i", "w", "a", "c"]) == [["i", "want", "a", "cup"]]
+    store.record(["is", "want", "an", "cup"], 2.0)
+    assert store.match(["I", "w", "A", "c"]) == [["i", "want", "a", "cup"]]  # never "is ... an"
+    store.close()

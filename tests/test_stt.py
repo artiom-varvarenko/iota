@@ -45,6 +45,12 @@ def tone(seconds: float, amp: float = 8000.0, freq: float = 220.0) -> bytes:
     return a.tobytes()
 
 
+@pytest.fixture(autouse=True)
+def _no_real_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A recogniser server running on this laptop must not answer the tests.
+    monkeypatch.setenv("ONELETTER_STT_SERVER", "")
+
+
 def seg(**kw) -> Segmenter:
     return Segmenter(min_seconds=0.5, max_seconds=12.0, silence_seconds=0.7, **kw)
 
@@ -251,7 +257,7 @@ async def test_listener_end_to_end_with_fake_commands(tmp_path: Path) -> None:
     heard: list[str] = []
     results = []
 
-    async def on_utterance(text: str) -> None:
+    async def on_utterance(text: str, ended_at: float | None = None) -> None:
         heard.append(text)
 
     listener = Listener(_cfg([capture], [transcribe, "{wav}"]), on_utterance, on_result=results.append)
@@ -276,7 +282,7 @@ async def test_listener_keeps_heard_words_out_of_the_default_log(
 
     transcribe = _script(tmp_path, "tr.py", "print('The biopsy came back positive.')")
 
-    async def on_utterance(text: str) -> None:
+    async def on_utterance(text: str, ended_at: float | None = None) -> None:
         pass
 
     listener = Listener(_cfg(["true"], [transcribe, "{wav}"]), on_utterance)
@@ -297,7 +303,7 @@ async def test_listener_keeps_heard_words_out_of_the_default_log(
 async def test_listener_accepts_stt_section_and_stops_on_missing_command(tmp_path: Path) -> None:
     cfg = _cfg([str(tmp_path / "no-such-recorder")], ["true", "{wav}"])
 
-    async def on_utterance(text: str) -> None:
+    async def on_utterance(text: str, ended_at: float | None = None) -> None:
         raise AssertionError(text)
 
     listener = Listener(cfg.stt, on_utterance)
@@ -311,7 +317,7 @@ async def test_transcribe_failure_gives_no_utterance(tmp_path: Path) -> None:
     transcribe = _script(tmp_path, "bad.py", "print('partial'); sys.exit(3)")
     called: list[str] = []
 
-    async def on_utterance(text: str) -> None:
+    async def on_utterance(text: str, ended_at: float | None = None) -> None:
         called.append(text)
 
     listener = Listener(_cfg(["true"], [transcribe, "{wav}"]), on_utterance)
@@ -321,7 +327,7 @@ async def test_transcribe_failure_gives_no_utterance(tmp_path: Path) -> None:
 
 
 def test_mute_resets_segmenter_and_sets_window() -> None:
-    async def on_utterance(text: str) -> None:
+    async def on_utterance(text: str, ended_at: float | None = None) -> None:
         return None
 
     listener = Listener(config.load(None), on_utterance)
@@ -336,7 +342,7 @@ def test_mute_resets_segmenter_and_sets_window() -> None:
 async def test_fake_listener() -> None:
     got: list[str] = []
 
-    async def on_utterance(text: str) -> None:
+    async def on_utterance(text: str, ended_at: float | None = None) -> None:
         got.append(text)
 
     fake = FakeListener(config.load(None), on_utterance)
@@ -356,7 +362,7 @@ async def test_missing_recogniser_gives_empty_transcript(tmp_path: Path) -> None
 async def test_stop_kills_a_slow_recogniser(tmp_path: Path) -> None:
     slow = _script(tmp_path, "slow.py", "import time\ntime.sleep(30)")
 
-    async def on_utterance(text: str) -> None:
+    async def on_utterance(text: str, ended_at: float | None = None) -> None:
         raise AssertionError(text)
 
     listener = Listener(_cfg(["true"], [slow, "{wav}"]), on_utterance)
@@ -366,3 +372,104 @@ async def test_stop_kills_a_slow_recogniser(tmp_path: Path) -> None:
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await asyncio.wait_for(task, 3.0)
+
+
+# --- the loaded recogniser and the early start --------------------------------------------------------------
+
+
+def test_early_offer_has_the_final_audio() -> None:
+    s = seg(early_seconds=0.3)
+    finals = s.feed(silence(1.0) + tone(1.0) + silence(0.4))
+    early = s.take_early()
+    assert finals == [] and len(early) == 1
+    final = s.feed(silence(0.5))
+    assert len(final) == 1 and final[0].pcm == early[0].pcm
+    assert final[0].trailing_seconds == pytest.approx(0.7)
+    assert early[0].trailing_seconds == pytest.approx(0.3)
+    assert s.take_early() == []
+
+
+def test_early_offer_is_stale_when_speech_resumes() -> None:
+    s = seg(early_seconds=0.3)
+    s.feed(silence(1.0) + tone(1.0) + silence(0.4))
+    first = s.take_early()
+    final = s.feed(tone(0.6) + silence(1.0))
+    assert len(final) == 1 and final[0].pcm != first[0].pcm
+
+
+def test_server_url_only_local(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from oneletter.stt import DEFAULT_SERVER, server_url
+
+    monkeypatch.delenv("ONELETTER_STT_SERVER")
+    assert server_url(SimpleNamespace()) == DEFAULT_SERVER
+    assert server_url(SimpleNamespace(server="http://127.0.0.1:9/")) == "http://127.0.0.1:9"
+    assert server_url(SimpleNamespace(server="http://example.com:8085")) == ""
+    monkeypatch.setenv("ONELETTER_STT_SERVER", "")
+    assert server_url(SimpleNamespace(server="http://127.0.0.1:9")) == ""
+
+
+async def _fake_server(answer: str, delay: float = 0.0):
+    from aiohttp import web
+
+    calls: list[int] = []
+
+    async def inference(request: web.Request) -> web.Response:
+        form = await request.post()
+        data = form["file"].file.read()
+        assert data[:4] == b"RIFF"
+        calls.append(len(data))
+        await asyncio.sleep(delay)
+        return web.json_response({"text": answer})
+
+    app = web.Application()
+    app.router.add_post("/inference", inference)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    port = site._server.sockets[0].getsockname()[1]  # noqa: SLF001
+    return runner, f"http://127.0.0.1:{port}", calls
+
+
+async def test_listener_uses_the_server_and_starts_early(tmp_path: Path) -> None:
+    runner, url, calls = await _fake_server(" Tea or coffee?\n")
+    never = _script(tmp_path, "never.py", "raise SystemExit('the command must not run')")
+    heard: list[tuple[str, float]] = []
+    results = []
+
+    async def on_utterance(text: str, ended_at: float) -> None:
+        heard.append((text, ended_at))
+
+    listener = Listener(_cfg(["true"], [never, "{wav}"]), on_utterance, on_result=results.append, server=url)
+    try:
+        listener.feed(silence(1.0) + tone(1.0) + silence(0.4))  # early start here
+        await asyncio.sleep(0.2)
+        assert len(calls) == 1
+        listener.feed(silence(0.5))  # the full wait is over: the early transcript is used
+        utt, ended, early = listener._queue.get_nowait()  # noqa: SLF001
+        assert early is not None
+        await listener.handle(utt, ended, early)
+        assert [h[0] for h in heard] == ["Tea or coffee?"]
+        assert len(calls) == 1 and results[0].via == "early"
+        assert results[0].latency_seconds >= results[0].transcribe_seconds
+    finally:
+        await listener.stop()
+        await runner.cleanup()
+
+
+async def test_listener_falls_back_to_the_command_when_the_server_is_down(tmp_path: Path) -> None:
+    transcribe = _script(tmp_path, "tr.py", "print('Do you want tea?')")
+    got: list[str] = []
+
+    async def on_utterance(text: str, ended_at: float) -> None:
+        got.append(text)
+
+    # Port 9 (discard) is not listening here: the connection is refused at once.
+    listener = Listener(_cfg(["true"], [transcribe, "{wav}"]), on_utterance, server="http://127.0.0.1:9")
+    utt = seg().feed(silence(1.0) + tone(1.0) + silence(1.5))[0]
+    r = await listener.handle(utt, 0.0)
+    assert got == ["Do you want tea?"] and r.via == "command"
+    assert listener.server is not None and not listener.server.up
+    await listener.stop()

@@ -11,6 +11,7 @@ from __future__ import annotations
 import array
 import asyncio
 import contextlib
+import io
 import logging
 import math
 import os
@@ -59,6 +60,7 @@ class Utterance:
     floor: float  # noise floor when the utterance started
     cut: bool  # ended because it reached the maximum length
     quiet: bool  # barely above the room: Whisper tends to invent text for these
+    trailing_seconds: float = 0.0  # silence heard after the last loud frame before this was returned
 
 
 class Segmenter:
@@ -69,6 +71,9 @@ class Segmenter:
     `start_ratio` x floor and ends after `silence_seconds` below `end_ratio` x floor. The floor is frozen
     at the start, so a long utterance does not raise its own bar, unless the room itself gets louder.
     `preroll_seconds` of audio from before the first loud frame are kept so the first consonant is not lost.
+    With `early_seconds` set, the utterance as it would end is also offered through `take_early()` after
+    that much silence, so the listener can start recognising it while the full silence wait runs; if
+    nobody speaks again the final utterance has exactly the same audio and the early transcript is used.
     """
 
     def __init__(
@@ -89,6 +94,7 @@ class Segmenter:
         floor_seconds: float = 5.0,
         floor_percentile: float = 0.1,
         warmup_seconds: float = 0.3,
+        early_seconds: float | None = None,
     ) -> None:
         self.rate = rate
         self.frame_bytes = int(rate * FRAME_SECONDS) * SAMPLE_BYTES
@@ -106,9 +112,21 @@ class Segmenter:
         self.quiet_level = quiet_level
         self.floor_percentile = floor_percentile
         self.warmup_frames = frames(warmup_seconds)
+        # Early audio must already contain the whole kept tail, or it could differ from the final one.
+        self.early_frames = (
+            None
+            if early_seconds is None
+            else min(max(frames(early_seconds), self.tail_frames, 1), self.silence_frames)
+        )
+        self._early: list[Utterance] = []
         self._history: deque[float] = deque(maxlen=max(frames(floor_seconds), 1))
         self._leftover = b""
         self.reset()
+
+    def take_early(self) -> list[Utterance]:
+        """Utterances offered early (see the class notes) since the last call."""
+        out, self._early = self._early, []
+        return out
 
     @staticmethod
     def _frames(seconds: float) -> int:
@@ -126,6 +144,7 @@ class Segmenter:
         self._speech_start = 0
         self._start_floor = 0.0
         self._leftover = b""
+        self._early = []
 
     @property
     def floor(self) -> float:
@@ -186,6 +205,10 @@ class Segmenter:
             self._last_loud = len(self._frames_buf)
         else:
             self._silent_run += 1
+            if self._silent_run == self.early_frames and self._silent_run < self.silence_frames:
+                early = self._build(cut=False)
+                if early is not None:
+                    self._early.append(early)
         if self._silent_run >= self.silence_frames:
             return self._finish(cut=False)
         if len(self._frames_buf) >= self.max_frames:
@@ -205,16 +228,21 @@ class Segmenter:
         self._loud_run = 0
 
     def _finish(self, *, cut: bool) -> Utterance | None:
+        done = self._build(cut=cut)
+        self._speaking = False
+        self._frames_buf, self._levels = [], []
+        self._silent_run = 0
+        self._loud_run = 0
+        return done
+
+    def _build(self, *, cut: bool) -> Utterance | None:
+        """The utterance as it stands, without changing any state."""
         keep = (
             len(self._frames_buf) if cut else min(len(self._frames_buf), self._last_loud + self.tail_frames)
         )
         frames, levels = self._frames_buf[:keep], self._levels[:keep]
         floor = self._start_floor
         speech_frames = max((len(frames) if cut else self._last_loud) - self._speech_start, 0)
-        self._speaking = False
-        self._frames_buf, self._levels = [], []
-        self._silent_run = 0
-        self._loud_run = 0
         if speech_frames < self.min_frames:
             return None
         peak = max(levels) if levels else 0.0
@@ -227,6 +255,7 @@ class Segmenter:
             floor=floor,
             cut=cut,
             quiet=quiet,
+            trailing_seconds=0.0 if cut else self._silent_run * FRAME_SECONDS,
         )
 
 
@@ -370,6 +399,84 @@ async def transcribe_pcm(command: Sequence[str], pcm: bytes, timeout: float = 30
             os.unlink(path)
 
 
+# --- the loaded recogniser (whisper.cpp's whisper-server, see models/runtime/serve_stt.sh) -----------------
+
+SERVER_ENV = "ONELETTER_STT_SERVER"  # overrides [stt] server; an empty value turns the fast path off
+DEFAULT_SERVER = "http://127.0.0.1:8085"
+_LOCAL_HOSTS = ("http://127.0.0.1:", "http://localhost:", "http://[::1]:")
+
+
+def wav_bytes(pcm: bytes, rate: int = RATE) -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(SAMPLE_BYTES)
+        w.setframerate(rate)
+        w.writeframes(pcm)
+    return buf.getvalue()
+
+
+def server_url(stt: Any) -> str:
+    """The recogniser server to use: env var, then `[stt] server`, then the default. '' means none."""
+    raw = os.environ.get(SERVER_ENV)
+    url = raw if raw is not None else getattr(stt, "server", DEFAULT_SERVER)
+    url = (url or "").strip().rstrip("/")
+    if url and not url.startswith(_LOCAL_HOSTS):
+        log.warning("recogniser server %r is not on this laptop; not used", url)
+        return ""
+    return url
+
+
+class WhisperServer:
+    """Client for a recogniser that stays loaded; `transcribe` returns None when it cannot be reached.
+
+    After a failure the server is not tried again for `retry_seconds`, so a recogniser that is not running
+    costs one refused connection, not a wait, before the per-utterance command takes over.
+    """
+
+    def __init__(self, url: str, *, timeout: float = 10.0, retry_seconds: float = 20.0) -> None:
+        self.url = url.rstrip("/")
+        self.timeout = timeout
+        self.retry_seconds = retry_seconds
+        self._down_until = 0.0
+        self._session: Any = None
+
+    @property
+    def up(self) -> bool:
+        return time.monotonic() >= self._down_until
+
+    async def close(self) -> None:
+        session, self._session = self._session, None
+        if session is not None:
+            await session.close()
+
+    async def transcribe(self, pcm: bytes) -> str | None:
+        if not self.up:
+            return None
+        import aiohttp
+
+        if self._session is None:
+            self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=self.timeout))
+        form = aiohttp.FormData()
+        form.add_field("file", wav_bytes(pcm), filename="utterance.wav", content_type="audio/wav")
+        form.add_field("temperature", "0.0")
+        form.add_field("response_format", "json")
+        try:
+            async with self._session.post(f"{self.url}/inference", data=form) as resp:
+                if resp.status != 200:
+                    raise ValueError(f"HTTP {resp.status}")
+                body = await resp.json(content_type=None)
+            text = body.get("text") if isinstance(body, dict) else None
+            if not isinstance(text, str):
+                raise ValueError("no text in the answer")
+        except (aiohttp.ClientError, TimeoutError, ValueError) as e:
+            if self.up:
+                log.warning("recogniser server %s not usable (%s); using the command", self.url, e)
+            self._down_until = time.monotonic() + self.retry_seconds
+            return None
+        return parse_transcript(text)
+
+
 # --- the listener -------------------------------------------------------------------------------------------
 
 
@@ -385,8 +492,9 @@ class Result:
     floor: float
     quiet: bool
     cut: bool
-    transcribe_seconds: float  # wall time of the transcribe command
-    latency_seconds: float  # from the end of the audio to the transcript
+    transcribe_seconds: float  # from the end of the silence wait to the transcript
+    latency_seconds: float  # from the end of speech (the last loud frame) to the transcript
+    via: str = "command"  # "server" (the loaded recogniser), "early" (started during the wait), "command"
 
 
 def _stt_config(cfg: Any) -> Any:
@@ -394,30 +502,56 @@ def _stt_config(cfg: Any) -> Any:
     return getattr(cfg, "stt", cfg)
 
 
+# Start recognising after this much silence; the result counts only once the full silence wait has passed
+# with nobody speaking again. 0.3 s is longer than the kept tail (0.2 s), so the early audio is final.
+EARLY_SECONDS = 0.3
+
+OnUtterance = Callable[[str, float], Awaitable[None]]
+
+
+@dataclass
+class _Early:
+    pcm: bytes
+    task: asyncio.Task[str | None]
+
+
 class Listener:
-    """Runs the capture command, segments its audio and transcribes each utterance in order."""
+    """Runs the capture command, segments its audio and transcribes each utterance in order.
+
+    With a loaded recogniser (`[stt] server`, default http://127.0.0.1:8085, or ONELETTER_STT_SERVER) each
+    utterance goes to it over HTTP, and recognition starts EARLY_SECONDS into the silence instead of after
+    the whole wait. When the server cannot be reached the per-utterance `transcribe` command is used.
+    `on_utterance(text, ended_at)` gets ended_at = time.monotonic() at the end of speech.
+    """
 
     def __init__(
         self,
         cfg: Any,
-        on_utterance: Callable[[str], Awaitable[None]],
+        on_utterance: OnUtterance,
         *,
         on_result: Callable[[Result], None] | None = None,
         segmenter: Segmenter | None = None,
         transcribe_timeout: float = 30.0,
+        server: str | None = None,
     ) -> None:
         stt = _stt_config(cfg)
         self.capture: list[str] = list(stt.capture)
         self.transcribe: list[str] = list(stt.transcribe)
+        url = server_url(stt) if server is None else server
+        self.server = WhisperServer(url) if url else None
         self.segmenter = segmenter or Segmenter(
-            min_seconds=stt.min_seconds, max_seconds=stt.max_seconds, silence_seconds=stt.silence_seconds
+            min_seconds=stt.min_seconds,
+            max_seconds=stt.max_seconds,
+            silence_seconds=stt.silence_seconds,
+            early_seconds=EARLY_SECONDS if self.server else None,
         )
         self.on_utterance = on_utterance
         self.on_result = on_result
         self.transcribe_timeout = transcribe_timeout
         self.name = Path(self.transcribe[0]).name if self.transcribe else "stt"
         self._muted_until = 0.0
-        self._queue: asyncio.Queue[tuple[Utterance, float]] = asyncio.Queue(maxsize=4)
+        self._queue: asyncio.Queue[tuple[Utterance, float, _Early | None]] = asyncio.Queue(maxsize=4)
+        self._early: _Early | None = None
         self._proc: asyncio.subprocess.Process | None = None
         self._tasks: list[asyncio.Task[None]] = []
         self.running = False
@@ -427,19 +561,20 @@ class Listener:
         until = time.monotonic() + max(seconds, 0.0) + 0.3
         self._muted_until = max(self._muted_until, until)
         self.segmenter.reset()
+        self._drop_early()
 
     @property
     def muted(self) -> bool:
         return time.monotonic() < self._muted_until
 
-    async def start(self) -> None:
+    async def start(self, *, capture: bool = True) -> None:
+        """Start listening. capture=False runs only the recognition side, for audio given to `feed`."""
         if self.running:
             return
         self.running = True
-        self._tasks = [
-            asyncio.create_task(self._capture_loop(), name="stt-capture"),
-            asyncio.create_task(self._transcribe_loop(), name="stt-transcribe"),
-        ]
+        self._tasks = [asyncio.create_task(self._transcribe_loop(), name="stt-transcribe")]
+        if capture:
+            self._tasks.append(asyncio.create_task(self._capture_loop(), name="stt-capture"))
 
     async def stop(self) -> None:
         self.running = False
@@ -451,8 +586,13 @@ class Listener:
         self._tasks = []
         await self._kill()
         self.segmenter.reset()
+        self._drop_early()
         while not self._queue.empty():
-            self._queue.get_nowait()
+            _, _, early = self._queue.get_nowait()
+            if early is not None:
+                early.task.cancel()
+        if self.server is not None:
+            await self.server.close()
 
     async def _kill(self) -> None:
         proc, self._proc = self._proc, None
@@ -483,6 +623,7 @@ class Listener:
             await self._read(self._proc)
             await self._kill()
             self.segmenter.reset()  # half an utterance from a dead capture is not worth sending
+            self._drop_early()
             if not self.running:
                 return
             if time.monotonic() - started > 10:
@@ -500,29 +641,71 @@ class Listener:
             if self.muted:
                 self.segmenter.reset()
                 continue
-            for utt in self.segmenter.feed(chunk):
-                self._enqueue(utt)
+            self.feed(chunk)
+
+    def feed(self, chunk: bytes) -> None:
+        """Segment captured audio; start early recognition and queue finished utterances."""
+        finals = self.segmenter.feed(chunk)
+        for early in self.segmenter.take_early():
+            self._start_early(early)
+        for utt in finals:
+            self._enqueue(utt)
+
+    def _start_early(self, utt: Utterance) -> None:
+        self._drop_early()  # the speaker went on after the last early start
+        # Only with the loaded recogniser: a second per-utterance process would load a second model.
+        if self.server is None or not self.server.up:
+            return
+        task = asyncio.create_task(self.server.transcribe(utt.pcm), name="stt-early")
+        self._early = _Early(utt.pcm, task)
+
+    def _drop_early(self) -> None:
+        early, self._early = self._early, None
+        if early is not None:
+            early.task.cancel()
 
     def _enqueue(self, utt: Utterance) -> None:
+        early, self._early = self._early, None
+        if early is not None and early.pcm != utt.pcm:
+            early.task.cancel()
+            early = None
         if self._queue.full():
-            dropped, _ = self._queue.get_nowait()
+            dropped, _, old = self._queue.get_nowait()
+            if old is not None:
+                old.task.cancel()
             log.warning("transcription is behind; dropped %.1f s of audio", dropped.seconds)
-        self._queue.put_nowait((utt, time.monotonic()))
+        ended = time.monotonic() - utt.trailing_seconds
+        self._queue.put_nowait((utt, ended, early))
 
     async def _transcribe_loop(self) -> None:
         while True:
-            utt, ended = await self._queue.get()
+            utt, ended, early = await self._queue.get()
             try:
-                await self.handle(utt, ended)
+                await self.handle(utt, ended, early)
             except asyncio.CancelledError:
                 raise
             except Exception:
                 log.exception("utterance handling failed")
 
-    async def handle(self, utt: Utterance, ended: float) -> Result:
-        """Transcribe one utterance, filter it, and pass it on. Public so tools can feed WAV files."""
+    async def _recognise(self, utt: Utterance, early: _Early | None) -> tuple[str, str]:
+        if early is not None:
+            with contextlib.suppress(asyncio.CancelledError):
+                raw = await early.task
+                if raw is not None:
+                    return raw, "early"
+        if self.server is not None:
+            raw = await self.server.transcribe(utt.pcm)
+            if raw is not None:
+                return raw, "server"
+        return await transcribe_pcm(self.transcribe, utt.pcm, self.transcribe_timeout), "command"
+
+    async def handle(self, utt: Utterance, ended: float, early: _Early | None = None) -> Result:
+        """Transcribe one utterance, filter it, and pass it on. Public so tools can feed WAV files.
+
+        `ended` is time.monotonic() at the end of speech; it goes on to on_utterance for the hub's timing.
+        """
         t0 = time.monotonic()
-        raw = await transcribe_pcm(self.transcribe, utt.pcm, self.transcribe_timeout)
+        raw, via = await self._recognise(utt, early)
         t1 = time.monotonic()
         text, reason = filter_transcript(raw, utt.quiet)
         result = Result(
@@ -536,29 +719,30 @@ class Listener:
             cut=utt.cut,
             transcribe_seconds=t1 - t0,
             latency_seconds=t1 - ended,
+            via=via,
         )
         # The other person's words stay out of the default log; --verbose shows them.
         log.info(
-            "heard %d characters (%s, %.1f s audio, %.2f s to text)",
+            "heard %d characters (%s, %.1f s audio, %.2f s to text after the wait, %.2f s after speech, %s)",
             len(raw or ""),
             reason,
             utt.seconds,
             t1 - t0,
+            t1 - ended,
+            via,
         )
         log.debug("heard %r", raw)
         if self.on_result is not None:
             self.on_result(result)
         if text is not None:
-            await self.on_utterance(text)
+            await self.on_utterance(text, ended)
         return result
 
 
 class FakeListener:
     """Same interface, no microphone. `inject` lets tests and demos push a transcript."""
 
-    def __init__(
-        self, cfg: Any = None, on_utterance: Callable[[str], Awaitable[None]] | None = None, **_: Any
-    ):
+    def __init__(self, cfg: Any = None, on_utterance: OnUtterance | None = None, **_: Any):
         self.on_utterance = on_utterance
         self.name = "fake"
         self.running = False
@@ -575,4 +759,4 @@ class FakeListener:
 
     async def inject(self, text: str) -> None:
         if self.on_utterance is not None:
-            await self.on_utterance(text)
+            await self.on_utterance(text, time.monotonic())

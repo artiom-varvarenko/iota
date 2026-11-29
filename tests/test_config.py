@@ -13,19 +13,26 @@ def test_example_config_loads() -> None:
     # The tuned 0.8B answer-buttons model on llama.cpp (spec section 10), not Ollama's untouched 4B.
     assert cfg.buttons.base_url == "http://127.0.0.1:8082/v1"
     assert cfg.buttons.model == "quick-replies"
-    assert cfg.buttons.reasoning_effort == ""
+    assert cfg.sentence.base_url == "http://127.0.0.1:8083/v1"
+    assert cfg.glasses.driver == "sim"
+    assert cfg.glasses.channel == "" and cfg.glasses.force_panel is False and cfg.glasses.head is False
 
 
-def test_defaults_keep_rules_and_espeak() -> None:
+def test_defaults_are_this_laptops_servers_and_espeak() -> None:
     cfg = config.load(None)
-    assert cfg.buttons.enabled is False
-    assert cfg.buttons.reasoning_effort == ""
+    # Round 2, decision 6: the 4B sentence model on :8083, the 0.8B answer buttons on :8082, switched on.
+    assert cfg.sentence.base_url == "http://127.0.0.1:8083/v1"
+    assert cfg.buttons.base_url == "http://127.0.0.1:8082/v1"
+    assert cfg.buttons.model == "quick-replies"
+    assert cfg.buttons.enabled is True
     assert cfg.tts.backend == "espeak"
 
 
-def test_reasoning_effort_choice_is_checked() -> None:
+def test_no_ollama_settings_are_left() -> None:
     with pytest.raises(ValueError):
-        config.from_dict({"buttons": {"reasoning_effort": "lots"}})
+        config.from_dict({"buttons": {"reasoning_effort": "none"}})
+    example = (config.REPO_ROOT / "config.example.toml").read_text(encoding="utf-8").lower()
+    assert "ollama" not in example and "11434" not in example and "reasoning_effort" not in example
 
 
 def test_llama_server_extra_fields_go_into_every_request() -> None:
@@ -44,8 +51,9 @@ def test_glasses_channel_reaches_the_g1_driver() -> None:
     from oneletter.glasses import make_glasses
 
     cfg = config.from_dict({"glasses": {"driver": "g1", "channel": "47"}})
-    assert make_glasses(cfg.glasses).channel == "47"
-    assert make_glasses(config.load(None).glasses).__class__.__name__ == "SimGlasses"
+    assert cfg.glasses.channel == "47"
+    # The factory takes the whole config (round-2 contract) and reads cfg.glasses.
+    assert make_glasses(config.load(None)).__class__.__name__ == "SimGlasses"
 
 
 def test_glassly_driver_and_its_keys_load() -> None:

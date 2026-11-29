@@ -2,7 +2,7 @@
 // It only draws the state the hub sends; every decision (focus, suggestions, what is spoken) is made by the hub.
 // stage.html?demo=1 plays a built-in scripted conversation in a loop and never opens the WebSocket.
 
-import { connect, el, bindKeys, percent } from "./shared.js";
+import { connect, el, bindKeys, percent, isLetter } from "./shared.js";
 
 const APP_FALLBACK = "One Letter";
 const QUICK_FALLBACK = [
@@ -69,6 +69,24 @@ function shownWords(sugg) {
   return parts.length === words.length ? parts : words;
 }
 
+// The same test as text.matches in the hub: a lower-case letter is the first letter of its word, any other
+// token (a whole word, or a locked one-letter word such as "I") must be the word itself.
+function fits(typed, words) {
+  if (typed.length !== words.length) return false;
+  return typed.every((t, i) => {
+    const w = str(words[i]);
+    return isLetter(t) ? w.charAt(0) === t : w.toLowerCase() === t.toLowerCase();
+  });
+}
+
+// The hub refuses a suggestion while new ones are being written or when it no longer fits the typing
+// ("suggestions are still being written"); a click then does nothing instead of earning an error.
+function canPick(index) {
+  const s = latest && arr(latest.suggestions)[index];
+  if (!s || latest.pending) return false;
+  return fits(arr(latest.typed).map(str), arr(s.words).map(str));
+}
+
 // ---------------------------------------------------------------- drawing
 
 function drawHeader(state) {
@@ -125,7 +143,7 @@ function drawTyped(state) {
   const before = prev ? arr(prev.typed).map(str) : [];
   const grew = typed.length > before.length && before.every((t, i) => t === typed[i]);
   const chips = typed.map((t, i) => {
-    let cls = t.length === 1 ? "token" : "token token-word";
+    let cls = isLetter(t) ? "token" : "token token-word";
     if (grew && i >= before.length) cls += " token-new";
     return h("span", cls, t);
   });
@@ -170,14 +188,14 @@ function drawSuggestions(state) {
     const aligned = typed.length === words.length;
     const fixing = alt && alt.suggestion === i ? alt.word : -1;
     const chips = words.map((w, j) => {
-      const letterTyped = aligned ? typed[j].length === 1 : true;
+      const letterTyped = aligned ? isLetter(typed[j]) : true;
       const chip = letterTyped
         ? h("span", "word", h("span", "initial", w.slice(0, 1)), w.slice(1))
         : h("span", "word", w);
       if (j === fixing) chip.classList.add("word-fixing");
       chip.addEventListener("click", (e) => {
         e.stopPropagation();
-        send({ type: "correct", suggestion: i, word: j });
+        if (canPick(i)) send({ type: "correct", suggestion: i, word: j });
       });
       return chip;
     });
@@ -191,7 +209,7 @@ function drawSuggestions(state) {
       h("span", "sugg-words", ...chips),
       s.source === "phrase" ? h("span", "sugg-mark", "Said before") : null,
     );
-    li.addEventListener("click", () => send({ type: "choose", index: i }));
+    li.addEventListener("click", () => { if (canPick(i)) send({ type: "choose", index: i }); });
     items.push(li);
     if (fixing >= 0) items.push(drawAlternatives(state, words[fixing] || ""));
   }
@@ -237,75 +255,142 @@ function sceneNum(v, fallback = 0) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+const SCENE_W = 640;
+const SCENE_H = 200;
+const SCENE_PITCH = 27;          // the firmware's 20 px face: 26-row cells, 27 px line pitch
+const SCENE_CELL = 26;
+const SCENE_MAX_ITEMS = 200;
+const SCENE_MAX_TEXT = 240;      // bytes per text record on the glasses
+
+// Lays out the canvas backing store for the panel's width (and the screen's pixel ratio), so the mirror is
+// sharp at 1920 x 1080 and on a projector. Returns true when the size changed and the scene must be redrawn.
+function fitCanvas(canvas) {
+  const ratio = Math.min(3, window.devicePixelRatio || 1);
+  const shown = canvas.clientWidth || SCENE_W;
+  const w = Math.max(SCENE_W / 2, Math.round(shown * ratio));
+  const hh = Math.round((w * SCENE_H) / SCENE_W);
+  if (canvas.width === w && canvas.height === hh) return false;
+  canvas.width = w;
+  canvas.height = hh;
+  return true;
+}
+
 // Draws the 640 x 200 draw list from oneletter/glasses/scene.py: text, rounded outlines, grey fills.
 function drawScene(canvas, scene) {
   const ctx = canvas.getContext && canvas.getContext("2d");
   if (!ctx) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, 640, 200);
-  for (const item of scene) {
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const k = canvas.width / SCENE_W;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, SCENE_W, SCENE_H);
+  ctx.clip();
+  for (const item of scene.slice(0, SCENE_MAX_ITEMS)) {
     if (!item || typeof item !== "object") continue;
     const x = sceneNum(item.x), y = sceneNum(item.y), w = sceneNum(item.w), hh = sceneNum(item.h);
+    if (w <= 0 || hh <= 0) continue;
     if (item.t === "fill") {
-      const level = Math.max(0, Math.min(15, sceneNum(item.level)));
-      ctx.fillStyle = `rgba(57, 255, 106, ${level / 15})`;
+      // The panel has 16 grey levels of green; level 0 is off (black).
+      const level = Math.max(0, Math.min(15, Math.round(sceneNum(item.level))));
+      ctx.fillStyle = level ? `rgba(57, 255, 106, ${level / 15})` : "#000";
       ctx.fillRect(x, y, w, hh);
     } else if (item.t === "rect") {
+      const stroke = Math.max(1, Math.min(sceneNum(item.stroke, 1), w / 2, hh / 2));
       const r = Math.max(0, Math.min(sceneNum(item.r), w / 2, hh / 2));
-      const stroke = Math.max(1, sceneNum(item.stroke, 1));
+      // The outline lies inside the box, as on the glasses: a thicker stroke grows inwards.
+      const i = stroke / 2;
       ctx.strokeStyle = GLASS_GREEN;
       ctx.lineWidth = stroke;
       ctx.beginPath();
-      const i = stroke / 2;
-      if (ctx.roundRect) ctx.roundRect(x + i, y + i, w - stroke, hh - stroke, r);
+      if (ctx.roundRect) ctx.roundRect(x + i, y + i, w - stroke, hh - stroke, Math.max(0, r - i));
       else ctx.rect(x + i, y + i, w - stroke, hh - stroke);
       ctx.stroke();
     } else if (item.t === "text") {
-      drawSceneText(ctx, x, y, w, hh, String(item.text || ""), Math.max(1, sceneNum(item.lines, 1)));
+      const text = String(item.text || "").slice(0, SCENE_MAX_TEXT);
+      drawSceneText(ctx, x, y, w, hh, text, Math.max(1, Math.min(14, sceneNum(item.lines, 1))));
     }
   }
+  ctx.restore();
 }
 
-function drawSceneText(ctx, x, y, w, hh, str, maxLines) {
+// Wraps like the firmware's text engine: "\n" starts a new line, a line breaks before the word that would pass
+// the right edge of the box (a word wider than the box breaks between letters), and drawing stops after
+// `maxLines` lines or when the next line would pass the bottom of the box.
+function wrapSceneText(ctx, text, w, maxLines) {
+  const out = [];
+  const push = (line) => { out.push(line); return out.length < maxLines; };
+  for (const para of text.split("\n")) {
+    let line = "";
+    for (const word of para.split(" ")) {
+      const next = line ? `${line} ${word}` : word;
+      if (ctx.measureText(next).width <= w) { line = next; continue; }
+      if (line && !push(line)) return out;
+      line = "";
+      let piece = "";
+      for (const ch of word) {
+        if (piece && ctx.measureText(piece + ch).width > w) {
+          if (!push(piece)) return out;
+          piece = "";
+        }
+        piece += ch;
+      }
+      line = piece;
+    }
+    if (!push(line)) return out;
+  }
+  return out;
+}
+
+function drawSceneText(ctx, x, y, w, hh, text, maxLines) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, hh);
   ctx.clip();
   ctx.fillStyle = GLASS_GREEN;
-  ctx.font = "20px system-ui, sans-serif";
+  ctx.font = "20px system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif";
   ctx.textBaseline = "top";
-  // Wrap at the box, like the firmware: 27 px line pitch.
-  const out = [];
-  let line = "";
-  for (const word of str.split(/\s+/).filter(Boolean)) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(next).width > w) {
-      out.push(line);
-      line = word;
-    } else {
-      line = next;
-    }
-  }
-  if (line) out.push(line);
-  out.slice(0, maxLines).forEach((l, i) => ctx.fillText(l, x, y + 3 + i * 27));
+  const fitLines = Math.max(1, Math.floor((hh - SCENE_CELL) / SCENE_PITCH) + 1);
+  wrapSceneText(ctx, text, w, Math.min(maxLines, fitLines))
+    .forEach((line, i) => ctx.fillText(line, x, y + 3 + i * SCENE_PITCH));
   ctx.restore();
+}
+
+let drawnScene = "";             // the scene on the canvas now, as JSON, so an unchanged scene is not redrawn
+
+function showScene(canvas, scene, force = false) {
+  const key = JSON.stringify(scene);
+  const resized = fitCanvas(canvas);
+  if (!force && !resized && key === drawnScene) return;
+  drawnScene = key;
+  drawScene(canvas, scene);
+}
+
+function setupGlassesCanvas() {
+  const canvas = $("glasses-canvas");
+  if (!canvas || typeof ResizeObserver !== "function") return;
+  new ResizeObserver(() => {
+    if (!canvas.hidden && latest) showScene(canvas, arr((latest.glasses || {}).scene));
+  }).observe(canvas);
 }
 
 function drawGlasses(state) {
   const g = state.glasses || {};
-  const name = DRIVER_NAMES[g.driver] || "simulator";
+  const name = DRIVER_NAMES[g.driver] || (str(g.driver) ? str(g.driver) : "simulator");
   $("glasses-status").textContent = `${name}, ${g.connected ? "connected" : "not connected"}`;
   const scene = arr(g.scene);
   const canvas = $("glasses-canvas");
   const box = $("glasses-lines");
   if (canvas && scene.length) {
+    const wasHidden = canvas.hidden;
     canvas.hidden = false;
     box.hidden = true;
-    drawScene(canvas, scene);
+    showScene(canvas, scene, wasHidden);
     return;
   }
-  if (canvas) canvas.hidden = true;
+  if (canvas) { canvas.hidden = true; drawnScene = ""; }
   box.hidden = false;
   const lines = arr(g.lines).map((l) => h("div", "g-line", String(l)));
   if (!lines.length) lines.push(h("div", "g-line g-empty", "(the display is empty)"));
@@ -328,6 +413,22 @@ function drawStats(state) {
   setStat("st-presses", String(num(st.keys) + num(st.taps)));
   setStat("st-chars", String(num(st.chars_spoken)));
   setStat("st-saved", percent(typeof st.saved === "number" ? st.saved : null));
+}
+
+const TIMING_KEYS = ["suggest_ms", "alternatives_ms", "buttons_ms", "heard_ms", "speak_ms", "glasses_ms"];
+
+// The hub's own measurements of the last round, in milliseconds; "-" when a step has not run yet.
+function drawTiming(state) {
+  const t = state.timing && typeof state.timing === "object" ? state.timing : {};
+  for (const key of TIMING_KEYS) {
+    const node = $(`tm-${key}`);
+    if (!node) continue;
+    const v = t[key];
+    const ok = typeof v === "number" && Number.isFinite(v) && v >= 0;
+    const text = ok ? String(Math.round(v)) : "-";
+    if (node.textContent !== text) node.textContent = text;
+    node.className = ok ? "" : "tm-none";
+  }
 }
 
 function drawServices(state) {
@@ -424,6 +525,7 @@ function draw(state) {
   drawQuick(state);
   drawGlasses(state);
   drawStats(state);
+  drawTiming(state);
   drawServices(state);
   if (spokenTurn) openMoment(spokenTurn);
   else maybeCloseMoment();
@@ -455,6 +557,11 @@ function onStatus(status) {
   else if (typeof status === "string") { word = status; up = /^(open|connected|online|up)$/i.test(status); }
   else if (status && typeof status === "object") up = !!(status.connected ?? status.open);
   const badge = $("badge-conn");
+  if (word === "unpaired") {
+    badge.textContent = "Hub restarted: pair again (/stage?pair=1)";
+    badge.className = "badge badge-bad";
+    return;
+  }
   badge.textContent = up ? "Hub connected" : word && !/closed|down|offline/i.test(word) ? `Hub: ${word}` : "Hub disconnected";
   badge.className = `badge ${up ? "badge-good" : "badge-bad"}`;
 }
@@ -556,6 +663,61 @@ function demoGlassesLines(S, width = 38, max = 5) {
   return out;
 }
 
+// A small copy of oneletter/glasses/scene.py, only so the demo canvas has a scene to draw. With the hub
+// running the page draws state.glasses.scene exactly as the hub sent it.
+function demoScene(S) {
+  const W = 640, CW = 11, P = 27, M = 8, TX = 16, PAD = 12, BH = 36, GAP = 10;
+  const items = [];
+  const text = (x, y, w, t, lines = 1) => items.push({ t: "text", x, y, w, h: lines * P, text: t, lines });
+  const rect = (x, y, w, hh, stroke, r = 8) => items.push({ t: "rect", x, y, w, h: hh, r, stroke });
+  const fill = (x, y, w, hh, level) => items.push({ t: "fill", x, y, w, h: hh, level });
+  const f = S.focus;
+  const at = (row) => (f && f.row === row ? f.index : -1);
+  let top = 4;
+  if (S.heard) {
+    fill(0, 3, 4, P - 4, 8);
+    text(TX, 2, W - TX - M, cut(S.heard.text, 54));
+    top = 2 + P + 6;
+  }
+  const boxes = (labels, focus) => {
+    let x = M;
+    labels.forEach((l, i) => {
+      const bw = Math.max(l.length * CW + 2 * PAD, 2 * PAD + 2 * CW) + ((l.length * CW) % 2);
+      rect(x, top, bw, BH, i === focus ? 3 : 1);
+      text(x + PAD, top + 5, bw - 2 * PAD + CW, l);
+      x += bw + GAP;
+    });
+  };
+  const b = S.buttons;
+  const labels = b && b.kind !== "open" ? b.options.map(upperFirst) : [];
+  if (S.alternatives) {
+    const a = S.alternatives;
+    const words = S.suggestions[a.suggestion].words;
+    text(TX, top, W - TX - M, words.map((w, i) => (i === a.word ? `[${w}]` : w)).join(" "));
+    top += P + 6;
+    if (a.pending) text(TX, top + 5, W - TX - M, "...");
+    else boxes(a.options.slice(0, 6), at("alternatives"));
+  } else if (f && f.row === "quick") {
+    boxes(quick.slice(0, 4).map((q) => q.label), at("quick"));  // one row is enough for the demo
+  } else if (labels.length && (at("buttons") >= 0 || !S.suggestions.length)) {
+    boxes(labels, at("buttons"));
+  } else if (S.suggestions.length) {
+    S.suggestions.slice(0, 3).forEach((s, i) => {
+      const y = top + i * 32;
+      if (at("suggestions") === i) rect(M, y, W - 2 * M, 30, 2, 6);
+      text(M + PAD, y + 2, W - 2 * M - PAD, cut(s.text, 54));
+    });
+  } else if (S.typed.length) {
+    text(TX, top, W - TX - M, S.typed.join(" ") + (S.pending ? "  ..." : ""));
+  }
+  if (S.speaking) {
+    fill(0, 173, 4, 24, 15);
+    text(TX, 172, W - TX - M, `>> ${cut(S.speaking, 50)}`);
+  }
+  if (!items.length) rect(W - 40, 170, 20, 20, 2, 5);
+  return items;
+}
+
 function demoFresh() {
   return {
     heard: null, listening: true, buttons: null, typed: [], suggestions: [], pending: false, alternatives: null,
@@ -566,6 +728,10 @@ function demoFresh() {
     services: {
       sentence_model: "demo script (no model)", buttons_model: "demo script", stt: "demo script",
       tts: "demo script (silent)", offline: null,
+    },
+    // The demo measures nothing, so every delay shows "-".
+    timing: {
+      suggest_ms: null, alternatives_ms: null, buttons_ms: null, speak_ms: null, glasses_ms: null, heard_ms: null,
     },
   };
 }
@@ -688,6 +854,7 @@ function runDemo() {
   function publish() {
     S.stats.saved = saved();
     S.glasses.lines = demoGlassesLines(S);
+    S.glasses.scene = demoScene(S);
     onState({ type: "state", state: JSON.parse(JSON.stringify(S)) });
   }
   function step() {
@@ -719,12 +886,20 @@ function runDemo() {
 
 // ---------------------------------------------------------------- start
 
+// OK on a suggestion the hub would refuse (new ones are being written) is dropped here, like a click.
+function navAllowed(action) {
+  if (!action || action.type !== "nav" || action.dir !== "ok" || !latest) return true;
+  const f = latest.focus;
+  return !(f && f.row === "suggestions") || canPick(num(f.index));
+}
+
 setupHeardForm();
 setupQr();
+setupGlassesCanvas();
 if (DEMO) {
   runDemo();
 } else {
   const conn = connect({ onHello, onState, onStatus });
   send = (action) => conn.send(action);
 }
-bindKeys((action) => send(action));
+bindKeys((action) => { if (DEMO || navAllowed(action)) send(action); });

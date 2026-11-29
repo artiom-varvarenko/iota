@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -40,7 +41,10 @@ class FakeEngine:
         await asyncio.sleep(self.delay)
         out = []
         for n in range(k):
-            words = [t if len(t) > 1 else WORDS.get(t, [t + "x"] * 3)[n] for t in tokens]
+            # Decision 1: an upper-case single letter is the whole word ("I"), lower case a first letter.
+            words = [
+                t.lower() if len(t) > 1 or t.isupper() else WORDS.get(t, [t + "x"] * 3)[n] for t in tokens
+            ]
             out.append(Suggestion(words, text.display(words), "model"))
         return out
 
@@ -352,7 +356,7 @@ async def test_correct_alt_and_choose(make_kit) -> None:
     assert s["focus"] == {"row": "alternatives", "index": 0}
 
     await send(ws, {"type": "alt", "index": 0})
-    s = await until(ws, lambda s: s["typed"] == ["i", "want", "l", "t"] and not s["pending"])
+    s = await until(ws, lambda s: s["typed"] == ["I", "want", "l", "t"] and not s["pending"])
     assert s["alternatives"] is None
     assert s["suggestions"][0]["words"] == ["i", "want", "like", "tea"]
 
@@ -783,3 +787,257 @@ async def test_glasses_that_fail_to_start_are_replaced_by_the_simulator(make_kit
     kit.hub.glasses.tap("ok")  # taps on the stand-in reach nav: the first press focuses quick[0]
     await until(ws, lambda s: s["focus"] == {"row": "quick", "index": 0})
     await ws.close()
+
+
+# ---------------------------------------------------------------- round 2: pauses, audio ahead, timing
+
+
+class CountingEngine(FakeEngine):
+    """Records when each suggestion round reached the engine and which ones were cancelled."""
+
+    def __init__(self, delay: float = 0.0) -> None:
+        super().__init__(delay)
+        self.started: list[tuple[float, list[str]]] = []
+        self.cancelled: list[list[str]] = []
+
+    async def suggest(self, heard: str | None, tokens: Sequence[str], k: int = 3) -> list[Suggestion]:
+        self.started.append((asyncio.get_running_loop().time(), list(tokens)))
+        try:
+            return await super().suggest(heard, tokens, k)
+        except asyncio.CancelledError:
+            self.cancelled.append(list(tokens))
+            raise
+
+
+async def test_one_key_waits_about_80_ms_and_a_burst_asks_once(make_kit) -> None:
+    assert hub_module.SUGGEST_WAIT == pytest.approx(0.08)
+    kit = await make_kit()
+    engine = CountingEngine()
+    kit.hub.engine = engine
+    ws, _, _ = await connect(kit)
+    loop = asyncio.get_running_loop()
+    sent = loop.time()
+    await send(ws, {"type": "key", "letter": "i"})
+    await until(ws, lambda s: s["typed"] == ["i"] and s["suggestions"])
+    assert len(engine.started) == 1
+    assert engine.started[0][0] - sent >= 0.07  # the pause, then the model
+    for letter in "wlt":  # back to back: one round for the last letter only
+        await send(ws, {"type": "key", "letter": letter})
+    await until(ws, lambda s: s["typed"] == list("iwlt") and s["suggestions"] and not s["pending"])
+    assert [t for _, t in engine.started[1:]] == [list("iwlt")]
+    await ws.close()
+
+
+async def test_work_for_changed_letters_is_cancelled_and_never_shown(make_kit) -> None:
+    kit = await make_kit()
+    engine = CountingEngine(delay=0.4)
+    kit.hub.engine = engine
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "key", "letter": "i"})
+    for _ in range(100):  # the round for "i" has reached the model
+        if engine.started:
+            break
+        await asyncio.sleep(0.01)
+    await send(ws, {"type": "key", "letter": "w"})
+    seen: list[list[str]] = []
+
+    def done(s: dict) -> bool:
+        if s["suggestions"]:
+            seen.append(s["suggestions"][0]["words"])
+        return s["typed"] == ["i", "w"] and bool(s["suggestions"]) and not s["pending"]
+
+    await until(ws, done, timeout=3.0)
+    assert engine.cancelled == [["i"]]
+    assert all(len(w) == 2 for w in seen), seen  # nothing for the old letters reached the pages
+    await ws.close()
+
+
+class PrepSpeaker:
+    """Like tts.Speaker: prepare() fills a cache slowly, one text per call; say() takes on_start."""
+
+    def __init__(self, delay: float = 0.05) -> None:
+        self.delay = delay
+        self.prepared: list[str] = []
+        self.cancelled: list[str] = []
+        self.said: list[str] = []
+        self.running = 0
+        self.most = 0
+
+    async def prepare(self, texts) -> int:
+        for t in texts:
+            self.running += 1
+            self.most = max(self.most, self.running)
+            try:
+                await asyncio.sleep(self.delay)
+            except asyncio.CancelledError:
+                self.cancelled.append(t)
+                raise
+            finally:
+                self.running -= 1
+            self.prepared.append(t)
+        return len(texts)
+
+    async def say(self, said: str, on_start=None) -> float:
+        self.said.append(said)
+        if on_start is not None:
+            on_start(0.5)
+        return 0.0
+
+
+QUICK_SPOKEN = [spoken for _, _, spoken in hub_module.QUICK]
+
+
+async def test_quick_replies_are_prepared_at_start_one_at_a_time(make_kit) -> None:
+    speaker = PrepSpeaker(delay=0.01)
+    kit = await make_kit(speaker=speaker)
+    for _ in range(200):
+        if len(speaker.prepared) == len(QUICK_SPOKEN):
+            break
+        await asyncio.sleep(0.01)
+    assert speaker.prepared == QUICK_SPOKEN
+    assert speaker.most == 1
+    assert kit.hub is not None
+
+
+async def test_shown_suggestions_and_buttons_are_prepared_without_delaying_them(make_kit) -> None:
+    speaker = PrepSpeaker(delay=0.3)  # a slow voice
+    kit = await make_kit(speaker=speaker)
+    ws, _, _ = await connect(kit)
+    loop = asyncio.get_running_loop()
+    sent = loop.time()
+    await send(ws, {"type": "heard", "text": "Tea or coffee?"})
+    await until(ws, lambda s: s["buttons"] is not None)
+    assert loop.time() - sent < 0.25  # the buttons did not wait for the voice
+    for _ in range(300):
+        if speaker.prepared[:2] == ["Tea", "Coffee"]:
+            break
+        await asyncio.sleep(0.01)
+    assert speaker.prepared[:2] == ["Tea", "Coffee"]  # spoken exactly as a button press says them
+    assert speaker.most == 1
+    s = await type_letters(ws, "iw")
+    assert speaker.most == 1
+    texts = [g["text"] for g in s["suggestions"]]
+    for _ in range(300):
+        if texts[0] in speaker.prepared:
+            break
+        await asyncio.sleep(0.01)
+    assert texts[0] in speaker.prepared
+    await ws.close()
+
+
+async def test_typing_on_stops_the_preparation(make_kit) -> None:
+    speaker = PrepSpeaker(delay=0.5)
+    kit = await make_kit(speaker=speaker)
+    ws, _, _ = await connect(kit)
+    await type_letters(ws, "iw")
+    for _ in range(200):  # the first suggestion is being prepared
+        if speaker.running:
+            break
+        await asyncio.sleep(0.01)
+    assert speaker.running == 1
+    await send(ws, {"type": "key", "letter": "l"})
+    await until(ws, lambda s: s["typed"] == ["i", "w", "l"])
+    await asyncio.sleep(0.02)
+    assert speaker.cancelled, "the old suggestion kept synthesising"
+    assert speaker.most == 1
+    await ws.close()
+
+
+async def test_the_chosen_sentence_being_prepared_is_not_thrown_away(make_kit) -> None:
+    speaker = PrepSpeaker(delay=0.3)
+    kit = await make_kit(speaker=speaker)
+    ws, _, _ = await connect(kit)
+    s = await type_letters(ws, "iw")
+    first = s["suggestions"][0]["text"]
+    for _ in range(200):
+        if kit.hub._prep_now == first:
+            break
+        await asyncio.sleep(0.01)
+    assert kit.hub._prep_now == first
+    await send(ws, {"type": "choose", "index": 0})
+    await until(ws, lambda s: s["stats"]["sentences"] == 1)
+    await asyncio.sleep(0.4)
+    assert first in speaker.prepared and first not in speaker.cancelled
+    assert speaker.said == [first]
+    # It stopped after the chosen one instead of going on with the others.
+    assert speaker.prepared == [first]
+    await ws.close()
+
+
+async def test_timing_is_filled_for_every_step(make_kit) -> None:
+    kit = await make_kit(speaker=PrepSpeaker(delay=0.0))
+    kit.hub.engine = FakeEngine(delay=0.05)
+    ws, _, first = await connect(kit)
+    assert set(first["timing"]) == set(hub_module.TIMING_KEYS)
+    s = await type_letters(ws, "iwl")
+    assert 50 <= s["timing"]["suggest_ms"] < 2000  # the 80 ms pause plus the engine's 50 ms
+    await send(ws, {"type": "correct", "suggestion": 0, "word": 1})
+    s = await until(ws, lambda s: s["alternatives"] is not None and not s["alternatives"]["pending"])
+    assert s["timing"]["alternatives_ms"] >= 50
+    await send(ws, {"type": "choose", "index": 0})
+    s = await until(ws, lambda s: s["timing"]["speak_ms"] is not None)
+    assert 0 <= s["timing"]["speak_ms"] < 1000
+    # From the microphone: the end of the audio was 0.4 s ago.
+    await kit.hub.heard("Tea or coffee?", time.monotonic() - 0.4)
+    s = await until(ws, lambda s: s["buttons"] is not None and s["timing"]["heard_ms"] is not None)
+    assert s["timing"]["buttons_ms"] >= 50
+    assert s["timing"]["heard_ms"] >= 400 + 50
+    await ws.close()
+
+
+class AckGlasses(SceneGlasses):
+    """A scene driver that takes a while to acknowledge and reports last_ms like the Glassly driver."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.last_ms: float | None = None
+        self.calls: list[float] = []
+
+    async def show_scene(self, scene: list[dict]) -> None:
+        self.calls.append(asyncio.get_running_loop().time())
+        await asyncio.sleep(0.1)
+        self.scenes.append(list(scene))
+        self.last_ms = 0.123
+
+
+async def test_a_scene_driver_gets_each_change_at_once_and_its_time_is_reported(make_kit) -> None:
+    glasses = AckGlasses()
+    kit = await make_kit(glasses=glasses)
+    ws, _, _ = await connect(kit)
+    await send(ws, {"type": "heard", "text": "Tea or coffee?"})
+    await until(ws, lambda s: s["buttons"] is not None)
+    for _ in range(3):
+        await send(ws, {"type": "nav", "dir": "right"})
+        await asyncio.sleep(0.03)
+    s = await until(ws, lambda s: s["timing"]["glasses_ms"] == 123)
+    calls = glasses.calls
+    gaps = [b - a for a, b in zip(calls, calls[1:], strict=False)]
+    assert len(calls) >= 4 and min(gaps) < 0.1, gaps  # no three-a-second cap, no waiting for the ack
+    await asyncio.sleep(0.2)
+    assert glasses.scenes[-1] == render_scene(kit.hub.state)
+    assert s["glasses"]["scene"]
+    await ws.close()
+
+
+async def test_silent_speaker_reports_the_start_at_once() -> None:
+    starts: list[float] = []
+    assert await hub_module.SilentSpeaker().say("Hello.", on_start=starts.append) == 0.0
+    assert starts == [0.0]
+
+
+def test_startup_printout_lists_every_address() -> None:
+    from oneletter.__main__ import startup_lines
+
+    lan = "\n".join(startup_lines(8765, "http://192.168.1.5:8765/?t=abc", True))
+    for url in (
+        "http://127.0.0.1:8765/stage?pair=1",
+        "http://192.168.1.5:8765/?t=abc",
+        "http://127.0.0.1:8765/stage ",
+        "http://127.0.0.1:8765/stage?demo=1",
+        "http://127.0.0.1:8765/qr.svg",
+        "http://127.0.0.1:8765/api/health",
+    ):
+        assert url in lan, url
+    local = "\n".join(startup_lines(8771, "http://127.0.0.1:8771/", False))
+    assert "http://127.0.0.1:8771/ " in local and "--lan" in local
+    assert "pair=1" not in local and "?t=" not in local

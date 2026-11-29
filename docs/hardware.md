@@ -1,5 +1,8 @@
 # Hardware
 
+> These notes are for the **stock** G1 firmware (`g1.py`). For glasses on Glassly's custom firmware
+> (driver `g1cfw`: pairing, gestures, measured speed) see [glasses-glassly.md](glasses-glassly.md).
+
 ## Even Realities G1 glasses
 
 The glasses show what the other person said and the reply options, in the wearer's view. The touch bars on

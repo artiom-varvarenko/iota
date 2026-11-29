@@ -88,7 +88,6 @@ REV_SHAPES = 38  # 20-byte SHAPES records
 REV_GESTURES = 21
 REV_EVENTS = 22
 REV_IMU_STREAM = 23
-REV_VIEW = 23
 REV_ONCE = 41
 
 CANVAS_W = 640
@@ -137,10 +136,6 @@ def info() -> bytes:
 
 def panel(mode: int) -> bytes:
     return request(PANEL, bytes([mode]))
-
-
-def view_query() -> bytes:
-    return request(VIEW, bytes([1]) + struct.pack("<hh", 0, 0))
 
 
 def fill_payload(x: int, y: int, w: int, h: int, level: int, push: bool = False) -> bytes:
@@ -329,14 +324,6 @@ def parse_panel(body: bytes) -> dict | None:
     return {"power_state": body[0], "powered": bool(body[1])}
 
 
-def parse_view(body: bytes) -> dict | None:
-    if len(body) < 10:
-        return None
-    dx, dy, col, row = struct.unpack_from("<hhhh", body, 0)
-    gears = {"height_gear": body[8], "depth_gear": body[9]}
-    return {"dx": dx, "dy": dy, "stock_col": col, "stock_row": row, **gears}
-
-
 def parse_stream_ack(reply: Reply) -> tuple[int, int, int] | None:
     """(status, seq, records done) of a STREAM reply."""
     if reply.sub != STREAM or len(reply.body) < 2:
@@ -465,13 +452,173 @@ def compile_records(item: object, revision: int | None = None) -> list[bytes]:
 def compile_scene(scene: Iterable[object], revision: int | None = None) -> bytes:
     """One stream message for a draw list: clear the frame without pushing, draw every item in order, then
     one flush of the whole frame. Items that would not fit the 4096-byte message are left out."""
-    clear = record(FILL, fill_payload(0, 0, CANVAS_W, CANVAS_H, 0))
-    end = record(FLUSH, flush_payload())
-    out = bytearray(clear)
-    for item in scene or []:
+    return _compile_box(list(scene or []), (0, 0, CANVAS_W, CANVAS_H), revision)
+
+
+def _compile_box(scene: list[object], box: Box, revision: int | None, flush: bool = True) -> bytes:
+    """Clear `box`, draw every item that touches it (in order), flush the box."""
+    x0, y0, x1, y1 = box
+    out = bytearray(record(FILL, fill_payload(x0, y0, x1 - x0, y1 - y0, 0)))
+    end = record(FLUSH, flush_payload(x0, y0, x1 - x0, y1 - y0)) if flush else b""
+    for item in scene:
+        ib = item_box(item)
+        if ib is None or not _touch(ib, box):
+            continue
         for rec in compile_records(item, revision):
             if len(out) + len(rec) + len(end) > MAX_MESSAGE:
                 break
             out += rec
     out += end
     return bytes(out)
+
+
+# ---------------------------------------------------------------- partial redraw
+
+Box = tuple[int, int, int, int]  # x0, y0, x1, y1 (exclusive), x even
+PAD = 2  # pixels round a changed item: anti-aliased edges and stroke rounding
+FULL_RATIO = 0.6  # above this share of the canvas a full redraw is simpler and no slower
+
+
+def item_box(item: object) -> Box | None:
+    """The pixels an item can touch, as an even-aligned box padded by PAD; None for malformed items."""
+    if not isinstance(item, dict) or item.get("t") not in ("text", "rect", "fill"):
+        return None
+    box = _even_box(item)
+    if box is None:
+        return None
+    x, y, w, h = box
+    if item["t"] == "text":
+        y = min(y, CANVAS_H - FONT_CELL)
+        h = max(h, FONT_CELL)
+    x0, y0 = max(0, x - PAD), max(0, y - PAD)
+    x1, y1 = min(CANVAS_W, x + w + PAD), min(CANVAS_H, y + h + PAD)
+    return x0 - x0 % 2, y0, min(CANVAS_W, x1 + x1 % 2), y1
+
+
+def _touch(a: Box, b: Box) -> bool:
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def _union(a: Box, b: Box) -> Box:
+    return min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])
+
+
+def _area(b: Box) -> int:
+    return (b[2] - b[0]) * (b[3] - b[1])
+
+
+def _key(item: object) -> object:
+    if isinstance(item, dict):
+        return tuple(sorted((str(k), repr(v)) for k, v in item.items()))
+    return repr(item)
+
+
+def _merge(boxes: list[Box]) -> list[Box]:
+    boxes = list(boxes)
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(boxes)):
+            for j in range(i + 1, len(boxes)):
+                if _touch(boxes[i], boxes[j]):
+                    boxes[i] = _union(boxes[i], boxes.pop(j))
+                    merged = True
+                    break
+            if merged:
+                break
+    return sorted(boxes)
+
+
+def dirty_boxes(old: Sequence[object], new: Sequence[object]) -> list[Box]:
+    """The boxes that must be redrawn to turn `old` into `new`: every item that was removed or added, grown
+    until no unchanged item crosses a box edge (so redrawing whole items in order is exact), merged."""
+    count: dict[object, int] = {}
+    for item in old:
+        count[_key(item)] = count.get(_key(item), 0) + 1
+    changed: list[Box] = []
+    for item in new:
+        k = _key(item)
+        if count.get(k, 0) > 0:
+            count[k] -= 1
+        elif (b := item_box(item)) is not None:
+            changed.append(b)
+    left = {k for k, n in count.items() if n > 0}
+    changed += [b for item in old if _key(item) in left and (b := item_box(item)) is not None]
+    boxes = _merge(changed)
+    others = [b for item in list(old) + list(new) if (b := item_box(item)) is not None]
+    grown = True
+    while grown:
+        grown = False
+        for i, box in enumerate(boxes):
+            for ob in others:
+                if _touch(ob, box) and _union(ob, box) != box:
+                    boxes[i] = _union(ob, box)
+                    grown = True
+        boxes = _merge(boxes)
+    return boxes
+
+
+def _outline_update(old: list[object], new: list[object], revision: int | None) -> bytes | None:
+    """When only rounded outlines changed at the same places (a focus move): erase each old outline by
+    drawing it in black, draw the new one, flush their boxes. No clear, so the text inside is not redrawn.
+    None when anything else changed."""
+    count: dict[object, int] = {}
+    for item in old:
+        count[_key(item)] = count.get(_key(item), 0) + 1
+    added = []
+    for item in new:
+        k = _key(item)
+        if count.get(k, 0) > 0:
+            count[k] -= 1
+        else:
+            added.append(item)
+    removed = []
+    for item in old:
+        k = _key(item)
+        if count.get(k, 0) > 0:
+            count[k] -= 1
+            removed.append(item)
+    if not added and not removed:
+        return b""
+    if revision is not None and revision < REV_SHAPES:
+        return None
+    if any(not isinstance(i, dict) or i.get("t") != "rect" for i in added + removed):
+        return None
+    geometry = {tuple(i.get(k) for k in "xywh") for i in removed}
+    if {tuple(i.get(k) for k in "xywh") for i in added} != geometry:
+        return None
+    out = bytearray()
+    for item in removed:
+        out += b"".join(_rect_records({**item, "level": 0}, revision))
+    for item in added:
+        out += b"".join(_rect_records(item, revision))
+    boxes = _merge([b for i in added if (b := item_box(i)) is not None])
+    for x0, y0, x1, y1 in boxes:
+        out += record(FLUSH, flush_payload(x0, y0, x1 - x0, y1 - y0))
+    return bytes(out)
+
+
+def compile_update(
+    old: Sequence[object] | None, new: Sequence[object], revision: int | None = None, mode: str = "boxes"
+) -> bytes:
+    """The smallest stream message that turns the frame showing `old` into `new`; b"" when nothing changed.
+
+    mode "boxes": clear, redraw and flush each changed box; "union": one box round all of them; "full":
+    always the whole frame. A first scene (`old` None) or a change over FULL_RATIO of the canvas is full."""
+    new = list(new or [])
+    if old is None or mode == "full":
+        return compile_scene(new, revision)
+    if mode == "outline" and (quick := _outline_update(list(old), new, revision)) is not None:
+        return quick
+    boxes = dirty_boxes(list(old), new)
+    if not boxes:
+        return b""
+    if mode == "union":
+        u = boxes[0]
+        for b in boxes[1:]:
+            u = _union(u, b)
+        boxes = [u]
+    if sum(_area(b) for b in boxes) > FULL_RATIO * CANVAS_W * CANVAS_H:
+        return compile_scene(new, revision)
+    message = b"".join(_compile_box(new, b, revision) for b in boxes)
+    return message if len(message) <= MAX_MESSAGE else compile_scene(new, revision)

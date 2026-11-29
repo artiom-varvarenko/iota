@@ -365,6 +365,14 @@ h2 {
 
 @keyframes bump { 30% { transform: scale(1.18); } }
 
+.timing { background: var(--panel); border-radius: var(--r); padding: 0.55em 0.9em 0.65em; }
+.timing-title { margin: 0 0 0.35em; font-size: 0.72em; font-weight: 600; color: var(--muted); }
+.timing-list { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3em 0.8em; }
+.timing-list div { display: flex; flex-direction: column-reverse; min-width: 0; }
+.timing-list dt { font-size: 0.68em; color: var(--muted); }
+.timing-list dd { margin: 0; font-size: 1.25em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timing-list dd.tm-none { color: var(--muted); font-weight: 400; }
+
 .services {
   margin: 0;
   display: grid;

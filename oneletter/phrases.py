@@ -36,7 +36,7 @@ class PhraseStore:
 
     def record(self, words: Sequence[str], now: float) -> None:
         """count += 1, last_used = now. Empty sentences are ignored."""
-        words = [w for w in words if w]
+        words = [w.lower() for w in words if w]  # a locked "I" from `typed` is stored as the word "i"
         if not words:
             return
         self._db.execute(

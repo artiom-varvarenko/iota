@@ -31,9 +31,12 @@ log = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).resolve().parent / "web"
 MAX_FRAME = 2048  # bytes in one page-to-hub frame
 MAX_PAGES = 16  # open WebSockets at once
-GLASSES_INTERVAL = 1 / 3  # at most three refreshes a second
+GLASSES_INTERVAL = 1 / 3  # text-only drivers: at most three refreshes a second
 SEND_TIMEOUT = 2.0
-SUGGEST_WAIT = 0.3  # while letters keep coming, wait this long before asking the model
+SUGGEST_WAIT = 0.08  # after a key, wait this long for the next one before asking the model
+PREPARE_DELAY = 0.05  # let the new options reach the pages before the voice starts preparing them
+TYPING = {"key", "word", "backspace", "nav"}  # actions whose suggestions wait for a pause in typing
+TIMING_KEYS = ("suggest_ms", "alternatives_ms", "buttons_ms", "speak_ms", "glasses_ms", "heard_ms")
 MAX_QUEUED_SPEECH = 3  # sentences playing or waiting to play; more are dropped
 STATIC_TYPES = {".html", ".js", ".css", ".svg", ".png", ".ico", ".json", ".woff2", ".webmanifest"}
 
@@ -123,8 +126,10 @@ class SilentSpeaker:
     def __init__(self) -> None:
         self.said: list[str] = []
 
-    async def say(self, text: str) -> float:
+    async def say(self, text: str, on_start: Callable[[float], None] | None = None) -> float:
         self.said.append(text)
+        if on_start is not None:
+            on_start(0.0)
         return 0.0
 
 
@@ -263,6 +268,18 @@ class Hub:
         self._loop: asyncio.AbstractEventLoop | None = None
         self._qr: bytes | None = None
         self.closing = False
+        # Audio prepared ahead of the choice: one synthesis at a time, in one task.
+        self._prep_task: asyncio.Task | None = None
+        self._prep_now: str | None = None  # the text being synthesised right now
+        self._prep_halt = False  # stop after the current text (it is about to be spoken)
+        self._standing = [spoken for _, _, spoken in QUICK]  # always worth having ready
+        self._scene_tasks: set[asyncio.Task] = set()
+        # Timing: when the action that started each kind of work arrived (time.monotonic()).
+        self._acted = time.monotonic()
+        self._action_kind = ""
+        self._heard_ended: float | None = None
+        if not isinstance(getattr(self.state, "timing", None), dict):
+            self.state.timing = dict.fromkeys(TIMING_KEYS)  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------ actions
 
@@ -270,7 +287,12 @@ class Hub:
         """Run one action from a page; raises ValueError when it is malformed."""
         if not isinstance(action, dict):
             raise ValueError("an action must be an object")
+        self._acted = time.monotonic()
+        self._action_kind = str(action.get("type", ""))
+        version = self.state.version
         effects = state.reduce(self.state, action, self.clock())
+        if self.state.version != version or self._action_kind == "clear":
+            self._cancel_prepare()  # the options being prepared are gone; never let it pile up
         self._prune()
         for effect in effects:
             self._run(effect)
@@ -282,11 +304,18 @@ class Hub:
             return
         self._loop.call_soon_threadsafe(self._spawn, self._safe_handle({"type": "nav", "dir": direction}))
 
-    async def heard(self, said: str) -> None:
-        """For the microphone: what the other person just said."""
+    async def heard(self, said: str, ended_at: float | None = None) -> None:
+        """For the microphone: what the other person just said. `ended_at` is time.monotonic() at the end
+        of the utterance's audio; it times the way from the end of speech to the answer buttons."""
         said = " ".join(said.split())[: state.MAX_TEXT]
-        if said:
+        if not said:
+            return
+        ok = isinstance(ended_at, int | float) and not isinstance(ended_at, bool)
+        self._heard_ended = float(ended_at) if ok else None
+        try:
             await self._safe_handle({"type": "heard", "text": said})
+        finally:
+            self._heard_ended = None
 
     async def _safe_handle(self, action: dict) -> None:
         try:
@@ -299,14 +328,13 @@ class Hub:
     def _run(self, effect: tuple) -> None:
         kind = effect[0]
         if kind == "suggest":
-            # Still busy with the letters before this one: the user is typing, so wait for a pause.
-            old = self.tasks.get("suggest")
-            busy = old is not None and not old.done()
-            self._replace("suggest", self._suggest(self.suggest_wait if busy else 0.0))
+            # While keys come in, wait for a pause: the next key cancels this task before the model is asked.
+            wait = self.suggest_wait if self._action_kind in TYPING else 0.0
+            self._replace("suggest", self._suggest(wait, self._acted))
         elif kind == "buttons":
-            self._replace("buttons", self._buttons(effect[1]))
+            self._replace("buttons", self._buttons(effect[1], self._acted, self._heard_ended))
         elif kind == "alternatives":
-            self._replace("alternatives", self._alternatives(effect[1], effect[2]))
+            self._replace("alternatives", self._alternatives(effect[1], effect[2], self._acted))
         elif kind == "speak":
             self._speak(effect[1], effect[2], keep=len(effect) > 3 and bool(effect[3]))
         elif kind == "listen":
@@ -351,7 +379,17 @@ class Hub:
     def _timeout(self, seconds: float) -> float:
         return max(1.0, seconds * 2 + 1.0)  # the engine has its own timeouts; this one only stops a hang
 
-    async def _suggest(self, wait: float = 0.0) -> None:
+    def _timed(self, key: str, since: float | None) -> None:
+        """Write the milliseconds since `since` (time.monotonic()) into state.timing[key]."""
+        if since is None:
+            return
+        timing = getattr(self.state, "timing", None)
+        if not isinstance(timing, dict):
+            timing = dict.fromkeys(TIMING_KEYS)
+            self.state.timing = timing  # type: ignore[attr-defined]
+        timing[key] = max(0, round((time.monotonic() - since) * 1000))
+
+    async def _suggest(self, wait: float = 0.0, since: float | None = None) -> None:
         version = self.state.version
         tokens = list(self.state.typed)
         if wait > 0:
@@ -368,9 +406,11 @@ class Hub:
             log.exception("suggestions failed for %s", tokens)
             found = []
         if state.set_suggestions(self.state, version, list(found)[:3]):
+            self._timed("suggest_ms", since)
             self.changed()
+            self._prepare_shown()
 
-    async def _buttons(self, said: str) -> None:
+    async def _buttons(self, said: str, since: float | None = None, ended: float | None = None) -> None:
         version = self.state.version
         try:
             async with asyncio.timeout(self._timeout(self.cfg.buttons.timeout)):
@@ -381,9 +421,12 @@ class Hub:
             log.exception("answer buttons failed")
             found = None
         if state.set_buttons(self.state, version, found):
+            self._timed("buttons_ms", since)
+            self._timed("heard_ms", ended)
             self.changed()
+            self._prepare_shown()
 
-    async def _alternatives(self, s: int, w: int) -> None:
+    async def _alternatives(self, s: int, w: int, since: float | None = None) -> None:
         version = self.state.version
         words = list(self.state.suggestions[s].words)
         tokens = list(self.state.typed)
@@ -396,7 +439,62 @@ class Hub:
             log.exception("alternatives failed")
             options = []
         if state.set_alternatives(self.state, version, list(options)):
+            self._timed("alternatives_ms", since)
             self.changed()
+
+    # ------------------------------------------------------------ audio ahead of the choice
+
+    def _shown_texts(self) -> list[str]:
+        """What a single tap could speak now, in the order it is likely to be chosen."""
+        buttons: list[str] = []
+        b = self.state.buttons
+        if b is not None and b.kind != "open":
+            buttons = [o[:1].upper() + o[1:] for o in b.options]  # as state.reduce speaks a button
+        sentences = [g.text for g in self.state.suggestions]
+        return sentences + buttons if self.state.typed else buttons + sentences
+
+    def _prepare_shown(self) -> None:
+        self._prepare_soon(self._shown_texts())
+
+    def _prepare_soon(self, texts: Sequence[str]) -> None:
+        """Synthesise `texts` (then the quick replies) into the voice's cache, one at a time, in the
+        background. A newer call replaces an older one."""
+        prepare = getattr(self.speaker, "prepare", None)
+        if prepare is None or self.closing:
+            return
+        wanted = list(dict.fromkeys([*texts, *self._standing]))
+        self._cancel_prepare()
+        self._prep_halt = False
+        self._prep_task = asyncio.ensure_future(self._prepare_run(prepare, wanted))
+        self._prep_task.add_done_callback(self._log_failure)
+
+    async def _prepare_run(self, prepare: Callable[..., Any], texts: list[str]) -> None:
+        await asyncio.sleep(PREPARE_DELAY)
+        try:
+            for said in texts:
+                if self._prep_halt:
+                    break
+                self._prep_now = said
+                try:
+                    await _maybe_await(prepare([said]))
+                except asyncio.CancelledError:
+                    raise
+                except Exception:
+                    log.exception("could not prepare the voice for a sentence of %d characters", len(said))
+        finally:
+            self._prep_now = None
+
+    def _cancel_prepare(self, keep: str | None = None) -> None:
+        """Stop preparing audio. When `keep` is the text being synthesised right now, let that one finish
+        (the voice waits for it and reuses it) and stop after it."""
+        task = self._prep_task
+        if task is None or task.done():
+            return
+        if keep is not None and self._prep_now == keep:
+            self._prep_halt = True
+            return
+        task.cancel()
+        self._prep_task = None
 
     def _speak(self, said: str, words: list[str] | None, keep: bool = False) -> None:
         # The user has chosen: the screen clears now, the voice follows (in order, if several are queued).
@@ -408,6 +506,8 @@ class Hub:
             # A reply that holds the turn ("One moment") leaves the work being composed running.
             for slot in ("suggest", "alternatives", "buttons"):
                 self._cancel(slot)
+        chosen_at = self._acted
+        self._cancel_prepare(keep=said)  # one synthesis at a time: the chosen sentence goes first
         state.spoken(self.state, said, words, self.clock(), keep=keep)
         if self.store is not None:
             try:
@@ -415,9 +515,9 @@ class Hub:
             except Exception:
                 log.exception("could not record the phrase")
         self._speaking_count += 1
-        self._spawn(self._play(said))
+        self._spawn(self._play(said, chosen_at))
 
-    async def _play(self, said: str) -> None:
+    async def _play(self, said: str, chosen_at: float | None = None) -> None:
         try:
             async with self._speak_lock:
                 self.state.speaking = said
@@ -431,6 +531,8 @@ class Hub:
                     nonlocal started
                     started = time.monotonic()
                     self.listener.mute(seconds)
+                    self._timed("speak_ms", chosen_at)
+                    self.changed()
 
                 try:
                     if _takes_on_start(self.speaker.say):
@@ -532,20 +634,45 @@ class Hub:
             self._glasses_dirty.clear()
             lines = list(self.state.glasses.get("lines") or [])
             scene = list(self.state.glasses.get("scene") or [])
+            show_scene = getattr(self.glasses, "show_scene", None)
             try:
+                if scene != self._shown_scene:
+                    self._shown_scene = scene  # also for a text-only driver, so the loop is not woken again
+                    if show_scene is not None:
+                        # Handed over at once and not awaited here: the driver sends only the newest scene,
+                        # so a focus move never waits behind the acknowledgement of the screen before it.
+                        self._push_scene(show_scene, scene)
                 if lines != self._shown:
                     await self.glasses.show(lines)
                     self._shown = lines
-                if scene != self._shown_scene:
-                    show_scene = getattr(self.glasses, "show_scene", None)
-                    if show_scene is not None:
-                        await show_scene(scene)
-                    self._shown_scene = scene  # also for a text-only driver, so the loop is not woken again
             except asyncio.CancelledError:
                 raise
             except Exception:
                 log.exception("could not update the glasses")
-            await asyncio.sleep(GLASSES_INTERVAL)
+            if show_scene is None:
+                await asyncio.sleep(GLASSES_INTERVAL)  # a text-only driver (stock G1) redraws slowly
+
+    def _push_scene(self, show_scene: Callable[[list[dict]], Any], scene: list[dict]) -> None:
+        task = asyncio.ensure_future(self._show_scene(show_scene, scene))
+        self._scene_tasks.add(task)
+        task.add_done_callback(self._scene_tasks.discard)
+        task.add_done_callback(self._log_failure)
+
+    async def _show_scene(self, show_scene: Callable[[list[dict]], Any], scene: list[dict]) -> None:
+        try:
+            await _maybe_await(show_scene(scene))
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            log.exception("could not draw on the glasses")
+            return
+        last = getattr(self.glasses, "last_ms", None)  # seconds, from hand-over until both arms acknowledged
+        if isinstance(last, int | float) and not isinstance(last, bool) and last >= 0:
+            timing = getattr(self.state, "timing", None)
+            ms = round(last * 1000)
+            if isinstance(timing, dict) and timing.get("glasses_ms") != ms:
+                timing["glasses_ms"] = ms
+                self.changed()
 
     # ------------------------------------------------------------ life cycle
 
@@ -562,9 +689,7 @@ class Hub:
         if self.listen_on_start:
             self.state.listening = True
             self._spawn(self._listen(True))
-        prepare = getattr(self.speaker, "prepare", None)
-        if prepare is not None:
-            self._spawn(self._prepare(prepare))
+        self._prepare_soon([])  # the quick replies, so the first one plays at once
         self.changed()
 
     async def _start_device(self, what: str, device: Any) -> None:
@@ -593,12 +718,6 @@ class Hub:
                 await _maybe_await(self.glasses.start())
         self.changed()
 
-    async def _prepare(self, prepare: Callable[..., Any]) -> None:
-        try:
-            await _maybe_await(prepare([spoken for _, _, spoken in QUICK]))
-        except Exception:
-            log.exception("could not fill the voice cache")
-
     async def close_pages(self) -> None:
         self.closing = True
         for ws in list(self.pages):
@@ -608,7 +727,9 @@ class Hub:
 
     async def stop(self) -> None:
         self.closing = True
-        work = [*self._loops, *self.tasks.values(), *self.background]
+        work = [*self._loops, *self.tasks.values(), *self.background, *self._scene_tasks]
+        if self._prep_task is not None:
+            work.append(self._prep_task)
         for task in work:
             task.cancel()
         await asyncio.gather(*work, return_exceptions=True)

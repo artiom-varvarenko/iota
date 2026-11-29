@@ -3,7 +3,12 @@
 uv run python tools/listen_check.py --list                 # show the capture sources
 uv run python tools/listen_check.py                        # default source, until Ctrl+C
 uv run python tools/listen_check.py --target <source name> # a chosen source, e.g. the DJI Mic 2 receiver
-uv run python tools/listen_check.py --wav speech16k.wav    # a 16 kHz mono WAV through the same path
+uv run python tools/listen_check.py --wav a.wav b.wav      # 16 kHz mono WAVs, fed at speaking pace
+uv run python tools/listen_check.py --wav a.wav --fast     # the same, fed all at once (no early start)
+
+Each utterance prints how it was recognised (server = the loaded recogniser of models/runtime/serve_stt.sh,
+early = started during the silence wait, command = the per-utterance fallback), the time from the end of
+the silence wait to the text, and from the end of speech to the text.
 """
 
 from __future__ import annotations
@@ -21,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from oneletter import config  # noqa: E402
-from oneletter.stt import Listener, Result, read_wav  # noqa: E402
+from oneletter.stt import RATE, SAMPLE_BYTES, Listener, Result, read_wav  # noqa: E402
 
 EPILOG = """\
 Choosing the microphone
@@ -68,7 +73,8 @@ def report(start: float):
         head = (
             f"[{at:6.1f}s] {r.seconds:4.1f} s audio, peak {r.peak:5.0f} / floor {r.floor:4.0f}"
             f"{' (quiet)' if r.quiet else ''}{' (cut at max)' if r.cut else ''}, "
-            f"transcribe {r.transcribe_seconds:.2f} s, end of speech to text {r.latency_seconds:.2f} s"
+            f"{r.via}: {r.transcribe_seconds * 1000:.0f} ms after the wait, "
+            f"{r.latency_seconds * 1000:.0f} ms after speech"
         )
         body = f"  -> {r.text}" if r.text is not None else f"  dropped ({r.reason}): {r.raw!r}"
         print(head, body, sep="\n", flush=True)
@@ -76,17 +82,40 @@ def report(start: float):
     return show
 
 
-async def nothing(_text: str) -> None:
+async def nothing(_text: str, _ended_at: float | None = None) -> None:
     return None
 
 
-async def run_wav(listener: Listener, path: str) -> int:
+async def run_wav(listener: Listener, path: str, fast: bool) -> int:
     pcm = read_wav(path)
+    tail = b"\x00" * int(RATE * SAMPLE_BYTES * 1.2)
     seg = listener.segmenter
-    utts = seg.feed(pcm) + seg.feed(b"\x00" * int(16000 * 2 * 1.0)) + seg.flush()
-    print(f"{path}: {len(pcm) / 32000:.2f} s, {len(utts)} utterance(s), noise floor {seg.floor:.0f}")
-    for utt in utts:
-        await listener.handle(utt, time.monotonic())
+    print(f"{path}: {len(pcm) / (RATE * SAMPLE_BYTES):.2f} s", flush=True)
+    if fast:
+        for utt in seg.feed(pcm) + seg.feed(tail) + seg.flush():
+            await listener.handle(utt, time.monotonic())
+        return 0
+    # At speaking pace, in the capture's 0.1 s chunks, so the early start and the silence wait are real.
+    chunk = int(RATE * SAMPLE_BYTES * 0.1)
+    audio = pcm + tail
+    t0 = time.monotonic()
+    for i, at in enumerate(range(0, len(audio), chunk)):
+        await asyncio.sleep(max(t0 + (i + 1) * 0.1 - time.monotonic(), 0.0))
+        listener.feed(audio[at : at + chunk])
+    await asyncio.sleep(0.05)
+    while not listener._queue.empty():  # noqa: SLF001  (wait for the last transcript)
+        await asyncio.sleep(0.05)
+    return 0
+
+
+async def run_wavs(listener: Listener, paths: list[str], fast: bool) -> int:
+    await listener.start(capture=False)
+    try:
+        for path in paths:
+            await run_wav(listener, path, fast)
+            await asyncio.sleep(0.8)  # let the last one finish printing
+    finally:
+        await listener.stop()
     return 0
 
 
@@ -115,7 +144,8 @@ def main() -> int:
     ap.add_argument("--config", help="config TOML (default: built-in defaults)")
     ap.add_argument("--list", action="store_true", help="list the capture sources and exit")
     ap.add_argument("--target", help="pw-record source (node name or serial) to capture from")
-    ap.add_argument("--wav", help="run a 16 kHz mono 16-bit WAV through segmentation and transcription")
+    ap.add_argument("--wav", nargs="+", help="16 kHz mono 16-bit WAVs through segmentation and transcription")
+    ap.add_argument("--fast", action="store_true", help="with --wav: feed the audio at once, not at pace")
     ap.add_argument("--seconds", type=float, help="stop after this many seconds")
     ap.add_argument("-v", "--verbose", action="store_true", help="show the library's log lines")
     args = ap.parse_args()
@@ -127,9 +157,11 @@ def main() -> int:
     cfg = config.load(args.config)
     cfg.stt.capture = with_target(cfg.stt.capture, args.target)
     listener = Listener(cfg, nothing, on_result=report(time.monotonic()))
+    where = listener.server.url if listener.server else "off"
+    print(f"loaded recogniser: {where}; fallback command: {' '.join(listener.transcribe)}", flush=True)
     with contextlib.suppress(KeyboardInterrupt):
         if args.wav:
-            return asyncio.run(run_wav(listener, args.wav))
+            return asyncio.run(run_wavs(listener, args.wav, args.fast))
         return asyncio.run(run_live(listener, args.seconds))
     return 0
 

@@ -255,7 +255,69 @@ def test_build_grammar_can_exclude_the_shown_word() -> None:
     g = build_grammar(["add", "milk", "o", "l"], {2: "or", 3: "lemon"})
     assert 'w2 ::= "o" a2x1' in g
     assert "a2x1 ::= ([abcdefghijklmnopqstuvwxyz] rest)" in g  # "or" and "or..." cannot be produced
-    assert 'a3x4 ::= ([abcdefghijklmopqrstuvwxyz] rest)?' in g  # "lemo" may stop, "lemon" may not follow
+    assert "a3x4 ::= ([abcdefghijklmopqrstuvwxyz] rest)?" in g  # "lemo" may stop, "lemon" may not follow
     assert 'w0 ::= "add"' in g
     # A whole-word token, or an avoided word that does not start with the letter, is left alone.
     assert build_grammar(["i", "w"], {1: "x"}) == build_grammar(["i", "w"])
+
+
+# ---------------------------------------------------------------- decision 1 and decision 2
+
+
+def test_grammar_treats_upper_case_letter_as_a_locked_word() -> None:
+    g = build_grammar(["I", "w", "A", "c"])
+    assert 'w0 ::= "i"\n' in g  # the whole word "i", not "i" followed by more letters
+    assert 'w1 ::= "w" rest' in g
+    assert 'w2 ::= "a"\n' in g
+    assert 'w3 ::= "c" rest' in g
+
+
+def test_grammar_locked_word_is_never_avoided() -> None:
+    # An avoid entry only applies to a first-letter token; a locked word stays literal.
+    assert 'w0 ::= "i"\n' in build_grammar(["I", "t"], {0: "is"})
+
+
+class ManyStub(Stub):
+    async def chat(self, request: web.Request) -> web.Response:
+        body = await request.json()
+        self.bodies.append(body)
+        choices = [{"index": i, "message": {"role": "assistant", "content": f"<think></think>s{i}"}}
+                   for i in range(body.get("n", 1))]  # fmt: skip
+        choices.append({"index": 99, "message": {"content": None}})  # an answer with no text is skipped
+        return web.json_response({"choices": choices})
+
+
+async def test_complete_many_sends_n_in_one_request() -> None:
+    s = ManyStub()
+    server = TestServer(s.app(), host="127.0.0.1")
+    await server.start_server()
+    llm = LlamaServer(str(server.make_url("/v1")), "initials-expand", timeout=2.0)
+    try:
+        out = await llm.complete_many("SYS", "USER", 6, grammar='root ::= "x"', temperature=0.8, seed=1)
+    finally:
+        await llm.close()
+        await server.close()
+    assert out == [f"s{i}" for i in range(6)]
+    assert len(s.bodies) == 1
+    body = s.bodies[0]
+    assert body["n"] == 6 and body["temperature"] == 0.8 and body["seed"] == 1
+    assert body["grammar"] == 'root ::= "x"' and body["cache_prompt"] is True
+
+
+async def test_complete_many_error_status_raises(stub: Stub) -> None:
+    stub.status = 500
+    llm = LlamaServer(stub.url, "m", timeout=2.0)
+    try:
+        with pytest.raises(RuntimeError):
+            await llm.complete_many("S", "U", 3)
+    finally:
+        await llm.close()
+
+
+async def test_fake_complete_many_is_one_call_like_n_seeds() -> None:
+    fake = FakeLLM()
+    user = text.user_message(None, ["i", "w", "l", "t"])
+    many = await fake.complete_many("S", user, 4, temperature=0.8, seed=1)
+    one_by_one = [await FakeLLM().complete("S", user, temperature=0.8, seed=s) for s in range(1, 5)]
+    assert many == one_by_one
+    assert len(fake.calls) == 1 and fake.calls[0]["n"] == 4

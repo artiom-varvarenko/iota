@@ -8,6 +8,7 @@ Run it with the glasses on the wearer's head:
     uv run python tools/glasses_cfw_check.py --force-panel      # glasses lying on the table
     uv run python tools/glasses_cfw_check.py --scene-json f.json  # draw a draw list from a file
     uv run python tools/glasses_cfw_check.py --scan-only        # only list the arms Bluetooth sees
+    uv run python tools/glasses_cfw_check.py --channel 47 --bench 20  # time 20 new screens and focus moves
 
 Before you start: glasses out of the case (or at least the lid open) and the Glassly phone app closed.
 On exit, also on Ctrl-C, the taps go back to the stock handler and both lenses are blanked.
@@ -19,6 +20,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import statistics
 import sys
 import time
 from pathlib import Path
@@ -28,9 +30,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from oneletter import APP_NAME  # noqa: E402
 from oneletter.glasses import cfwproto as p  # noqa: E402
-from oneletter.glasses.g1cfw import GESTURES, Asleep, CfwLink, choose_pair, parse_name, scan  # noqa: E402
+from oneletter.glasses.g1cfw import (  # noqa: E402
+    GESTURE_TABLE,
+    Asleep,
+    CfwLink,
+    choose_pair,
+    nav_for,
+    parse_name,
+    scan,
+)
 from oneletter.glasses.scene import render_scene  # noqa: E402
-from oneletter.state import Buttons, Focus, Heard, new_state  # noqa: E402
+from oneletter.state import Buttons, Focus, Heard, Suggestion, new_state  # noqa: E402
 
 NOT_FOUND = """\
 No G1 arm was found. Check, in this order:
@@ -61,13 +71,14 @@ class Arm:
         self.lost = False
         self.started = time.monotonic()
         self.imu = False
+        self.last_scene: list[dict] | None = None  # what this arm's frame holds, for partial redraws
 
     def on_event(self, side: str, data: bytes) -> None:
         event = p.parse_input_event(data)
         t = time.monotonic() - self.started
         if event is not None:
             if event.kind == p.CLASS_GESTURE:
-                nav = GESTURES.get((side, event.code)) or GESTURES.get((None, event.code)) or "-"
+                nav = nav_for(side, event.code) or "-"
                 print(f"  {t:7.2f}s  {side} arm  tap: {event.name:<12} -> nav {nav}", flush=True)
             else:
                 print(f"  {t:7.2f}s  {side} arm  event: {event.name}", flush=True)
@@ -93,9 +104,13 @@ async def connect(arm: Arm, force_panel: bool) -> bool:
         return False
     has_smp = any("8d53dc1d" in str(s.uuid) for s in arm.client.services)
     arm.link = CfwLink(arm.client, arm.side, arm.on_event)
-    await arm.link.open()
-    print(f"  {arm.side}: connected, packet size {arm.link.packet_size} bytes"
-          f"{', update service present' if has_smp else ''}")  # fmt: skip
+    try:
+        paired = await arm.link.prepare()  # pair (no-op when bonded), learn the MTU, notifications on
+    except Exception as e:
+        print(f"!! {arm.side}: pairing failed: {type(e).__name__} {e}. See docs/glasses-glassly.md, Pairing.")
+        return False
+    print(f"  {arm.side}: connected, paired in {paired:.2f} s, packet size {arm.link.packet_size} bytes"
+          f"{', update service present (never written)' if has_smp else ''}")  # fmt: skip
     try:
         identity = await arm.link.ping()
     except Asleep:
@@ -104,9 +119,6 @@ async def connect(arm: Arm, force_panel: bool) -> bool:
     print(f"  {arm.side}: {identity}")
     reply = await arm.link.request(p.info())
     print(f"  {arm.side}: INFO {p.parse_info(reply.body) if reply.ok else p.status_name(reply.status)}")
-    if identity.revision >= p.REV_VIEW:
-        reply = await arm.link.request(p.view_query())
-        print(f"  {arm.side}: VIEW {p.parse_view(reply.body) if reply.ok else p.status_name(reply.status)}")
     if identity.revision < p.REV_SHAPES:
         print(f"  {arm.side}: revision below {p.REV_SHAPES}: outlines are drawn as square bars")
     flags = p.IN_REPORT_GESTURES | p.IN_KEEP_GESTURES | p.IN_REPORT_EVENTS
@@ -121,18 +133,75 @@ async def connect(arm: Arm, force_panel: bool) -> bool:
     return True
 
 
-async def draw(arms: list[Arm], scene: list[dict], label: str) -> None:
-    for arm in arms:
-        if arm.link is None or arm.lost:
-            continue
-        message = p.compile_scene(scene, arm.link.revision)
-        try:
-            status = await arm.link.send_message(message)
-        except TimeoutError:
-            print(f"  {arm.side}: {label}: no acknowledgement")
-            continue
-        note = " (not worn? the frame waits until the panel comes on)" if status == p.PANEL_OFF else ""
-        print(f"  {arm.side}: {label}: {p.status_name(status)}{note}, {len(message)} bytes")
+async def draw_arm(arm: Arm, scene: list[dict], mode: str) -> tuple[int | None, int, int]:
+    """(status or None on timeout, bytes, packets) for one arm; partial when `mode` allows."""
+    assert arm.link is not None
+    message = p.compile_update(arm.last_scene, scene, arm.link.revision, mode)
+    if not message:
+        return p.OK, 0, 0
+    packets = len(p.stream_packets(message, 0, arm.link.packet_size))
+    arm.last_scene = None
+    try:
+        status = await arm.link.send_message(message)
+    except TimeoutError:
+        return None, len(message), packets
+    if status in (p.OK, p.PANEL_OFF):
+        arm.last_scene = list(scene)
+    return status, len(message), packets
+
+
+async def draw(
+    arms: list[Arm], scene: list[dict], label: str, mode: str = "full", quiet: bool = False
+) -> float:
+    """Both arms at the same time; returns the seconds until both acknowledged."""
+    live = [a for a in arms if a.link is not None and not a.lost]
+    started = time.monotonic()
+    results = await asyncio.gather(*(draw_arm(a, scene, mode) for a in live))
+    took = time.monotonic() - started
+    if not quiet:
+        for arm, (status, size, packets) in zip(live, results, strict=True):
+            if status is None:
+                print(f"  {arm.side}: {label}: no acknowledgement")
+                continue
+            note = " (not worn? the frame waits until the panel comes on)" if status == p.PANEL_OFF else ""
+            print(f"  {arm.side}: {label}: {p.status_name(status)}{note}, {size} bytes in {packets} packets")
+        print(f"  both arms: {took * 1000:.0f} ms")
+    return took
+
+
+def bench_scenes(i: int) -> tuple[list[dict], list[dict]]:
+    """A new screen (question i with two answers) and the same screen with the focus moved."""
+    state = new_state()
+    questions = ["Would you like tea or coffee?", "Shall we go now or later?", "Is it warm or cold outside?"]
+    answers = [["tea", "coffee"], ["now", "later"], ["warm", "cold"]]
+    state.heard = Heard(questions[i % 3], 0.0)
+    if i % 2:
+        state.suggestions = [Suggestion(s.lower().split(), s, "model") for s in
+                             ("I would like a cup of tea.", "I want a coffee.", "In a while.")]  # fmt: skip
+        state.focus = Focus("suggestions", 0)
+        first = render_scene(state)
+        state.focus = Focus("suggestions", 1)
+        return first, render_scene(state)
+    state.buttons = Buttons("choice", answers[i % 3])
+    state.focus = Focus("buttons", 0)
+    first = render_scene(state)
+    state.focus = Focus("buttons", 1)
+    return first, render_scene(state)
+
+
+async def bench(arms: list[Arm], n: int, mode: str) -> None:
+    new_times: list[float] = []
+    move_times: list[float] = []
+    for i in range(n):
+        first, moved = bench_scenes(i)
+        new_times.append(await draw(arms, first, "new", mode, quiet=True))
+        move_times.append(await draw(arms, moved, "move", mode, quiet=True))
+    for name, times in (("new screen", new_times), ("focus move", move_times)):
+        ms = [t * 1000 for t in times]
+        print(
+            f"  {mode:>5} {name}: median {statistics.median(ms):.0f} ms, slowest {max(ms):.0f} ms, "
+            f"fastest {min(ms):.0f} ms over {len(ms)}"
+        )
 
 
 def screen_one() -> list[dict]:
@@ -203,14 +272,20 @@ async def main(args: argparse.Namespace) -> int:
         arms = [Arm("L", pair["L"]), Arm("R", pair["R"])]
 
     try:
-        step("Connecting, PING, INFO, VIEW")
+        step("Connecting, pairing, PING, INFO")
         ok = await asyncio.gather(*(connect(a, args.force_panel) for a in arms))
         arms = [a for a, good in zip(arms, ok, strict=True) if good or a.link is not None]
         live = [a for a, good in zip(arms, ok, strict=True) if good]
         if not live:
             return 2
 
-        if args.scene_json:
+        if args.bench:
+            for mode in args.modes.split(","):
+                step(f"Bench, mode {mode}: {args.bench} new screens and {args.bench} focus moves")
+                for a in live:
+                    a.last_scene = None
+                await bench(live, args.bench, mode)
+        elif args.scene_json:
             step(f"Drawing {args.scene_json}")
             scene = json.loads(Path(args.scene_json).read_text())
             if not isinstance(scene, list):
@@ -247,9 +322,9 @@ async def main(args: argparse.Namespace) -> int:
                 await right.link.request(p.imu_control(50, 0))
                 right.imu = False
 
-        if args.seconds > 0:
-            step(f"Taps for {args.seconds:g} s: right single = ok, left single = next, double = back, "
-                 "triple = down")  # fmt: skip
+        if args.seconds > 0 and not args.bench:
+            table = "; ".join(f"{what} = {nav}" for what, nav, _ in GESTURE_TABLE)
+            step(f"Taps for {args.seconds:g} s: {table}")
             for a in live:
                 a.started = time.monotonic()
             await asyncio.sleep(args.seconds)
@@ -271,6 +346,10 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--force-panel", action="store_true", help="switch the panel on although not worn")
     ap.add_argument("--scene-json", default="", help="draw this JSON draw list instead of the tests")
     ap.add_argument("--hold", type=float, default=4.0, help="seconds to keep each still screen up")
+    ap.add_argument("--bench", type=int, default=0, help="time N new screens and N focus moves, then stop")
+    ap.add_argument(
+        "--modes", default="boxes", help="redraw modes to bench, comma-separated: boxes,union,full"
+    )
     return ap.parse_args(argv)
 
 

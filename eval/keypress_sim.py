@@ -117,7 +117,8 @@ async def simulate_row(engine: Any, row: Row) -> SimResult:
                 # The letters, plus the word key and the submit that the phone needs to take a whole word.
                 steps.append(Step("type_word", len(target[i]) + 2, target[i]))
             result.corrections += 1
-            typed = target[: i + 1] + typed[i + 1 :]
+            # The app's `alt` rule: the fixed words are locked whole words ("I", "A" in upper case).
+            typed = [text.locked(w) for w in target[: i + 1]] + typed[i + 1 :]
             fixed = i + 1
         else:
             steps.append(Step("type_all", full_cost(target), "still wrong after every word was fixed"))

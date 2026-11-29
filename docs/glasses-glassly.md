@@ -17,7 +17,8 @@ was copied from it. All credit for the firmware and its documentation goes to th
    go into deep sleep: they still accept a Bluetooth connection, but every command goes unanswered and
    the link drops after a few seconds. The tools say so ("connected but no reply to PING").
 2. **Close the Glassly phone app** (or switch the phone's Bluetooth off). The laptop drives both arms itself.
-3. No pairing is needed: this firmware accepts any central.
+3. The laptop must be **paired (bonded)** with both arms; see "Pairing" below. The driver and the check
+   tool pair by themselves right after connecting (a no-op when the bond already exists).
 
 Each arm is its own Bluetooth device, advertised as `Even G1_<channel>_L_<id>` and
 `Even G1_<channel>_R_<id>`. The two arms of one pair share the channel number. In a crowded room set
@@ -31,6 +32,7 @@ uv run python tools/glasses_cfw_check.py --force-panel   # glasses lying on the 
 uv run python tools/glasses_cfw_check.py --imu 20        # print the attitude words for 20 s
 uv run python tools/glasses_cfw_check.py --scene-json scene.json   # draw a draw list from a file
 uv run python tools/glasses_cfw_check.py --channel 7     # only the pair on channel 7
+uv run python tools/glasses_cfw_check.py --channel 7 --bench 10 --modes outline,boxes,full   # speed
 ```
 
 What each step should show:
@@ -38,11 +40,12 @@ What each step should show:
 | Step | Expected |
 |---|---|
 | Scan | every G1 arm in range, with channel, side and signal strength; then "using the pair on channel N". "No G1 arm was found" or "Only the L arm..." explain what to check. |
-| Connect | per arm: the packet size, `G1CFW/<n> on 1.6.3` (the firmware revision), INFO (panel power, canvas size), VIEW (where the canvas sits on the panel), "tap reports on (ok)". A sleeping pair gives the "take them out of the case" message. |
+| Connect | per arm: the pairing time, the packet size (255 bytes), `G1CFW/<n> on 1.6.3` (the firmware revision), INFO (panel power, canvas size), "tap reports on (ok)". A sleeping pair gives the "take them out of the case" message. Both arms are connected and drawn at the same time. |
 | Test screen 1 | in both lenses: a rounded frame round the whole canvas, "One Letter" at the top and three lines of text. Status `ok`; `panel off` means the glasses think they are not worn (use `--force-panel` on a table). |
 | Test screen 2 | "Would you like tea or coffee?" at the top and two boxes, "Tea" and "Coffee"; the thick outline moves between them once a second for six seconds. |
 | Attitude (`--imu N`) | three numbers per line from the right arm, 20 a second. Tilt your head left and right, then nod, and note which column moves and in which direction: that sets the head-gesture axes. |
-| Taps (`--seconds N`, default 20) | one line per tap with the arm, the gesture and the nav direction it maps to. |
+| Taps (`--seconds N`, default 20) | one line per tap with the arm, the gesture and the nav direction it maps to (the table below). |
+| Bench (`--bench N`) | N new screens and N focus moves per mode in `--modes`; prints the median, slowest and fastest time from handing a scene over until both arms acknowledged it. No tap step. |
 | Restoring | on exit, also on Ctrl-C: the taps go back to the stock handler and both lenses are blanked. |
 
 "Connection lost" during a step means the radio dropped the link (common in a busy hall); run it again
@@ -57,7 +60,8 @@ closer to the laptop.
 | Double tap, either arm | `back` |
 | Triple tap, either arm | `down` (next row) |
 
-The table is `GESTURES` at the top of `oneletter/glasses/g1cfw.py`. While the app runs, taps are kept from
+The table is `GESTURES` (and `GESTURE_TABLE`, which the check tool prints) at the top of
+`oneletter/glasses/g1cfw.py`. While the app runs, taps are kept from
 the stock handler, so they do not open the dashboard or the microphone.
 
 Optional head gestures (config `head = true`): a quick tilt left or right gives `left` / `right`, a quick
@@ -86,9 +90,75 @@ word in `[brackets]` and the other words as boxes; the typed letters while sugge
 the quick replies when the focus is on them. With nothing to show there is only a small square in the
 lower right corner, so the wearer knows the app is running.
 
-`scene.render_scene(state)` builds this as a draw list; `cfwproto.compile_scene` turns it into one
-message that clears the frame, draws everything and pushes the whole frame once. Both arms get the same
-scene, at most four a second, and only when it changed.
+`scene.render_scene(state)` builds this as a draw list. Each arm remembers the scene its frame holds and
+`cfwproto.compile_update(old, new)` sends only the difference:
+
+- **outline** (the driver's default, `DRAW_MODE` in `g1cfw.py`): when only outlines changed at the same
+  places (the focus moved), each old outline is drawn again in black, the new one is drawn and only those
+  boxes are flushed. Nothing is cleared, so the text inside is not redrawn.
+- otherwise **boxes**: every changed item's box, grown until no unchanged item crosses its edge, is cleared,
+  everything in it is redrawn in order and only that box is flushed;
+- a first scene, a new connection, or a change over 60% of the canvas: the whole frame (clear, draw all,
+  one flush).
+
+There is no rate limit: each arm sends the newest scene as soon as the previous one was acknowledged, and
+scenes handed over in between are skipped. `G1Cfw.last_ms` holds the seconds from the last scene being
+handed over until every connected arm acknowledged it.
+
+## Speed (measured 29 Nov, 00:55 to 01:05, glasses lying in the open case, panel off)
+
+`uv run python tools/glasses_cfw_check.py --channel <n> --bench 10 --modes full,union,boxes`, then
+`--modes outline,boxes,full`; both arms at the same time, 10 new screens and 10 focus moves per mode
+(two answer boxes or three suggestions under a heard line):
+
+| Mode | New screen, median / slowest | Focus move, median / slowest |
+|---|---|---|
+| full (before: what the driver sent for every change) | 429 / 520 ms; second run 480 / 561 ms | 440 / 519 ms; second run 480 / 601 ms |
+| union (one box round all changes) | 480 / 561 ms | 361 / 401 ms |
+| boxes | 400 / 480 ms; second run 359 / 519 ms | 300 / 439 ms; second run 300 / 402 ms |
+| **outline** (default) | 202 / 243 ms | **149 / 152 ms** |
+
+Targets: under 0.15 s for a focus move (met, just: 149 ms median), under 0.3 s for a new screen (the
+outline run's new screens, which use the boxes path, measured 202 ms median, but the boxes and full runs
+measured 359 to 480 ms, so the new-screen target is not reliably met).
+
+What limits it, from a separate probe on the same pair (10 runs each, one arm at a time unless said):
+
+| Measured | Median |
+|---|---|
+| PING round trip | 45 ms (left), 31 ms (right) |
+| a message with only a tiny flush | 38 ms / 44 ms |
+| the full test scene (167 bytes, one packet) | 196 ms / 188 ms |
+| the same without its flush | 195 ms / 158 ms |
+| one fill, whole canvas / 200 x 50 | 146 ms / 146 ms |
+| the scene's text records alone (80 bytes) | 140 ms |
+| the scene's outlines alone | 75 ms |
+| both arms at once, the full scene | left 180 ms, right 441 ms |
+| both arms at once, a tiny flush | left 29 ms, right 100 ms |
+
+So the firmware's drawing (fills and text), not the bytes, sets the time of one arm, and the laptop does not
+serve the two links in parallel: with both arms written at the same moment the second one finishes about
+0.25 s after the first. Packet size is 255 bytes now (one packet for every test scene), so splitting is no
+longer a cost. Not measured: the same with the glasses worn (panel on), and other Bluetooth adapters.
+
+## Pairing
+
+The firmware asks the host for security level 2 about five seconds after a connection and hangs up when
+pairing does not complete; before that, no command is answered. So the driver calls bleak's `pair()` right
+after connecting (Just Works, no PIN; measured 0.00 s when the bond already exists).
+
+**Pairing the laptop removes the phone's bond**: the glasses keep one host. To give the glasses back to the
+phone app afterwards: on the laptop `bluetoothctl devices Paired`, then `bluetoothctl remove <address>` for
+both arms; on the phone remove the glasses in its Bluetooth settings, then add them again from the
+glasses' own app, which pairs them anew. (Not tried tonight.)
+
+## Packet size
+
+The check tool used to print "packet size 20 bytes" and split a 203-byte scene into many packets. Cause: on
+BlueZ, bleak's `max_write_without_response_size` of the write characteristic stays at the default 20 (it
+never changed in 1.5 s after connecting, measured on both arms), because bleak learns the negotiated MTU
+only through BlueZ's AcquireWrite. The driver now calls it (`acquire_packet_size` in `g1cfw.py`): MTU 498,
+so 495 bytes per write, capped at the firmware's 255.
 
 ## How the driver behaves
 
@@ -102,19 +172,22 @@ scene, at most four a second, and only when it changed.
   power to the host, for a pair lying on a table.
 - On stop: taps back to the stock handler, lenses blanked, attitude streaming stopped, disconnect.
 
-## Not yet tried on the real glasses
+## Seen on the real glasses, and not yet
 
-All of this was written and unit-tested without hardware (`tests/test_cfwproto.py`, `test_scene.py`,
-`test_head.py`). Not yet seen on a real pair: the drawing itself, the text width estimate (11 px per
-character), the exact meaning of the text box's right and bottom edges, the INFO and VIEW reply layouts,
-packet sizes above 23 bytes on BlueZ, the tap mapping, `force_panel`, and the head-gesture thresholds and axes.
+Seen (29 Nov, revision 56): full scenes with fills, text, rounded outlines and a moving thick focus outline
+drew correctly and were readable; temple taps from both arms; INFO as parsed here; 255-byte packets
+acknowledged. The VIEW query answers "bad length" on revision 56 and is no longer sent.
+
+Not yet seen on the lens: the partial redraws ("outline" and "boxes"; the bench above ran with the panel off,
+so the glasses acknowledged them but nobody looked), the text width estimate (11 px per character),
+`force_panel`, and the head-gesture thresholds and axes.
 
 ## How it differs from the stock-firmware driver (`g1.py`)
 
 | | Stock firmware (`g1.py`) | Glassly firmware (`g1cfw.py`) |
 |---|---|---|
 | Display | five lines of plain text (`show(lines)`) | a 640 x 200 canvas with text and shapes (`show_scene(scene)`); `show` does nothing |
-| Order | left arm first, then right | both arms the same scene, independently |
+| Order | left arm first, then right | both arms the same scene, at the same time |
 | Taps | stock touch-bar events; some also trigger stock features | every tap on both arms as an event, kept from the stock handler |
-| Pairing | the stock firmware drops a central that is not the bonded phone | any central can connect and stay connected |
+| Pairing | the stock firmware drops a central that is not the bonded phone | the laptop must be bonded; the driver pairs after connecting |
 | Extras | heartbeat every 8 s | revision check by PING, wear status, optional head gestures |

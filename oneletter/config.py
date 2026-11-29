@@ -25,7 +25,7 @@ class StoreConfig:
 
 @dataclass
 class SentenceConfig:
-    base_url: str = "http://127.0.0.1:8081/v1"
+    base_url: str = "http://127.0.0.1:8083/v1"  # the tuned 4B on the GPU; 8081 is the 2B on the CPU
     model: str = "initials-expand"
     contract: str = "models/initials-expand/job_description.json"
     samples: int = 6
@@ -40,10 +40,7 @@ class ButtonsConfig:
     model: str = "quick-replies"
     contract: str = "models/quick-replies/job_description.json"
     timeout: float = 3.0
-    enabled: bool = False
-    # Sent as the request's reasoning_effort when set. Ollama needs "none": it ignores llama.cpp's
-    # chat_template_kwargs, and a thinking model would spend the whole token budget on thinking.
-    reasoning_effort: str = ""
+    enabled: bool = True  # the built-in rules answer when the server does not
 
 
 @dataclass
@@ -98,7 +95,6 @@ class Config:
 _CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
     ("tts", "backend"): ("phonon", "piper", "espeak"),
     ("glasses", "driver"): ("sim", "g1", "g1cfw"),
-    ("buttons", "reasoning_effort"): ("", "none", "low", "medium", "high"),
 }
 
 

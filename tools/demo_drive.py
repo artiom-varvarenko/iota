@@ -7,13 +7,21 @@ It plays the other person (the `heard` action), types letters, corrects a word, 
 moves the focus with `nav` the way the glasses or the Flipper Zero would. Every step waits for the state it
 expects and fails loudly if it does not come. It prints the time from the last key press to the suggestions.
 Exit code 0 means every check passed.
+
+    uv run python tools/demo_drive.py --port 8790 --timing 10
+
+plays the same conversation ten times and prints, for each key of the hub's own `state.timing`
+(suggest_ms, alternatives_ms, buttons_ms, speak_ms, glasses_ms, heard_ms), the median and the slowest value
+it reported. Every new value the hub sends counts once.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import json
+import statistics
 import sys
 import time
 from collections.abc import Callable
@@ -21,6 +29,10 @@ from collections.abc import Callable
 import aiohttp
 
 State = dict
+TIMING_KEYS = ("suggest_ms", "alternatives_ms", "buttons_ms", "speak_ms", "glasses_ms", "heard_ms")
+# Set by the hub in the same change that puts the result into the state, so the frame where the result first
+# shows carries the fresh value; the others are counted whenever they change.
+AT_RESULT = ("suggest_ms", "alternatives_ms", "buttons_ms")
 
 
 class Failed(Exception):
@@ -35,6 +47,33 @@ class Drive:
         self.hello: dict = {}
         self.timings: list[tuple[str, float]] = []
         self.start_sentences = 0
+        self.reported: dict[str, list[int]] = {k: [] for k in TIMING_KEYS}  # the hub's state.timing
+        self._last_timing: dict[str, object] | None = None
+        self.pace = False  # --timing: choose only while nothing is playing, so speak_ms is not queue time
+
+    async def quiet(self) -> None:
+        if self.pace and self.state.get("speaking"):
+            await self.until("the voice is quiet", lambda s: s["speaking"] is None, 30.0)
+
+    def take(self, key: str) -> None:
+        """Record state.timing[key] from the frame where its result first showed."""
+        value = (self.state.get("timing") or {}).get(key)
+        if isinstance(value, int):
+            self.reported[key].append(value)
+
+    def note_timing(self, s: State) -> None:
+        """Keep each new value of the keys not tied to a result; values present on connect are older work."""
+        timing = s.get("timing")
+        if not isinstance(timing, dict):
+            return
+        if self._last_timing is not None:
+            for key in TIMING_KEYS:
+                if key in AT_RESULT:
+                    continue
+                value = timing.get(key)
+                if isinstance(value, int) and value != self._last_timing.get(key):
+                    self.reported[key].append(value)
+        self._last_timing = dict(timing)
 
     async def send(self, action: dict) -> None:
         await self.ws.send_str(json.dumps(action))
@@ -64,6 +103,7 @@ class Drive:
                 raise Failed(f"{what}: hub said error: {data['message']}")
             elif data["type"] == "state":
                 self.state = data["state"]
+                self.note_timing(self.state)
                 if ok(self.state):
                     return self.state
 
@@ -138,6 +178,7 @@ async def conversation(d: Drive, slow: float) -> None:
         "choice buttons",
         lambda s: s["buttons"] is not None,
     )
+    d.take("buttons_ms")
     need(s["buttons"] == {"kind": "choice", "options": ["tea", "coffee"]}, f"buttons wrong: {s['buttons']}")
     need(s["focus"] == {"row": "buttons", "index": 0}, f"focus not on the first button: {s['focus']}")
     need(
@@ -148,6 +189,7 @@ async def conversation(d: Drive, slow: float) -> None:
     # 2. Navigate like the remote: right, then ok says "Coffee."
     s = await d.act({"type": "nav", "dir": "right"}, "focus moves right", lambda s: s["focus"]["index"] == 1)
     need(glasses_show(s, "[Coffee]"), "glasses do not bracket the focused button")
+    await d.quiet()
     s = await d.act({"type": "nav", "dir": "ok"}, "button spoken", lambda s: s["history"][-1]["who"] == "me")
     need(s["history"][-1]["text"] == "Coffee", f"spoken {s['history'][-1]['text']!r}, wanted 'Coffee'")
     need(s["buttons"] is None and s["focus"] is None, "screen not cleared after speaking")
@@ -158,6 +200,7 @@ async def conversation(d: Drive, slow: float) -> None:
         "open buttons",
         lambda s: s["buttons"] is not None,
     )
+    d.take("buttons_ms")
     if s["buttons"]["kind"] != "open":  # the rules say open; a model may offer options here
         print(f"note: an open question got {s['buttons']} (not a failure)", flush=True)  # noqa: T201
     letters = "amolp"  # a mug of lemonade please / ... whatever the model makes of it
@@ -170,6 +213,7 @@ async def conversation(d: Drive, slow: float) -> None:
     )
     secs = time.monotonic() - started
     d.timings.append(("last of 5 key presses -> 3 suggestions", secs))
+    d.take("suggest_ms")
     show({"type": "key", "letter": " ".join(letters)}, s, secs, None)
     need(len(s["suggestions"]) >= 1, "no suggestion")
     for g in s["suggestions"]:
@@ -192,6 +236,7 @@ async def conversation(d: Drive, slow: float) -> None:
         slow,
     )
     d.timings.append(("correct -> alternatives", time.monotonic() - started))
+    d.take("alternatives_ms")
     opts = s["alternatives"]["options"]
     need(len(opts) >= 1 and all(o[0] == letters[2] for o in opts), f"alternatives wrong: {opts}")
     need(s["focus"]["row"] == "alternatives", "focus not on the alternatives")
@@ -205,6 +250,7 @@ async def conversation(d: Drive, slow: float) -> None:
         slow,
     )
     d.timings.append(("alt -> re-formed suggestions", time.monotonic() - started))
+    d.take("suggest_ms")
     need(
         all(chosen in g["text"].lower() for g in s["suggestions"]),
         "the chosen word is not in every suggestion",
@@ -212,6 +258,7 @@ async def conversation(d: Drive, slow: float) -> None:
 
     # 5. Say the first suggestion.
     said = s["suggestions"][0]["text"]
+    await d.quiet()
     s = await d.act(
         {"type": "choose", "index": 0}, "sentence spoken", lambda s: s["history"][-1]["who"] == "me"
     )
@@ -221,6 +268,7 @@ async def conversation(d: Drive, slow: float) -> None:
     )
 
     # 6. Hold the turn.
+    await d.quiet()
     s = await d.act(
         {"type": "quick", "id": "hold"},
         "quick reply spoken",
@@ -233,6 +281,7 @@ async def conversation(d: Drive, slow: float) -> None:
     d.state = {}
     s = await d.until("own phrase first", lambda s: ready(s) and len(s["typed"]) == len(letters), slow)
     show({"type": "key", "letter": "(same letters)"}, s, 0.0, None)
+    d.take("suggest_ms")
     need(
         s["suggestions"][0]["source"] == "phrase" and s["suggestions"][0]["text"] == said,
         f"the sentence said before is not first: {brief(s)['suggestions']}",
@@ -276,19 +325,44 @@ async def run(args: argparse.Namespace) -> int:
                     return 1
         async with http.ws_connect(base + "/ws", headers={"Origin": base}) as ws:
             d = Drive(ws, args.timeout)
+            d.pace = bool(args.timing)
             await d.until("first state", lambda s: True)
             d.start_sentences = d.state["stats"]["sentences"]  # the hub may have spoken before
             print(f"hello: {json.dumps(d.hello)}", flush=True)  # noqa: T201
             print(f"services: {d.state['services']}  glasses: {d.state['glasses']['driver']}", flush=True)  # noqa: T201
-            try:
-                await conversation(d, args.slow)
-            except Failed as exc:
-                print(f"FAILED: {exc}", flush=True)  # noqa: T201
-                return 1
+            runs = max(1, args.timing or 1)
+            for n in range(runs):
+                if runs > 1:
+                    print(f"--- run {n + 1} of {runs}", flush=True)  # noqa: T201
+                    if d.state["typed"] or d.state["suggestions"]:  # a run that failed left letters behind
+                        await d.act({"type": "clear"}, "cleared", lambda s: s["typed"] == [])
+                    d.start_sentences = d.state["stats"]["sentences"]
+                try:
+                    await conversation(d, args.slow)
+                except Failed as exc:
+                    print(f"FAILED: {exc}", flush=True)  # noqa: T201
+                    return 1
+                # The voice reports speak_ms when playback starts, which can follow the last check.
+                with contextlib.suppress(Failed):
+                    await d.until("last timing", lambda s: False, 0.5)
             for what, secs in d.timings:
                 print(f"time, {what}: {secs * 1000:.0f} ms", flush=True)  # noqa: T201
+            if args.timing:
+                print(timing_table(d.reported, runs), flush=True)  # noqa: T201
     print("ALL CHECKS PASSED", flush=True)  # noqa: T201
     return 0
+
+
+def timing_table(reported: dict[str, list[int]], runs: int) -> str:
+    """Median and slowest of each timing key, as the hub reported them."""
+    out = [f"hub timing over {runs} run(s) (ms):", f"  {'key':<16}{'count':>6}{'median':>8}{'slowest':>9}"]
+    for key in TIMING_KEYS:
+        values = reported.get(key) or []
+        if values:
+            out.append(f"  {key:<16}{len(values):>6}{statistics.median(values):>8.0f}{max(values):>9}")
+        else:
+            out.append(f"  {key:<16}{0:>6}{'not reported':>17}")
+    return "\n".join(out)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -296,6 +370,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--timeout", type=float, default=5.0, help="seconds to wait for a quick step")
     p.add_argument("--slow", type=float, default=15.0, help="seconds to wait for model work")
+    p.add_argument(
+        "--timing",
+        type=int,
+        metavar="N",
+        default=0,
+        help="play the conversation N times and print the median and slowest of each state.timing key",
+    )
     return asyncio.run(run(p.parse_args(argv)))
 
 

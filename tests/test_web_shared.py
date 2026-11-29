@@ -176,3 +176,50 @@ out.got = got;
 """,
     )
     assert out["got"] == [["ok", " "], ["ok", "Enter"], ["left", "ArrowLeft"]]
+
+
+REFUSED = """
+globalThis.fetchCalls = [];
+globalThis.fetch = (url) => {
+  fetchCalls.push(url);
+  return Promise.resolve({ status: globalThis.healthStatus });
+};
+const statuses = [];
+const conn = shared.connect({ onStatus: (s) => statuses.push(s) });
+out.statuses = statuses;
+// The upgrade is refused: the socket closes without ever opening.
+sockets[0].dispatchEvent(new Event('close'));
+await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+out.fetchCalls = fetchCalls;
+"""
+
+
+def test_a_refused_pairing_reports_unpaired(tmp_path: Path) -> None:
+    out = run(tmp_path, "globalThis.healthStatus = 403;\n" + REFUSED)
+    assert out["fetchCalls"] == ["/api/health"]
+    assert out["statuses"] == ["connecting", "closed", "unpaired"]
+
+
+def test_a_hub_that_is_down_is_only_closed(tmp_path: Path) -> None:
+    out = run(tmp_path, "globalThis.healthStatus = 200;\n" + REFUSED)
+    assert out["statuses"] == ["connecting", "closed"]
+
+
+def test_a_dropped_open_link_does_not_ask_for_pairing(tmp_path: Path) -> None:
+    out = run(
+        tmp_path,
+        "globalThis.fetchCalls = [];\n"
+        "globalThis.fetch = (u) => { fetchCalls.push(u); return Promise.resolve({ status: 403 }); };\n"
+        + CONNECT
+        + """
+first.dispatchEvent(new Event('close'));
+await Promise.resolve();
+out.fetchCalls = fetchCalls;
+""",
+    )
+    assert out["fetchCalls"] == []
+
+
+def test_is_letter_tells_letters_from_locked_words(tmp_path: Path) -> None:
+    out = run(tmp_path, "out.r = ['i', 'I', 'A', 'a', 'we', '', null].map((t) => shared.isLetter(t));")
+    assert out["r"] == [True, False, False, True, False, False, False]

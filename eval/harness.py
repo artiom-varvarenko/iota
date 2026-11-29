@@ -125,6 +125,10 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="seconds per model request")
     parser.add_argument("--samples", type=int, default=None, help="sampled completions per suggest call")
     parser.add_argument("--fake", action="store_true", help="dry run against the fake model")
+    parser.add_argument("--sampling", choices=("greedy+n", "n", "separate"), default=None,
+                        help="how the samples are asked for (default: the engine's)")  # fmt: skip
+    parser.add_argument("--fill", action="store_true",
+                        help="let the engine fill empty slots with one more request (`early`)")  # fmt: skip
     parser.add_argument("--label", default=None, help="name for the result files (default: from the model)")
     parser.add_argument("-v", "--verbose", action="store_true")
 
@@ -219,6 +223,12 @@ async def build(args: argparse.Namespace) -> Setup:
         model = await server_model_id(cfg.sentence.base_url) or f"unknown model at {cfg.sentence.base_url}"
     store = PhraseStore(":memory:")
     engine = engine_mod.SuggestionEngine(sentence, None, store, cfg, contract, None)
+    if getattr(args, "sampling", None):
+        engine.sampling = args.sampling
+    # A batch run queues requests on one server, so the app's per-round limits would cut rows short.
+    if hasattr(engine, "suggest_budget"):
+        engine.suggest_budget = cfg.sentence.timeout
+        engine.alt_budget = cfg.sentence.timeout
     closers: list[Callable[[], Any]] = [store.close]
     if hasattr(sentence, "close"):
         closers.insert(0, sentence.close)
@@ -228,6 +238,8 @@ async def build(args: argparse.Namespace) -> Setup:
         "temperature": cfg.sentence.temperature,
         "timeout": cfg.sentence.timeout,
         "concurrency": args.concurrency,
+        "sampling": getattr(engine, "sampling", None),
+        "fill": bool(getattr(args, "fill", False)),
         "phrase_store": "empty",
     }
     return Setup(engine=engine, model=model, settings=settings, closers=closers)

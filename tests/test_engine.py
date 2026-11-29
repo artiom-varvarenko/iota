@@ -289,11 +289,13 @@ async def test_alternatives_keep_a_word_seen_once_from_the_users_phrases() -> No
     assert "amlaki" not in got
 
 
-async def test_alternatives_never_offer_one_letter_words() -> None:
+async def test_alternatives_offer_only_a_and_i_as_one_letter_words() -> None:
+    # Decision 1: `alt` locks "a" and "i" in upper case, so they are real choices now; "x" is not a word.
     for letter in ("a", "i", "x"):
         current = next(w for w in WORDS[letter] if len(w) > 1)
         got = await make(None).alternatives(None, [letter], [current], 0, k=10)
-        assert got and all(len(w) > 1 for w in got)
+        assert got and all(len(w) > 1 or w in ("a", "i") for w in got)
+        assert (letter in got) is (letter in ("a", "i"))
 
 
 async def test_gather_within_collects_cancelled_calls() -> None:
@@ -449,3 +451,123 @@ def test_rules_on_the_answer_buttons_test_set() -> None:
     assert result["kind_right"] / result["rows"] > 0.9
     assert result["exact"] / result["rows"] > 0.75
     json.dumps(result)
+
+
+# ---------------------------------------------------------------- decision 2: samples as one request
+
+
+class Many:
+    """A model with complete_many: answers by temperature; optional delays for the greedy and the batch."""
+
+    def __init__(self, greedy: str, sampled: list[str], hot: list[str] | None = None,
+                 greedy_delay: float = 0.0, many_delay: float = 0.0) -> None:  # fmt: skip
+        self.name = "many"
+        self.greedy, self.sampled, self.hot = greedy, sampled, hot or []
+        self.greedy_delay, self.many_delay = greedy_delay, many_delay
+        self.calls: list[dict] = []
+
+    async def complete(self, system, user, *, grammar=None, temperature=0.0, seed=None, max_tokens=40,
+                       json_mode=False) -> str:  # fmt: skip
+        self.calls.append(dict(kind="one", user=user, grammar=grammar, temperature=temperature))
+        await asyncio.sleep(self.greedy_delay)
+        return self.greedy
+
+    async def complete_many(self, system, user, n, *, grammar=None, temperature=0.8, seed=None,
+                            max_tokens=40) -> list[str]:  # fmt: skip
+        self.calls.append(dict(kind="many", n=n, user=user, grammar=grammar, temperature=temperature))
+        await asyncio.sleep(self.many_delay)
+        pool = self.hot if temperature > 1.0 else self.sampled
+        return [pool[i % len(pool)] for i in range(n)] if pool else []
+
+    async def healthy(self) -> bool:
+        return True
+
+
+async def test_suggest_sends_greedy_plus_one_request_with_n() -> None:
+    fake = FakeLLM()
+    got = await make(fake).suggest(None, TOKENS)
+    assert len(fake.calls) == 2
+    assert fake.calls[0]["temperature"] == 0.0 and "n" not in fake.calls[0]
+    assert fake.calls[1]["n"] == 6 and fake.calls[1]["temperature"] == 0.8
+    assert got and all(text.matches(TOKENS, g.words) for g in got)
+
+
+async def test_suggest_sampling_variants() -> None:
+    fake = FakeLLM()
+    e = make(fake)
+    e.sampling = "n"
+    await e.suggest(None, TOKENS)
+    assert len(fake.calls) == 1 and fake.calls[0]["n"] == 7
+    fake.calls.clear()
+    e.sampling = "separate"
+    await e.suggest(None, TOKENS)
+    assert len(fake.calls) == 7 and all("n" not in c for c in fake.calls)
+
+
+async def test_duplicates_from_one_request_are_merged_and_counted() -> None:
+    m = Many("i want lots tea", ["i would like tea"] * 4 + ["i want lots tea", "i will leave tomorrow"])
+    got = await make(m).suggest(None, TOKENS)
+    assert [g.text for g in got] == ["I would like tea.", "I want lots tea.", "I will leave tomorrow."]
+
+
+async def test_empty_slots_are_filled_after_the_early_answer() -> None:
+    m = Many("i would like tea", ["i would like tea"], hot=["i want lemon tea", "i will love tea"])
+    seen: list[list[str]] = []
+    got = await make(m).suggest(None, TOKENS, early=lambda s: seen.append([x.text for x in s]))
+    assert seen == [["I would like tea."]]
+    assert [g.text for g in got] == ["I would like tea.", "I want lemon tea.", "I will love tea."]
+    assert m.calls[-1]["kind"] == "many" and m.calls[-1]["temperature"] > 1.0
+
+
+async def test_no_fill_without_early() -> None:
+    m = Many("i would like tea", ["i would like tea"], hot=["i want lemon tea"])
+    got = await make(m).suggest(None, TOKENS)
+    assert [g.text for g in got] == ["I would like tea."]
+    assert all(c["temperature"] <= 1.0 for c in m.calls)
+
+
+async def test_no_fill_when_the_list_is_full() -> None:
+    m = Many("i would like tea", ["i want lemon tea", "i will love tea"], hot=["i want lots tea"])
+    called: list[int] = []
+    got = await make(m).suggest(None, TOKENS, early=lambda s: called.append(1))
+    assert len(got) == 3 and called == []
+
+
+async def test_suggest_never_blocks_past_its_budget() -> None:
+    # The batch is stuck: the greedy answer that arrived is shown, within the 1.5 s limit.
+    m = Many("i would like tea", ["i want lemon tea"], greedy_delay=0.05, many_delay=10.0)
+    e = make(m, timeout=4.0)
+    assert e.suggest_budget == engine.SUGGEST_BUDGET == 1.5
+    e.suggest_budget = 0.3
+    start = asyncio.get_running_loop().time()
+    got = await e.suggest(None, TOKENS, early=lambda s: None)
+    assert asyncio.get_running_loop().time() - start < 0.6
+    assert [g.text for g in got] == ["I would like tea."]
+
+
+async def test_alternatives_one_request_and_locked_words() -> None:
+    m = Many("", ["i would tea", "i would tea", "i wish tea", "i wish tea"])
+    got = await make(m).alternatives(None, ["i", "w", "t"], ["i", "want", "tea"], 1, k=6)
+    assert got[:2] == ["would", "wish"]
+    assert len(m.calls) == 1 and m.calls[0]["n"] == engine.ALT_SAMPLES
+    assert m.calls[0]["user"].endswith("Typed: i w t")
+    assert 'w0 ::= "i"\n' in m.calls[0]["grammar"]  # the shown "i" is locked, it cannot become "is"
+
+
+async def test_alternatives_budget_is_two_seconds() -> None:
+    e = make(Many("", []), timeout=4.0)
+    assert e.alt_budget == engine.ALT_TIMEOUT == 2.0
+    e.alt_budget = 0.2
+    m = Many("", ["i would tea"], many_delay=10.0)
+    e._sentence = m
+    start = asyncio.get_running_loop().time()
+    got = await e.alternatives(None, ["i", "w", "t"], ["i", "want", "tea"], 1, k=3)
+    assert asyncio.get_running_loop().time() - start < 0.5
+    assert got and all(w.startswith("w") and w != "want" for w in got)  # filled from the word list
+
+
+async def test_suggest_with_locked_tokens() -> None:
+    fake = FakeLLM()
+    got = await make(fake).suggest(None, ["I", "w", "A", "c"])
+    assert got and all(g.words[0] == "i" and g.words[2] == "a" for g in got)
+    assert fake.calls[0]["user"].endswith("Typed: i w a c")

@@ -103,8 +103,9 @@ async def test_correction_through_an_alternative() -> None:
     # 8 letters, tap the wrong word, tap the right alternative, tap the sentence.
     assert r.presses == 8 + 1 + 1 + 1
     assert engine.alt_calls == [(list("iwlacotp"), wrong.split(), 1)]
-    # The second suggest call has the fixed prefix as whole words and the rest as typed.
-    assert engine.suggest_calls[1] == ["i", "would", "l", "a", "c", "o", "t", "p"]
+    # The second suggest call has the fixed prefix as whole words (a one-letter word locked in upper case,
+    # as the app's `alt` stores it) and the rest as typed.
+    assert engine.suggest_calls[1] == ["I", "would", "l", "a", "c", "o", "t", "p"]
 
 
 async def test_correction_by_typing_the_word_when_no_alternative_fits() -> None:
@@ -129,7 +130,7 @@ async def test_several_corrections_in_order() -> None:
     r = await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
     assert r.corrections == 2
     assert r.presses == 8 + 2 + 2 + 1
-    assert engine.suggest_calls[2][:3] == ["i", "would", "like"]
+    assert engine.suggest_calls[2][:3] == ["I", "would", "like"]
 
 
 async def test_whole_words_typed_count_their_length() -> None:
@@ -202,3 +203,23 @@ async def test_local_score_exact_at_one_and_three() -> None:
 def test_safe_label() -> None:
     assert harness.safe_label("/models/de517c36 tuned-2b.gguf") == "de517c36-tuned-2b.gguf"
     assert harness.safe_label("../..") == "model"
+
+
+async def test_correction_past_a_locks_it() -> None:
+    engine = ScriptedEngine([["i would like a can of tea please"], [TEA]], alts={4: ["cup"]})
+    await keypress_sim.simulate_row(engine, row(TEA, "i w l a c o t p"))
+    assert engine.suggest_calls[1] == ["I", "would", "like", "A", "cup", "o", "t", "p"]
+
+
+class EarlyEngine(ScriptedEngine):
+    async def suggest(self, heard, tokens, k=3, *, early=None):  # noqa: ANN001
+        if early is not None:
+            early([make_suggestion(TEA)])
+        return [make_suggestion(s) for s in ("x", "y", TEA)]
+
+
+async def test_local_score_with_fill_times_the_first_list() -> None:
+    r = await local_score.score_row(EarlyEngine([]), row(TEA, "i w l a c o t p"), fill=True)
+    assert r.exact3 and r.first_seconds <= r.seconds
+    s = local_score.summarise([r])
+    assert "median_first_seconds" in s and "filled_rows" in s

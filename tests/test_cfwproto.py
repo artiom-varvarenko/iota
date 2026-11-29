@@ -277,12 +277,142 @@ def test_gesture_table() -> None:
     glasses = G1Cfw()
     got: list[str] = []
     glasses.on_tap(got.append)
-    for side, code in (("R", 1), ("L", 1), ("L", 2), ("R", 3), ("R", 4)):
+    for side, code in (("R", 1), ("L", 1), ("L", 2), ("R", 2), ("L", 3), ("R", 3), ("R", 4)):
         glasses._on_unsolicited(side, bytes([0xF0, 0x32, 0, 0, code, 1, 0]))
-    assert got == ["right", "left", "back", "down"]  # a single tap never speaks
-    got.clear()
-    glasses._on_unsolicited("R", bytes([0xF0, 0x32, 0, 0, 2, 1, 0]))
-    assert got == ["ok"]  # speaking needs a double tap on the right arm
+    # Round 2 mapping: right single speaks, left single steps on, double backs, triple goes down a row.
+    assert got == ["ok", "right", "back", "back", "down", "down"]
+
+
+def test_gesture_table_matches_the_mapping() -> None:
+    from oneletter.glasses.g1cfw import GESTURE_TABLE, nav_for
+
+    assert [nav for _what, nav, _why in GESTURE_TABLE] == [nav_for("R", 1), nav_for("L", 1), nav_for("L", 2),
+                                                           nav_for("R", 3)]  # fmt: skip
+    assert nav_for("L", 4) is None
+
+
+def test_make_glasses_takes_the_whole_config() -> None:
+    from oneletter.config import from_dict
+    from oneletter.glasses import make_glasses
+    from oneletter.glasses.g1cfw import G1Cfw
+
+    g = make_glasses(from_dict({"glasses": {"driver": "g1cfw", "channel": "47"}}))
+    assert isinstance(g, G1Cfw) and g.channel == "47" and g.last_ms is None
+
+
+# ---------------------------------------------------------------- partial redraw
+
+BOXES = [
+    {"t": "fill", "x": 0, "y": 3, "w": 4, "h": 23, "level": 8},
+    {"t": "text", "x": 16, "y": 2, "w": 616, "h": 27, "text": "Tea or coffee?", "lines": 1},
+]
+
+
+def _buttons(focus: int) -> list[dict]:
+    out = list(BOXES)
+    for i, (x, label) in enumerate(((8, "Tea"), (100, "Coffee"))):
+        out.append({"t": "rect", "x": x, "y": 40, "w": 80, "h": 36, "r": 8, "stroke": 3 if i == focus else 1})
+        out.append({"t": "text", "x": x + 12, "y": 45, "w": 66, "h": 27, "text": label, "lines": 1})
+    return out
+
+
+def _records(message: bytes) -> list[tuple[int, bytes]]:
+    out, i = [], 0
+    while i < len(message):
+        sub, n = message[i], int.from_bytes(message[i + 1 : i + 3], "little")
+        out.append((sub, message[i + 3 : i + 3 + n]))
+        i += 3 + n
+    return out
+
+
+def test_update_redraws_only_the_changed_boxes() -> None:
+    a, b = _buttons(0), _buttons(1)
+    assert p.compile_update(a, a) == b""
+    boxes = p.dirty_boxes(a, b)
+    assert len(boxes) == 2 and all(y0 >= 30 for _x0, y0, _x1, _y1 in boxes)  # the heard line is untouched
+    msg = p.compile_update(a, b)
+    full = p.compile_scene(b)
+    assert len(msg) < len(full)
+    recs = _records(msg)
+    assert [s for s, _ in recs].count(p.FLUSH) == 2
+    assert recs[0][0] == p.FILL and recs[0][1][9] == 0  # each box starts with a clear
+    union = _records(p.compile_update(a, b, mode="union"))
+    assert [s for s, _ in union].count(p.FLUSH) == 1
+    assert p.compile_update(None, b) == full and p.compile_update(a, b, mode="full") == full
+
+
+def test_update_grows_a_box_round_items_that_cross_it() -> None:
+    old = [{"t": "rect", "x": 0, "y": 0, "w": 200, "h": 100, "r": 0, "stroke": 1},
+           {"t": "text", "x": 150, "y": 40, "w": 100, "h": 27, "text": "a", "lines": 1}]  # fmt: skip
+    new = [old[0], {**old[1], "text": "b"}]
+    (box,) = p.dirty_boxes(old, new)
+    assert box[0] <= 0 and box[2] >= 250  # the unchanged outline is inside, so redrawing it is exact
+
+
+def test_update_falls_back_to_full_for_a_big_change() -> None:
+    old = [{"t": "text", "x": 16, "y": 2, "w": 616, "h": 27, "text": "one", "lines": 1}]
+    new = [{"t": "fill", "x": 0, "y": 0, "w": 640, "h": 200, "level": 3}]
+    assert p.compile_update(old, new) == p.compile_scene(new)
+
+
+def test_link_uses_the_negotiated_packet_size() -> None:
+    from oneletter.glasses.g1cfw import CfwLink
+
+    link = CfwLink(FakeClient(), "L")
+    FakeChar.max_write_without_response_size = 20
+    try:
+        assert link.packet_size == 20
+        link.write_size = 495
+        assert link.packet_size == p.MAX_PACKET  # 495 from the MTU, capped at the firmware's 255
+    finally:
+        FakeChar.max_write_without_response_size = 100
+
+
+async def test_acquire_packet_size_reads_the_mtu() -> None:
+    from oneletter.glasses.g1cfw import acquire_packet_size, secure
+
+    class Backend:
+        mtu_size = 23
+
+        async def _acquire_mtu(self) -> None:
+            self.mtu_size = 498
+
+    class Client:
+        _backend = Backend()
+        paired = 0
+
+        async def pair(self) -> None:
+            self.paired += 1
+
+    client = Client()
+    assert await acquire_packet_size(client) == 495
+    assert await acquire_packet_size(object()) is None
+    await secure(client)
+    assert client.paired == 1
+
+
+async def test_driver_sends_only_the_newest_scene_and_times_it() -> None:
+    from oneletter.glasses.g1cfw import CfwLink, G1Cfw
+
+    glasses = G1Cfw()
+    client = FakeClient()
+    link = CfwLink(client, "L")
+    await link.open()
+    await link.ping()
+    arm = glasses._arms["L"]
+    arm.link, arm.state = link, "ready"
+    await glasses.show_scene(_buttons(0))
+    await glasses.show_scene(_buttons(1))  # handed over before the first was sent: the first is skipped
+    await glasses._push(arm, link)
+    assert arm.last_scene == _buttons(1) and glasses.last_ms is not None and glasses.last_ms >= 0
+    sent = len(client.written)
+    await glasses._push(arm, link)
+    assert len(client.written) == sent  # nothing changed: nothing sent
+    await glasses.show_scene(_buttons(0))
+    await glasses._push(arm, link)
+    streams = [d for d, _r in client.written[sent:] if d[1] == p.STREAM]
+    # a focus move is partial
+    assert streams and sum(len(d) for d in streams) < len(p.compile_scene(_buttons(0)))
 
 
 def test_choose_pair() -> None:
@@ -321,3 +451,14 @@ def test_make_glasses_builds_the_glassly_driver() -> None:
     g = make_glasses(cfg)
     assert isinstance(g, G1Cfw)
     assert g.channel == "47"
+
+
+def test_outline_mode_moves_the_focus_without_a_clear() -> None:
+    a, b = _buttons(0), _buttons(1)
+    msg = p.compile_update(a, b, mode="outline")
+    subs = [s for s, _ in _records(msg)]
+    assert p.FILL not in subs and p.TEXT not in subs and subs.count(p.SHAPES) == 4
+    assert _records(msg)[0][1][4] == 0  # the old thick outline is erased in black first
+    assert len(msg) < len(p.compile_update(a, b, mode="boxes"))
+    other = [*a[:-1], {**a[-1], "text": "Milk"}]  # a label changed too: falls back to boxes
+    assert p.compile_update(a, other, mode="outline") == p.compile_update(a, other, mode="boxes")

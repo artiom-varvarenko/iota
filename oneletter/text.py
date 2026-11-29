@@ -59,12 +59,19 @@ def clean_token(raw: str) -> str | None:
 
 
 def is_letter(token: str) -> bool:
-    return len(token) == 1
+    """A lower-case single letter: the first letter of a word. An upper-case single letter ("I", "A") is a
+    locked one-letter word, so a correction cannot turn "I" into "is"."""
+    return len(token) == 1 and token.islower()
+
+
+def locked(word: str) -> str:
+    """The form a whole word takes in `typed`: one-letter words in upper case, longer words as they are."""
+    return word.upper() if len(word) == 1 else word
 
 
 def matches(tokens: Sequence[str], words: Sequence[str]) -> bool:
-    """Same length; a one-letter token must be the first letter of its word; a longer token must equal
-    the word."""
+    """Same length; a lower-case one-letter token must be the first letter of its word; any other token
+    (a longer one, or a locked one-letter word in upper case) must equal the word, ignoring case."""
     if len(tokens) != len(words):
         return False
     for token, word in zip(tokens, words, strict=True):
@@ -73,7 +80,7 @@ def matches(tokens: Sequence[str], words: Sequence[str]) -> bool:
         if is_letter(token):
             if word[0] != token:
                 return False
-        elif word != token:
+        elif word.lower() != token.lower():
             return False
     return True
 
@@ -85,9 +92,10 @@ def initials(words: Sequence[str]) -> list[str]:
 def user_message(heard: str | None, tokens: Sequence[str]) -> str:
     """Exactly 'Heard: <heard or (nothing)>\nTyped: <tokens joined by single spaces>'.
 
-    This is the trained format. Whitespace runs in `heard` become one space, so it stays on one line."""
+    This is the trained format. Whitespace runs in `heard` become one space, so it stays on one line. Tokens
+    are lower-cased: the trained format has no capitals, so a locked "I" goes to the model as "i"."""
     said = _SPACES.sub(" ", heard or "").strip() or NOTHING
-    return f"Heard: {said}\nTyped: {' '.join(tokens)}"
+    return f"Heard: {said}\nTyped: {' '.join(t.lower() for t in tokens)}"
 
 
 def display(words: Sequence[str]) -> str:
@@ -96,6 +104,7 @@ def display(words: Sequence[str]) -> str:
     else '.'."""
     if not words:
         return ""
+    words = [w.lower() for w in words]  # a locked "A" from `typed` is "a" in the middle of a sentence
     shown = [_CAPITALISED.get(w, w) for w in words]
     shown[0] = shown[0][:1].upper() + shown[0][1:]
     end = "?" if words[0] in QUESTION_STARTS else "."
@@ -103,5 +112,5 @@ def display(words: Sequence[str]) -> str:
 
 
 def keys_cost(tokens: Sequence[str]) -> int:
-    """Key presses to type the tokens: sum of their lengths."""
+    """Key presses to type the tokens: sum of their lengths (a locked one-letter word counts as one)."""
     return sum(len(t) for t in tokens)
