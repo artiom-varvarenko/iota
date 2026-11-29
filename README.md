@@ -435,6 +435,28 @@ The models were trained on the [distil labs](https://www.distillabs.ai/) platfor
   against 53.0% greedy; short answers 67.5% against 41.6%), but it changed three lines of the demo
   conversation, so the app keeps round 1's model and every other number here is that model's.
 
+### How small can it go
+
+Smaller students, 2 billion parameters and below, tuned on the same 47,190 rows as B3 (same contract, learning
+rate 2e-4, batch 16, default LoRA) and scored by the platform on the same 198 rows, exact sentence on the
+first guess. They were trained in the last hour before the deadline and are not in the app. Only finished
+runs are listed; three Qwen3.5-0.8B runs were still training.
+
+| Student | Parameters | Epochs | Untouched | Tuned | Training id |
+|---|---|---|---|---|---|
+| Qwen3.5-4B (B3, for reference) | 4B | 1 | 4.5% | 58.1% (115 of 198) | `5c33b67a` |
+| Qwen3.5-2B | 2B | 1 | 0.5% | 48.0% (95 of 198) | `a272d6c5` |
+| Qwen3.5-2B | 2B | 2 | 0.5% | 48.5% (96 of 198) | `68e77276` |
+| Qwen3.5-2B, second seed | 2B | 2 | 0.5% | 49.5% (98 of 198) | `190bd5e7` |
+| Qwen3.5-2B | 2B | 3 | 1.0% | 48.0% (95 of 198) | `1ae0343f` |
+| Qwen3-1.7B | 1.7B | 2 | 0.5% | 45.5% (90 of 198) | `53505248` |
+| LFM2.5-1.2B-Instruct | 1.2B | 3 | 0.0% | 49.5% (98 of 198) | `c780ea81` |
+| Qwen3-0.6B | 0.6B | 4 | 0.0% | 42.9% (85 of 198) | `3633336c` |
+
+Against the 4B, the 2B and the 1.2B lose about 9 points (about 18 of the 198 sentences), whatever the number of
+epochs, while every small student still ends level with or above the teacher (44.9% and 42.9%) and far above
+its untouched self.
+
 ## Setup
 
 Each step below says how far it was checked on the build laptop (Framework 16, Arch Linux, 28 November 2026).
