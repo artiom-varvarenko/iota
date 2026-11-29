@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 
 from aiohttp import WSMsgType, web
 
-from . import APP_NAME, net, state, text
+from . import APP_NAME, net, state, text, tree
 from .config import Config
 from .phrases import PhraseStore
 from .state import QUICK, Buttons, State, Suggestion
@@ -256,6 +256,11 @@ class Hub:
         self.state.glasses["driver"] = "sim" if sim else cfg.glasses.driver
         if services:
             self.state.services.update(services)
+        tree_cfg = getattr(cfg, "tree", None)
+        if tree_cfg is not None and tree_cfg.enabled:
+            # Read once here; a broken phrase file stops the start with its message (config.load does too).
+            self.state.tree = tree.new_tree(tree.load_phrases(tree_cfg.phrases))
+            self.state.buttons = tree.view(self.state.tree)
 
         self.pages: set[web.WebSocketResponse] = set()
         self.tasks: dict[str, asyncio.Task] = {}  # superseded work, one slot per kind
@@ -487,7 +492,9 @@ class Hub:
         """What a single tap could speak now, in the order it is likely to be chosen."""
         buttons: list[str] = []
         b = self.state.buttons
-        if b is not None and b.kind != "open":
+        if self.state.tree is not None and tree.slots(self.state.tree):
+            buttons = tree.spoken_texts(self.state.tree)  # a category label is never spoken
+        elif b is not None and b.kind != "open":
             buttons = [o[:1].upper() + o[1:] for o in b.options]  # as state.reduce speaks a button
         sentences = [g.text for g in self.state.suggestions]
         return sentences + buttons if self.state.typed else buttons + sentences

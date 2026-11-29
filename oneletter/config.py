@@ -83,6 +83,12 @@ class RemoteConfig:
 
 
 @dataclass
+class TreeConfig:
+    enabled: bool = False  # the answer tree (oneletter/tree.py); off = the pad as without it
+    phrases: str = ""  # the phrase file; empty = oneletter/answer_tree.toml
+
+
+@dataclass
 class Config:
     hub: HubConfig = field(default_factory=HubConfig)
     store: StoreConfig = field(default_factory=StoreConfig)
@@ -92,6 +98,7 @@ class Config:
     tts: TtsConfig = field(default_factory=TtsConfig)
     glasses: GlassesConfig = field(default_factory=GlassesConfig)
     remote: RemoteConfig = field(default_factory=RemoteConfig)
+    tree: TreeConfig = field(default_factory=TreeConfig)
 
 
 _CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
