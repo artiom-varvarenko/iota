@@ -48,3 +48,31 @@ uv run python eval/buttons_score.py --base-url http://127.0.0.1:11434/v1 --model
 `--ollama` sends `reasoning_effort: none`: Ollama ignores llama.cpp's thinking switch, and a thinking model
 spends its whole token budget on thinking. Results: `results/buttons_<label>.json` (every row with the raw
 answer and its time) and `.md` (the table).
+
+## Speed of one round (`speed_bench.py`) and how the samples are asked for
+
+```bash
+uv run python eval/speed_bench.py --base-url http://127.0.0.1:8083/v1 --rounds 24 --label 4b-q6k-lora-vulkan
+uv run python eval/local_score.py --base-url http://127.0.0.1:8083/v1 --concurrency 1 --sampling greedy+n
+```
+
+`speed_bench.py` times the model requests of one round of suggestions (and of word alternatives) on real test
+rows, one round at a time, after a warm-up. `--sampling` picks how the engine asks: `greedy+n` (a greedy
+request and ONE request with `"n"` samples, in parallel; the default), `n` (one request with samples + 1, no
+greedy one) or `separate` (one request per sample, the old way). `--fill` passes the engine's `early`
+callback, so it may fill empty slots with one more request at a higher temperature.
+
+Measured on 29 Nov 2026 on the tuned 4B on :8083 (Radeon RX 7700S, llama.cpp Vulkan), while other programs
+also used that server, so absolute times vary between runs:
+
+| Way of asking | One round, median of 24 (speed_bench) | Exact@1 | Exact@3 | Median s per row (local_score, 198 rows) |
+|---|---|---|---|---|
+| separate: greedy + 6 requests (old) | 1.206 s | 51.0% | 60.6% | 1.17 |
+| greedy+n: greedy + one request with n = 6 (kept) | 0.611 s | 51.0% | 61.6% | 0.91 |
+| n: one request with n = 7 | 0.528 s | 50.0% | 61.6% | 0.55 |
+| greedy+n, plus the fill request when slots are empty | 1.063 s when run in parallel | 51.0% | 62.6% | 0.92 to the first list, 1.27 filled (150 rows filled) |
+
+Word alternatives: eight requests 1.315 s, one request with n = 8 0.663 s (median of 24). Key presses on the
+first 50 rows: 11.1 per sentence, 57.4% saved (separate) and 11.2, 57.2% (one request).
+Files: `results/speed_bench_4b-q6k-lora-vulkan.json`, `results/local_score_4b-q6k-lora-vulkan_<way>.*`,
+`results/keypress_sim_4b-q6k-lora-vulkan_<way>_first50.*`.

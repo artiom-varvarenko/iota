@@ -1,0 +1,1582 @@
+{
+  "model": "initials-expand",
+  "test": "test_v1.jsonl",
+  "settings": {
+    "base_url": "http://127.0.0.1:8083/v1",
+    "samples": 6,
+    "temperature": 0.8,
+    "timeout": 20.0,
+    "concurrency": 1,
+    "sampling": "greedy+n",
+    "fill": false,
+    "phrase_store": "empty"
+  },
+  "summary": {
+    "overall": {
+      "rows": 50,
+      "presses_per_sentence": 11.2,
+      "full_chars_per_sentence": 26.18,
+      "saved": 0.572192513368984,
+      "saved_mean": 0.5660431685744377,
+      "first_look": 0.56,
+      "corrected": 0.44,
+      "typed_in_full": 0.0,
+      "corrections_per_sentence": 0.64
+    },
+    "heard": {
+      "other spoke first": {
+        "rows": 30,
+        "presses_per_sentence": 10.333333333333334,
+        "full_chars_per_sentence": 26.033333333333335,
+        "saved": 0.6030729833546735,
+        "saved_mean": 0.5803939331794451,
+        "first_look": 0.6,
+        "corrected": 0.4,
+        "typed_in_full": 0.0,
+        "corrections_per_sentence": 0.5333333333333333
+      },
+      "user starts": {
+        "rows": 20,
+        "presses_per_sentence": 12.5,
+        "full_chars_per_sentence": 26.4,
+        "saved": 0.5265151515151515,
+        "saved_mean": 0.5445170216669267,
+        "first_look": 0.5,
+        "corrected": 0.5,
+        "typed_in_full": 0.0,
+        "corrections_per_sentence": 0.8
+      }
+    },
+    "typed": {
+      "letters only": {
+        "rows": 38,
+        "presses_per_sentence": 10.289473684210526,
+        "full_chars_per_sentence": 25.105263157894736,
+        "saved": 0.590146750524109,
+        "saved_mean": 0.5779361576588952,
+        "first_look": 0.5263157894736842,
+        "corrected": 0.47368421052631576,
+        "typed_in_full": 0.0,
+        "corrections_per_sentence": 0.7368421052631579
+      },
+      "with whole words": {
+        "rows": 12,
+        "presses_per_sentence": 14.083333333333334,
+        "full_chars_per_sentence": 29.583333333333332,
+        "saved": 0.523943661971831,
+        "saved_mean": 0.528382036473656,
+        "first_look": 0.6666666666666666,
+        "corrected": 0.3333333333333333,
+        "typed_in_full": 0.0,
+        "corrections_per_sentence": 0.3333333333333333
+      }
+    },
+    "length": {
+      "2-4 words": {
+        "rows": 13,
+        "presses_per_sentence": 7.769230769230769,
+        "full_chars_per_sentence": 16.307692307692307,
+        "saved": 0.5235849056603774,
+        "saved_mean": 0.5267748354704876,
+        "first_look": 0.6153846153846154,
+        "corrected": 0.38461538461538464,
+        "typed_in_full": 0.0,
+        "corrections_per_sentence": 0.5384615384615384
+      },
+      "5-6 words": {
+        "rows": 19,
+        "presses_per_sentence": 11.105263157894736,
+        "full_chars_per_sentence": 25.31578947368421,
+        "saved": 0.5613305613305613,
+        "saved_mean": 0.5596098406413897,
+        "first_look": 0.5263157894736842,
+        "corrected": 0.47368421052631576,
+        "typed_in_full": 0.0,
+        "corrections_per_sentence": 0.631578947368421
+      },
+      "7-9 words": {
+        "rows": 18,
+        "presses_per_sentence": 13.777777777777779,
+        "full_chars_per_sentence": 34.22222222222222,
+        "saved": 0.5974025974025974,
+        "saved_mean": 0.6011943664121745,
+        "first_look": 0.5555555555555556,
+        "corrected": 0.4444444444444444,
+        "typed_in_full": 0.0,
+        "corrections_per_sentence": 0.7222222222222222
+      }
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "reference": "mostly folk songs and jazz",
+      "presses": 6,
+      "full_chars": 26,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "m f s a j"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7692
+    },
+    {
+      "index": 1,
+      "reference": "yes a drama about trains",
+      "presses": 17,
+      "full_chars": 24,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 2,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "y a d a t"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 3: documentary"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "drama"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 5: technology"
+        },
+        {
+          "action": "type_word",
+          "presses": 8,
+          "detail": "trains"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.2917
+    },
+    {
+      "index": 2,
+      "reference": "the movie sounds better",
+      "presses": 5,
+      "full_chars": 23,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 4,
+          "detail": "t m s b"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7826
+    },
+    {
+      "index": 3,
+      "reference": "pizza sounds good to me",
+      "presses": 11,
+      "full_chars": 23,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 10,
+          "detail": "p sounds g t m"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5217
+    },
+    {
+      "index": 4,
+      "reference": "let's sit on the patio",
+      "presses": 6,
+      "full_chars": 22,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "l s o t p"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7273
+    },
+    {
+      "index": 5,
+      "reference": "something cold would be great",
+      "presses": 9,
+      "full_chars": 29,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 8,
+          "detail": "s cold w b g"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.6897
+    },
+    {
+      "index": 6,
+      "reference": "yes my left hip aches so much",
+      "presses": 8,
+      "full_chars": 29,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 7,
+          "detail": "y m l h a s m"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7241
+    },
+    {
+      "index": 7,
+      "reference": "yes but my feet are still cold",
+      "presses": 8,
+      "full_chars": 30,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 7,
+          "detail": "y b m f a s c"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7333
+    },
+    {
+      "index": 8,
+      "reference": "no please slide me onto the left",
+      "presses": 16,
+      "full_chars": 32,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 7,
+          "detail": "n p s m o t l"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 3: shift"
+        },
+        {
+          "action": "type_word",
+          "presses": 7,
+          "detail": "slide"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5
+    },
+    {
+      "index": 9,
+      "reference": "good morning",
+      "presses": 5,
+      "full_chars": 12,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 2,
+          "detail": "g m"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 1: get"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "good"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5833
+    },
+    {
+      "index": 10,
+      "reference": "i'm hungry",
+      "presses": 3,
+      "full_chars": 10,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 2,
+          "detail": "i h"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7
+    },
+    {
+      "index": 11,
+      "reference": "turn the tv on",
+      "presses": 5,
+      "full_chars": 14,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 4,
+          "detail": "t t t o"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 3"
+        }
+      ],
+      "error": null,
+      "saved": 0.6429
+    },
+    {
+      "index": 12,
+      "reference": "no it is not",
+      "presses": 5,
+      "full_chars": 12,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 4,
+          "detail": "n i i n"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5833
+    },
+    {
+      "index": 13,
+      "reference": "no one more",
+      "presses": 4,
+      "full_chars": 11,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 3,
+          "detail": "n o m"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.6364
+    },
+    {
+      "index": 14,
+      "reference": "yes very close",
+      "presses": 4,
+      "full_chars": 14,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 3,
+          "detail": "y v c"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7143
+    },
+    {
+      "index": 15,
+      "reference": "please call tonight instead",
+      "presses": 11,
+      "full_chars": 27,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 10,
+          "detail": "p c tonight i"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5926
+    },
+    {
+      "index": 16,
+      "reference": "sunday is good for me",
+      "presses": 15,
+      "full_chars": 21,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "s i g f m"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 1: saturday"
+        },
+        {
+          "action": "type_word",
+          "presses": 8,
+          "detail": "sunday"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.2857
+    },
+    {
+      "index": 17,
+      "reference": "just water for now",
+      "presses": 5,
+      "full_chars": 18,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 4,
+          "detail": "j w f n"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7222
+    },
+    {
+      "index": 18,
+      "reference": "i do not want morphine",
+      "presses": 17,
+      "full_chars": 22,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "i d n w m"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 5: milk"
+        },
+        {
+          "action": "type_word",
+          "presses": 10,
+          "detail": "morphine"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.2273
+    },
+    {
+      "index": 19,
+      "reference": "no it is smith",
+      "presses": 7,
+      "full_chars": 14,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 4,
+          "detail": "n i i s"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 4: sarah"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "smith"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5
+    },
+    {
+      "index": 20,
+      "reference": "they are not my type at all",
+      "presses": 15,
+      "full_chars": 27,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 7,
+          "detail": "t a n m t a a"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 1: that's"
+        },
+        {
+          "action": "type_word",
+          "presses": 6,
+          "detail": "they"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.4444
+    },
+    {
+      "index": 21,
+      "reference": "sorry i can not go out this weekend",
+      "presses": 21,
+      "full_chars": 35,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 18,
+          "detail": "sorry i c n g o t weekend"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 6: on"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "out"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.4
+    },
+    {
+      "index": 22,
+      "reference": "can you buy some more when you go out",
+      "presses": 10,
+      "full_chars": 37,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 9,
+          "detail": "c y b s m w y g o"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7297
+    },
+    {
+      "index": 23,
+      "reference": "my back hurts too much",
+      "presses": 6,
+      "full_chars": 22,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "m b h t m"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 2"
+        }
+      ],
+      "error": null,
+      "saved": 0.7273
+    },
+    {
+      "index": 24,
+      "reference": "i need to go to the bathroom",
+      "presses": 11,
+      "full_chars": 28,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 10,
+          "detail": "i need t g t t b"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.6071
+    },
+    {
+      "index": 25,
+      "reference": "probably not but the sky seems cloudy",
+      "presses": 8,
+      "full_chars": 37,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 7,
+          "detail": "p n b t s s c"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7838
+    },
+    {
+      "index": 26,
+      "reference": "send me the meeting agenda first",
+      "presses": 7,
+      "full_chars": 32,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 6,
+          "detail": "s m t m a f"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7812
+    },
+    {
+      "index": 27,
+      "reference": "no my back hurts too much",
+      "presses": 9,
+      "full_chars": 25,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 6,
+          "detail": "n m b h t m"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 3: bath"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "back"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 2"
+        }
+      ],
+      "error": null,
+      "saved": 0.64
+    },
+    {
+      "index": 28,
+      "reference": "actually the heat is fine thanks",
+      "presses": 11,
+      "full_chars": 32,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 2,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 6,
+          "detail": "a t h i f t"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 3: house"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "heat"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 6: today"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "thanks"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.6562
+    },
+    {
+      "index": 29,
+      "reference": "my appointment is at nine",
+      "presses": 8,
+      "full_chars": 25,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "m a i a n"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 5: noon"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "nine"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.68
+    },
+    {
+      "index": 30,
+      "reference": "the dentist is booked",
+      "presses": 17,
+      "full_chars": 21,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 2,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 4,
+          "detail": "t d i b"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 2: door"
+        },
+        {
+          "action": "type_word",
+          "presses": 9,
+          "detail": "dentist"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 4: busy"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "booked"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.1905
+    },
+    {
+      "index": 31,
+      "reference": "my back is hurting this morning",
+      "presses": 13,
+      "full_chars": 31,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 12,
+          "detail": "m b i h t morning"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5806
+    },
+    {
+      "index": 32,
+      "reference": "please turn over my blanket",
+      "presses": 15,
+      "full_chars": 27,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 2,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "p t o m b"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 1: put"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "please"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 3: on"
+        },
+        {
+          "action": "type_word",
+          "presses": 6,
+          "detail": "over"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.4444
+    },
+    {
+      "index": 33,
+      "reference": "can you turn me over",
+      "presses": 9,
+      "full_chars": 20,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 8,
+          "detail": "c y turn m o"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.55
+    },
+    {
+      "index": 34,
+      "reference": "i am too cold in here",
+      "presses": 7,
+      "full_chars": 21,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 6,
+          "detail": "i a t c i h"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.6667
+    },
+    {
+      "index": 35,
+      "reference": "it is quite busy at the moment",
+      "presses": 13,
+      "full_chars": 30,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 10,
+          "detail": "i i q busy a t m"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 6: this"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "the"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5667
+    },
+    {
+      "index": 36,
+      "reference": "could you put the volume on for me",
+      "presses": 9,
+      "full_chars": 34,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 8,
+          "detail": "c y p t v o f m"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 2"
+        }
+      ],
+      "error": null,
+      "saved": 0.7353
+    },
+    {
+      "index": 37,
+      "reference": "the dishes in the sink need washing",
+      "presses": 8,
+      "full_chars": 35,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 7,
+          "detail": "t d i t s n w"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 2"
+        }
+      ],
+      "error": null,
+      "saved": 0.7714
+    },
+    {
+      "index": 38,
+      "reference": "no i feel a little tired but thank you",
+      "presses": 10,
+      "full_chars": 38,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 9,
+          "detail": "n i f a l t b t y"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7368
+    },
+    {
+      "index": 39,
+      "reference": "yes a little but it will soon be alright",
+      "presses": 13,
+      "full_chars": 40,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 12,
+          "detail": "y a l b i w soon b a"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 2"
+        }
+      ],
+      "error": null,
+      "saved": 0.675
+    },
+    {
+      "index": 40,
+      "reference": "the pillow is too cold",
+      "presses": 11,
+      "full_chars": 22,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 10,
+          "detail": "t pillow i t c"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5
+    },
+    {
+      "index": 41,
+      "reference": "pain relief medicine",
+      "presses": 6,
+      "full_chars": 20,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 3,
+          "detail": "p r m"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 1: please"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "pain"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7
+    },
+    {
+      "index": 42,
+      "reference": "wholemeal sliced",
+      "presses": 24,
+      "full_chars": 16,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 2,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 2,
+          "detail": "w s"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 1: whole"
+        },
+        {
+          "action": "type_word",
+          "presses": 11,
+          "detail": "wholemeal"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 2: sourdough"
+        },
+        {
+          "action": "type_word",
+          "presses": 8,
+          "detail": "sliced"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": -0.5
+    },
+    {
+      "index": 43,
+      "reference": "can you hear me on this call mum",
+      "presses": 17,
+      "full_chars": 32,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 2,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 8,
+          "detail": "c y h m o t c m"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 6: the"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "this"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 8: mate"
+        },
+        {
+          "action": "type_word",
+          "presses": 5,
+          "detail": "mum"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.4688
+    },
+    {
+      "index": 44,
+      "reference": "the ending was not as good as suggested",
+      "presses": 9,
+      "full_chars": 39,
+      "first_look": true,
+      "outcome": "first look",
+      "corrections": 0,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 8,
+          "detail": "t e w n a g a s"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.7692
+    },
+    {
+      "index": 45,
+      "reference": "that was the silliest argument in our neighborhood",
+      "presses": 38,
+      "full_chars": 50,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 4,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 8,
+          "detail": "t w t s a i o n"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 1: the"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "that"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 4: sound"
+        },
+        {
+          "action": "type_word",
+          "presses": 10,
+          "detail": "silliest"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 5: anecdote"
+        },
+        {
+          "action": "type_word",
+          "presses": 10,
+          "detail": "argument"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 6: i've"
+        },
+        {
+          "action": "type_word",
+          "presses": 4,
+          "detail": "in"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.24
+    },
+    {
+      "index": 46,
+      "reference": "we meet at three sharp",
+      "presses": 8,
+      "full_chars": 22,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 5,
+          "detail": "w m a t s"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 4: the"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "three"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 2"
+        }
+      ],
+      "error": null,
+      "saved": 0.6364
+    },
+    {
+      "index": 47,
+      "reference": "my appointment was friday i believe",
+      "presses": 26,
+      "full_chars": 35,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 16,
+          "detail": "m appointment w f i b"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 4: for"
+        },
+        {
+          "action": "type_word",
+          "presses": 8,
+          "detail": "friday"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.2571
+    },
+    {
+      "index": 48,
+      "reference": "can we book the next available time",
+      "presses": 21,
+      "full_chars": 35,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 1,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 13,
+          "detail": "c w book t next a t"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 7: table"
+        },
+        {
+          "action": "type_word",
+          "presses": 6,
+          "detail": "time"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.4
+    },
+    {
+      "index": 49,
+      "reference": "no leave it on so i can read",
+      "presses": 13,
+      "full_chars": 28,
+      "first_look": false,
+      "outcome": "corrected",
+      "corrections": 2,
+      "steps": [
+        {
+          "action": "type",
+          "presses": 8,
+          "detail": "n l i o s i c r"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 2: light"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "leave"
+        },
+        {
+          "action": "correct",
+          "presses": 1,
+          "detail": "word 5: since"
+        },
+        {
+          "action": "alt",
+          "presses": 1,
+          "detail": "so"
+        },
+        {
+          "action": "say",
+          "presses": 1,
+          "detail": "suggestion 1"
+        }
+      ],
+      "error": null,
+      "saved": 0.5357
+    }
+  ]
+}
