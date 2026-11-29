@@ -122,12 +122,58 @@ async def reply(args: argparse.Namespace, items: list[dict], lang: str) -> list[
     return rows
 
 
+async def overlap(args: argparse.Namespace, items: list[dict], lang: str) -> list[dict]:
+    """The tuned sentence request the app sends for each reply's letters, timed alone and then sent together
+    with one translation request (adapter off) to the same server, as happens when options are translated
+    ahead while the user types."""
+    from oneletter.llm import LlamaServer, build_grammar
+    from oneletter.text import initials, normalise, user_message
+
+    contract = json.loads((ROOT / "models" / "initials-expand" / "job_description.json").read_text())
+    system = contract["task_description"]
+    tuned = LlamaServer(args.url, "initials-expand", timeout=30.0)
+    cfg = config.from_dict({"translate": {"other": lang, "base_url": args.url, "timeout": 30.0}})
+    off = translate.build_llm(cfg)
+    off.timeout = 30.0
+    rows = []
+
+    async def ask_tuned(user: str, grammar: str) -> tuple[str, float]:
+        t0 = time.perf_counter()
+        out = await tuned.complete(system, user, grammar=grammar, temperature=0.0, max_tokens=40)
+        return out, time.perf_counter() - t0
+
+    try:
+        for item in items:
+            tokens = initials(normalise(item["reply_en"]))
+            user, grammar = user_message(item["en"], tokens), build_grammar(tokens)
+            await ask_tuned(user, grammar)  # warm: the prompt is now cached, as in the app
+            alone_text, alone = await ask_tuned(user, grammar)
+            prompt = translate.system_prompt(lang)
+            ask_off = off.complete(prompt, item["reply_en"], temperature=0.0, max_tokens=translate.MAX_TOKENS)
+            other = asyncio.ensure_future(ask_off)
+            await asyncio.sleep(0.01)  # the translation reaches the server first
+            together_text, together = await ask_tuned(user, grammar)
+            await other
+            rows.append({
+                "heard": item["en"], "typed": " ".join(tokens), "tuned_alone": alone_text,
+                "tuned_with_translation": together_text, "alone_seconds": round(alone, 3),
+                "with_translation_seconds": round(together, 3), "seconds": round(together, 3),
+            })  # fmt: skip
+    finally:
+        await tuned.close()
+        await off.close()
+    return rows
+
+
 def write(kind: str, label: str, meta: dict, rows: list[dict]) -> Path:
     RESULTS.mkdir(exist_ok=True)
-    times = [r.get("seconds") or r.get("english_seconds") for r in rows]
+    times = [r["seconds"] if "seconds" in r else r["english_seconds"] for r in rows]
     summary = {"rows": len(rows), "median_seconds": round(statistics.median(times), 3) if times else None,
                "max_seconds": max(times) if times else None, "judged": "by nobody"}  # fmt: skip
-    if kind == "reply":
+    if kind == "overlap":
+        summary["median_alone_seconds"] = round(statistics.median(r["alone_seconds"] for r in rows), 3)
+        summary["same_text"] = sum(r["tuned_alone"] == r["tuned_with_translation"] for r in rows)
+    elif kind == "reply":
         summary["failed_checks"] = sum(r["after_checks"] is None for r in rows)
     else:
         own = [r["own_words_seconds"] for r in rows]
@@ -151,6 +197,14 @@ def write(kind: str, label: str, meta: dict, rows: list[dict]) -> Path:
                "|---|---|---|---|---|"]  # fmt: skip
         md += [f"| {r['de_spoken']} | {r['en_from_whisper']} | {r['en_reference_by_hand']} | "
                f"{r['de_from_whisper']} | {r['english_seconds']} |" for r in rows]  # fmt: skip
+    elif kind == "overlap":
+        md += [
+            "| heard | typed | tuned alone | s alone | tuned next to a translation | s |",
+            "|---|---|---|---|---|---|",
+        ]
+        for r in rows:
+            md.append(f"| {r['heard']} | {r['typed']} | {r['tuned_alone']} | {r['alone_seconds']} | "
+                      f"{r['tuned_with_translation']} | {r['with_translation_seconds']} |")  # fmt: skip
     else:
         md += ["| English | model's German | after the checks | by hand | s |", "|---|---|---|---|---|"]
         md += [f"| {r['en']} | {r['model_answer']} | {r['after_checks']} | {r['de_reference_by_hand']} | "
@@ -161,7 +215,7 @@ def write(kind: str, label: str, meta: dict, rows: list[dict]) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("kind", choices=["hear", "reply"])
+    p.add_argument("kind", choices=["hear", "reply", "overlap"])
     p.add_argument("--server", default="http://127.0.0.1:8086")
     p.add_argument("--url", default="http://127.0.0.1:8083/v1")
     p.add_argument("--label", required=True)
@@ -170,7 +224,8 @@ def main(argv: list[str] | None = None) -> int:
     data = json.loads(SET.read_text())
     lang, items = data["lang"], data["items"]
     started = time.strftime("%Y-%m-%d %H:%M:%S %z")
-    rows = asyncio.run(hear(args, items, lang) if args.kind == "hear" else reply(args, items, lang))
+    run = {"hear": hear, "reply": reply, "overlap": overlap}[args.kind]
+    rows = asyncio.run(run(args, items, lang))
     meta = {"kind": args.kind, "label": args.label, "started": started, "note": args.note, "lang": lang,
             "server": args.server if args.kind == "hear" else args.url}  # fmt: skip
     print(write(args.kind, args.label, meta, rows))  # noqa: T201
