@@ -9,7 +9,14 @@ from pathlib import Path
 import pytest
 
 from oneletter import config, engine, text
-from oneletter.engine import SuggestionEngine, load_rows, parse_buttons, rule_buttons, score_rules
+from oneletter.engine import (
+    SuggestionEngine,
+    load_rows,
+    parse_buttons,
+    rule_buttons,
+    scale_buttons,
+    score_rules,
+)
 from oneletter.llm import WORDS, FakeLLM
 from oneletter.phrases import PhraseStore
 from oneletter.state import Buttons
@@ -401,6 +408,89 @@ async def test_buttons_disabled_uses_rules() -> None:
 
 async def test_buttons_empty_heard() -> None:
     assert await make().buttons("   ") is None
+
+
+# ---------------------------------------------------------------- options for open questions (kind "scale")
+
+SCALE_TABLE = [
+    ("How many spoons of sugar would you like?", ["one", "none", "two", "three", "four"]),
+    ("How many sugars?", ["one", "none", "two", "three", "four"]),
+    ("How many children do you have?", ["one", "none", "two", "three", "four"]),
+    ("How many nights will you stay?", ["two", "one", "three", "four"]),
+    ("How much milk would you like?", ["some", "a little", "a lot", "none"]),
+    ("How much time do you have?", ["an hour", "a few minutes", "a couple of hours", "all day"]),
+    ("How long would you like to stay?", ["an hour", "a few minutes", "a couple of hours", "all day"]),
+    ("How long have you been waiting?", ["an hour", "a few minutes", "a couple of hours", "all day"]),
+    ("How long have you lived here?", ["a few years", "a year", "many years", "a few months"]),
+    ("When do you want to eat?", ["in an hour", "now", "later", "tomorrow"]),
+    ("When are you free?", ["in an hour", "now", "later", "tomorrow"]),
+    ("How soon can you come?", ["in an hour", "now", "later", "tomorrow"]),
+    ("What time should I pick you up tomorrow?", ["at noon", "in the morning", "in the afternoon", "in the evening"]),  # noqa: E501
+    ("How often do you go there?", ["sometimes", "never", "often", "every day"]),
+    ("How are you?", ["good", "okay", "great", "tired", "not great"]),
+    ("Hi! How are you feeling today?", ["good", "okay", "great", "tired", "not great"]),
+    ("How do you feel?", ["good", "okay", "great", "tired", "not great"]),
+    ("How's it going?", ["good", "okay", "great", "tired", "not great"]),
+    ("How was your day?", ["good", "okay", "great", "not great"]),
+    ("How did you sleep?", ["well", "okay", "very well", "badly"]),
+    ("How much does it hurt?", ["a little", "not at all", "a lot", "very much"]),
+    ("What size would you like?", ["medium", "small", "large"]),
+    ("How spicy do you want it?", ["medium", "mild", "hot"]),
+    ("I'm making tea. How many sugars?", ["one", "none", "two", "three", "four"]),
+]
+STAY_OPEN = [
+    "What is your name?",
+    "Where are you from?",
+    "How old are you?",
+    "How much is it?",
+    "How much does it cost?",
+    "How much do I owe you?",
+    "How are you getting home?",
+    "When did you arrive?",
+    "When is your birthday?",
+    "What time is it?",
+    "Who is coming tonight?",
+    "Why did you leave?",
+    "What would you like to eat?",
+    "Tell me about your weekend.",
+    "",
+]
+
+
+@pytest.mark.parametrize(("heard", "options"), SCALE_TABLE)
+def test_scale_options(heard: str, options: list[str]) -> None:
+    got = scale_buttons(heard)
+    assert got == Buttons("scale", options)
+    assert len(got.options) <= 5 and len(set(got.options)) == len(got.options)
+
+
+@pytest.mark.parametrize("heard", STAY_OPEN)
+def test_questions_that_stay_open(heard: str) -> None:
+    assert scale_buttons(heard) is None
+
+
+async def test_scale_is_added_only_where_the_model_says_open() -> None:
+    m = Scripted(default='{"kind": "open", "options": []}')
+    eng = make(buttons=m)
+    got = await eng.buttons("How many spoons of sugar would you like?")
+    assert got == Buttons("scale", ["one", "none", "two", "three", "four"])
+    assert await eng.buttons("What is your name?") == Buttons("open", [])
+    # The model's own kinds are never replaced: its yes_no stays, even on a "how" question.
+    yes = Scripted(default='{"kind": "yes_no", "options": []}')
+    assert await make(buttons=yes).buttons("How about a walk?") == Buttons("yes_no", ["yes", "no"])
+
+
+async def test_scale_also_follows_the_rules_fallback() -> None:
+    eng = make(buttons=Scripted(fail={None}))
+    assert await eng.buttons("How long would you like to stay?") == Buttons(
+        "scale", ["an hour", "a few minutes", "a couple of hours", "all day"]
+    )
+
+
+def test_scale_leaves_the_measured_rules_and_parser_alone() -> None:
+    # The scores in eval/results come from rule_buttons and parse_buttons; neither ever says "scale".
+    assert rule_buttons("How many spoons of sugar would you like?") == Buttons("open", [])
+    assert parse_buttons('{"kind": "scale", "options": ["one", "two"]}') is None
 
 
 @pytest.mark.parametrize(
