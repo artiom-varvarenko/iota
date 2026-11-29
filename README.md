@@ -134,16 +134,17 @@ test set (52.0%). That is why the app shows three suggestions and lets the user 
 Measured on the laptop through the app's own suggestion path with the tuned 4B on the GPU, as the app runs it
 (a greedy request plus one request with six samples; the fill request when fewer than three sentences came
 back; empty phrase store), on the 198 rows with
-`uv run python eval/local_score.py --base-url http://127.0.0.1:8083/v1 --concurrency 1 --sampling greedy+n --fill`
-(`eval/results/local_score_4b-q6k-lora-vulkan_greedy-n_fill.md`):
+`uv run python eval/local_score.py --base-url http://127.0.0.1:8083/v1 --concurrency 1 --sampling greedy+n --fill --label 4b-q6k-lora-vulkan_final`
+(`eval/results/local_score_4b-q6k-lora-vulkan_final.md`; an earlier run with the same settings,
+`..._greedy-n_fill.md`, got 51.0% and 62.6%):
 
 | Tuned 4B on the laptop | Rows | Exact, first suggestion | Exact, any of the three |
 |---|---|---|---|
-| All | 198 | 51.0% | 62.6% |
-| The other person spoke first | 137 | 61.3% | 69.3% |
+| All | 198 | 51.0% | 62.1% |
+| The other person spoke first | 137 | 61.3% | 68.6% |
 | The user starts | 61 | 27.9% | 47.5% |
 | Letters only | 149 | 47.0% | 59.7% |
-| With whole words | 49 | 63.3% | 71.4% |
+| With whole words | 49 | 63.3% | 69.4% |
 
 The simulated careful user described below, with the same 4B settings
 (`uv run python eval/keypress_sim.py --test models/initials-expand/test.jsonl --sampling greedy+n --fill`,
