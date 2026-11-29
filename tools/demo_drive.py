@@ -61,6 +61,7 @@ class Drive:
         self.reported: dict[str, list[int]] = {k: [] for k in TIMING_KEYS}  # the hub's state.timing
         self._last_timing: dict[str, object] | None = None
         self.pace = False  # --timing: choose only while nothing is playing, so speak_ms is not queue time
+        self.watching = False  # --watch: nothing is driven, so every key counts whenever it changes
 
     async def quiet(self) -> None:
         if self.pace and self.state.get("speaking"):
@@ -79,7 +80,7 @@ class Drive:
             return
         if self._last_timing is not None:
             for key in TIMING_KEYS:
-                if key in AT_RESULT:
+                if key in AT_RESULT and not self.watching:
                     continue
                 value = timing.get(key)
                 if isinstance(value, int) and value != self._last_timing.get(key):
@@ -371,6 +372,7 @@ async def run(args: argparse.Namespace) -> int:
 
 async def watch(d: Drive, seconds: float, json_path: str | None, about: dict) -> int:
     """--watch: send nothing, only collect the hub's new timing values (e.g. heard_ms from the listener)."""
+    d.watching = True
     with contextlib.suppress(Failed):
         await d.until("watching", lambda s: False, seconds)
     print(timing_table(d.reported, 0), flush=True)  # noqa: T201
