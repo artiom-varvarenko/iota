@@ -193,3 +193,13 @@ sends llama.cpp's per-request adapter field, so the running server answers as th
 `--few-shot` puts training rows before the test row as earlier turns. Results: `results/sentences_<label>.*`,
 `results/context_pairs_<label>.*`, `results/looks_count.*`. See docs/EVALUATION.md, "Three untouched
 baselines".
+
+## A second adapter and the short-answer test (29 Nov 2026; not the app's model)
+
+Files with `4b-5c33b67a` in the name are B3, a later training (one epoch on 47,190 rows) that was tried and
+not adopted; files with `4b-6c3bc265` are the app's model (round 1), rerun next to it on a server that held
+both adapters. `_short-v1` files are scored on `models/initials-expand/test_short_v1.jsonl` (255 rows,
+`sentence_baselines.py --test`); the others on the 198-row test set. `film_lines_*` play the scripted demo
+conversation through the app's engine, five runs per line (`_idle`: with nothing else on the GPU). Why B3 was
+not adopted, and every platform score of the later trainings: `models/README.md`, "What we tried after
+round 1".

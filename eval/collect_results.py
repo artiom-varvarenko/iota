@@ -1261,6 +1261,182 @@ SPECS: list[Spec] = [
 
 SPECS += hub_specs()
 
+# What we tried after round 1 (29 Nov): trainings and evaluations that are not in the app.
+LATER = "models/initials-expand/platform/later_runs.json"
+SHORT_ROWS = 255
+LATER_RUNS = [
+    ("S2.1", "Qwen3.5-4B, 2 epochs, 28,144 rows (round 1 + short-answer rows)"),
+    ("S2.2", "Qwen3.5-4B, 3 epochs, 28,144 rows"),
+    ("S2.3", "Qwen3.5-2B, 4 epochs, 28,144 rows"),
+    ("S2.4", "Qwen3.5-4B, 2 epochs, 28,144 rows (as S2.1), scored on the short-answer test"),
+    ("W1", "Qwen3-4B-Instruct-2507, 3 epochs, 19,907 rows (other student)"),
+    ("W2", "Qwen3.5-4B, 3 epochs, 19,907 rows, learning rate 1e-4"),
+    ("W3", "Qwen3.5-4B, 3 epochs, 19,907 rows, learning rate 4e-4"),
+    ("W4", "Qwen3.5-4B, 3 epochs, 19,907 rows, LoRA rank 128"),
+    ("W5", "Qwen3.5-4B, 3 epochs, 19,907 rows, effective batch 32"),
+    ("W6", "Qwen3.5-4B, 3 epochs, 19,907 rows (control)"),
+    ("B1", "Qwen3.5-4B, 2 epochs, 32,873 rows"),
+    ("B2", "Qwen3.5-4B, 2 epochs, 47,190 rows"),
+    ("B3", "Qwen3.5-4B, 1 epoch, 47,190 rows"),
+    ("B4", "Qwen3.5-2B, 5 epochs, 47,190 rows"),
+]
+
+
+def later_run(label: str, which: str) -> Callable[[Any], tuple[float, str]]:
+    def read(data: Any) -> tuple[float, str]:
+        s = next(s for s in data["students"] if s["label"] == label)
+        rows = SHORT_ROWS if "test_short_v1" in s["test_set"] else SENT_ROWS
+        return pct(round(s[f"{which}_model_performance"]["binary"] * rows), rows)
+
+    return read
+
+
+def later_untouched_4b(pick: Callable[..., float]) -> Callable[[Any], tuple[float, None]]:
+    def read(data: Any) -> tuple[float, None]:
+        base = [
+            s["base_model_performance"]["binary"]
+            for s in data["students"]
+            if s["model"] == "Qwen3.5-4B" and "test.jsonl" in s["test_set"]
+        ]
+        return pct(round(pick(base) * SENT_ROWS), SENT_ROWS)[0], None
+
+    return read
+
+
+def later_eval(note: str) -> Callable[[Any], tuple[float, str]]:
+    def read(data: Any) -> tuple[float, str]:
+        e = next(e for e in data["short_test_evaluations"] if e["note"] == note)
+        return pct(round(e["teacher_performance"]["binary"] * SHORT_ROWS), SHORT_ROWS)
+
+    return read
+
+
+def later_deployed(label: str, split: str) -> Callable[[Any], tuple[float, str]]:
+    def read(data: Any) -> tuple[float, str]:
+        d = next(d for d in data["deployments"] if d["label"] == label)
+        return pct(d[f"{split}_exact"], d[f"{split}_rows"])
+
+    return read
+
+
+SPECS += [
+    Spec(
+        f"tried.platform.{label.lower()}.tuned",
+        "lift",
+        f"Tried, not in the app: {label}, {what}, exact on the first guess (platform)",
+        "percent",
+        LATER,
+        f"students[{label}].tuned_model_performance.binary",
+        later_run(label, "tuned"),
+    )
+    for label, what in LATER_RUNS
+]
+SPECS += [
+    Spec(
+        "tried.platform.qwen3.5-4b.untouched.lowest",
+        "lift",
+        "Untouched Qwen3.5-4B on the 198 rows, lowest of the platform's scores in the later 4B jobs",
+        "percent",
+        LATER,
+        "min students[Qwen3.5-4B, test.jsonl].base_model_performance.binary",
+        later_untouched_4b(min),
+    ),
+    Spec(
+        "tried.platform.qwen3.5-4b.untouched.highest",
+        "lift",
+        "Untouched Qwen3.5-4B on the 198 rows, highest of the platform's scores in the later 4B jobs",
+        "percent",
+        LATER,
+        "max students[Qwen3.5-4B, test.jsonl].base_model_performance.binary",
+        later_untouched_4b(max),
+    ),
+    Spec(
+        "tried.short.platform.qwen3.5-4b.untouched",
+        "lift",
+        "Short-answer test (255 rows): untouched Qwen3.5-4B (platform, S2.4's job)",
+        "percent",
+        LATER,
+        "students[S2.4].base_model_performance.binary",
+        later_run("S2.4", "base"),
+    ),
+    Spec(
+        "tried.short.platform.teacher.run1",
+        "lift",
+        "Short-answer test: teacher zai.glm-5.3-low-thinking, run 1 (platform)",
+        "percent",
+        LATER,
+        "short_test_evaluations[teacher, run 1].teacher_performance.binary",
+        later_eval("teacher, run 1"),
+    ),
+    Spec(
+        "tried.short.platform.teacher.run2",
+        "lift",
+        "Short-answer test: teacher zai.glm-5.3-low-thinking, run 2 (platform)",
+        "percent",
+        LATER,
+        "short_test_evaluations[teacher, run 2].teacher_performance.binary",
+        later_eval("teacher, run 2"),
+    ),
+    Spec(
+        "tried.short.platform.gemini",
+        "lift",
+        "Short-answer test: Gemini 3.8 Flash (platform)",
+        "percent",
+        LATER,
+        "short_test_evaluations[Gemini 3.8 Flash].teacher_performance.binary",
+        later_eval("Gemini 3.8 Flash"),
+    ),
+    *[
+        Spec(
+            f"tried.short.deployed.{label.lower().replace('.', '')}",
+            "lift",
+            f"Short-answer test: {label} hosted on the platform, every row at temperature 0"
+            + (" (the app's model)" if label == "S1.2" else ", not in the app"),
+            "percent",
+            LATER,
+            f"deployments[{label}].short_exact / short_rows",
+            later_deployed(label, "short"),
+        )
+        for label in ("S1.2", "S2.1", "B3")
+    ],
+    Spec(
+        "tried.deployed.b3.test_v1",
+        "lift",
+        "B3 hosted on the platform, the 198 rows at temperature 0 (its training job's own score: 58.1%)",
+        "percent",
+        LATER,
+        "deployments[B3].v1_exact / v1_rows",
+        later_deployed("B3", "v1"),
+    ),
+    Spec(
+        "tried.laptop.short.6c3bc265",
+        "usefulness",
+        "Short-answer test on the laptop: the app's tuned 4B (6c3bc265), greedy with the app's grammar",
+        "percent",
+        "eval/results/sentences_4b-6c3bc265-vulkan_app-grammar_short-v1.json",
+        "summary.exact / summary.rows",
+        sentences(),
+    ),
+    Spec(
+        "tried.laptop.short.5c33b67a",
+        "usefulness",
+        "Short-answer test on the laptop: B3 (5c33b67a, not in the app), greedy with the app's grammar",
+        "percent",
+        "eval/results/sentences_4b-5c33b67a-vulkan_app-grammar_short-v1.json",
+        "summary.exact / summary.rows",
+        sentences(),
+    ),
+    Spec(
+        "tried.laptop.test_v1.5c33b67a",
+        "usefulness",
+        "The 198 rows on the laptop: B3 (5c33b67a, not in the app), greedy with the app's grammar",
+        "percent",
+        "eval/results/sentences_4b-5c33b67a-vulkan_app-grammar.json",
+        "summary.exact / summary.rows",
+        sentences(),
+    ),
+]
+
 
 def collect(root: Path = ROOT) -> dict[str, Any]:
     cache: dict[str, Any] = {}
