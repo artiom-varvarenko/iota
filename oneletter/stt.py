@@ -25,6 +25,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 log = logging.getLogger(__name__)
 
@@ -403,7 +404,25 @@ async def transcribe_pcm(command: Sequence[str], pcm: bytes, timeout: float = 30
 
 SERVER_ENV = "ONELETTER_STT_SERVER"  # overrides [stt] server; an empty value turns the fast path off
 DEFAULT_SERVER = "http://127.0.0.1:8085"
-_LOCAL_HOSTS = ("http://127.0.0.1:", "http://localhost:", "http://[::1]:")
+_LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+STOP_WAIT = 3.0  # seconds stop() waits for each listening task after cancelling it
+
+
+def _is_local(url: str) -> bool:
+    """http, a host on this laptop, an explicit port, and no user info (which could hide another host)."""
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return False
+    return (
+        parts.scheme == "http"
+        and parts.hostname in _LOCAL_HOSTS
+        and port is not None
+        and parts.username is None
+        and parts.password is None
+        and "@" not in parts.netloc
+    )
 
 
 def wav_bytes(pcm: bytes, rate: int = RATE) -> bytes:
@@ -421,7 +440,7 @@ def server_url(stt: Any) -> str:
     raw = os.environ.get(SERVER_ENV)
     url = raw if raw is not None else getattr(stt, "server", DEFAULT_SERVER)
     url = (url or "").strip().rstrip("/")
-    if url and not url.startswith(_LOCAL_HOSTS):
+    if url and not _is_local(url):
         log.warning("recogniser server %r is not on this laptop; not used", url)
         return ""
     return url
@@ -578,11 +597,12 @@ class Listener:
 
     async def stop(self) -> None:
         self.running = False
+        await self._kill()  # the microphone closes first, whatever the tasks do next
         for task in self._tasks:
             task.cancel()
         for task in self._tasks:
             with contextlib.suppress(asyncio.CancelledError, Exception):
-                await task
+                await asyncio.wait_for(task, STOP_WAIT)
         self._tasks = []
         await self._kill()
         self.segmenter.reset()
@@ -689,10 +709,16 @@ class Listener:
 
     async def _recognise(self, utt: Utterance, early: _Early | None) -> tuple[str, str]:
         if early is not None:
-            with contextlib.suppress(asyncio.CancelledError):
+            try:
                 raw = await early.task
-                if raw is not None:
-                    return raw, "early"
+            except asyncio.CancelledError:
+                # Only the early request was cancelled: go on. A cancel of this loop (stop()) must stop it.
+                task = asyncio.current_task()
+                if task is not None and task.cancelling():
+                    raise
+                raw = None
+            if raw is not None:
+                return raw, "early"
         if self.server is not None:
             raw = await self.server.transcribe(utt.pcm)
             if raw is not None:

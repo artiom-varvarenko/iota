@@ -410,6 +410,38 @@ def test_server_url_only_local(monkeypatch: pytest.MonkeyPatch) -> None:
     assert server_url(SimpleNamespace(server="http://127.0.0.1:9")) == ""
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1:1@example.com",
+        "http://localhost:80@10.0.0.5",
+        "http://user@127.0.0.1:8085",
+        "https://127.0.0.1:8085",
+        "http://127.0.0.1",
+        "http://127.0.0.1.example.com:8085",
+    ],
+)
+def test_server_url_refuses_hidden_or_remote_hosts(monkeypatch: pytest.MonkeyPatch, url: str) -> None:
+    from types import SimpleNamespace
+
+    from oneletter.stt import server_url
+
+    monkeypatch.delenv("ONELETTER_STT_SERVER", raising=False)
+    assert server_url(SimpleNamespace(server=url)) == ""
+    monkeypatch.setenv("ONELETTER_STT_SERVER", url)
+    assert server_url(SimpleNamespace()) == ""
+
+
+def test_server_url_accepts_local_hosts(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from oneletter.stt import server_url
+
+    monkeypatch.delenv("ONELETTER_STT_SERVER", raising=False)
+    for url in ("http://localhost:8085", "http://[::1]:8085", "http://127.0.0.1:8085"):
+        assert server_url(SimpleNamespace(server=url)) == url
+
+
 async def _fake_server(answer: str, delay: float = 0.0):
     from aiohttp import web
 
@@ -457,6 +489,31 @@ async def test_listener_uses_the_server_and_starts_early(tmp_path: Path) -> None
     finally:
         await listener.stop()
         await runner.cleanup()
+
+
+async def test_stop_during_early_recognition_returns_and_delivers_nothing(tmp_path: Path) -> None:
+    transcribe = _script(tmp_path, "tr.py", "print('from command')")
+    got: list[str] = []
+
+    async def on_utterance(text: str, ended_at: float) -> None:
+        got.append(text)
+
+    listener = Listener(_cfg(["true"], [transcribe, "{wav}"]), on_utterance, server="")
+    from oneletter.stt import _Early
+
+    async def slow() -> str:
+        await asyncio.sleep(5)
+        return "too late"
+
+    utt = seg().feed(silence(1.0) + tone(1.0) + silence(1.5))[0]
+    early = _Early(utt.pcm, asyncio.create_task(slow()))
+    listener._queue.put_nowait((utt, 0.0, early))  # noqa: SLF001
+    await listener.start(capture=False)
+    await asyncio.sleep(0.1)  # the loop now waits on the early request
+    await asyncio.wait_for(listener.stop(), 2.0)
+    await asyncio.sleep(0.3)
+    assert got == []
+    assert early.task.cancelled()
 
 
 async def test_listener_falls_back_to_the_command_when_the_server_is_down(tmp_path: Path) -> None:
